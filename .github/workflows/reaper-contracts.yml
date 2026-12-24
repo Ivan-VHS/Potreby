@@ -114,7 +114,7 @@ jobs:
               if locale_field not in profile_text:
                   raise SystemExit("Expected Reaper syntax profile locale field not found")
               profile_text = profile_text.replace(
-                  locale_field, locale_field + "\\n" + unicode_field, 1
+                  locale_field, locale_field + chr(10) + unicode_field, 1
               )
           compile(profile_text, str(profiles), "exec")
           profiles.write_text(profile_text)
