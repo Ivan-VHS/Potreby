@@ -1,5 +1,6 @@
-# POTREBY — expanded 14-fighter combat content tables.
-# Reaper implemented-v1 syntax only. Positional fighter IDs are stable and match data/fighters.v1.json.
+# POTREBY — expanded 14-fighter content tables.
+# Positional fighter IDs are stable and match data/fighters.v1.json.
+# Combat timing and damage templates are integer data; no float-valued balance math.
 
 export craft fighter_definitions() {
     yield [
@@ -38,7 +39,7 @@ export craft fighter_special(archetype) {
     yield "Signature Strike"
 }
 
-# Stats: [health, stamina, movement_speed, power, guard, special_meter_cost]
+# Stats: [health, stamina, movement_speed, power, guard, special_meter_cost].
 export craft fighter_stats(archetype) {
     each fighter in fighter_definitions() {
         when fighter[2] == archetype {
@@ -48,30 +49,57 @@ export craft fighter_stats(archetype) {
     yield []
 }
 
-# Move row: [button, name, startup, active, recovery, damage,
-#            hitstun, blockstun, range, stamina_cost, meter_cost,
-#            knockback, guard_break]
+# Move template row:
+# [button, name, startup, active, recovery, base_damage, power_num, power_den,
+#  hitstun, blockstun, range, stamina_cost, meter_cost, knockback, guard_break].
+# Damage is base_damage + (fighter_power * power_num) // power_den.
+export craft move_templates() {
+    yield [
+        [1, "Джеб", 5, 2, 11, 36, 18, 100, 12, 7, 76, 6, 0, 12, false],
+        [2, "Тяжёлый удар", 11, 3, 19, 62, 28, 100, 20, 11, 106, 15, 0, 26, false],
+        [3, "Signature Strike", 10, 4, 27, 90, 12, 100, 26, 11, 154, 18, 0, 30, false]
+    ]
+}
+
+# Named signature rows override the shared special template where a fighter has a unique move.
+# Row: [archetype, name, startup, active, recovery, damage, hitstun, blockstun,
+#       range, stamina_cost, meter_cost, knockback, guard_break].
+export craft special_move_overrides() {
+    yield [
+        ["ivan", "Жёлтая линия", 9, 5, 25, 104, 30, 12, 174, 16, 42, 34, false],
+        ["mora", "Фиолетовый сдвиг", 7, 5, 24, 88, 27, 10, 186, 13, 46, 42, false]
+    ]
+}
+
 export craft move_definition(archetype, button) {
     make stats := fighter_stats(archetype)
     assert((stats :: size()) == 6, "unknown fighter archetype")
-    make power := stats[3]
-
-    when button == 1 {
-        yield [1, "Джеб", 5, 2, 11, 36 + power * 0.18, 12, 7, 76, 6, 0, 12, false]
-    }
-
-    when button == 2 {
-        yield [2, "Тяжёлый удар", 11, 3, 19, 62 + power * 0.28, 20, 11, 106, 15, 0, 26, false]
-    }
 
     when button == 3 {
-        when archetype == "ivan" {
-            yield [3, fighter_special(archetype), 9, 5, 25, 104, 30, 12, 174, 16, stats[5], 34, false]
+        each special in special_move_overrides() {
+            when special[0] == archetype {
+                yield [3, special[1], special[2], special[3], special[4], special[5],
+                       special[6], special[7], special[8], special[9], special[10],
+                       special[11], special[12]]
+            }
         }
-        when archetype == "mora" {
-            yield [3, fighter_special(archetype), 7, 5, 24, 88, 27, 10, 186, 13, stats[5], 42, false]
+    }
+
+    each template in move_templates() {
+        when template[0] == button {
+            make damage := template[5] + (stats[3] * template[6]) // template[7]
+            vary move_name := template[1]
+            vary meter_cost := template[12]
+            when button == 3 {
+                change move_name := fighter_special(archetype)
+                change meter_cost := stats[5]
+            }
+            yield [
+                template[0], move_name, template[2], template[3], template[4], damage,
+                template[8], template[9], template[10], template[11], meter_cost,
+                template[13], template[14]
+            ]
         }
-        yield [3, fighter_special(archetype), 10, 4, 27, 90 + power * 0.12, 26, 11, 154, 18, stats[5], 30, false]
     }
 
     yield [0, "Нет приёма", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, false]

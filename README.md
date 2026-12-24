@@ -90,3 +90,7 @@ The code distribution includes the repository's Apache License 2.0. Third-party 
 ## Polyglot Native
 
 Optional native interop module: [ABI, build instructions and project-specific boundaries](modules/polyglot-native/README.md) · [C ABI header](modules/polyglot-native/include/ivhs_polyglot.h) · [smoke test](modules/polyglot-native/tests/polyglot_smoke.c).
+
+## Reaper timing, replay and scene contracts
+
+The versioned Reaper source includes an integer 60 Hz clock, normalized-input replay records with post-step checksums, integer-only move-template arithmetic, and Helios/Industar scene-layer metadata. These are deterministic source/data contracts; the native C++20/X11 host is not yet wired to the Reaper simulation or scene renderer. Reaper acceptance programs are exercised by the dedicated reference-runtime workflow.

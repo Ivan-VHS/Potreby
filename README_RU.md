@@ -1,53 +1,50 @@
-# Potreby — файтинг для DAK
+# Potreby
 
-**Активная версия:** 0.4.0. Корневой CMake собирает один игровой исполняемый файл — `potreby` из `02-Current-Source/v0.4.0/`.
+Детерминированная инженерная основа файтинга для DAK: фиксированный шаг симуляции, явные таблицы боевых данных, воспроизводимые входные последовательности и многослойные контракты арен.
 
-## Что представляет собой игра
+<p align="center">
+  <img src="POTREBY_8K_Impact_ContactSheet.jpg" alt="Контактный лист визуальных материалов Potreby" width="32%" />
+  <img src="POTREBY_Impact_03_Illidia_vs_Blob.gif" alt="Исследование боевого эффекта Potreby" width="32%" />
+  <img src="selected-character-atlas.webp" alt="Референс атласа бойцов Potreby" width="32%" />
+</p>
+<p align="center"><sub>Архивный контактный лист · исследование impact-анимации · референс атласа. Это материалы для ориентира, а не заявление о готовности финальных игровых анимаций.</sub></p>
 
-Это тактический файтинг: игрок выбирает бойца, планирует последовательность из десяти команд, после чего игра разрешает бой в восьми ячейках. Выбрана одна рабочая игровая модель; Reaper real-time материалы остаются отдельным инженерным прототипом и не собираются как вторая игра.
+| Система | Контракт | Состояние |
+|---|---|---|
+| Время симуляции | Целые микросекунды и накопитель 60 тиков/с | Добавлен модуль часов Reaper |
+| Боевой решатель | Reaper .rpr, startup / active / recovery, hitstop и guard | Прототип 0.4.0; native host ещё не подключён |
+| Композиция сцены | Упорядоченные слои, Q16-параллакс, U16-непрозрачность; профили Helios и Industar | Добавлен контракт данных; рендерер и ассеты отдельно |
 
-В native host реализованы:
+## Сборка и проверка
 
-- Arcade / прохождение против адаптивного CPU;
-- локальный Versus для двух игроков;
-- Training и Gallery;
-- 14 именных бойцов и 9 арен в ветке 0.4.0;
-- сигнатурные и comeback-приёмы, блок, уклонение, Fake-Out, Just Guard, anti-spam и wall-splat;
-- локальная статистика побед/поражений и лог последнего матча.
+Требуются CMake 3.20+, компилятор C++20, X11 development files и libpng для native host.
 
-Это рабочий тактический прототип, а не заявление о финальной анимации, сетевом PvP, rollback или сертифицированной интеграции с DAK.
+~~~sh
+git clone https://github.com/Ivan-VHS/Potreby.git
+cd Potreby
 
-## Сборка в Linux
+cmake -S 02-Current-Source/v0.4.0 -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build/potreby --parallel
+ctest --test-dir build/potreby --output-on-failure
 
-Нужны CMake 3.20+, C++20, X11 development files и libpng.
+# Справка и версия native host
+./02-Current-Source/v0.4.0/release/bin/potreby --help
+./02-Current-Source/v0.4.0/release/bin/potreby --version
+~~~
 
-```sh
-sudo apt-get update
-sudo apt-get install -y build-essential cmake libx11-dev libpng-dev
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build build --parallel
-ctest --test-dir build --output-on-failure
-./build/bin/potreby --self-test
-```
+В многоконфигурационных генераторах бинарник может находиться в подкаталоге конфигурации, например Release. Native host пока является интеграционным прототипом, а не подключённым Reaper real-time host с рендерером и физическим вводом.
 
-Для запуска окна требуется графический X11-сеанс:
+## Исходники Reaper
 
-```sh
-./build/bin/potreby
-```
+Публичная точка входа: 02-Current-Source/v0.4.0/reaper/source/potreby.rpr. Импортируемые модули разделяют таблицы контента, симуляцию, CPU-политику, аркадный маршрут, целочисленное время, записи реплея и данные слоёв сцены. Запись реплея хранит нормализованные входы обоих игроков и контрольную сумму мира после шага; постоянное хранение файлов реплеев остаётся отдельной задачей.
 
-GitHub Actions после успешных тестов загружает raw executable и TGZ-пакет в артефакты workflow на 90 дней. Целевая сборка текущего native host — Linux x86_64; Windows/macOS и DAK desktop здесь не заявлены.
+Acceptance-программы Reaper находятся в 02-Current-Source/v0.4.0/reaper/tests и рассчитаны на reference runtime Reaper v1. Во время этого обновления runtime был недоступен, поэтому Reaper-тесты **подготовлены, но не объявляются запущенными**. Native CMake/CTest не исполняет программы .rpr.
 
-## Состав репозитория
+## Архитектурные решения
 
-- `02-Current-Source/v0.4.0/` — единственная активная игра и её native self-tests.
-- `01-Product-Canon/` — канон, решения и provenance.
-- `03-DAK-Integration/` — контракты адаптера, требующие исходное дерево DAK.
-- `Art/`, `Manifests/`, `2026-12-22-23/`, `Project-Source-Snapshots/` — сохранённые исходные материалы и исторические версии.
-- Корневые `src/`, `include/`, `tests/`, `tools/` — прежняя deterministic runtime/replay исследовательская основа, не отдельная игровая сборка.
+- [Индекс ADR](ADR/README.md)
+- [Архитектура и статус реализации](02-Current-Source/v0.4.0/docs/status-2026-12-24.md)
+- [Известные противоречия и открытые решения продукта](01-Product-Canon/CONFLICTS_AND_OPEN_DECISIONS.md)
+- [Архив и происхождение материалов](ARCHIVE_OVERVIEW.md)
 
-Старые архивы сохранены для истории, но не подключены к активному CMake build. Непроверенные исполняемые файлы удалены из каталога сборок.
-
-## Контент и лицензии
-
-В пакет попадают исполняемый файл, README и Apache License 2.0. Исторический portrait atlas и другие медиа не включаются, пока не завершена отдельная проверка прав на распространение каждого ассета. В исходном checkout доступен локальный атлас; автономный пакет использует встроенные монограммы и не зависит от архивной графики.
+Существующее противоречие между тактическим продуктовым дизайном и real-time прототипом Reaper остаётся открытым. Это обновление добавляет воспроизводимые инженерные контракты, но не выдаёт за готовые native presentation, финальные анимации, интеграцию с рабочим столом DAK, сетевую игру или промышленное хранение реплеев.
