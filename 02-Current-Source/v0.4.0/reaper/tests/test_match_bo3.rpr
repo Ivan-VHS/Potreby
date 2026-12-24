@@ -1,0 +1,87 @@
+# POTREBY BO3/replay contract tests — Reaper v1 reference runtime.
+
+import "../source/potreby_engine.rpr" as engine
+import "../source/potreby_match_bo3.rpr" as match
+
+make idle := [0, false, 0]
+make p1_slots := [
+    idle, idle, idle, idle, idle, idle, idle, idle
+]
+make p2_slots := [
+    idle, idle, idle, idle, idle, idle, idle, idle
+]
+
+assert(match["max_rounds"]() == 3, "BO3 must have three maximum rounds")
+assert(match["round_tick_limit"]() == 2700, "round must be limited to 2700 ticks")
+assert(match["plan_slot_count"]() == 8, "the tactical plan must keep eight slots")
+assert(match["slot_plan_valid"](p1_slots), "eight legal action slots must validate")
+assert(not match["slot_plan_valid"]([idle, idle, idle, idle, idle, idle, idle]),
+       "a seven-slot plan must fail")
+
+# The integer 60 Hz cadence alternates 16666/16667 microseconds without drift.
+assert(match["frame_delta_us"](1) == 16666, "tick one duration mismatch")
+assert(match["frame_delta_us"](2) == 16667, "tick two duration mismatch")
+assert(match["frame_delta_us"](60) == 16667, "tick sixty must close the second")
+assert(match["replay_frame_valid"]([1, 1, 16666, 0, 7], 1, 1),
+       "valid replay frame must pass")
+assert(not match["replay_frame_valid"]([1, 1, 16667, 0, 7], 1, 1),
+       "wrong deterministic delta must fail")
+assert(not match["replay_frame_valid"]([1, 1, 16666, 0, 8], 1, 1),
+       "slot index outside 0..7 must fail")
+
+# Two wins close the match early; draws do not contribute a half-point.
+assert(match["resolve_match_outcome"](2, 0, 2, 3) == "p1_match_win",
+       "2:0 must close after round two")
+assert(match["resolve_match_outcome"](0, 2, 2, 3) == "p2_match_win",
+       "0:2 must close after round two")
+assert(match["resolve_match_outcome"](1, 0, 2, 3) == "ongoing",
+       "one win after two rounds must continue")
+assert(match["resolve_match_outcome"](1, 1, 3, 3) == "match_draw",
+       "1:1 after three rounds must be a match draw")
+assert(match["resolve_match_outcome"](0, 0, 3, 3) == "match_draw",
+       "three drawn rounds must remain a match draw")
+assert(match["resolve_match_outcome"](2, 1, 3, 3) == "p1_match_win",
+       "wins, not draws, decide the final score")
+
+assert(match["max_streak"](4, 7) == 7, "round best streak must take the maximum")
+assert(match["max_streak"](8, 3) == 8, "match best streak must never decrease")
+
+# The old engine awards equal timer HP to player one. BO3 normalizes that terminal
+# state to a draw and restores the score values from before the round.
+make world := engine["make_world"](1, 2, 1)
+make p1 := engine["fighter_replace"](
+    world[0], world[0][3], world[0][4], 1000, world[0][6], world[0][7],
+    "idle", 0, 0, false, 0, false, 0, 0
+)
+make p2 := engine["fighter_replace"](
+    world[1], world[1][3], world[1][4], 1000, world[1][6], world[1][7],
+    "idle", 0, 0, false, 0, false, 0, 0
+)
+make before_round := [p1, p2, 0, 2700, 1, "fight", 0, 1, 0, 0, 0]
+make legacy_tie := [p1, p2, 2700, 0, 1, "round_over", 0, 1, 1, 1, 0]
+make corrected_tie := match["normalize_round_draw"](before_round, legacy_tie)
+assert(corrected_tie[5] == "round_over", "draw must end the round")
+assert(corrected_tie[8] == -1, "draw winner sentinel must be -1")
+assert(corrected_tie[9] == 0 and corrected_tie[10] == 0,
+       "draw must not award a round win")
+
+# Root digest binds seed, all eight cells for both players, selected cells and
+# post-step world checksums; repeated runs with identical data stay identical.
+make log_a := [7331, p1_slots, p2_slots, [[1, 1, 16666, 0, 7]], 0]
+make log_b := [7331, p1_slots, p2_slots, [[1, 1, 16666, 0, 7]], 0]
+make seed_a := match["match_seed_hash"](log_a)
+make seed_b := match["match_seed_hash"](log_b)
+assert(seed_a == seed_b, "same replay plans must generate the same seed digest")
+
+make changed_p2 := [idle, idle, idle, idle, idle, idle, idle, [1, false, 0]]
+make log_changed := [7331, p1_slots, changed_p2, [[1, 1, 16666, 0, 7]], 0]
+assert(match["match_seed_hash"](log_changed) != seed_a,
+       "editing any plan cell must change the replay digest")
+
+make final_a := match["hash_match_step"](seed_a, 1, 1, 900, 800, 3, 2, 42, 551)
+make final_b := match["hash_match_step"](seed_a, 1, 1, 900, 800, 3, 2, 42, 551)
+make changed_final := match["hash_match_step"](seed_a, 1, 2, 900, 800, 3, 2, 42, 551)
+assert(final_a == final_b, "match hash aggregation must be deterministic")
+assert(final_a != changed_final, "a changed outcome must change the match hash")
+
+emit "POTREBY_BO3_REPLAY_TESTS: PASS"
