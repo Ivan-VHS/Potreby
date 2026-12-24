@@ -41,6 +41,8 @@ assert(guard_result[1][1] == 100, "a blocked kick does not damage the attacker")
 # Timeout compares HP; exact equality is a draw, including double KO.
 assert(round["resolve_outcome"](90, 90, false, true) == "draw", "timeout HP equality is a draw")
 assert(round["resolve_outcome"](0, 0, false, false) == "draw", "double KO is a draw")
+assert(round["resolve_outcome"](0, 90, false, false) == "p2_win", "P1 KO awards the round to P2")
+assert(round["resolve_outcome"](90, 0, false, false) == "p1_win", "P2 KO awards the round to P1")
 assert(round["resolve_outcome"](91, 90, true, false) == "p1_win", "slot exhaustion compares remaining HP")
 assert(round["resolve_outcome"](90, 91, false, true) == "p2_win", "timeout awards the higher-HP fighter")
 
@@ -56,6 +58,7 @@ assert(last_slot_state[3] == "draw", "equal HP after the eighth contact is a dra
 # Unlocked plans pause both the logical tick counter and round timer.
 make draft_plan := [eight, 0, false]
 make drafting := round["new_round"](draft_plan, plan, p1, p2, 2.0)
+assert(round["round_valid"](drafting), "an unlocked plan is a valid drafting state")
 make paused := round["step_round"](drafting, 0.016666667)
 assert(paused[0] == drafting[0] and paused[1] == drafting[1],
     "the timer must not run until both plans are locked")
