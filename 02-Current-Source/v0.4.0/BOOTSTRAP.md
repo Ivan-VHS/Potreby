@@ -1,16 +1,17 @@
-# Potreby 0.4.0 bootstrap
+# Potreby 0.4.0 build entry point
 
-The expanded 14-fighter source snapshot is committed at `projects/potreby/source-package-v0.4.0.tar.xz`. Extract and build from the DAK repository root:
+The repository root is the single supported CMake entry point. The v0.4.0 native tactical game is included as the only default product target.
 
 ```sh
-tar -xJf projects/potreby/source-package-v0.4.0.tar.xz -C projects/potreby
-cmake -S projects/potreby -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build build/potreby --parallel
-ctest --test-dir build/potreby --output-on-failure
+sudo apt-get install -y build-essential cmake libx11-dev libpng-dev
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+./build/bin/potreby
 ```
 
-Requires a C++20 compiler, CMake 3.20+, X11 development files and libpng. The native host reads `assets/fighters/fighters_atlas.png`.
+The binary is written to `build/bin/potreby`; generated files are never written into the source tree. Interactive play requires an X11 session. The CLI and self-tests are headless.
 
-## Art provenance
+The source checkout can read the 14-entry portrait atlas and its index in `assets/fighters/`. Portable packages do not bundle historical artwork pending an individual redistribution-rights audit and use a monogram fallback.
 
-The source archive contains the 14-entry portrait atlas and machine-readable index. The central Library collection holds all 14 individual crops, source compositions, and Vera’s five-pose reference strip. Unnamed portraits are not promoted into the roster.
+Reaper source/tests and DAK integration contracts remain preserved engineering materials, not part of this native host build.

@@ -127,7 +127,17 @@ class Game{
   png_image_free(&image);
  }
  void drawPortrait(int x,int y,int fighter){
-  if(!portraitAtlas||fighter<0||fighter>=(int)FIGHTERS.size())return;
+  if(fighter<0||fighter>=(int)FIGHTERS.size())return;
+  if(!portraitAtlas){
+   const Fighter&person=FIGHTERS[(std::size_t)fighter];
+   const std::string initials=std::string(person.name).substr(0,2);
+   rect(x,y,64,64,{12,15,21});
+   rect(x,y,64,64,person.accent,false);
+   circle(x+32,y+30,21,person.ink,false);
+   text(x+32-(int)initials.size()*4,y+36,initials,person.accent,20);
+   line(x+10,y+49,x+54,y+49,person.accent,2);
+   return;
+  }
   const int sx=(fighter%4)*64,sy=(fighter/4)*64;
   XPutImage(d,w,gc,portraitAtlas,sx,sy,x,y,64,64);
  }
@@ -609,7 +619,7 @@ class Game{
    fakeTest.resolveCell();if(!fakeTest.burnNextP2)return 16;
    return 0;
   }
-  explicit Game(bool self=false){loadProfile();if(!self){d=XOpenDisplay(nullptr);if(!d)throw std::runtime_error("Cannot open X display. Run from a graphical Linux desktop.");int sn=DefaultScreen(d);w=XCreateSimpleWindow(d,RootWindow(d,sn),30,30,SW,SH,2,BlackPixel(d,sn),WhitePixel(d,sn));XStoreName(d,w,"Potreby — 14 fighters");XSelectInput(d,w,ExposureMask|KeyPressMask|StructureNotifyMask);wmDelete=XInternAtom(d,"WM_DELETE_WINDOW",False);XSetWMProtocols(d,w,&wmDelete,1);gc=XCreateGC(d,w,0,nullptr);font=XLoadQueryFont(d,"9x15bold");if(!font)font=XLoadQueryFont(d,"fixed");loadPortraitAtlas();XMapWindow(d,w);XFlush(d);}}
+  explicit Game(bool self=false){if(!self)loadProfile();if(!self){d=XOpenDisplay(nullptr);if(!d)throw std::runtime_error("Cannot open X display. Run from a graphical Linux desktop.");int sn=DefaultScreen(d);w=XCreateSimpleWindow(d,RootWindow(d,sn),30,30,SW,SH,2,BlackPixel(d,sn),WhitePixel(d,sn));XStoreName(d,w,"Potreby — 14 fighters");XSelectInput(d,w,ExposureMask|KeyPressMask|StructureNotifyMask);wmDelete=XInternAtom(d,"WM_DELETE_WINDOW",False);XSetWMProtocols(d,w,&wmDelete,1);gc=XCreateGC(d,w,0,nullptr);font=XLoadQueryFont(d,"9x15bold");if(!font)font=XLoadQueryFont(d,"fixed");loadPortraitAtlas();XMapWindow(d,w);XFlush(d);}}
   ~Game(){if(d){if(portraitAtlas)XDestroyImage(portraitAtlas);if(font)XFreeFont(d,font);XFreeGC(d,gc);XDestroyWindow(d,w);XCloseDisplay(d);}}
   int run(){while(running){while(XPending(d)){XEvent e;XNextEvent(d,&e);if(e.type==ClientMessage&&(Atom)e.xclient.data.l[0]==wmDelete)running=false;else if(e.type==KeyPress){KeySym k=XLookupKeysym(&e.xkey,0);handle(k);}}tick();render();usleep(16000);}return 0;}
 };

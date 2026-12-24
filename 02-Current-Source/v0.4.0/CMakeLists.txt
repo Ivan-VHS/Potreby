@@ -18,7 +18,8 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
         -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wno-sign-conversion)
 endif()
 
-set(POTREBY_RUNTIME_DIR "${CMAKE_CURRENT_SOURCE_DIR}/release/bin")
+# Build output belongs in the build tree, never in tracked source folders.
+set(POTREBY_RUNTIME_DIR "${CMAKE_BINARY_DIR}/bin")
 set_target_properties(potreby PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${POTREBY_RUNTIME_DIR}")
 
@@ -29,5 +30,8 @@ if(BUILD_TESTING)
 endif()
 
 install(TARGETS potreby RUNTIME DESTINATION bin)
-install(FILES assets/fighters/fighters_atlas.png DESTINATION share/potreby/fighters)
-install(FILES data/fighters.v1.json data/arenas.v1.json DESTINATION share/potreby/data)
+# Historical image/media assets are deliberately not redistributed in the
+# runtime archive until their individual rights have been audited.
+install(FILES "${CMAKE_SOURCE_DIR}/README.md"
+              "${CMAKE_SOURCE_DIR}/LICENSE"
+        DESTINATION share/doc/potreby)

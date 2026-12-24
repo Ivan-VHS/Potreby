@@ -1,79 +1,72 @@
 # Potreby
 
-## Repository map
+**Potreby** is a tactical fighting game for **DAK**. The repository has one default product build: the native C++20/X11 game in `02-Current-Source/v0.4.0`.
 
-Compact navigation by function; all source paths remain unchanged.
+## The playable game
 
-- **Active C++ build:** [CMakeLists.txt](CMakeLists.txt) · [src/](src/) · [include/](include/) · [tests/](tests/) · [tools/](tools/)
-- **Source packages:** [02-Current-Source/](02-Current-Source/) · [Potreby/](Potreby/) · [Potreby_Reaper_Fighting/](Potreby_Reaper_Fighting/)
-- **DAK bridge:** [03-DAK-Integration/](03-DAK-Integration/) · [contracts/](contracts/) · [DAK_INTEGRATION.md](DAK_INTEGRATION.md)
-- **Game canon:** [01-Product-Canon/](01-Product-Canon/) · [04-GDD-and-Roadmaps/](04-GDD-and-Roadmaps/) · [Project-Canon/](Project-Canon/) · [Manifests/](Manifests/) · [docs/](docs/)
-- **Art:** [Art/](Art/) · [artwork/](artwork/) · [assets/](assets/) · [atlases/](atlases/) · [characters/](characters/) · [references/](references/) · [screenshots/](screenshots/)
-- **History + release:** [Project-Source-Snapshots/](Project-Source-Snapshots/) · [05-Chat-Extracts/](05-Chat-Extracts/) · [09-Research-and-Provenance/](09-Research-and-Provenance/) · [08-Build-Artifacts/](08-Build-Artifacts/) · [release/](release/)
-## Runtime status
+The canonical gameplay path is a tactical duel: choose a fighter, plan a ten-input sequence, then watch the resolver play it across eight combat cells. This is the selected game loop; the separate real-time Reaper path remains a technical prototype, not a second game.
 
-The active CMake target is a headless combat core, not yet a full windowed game. It includes a 60 Hz integer fixed-step model, Q24.8 world coordinates, normalized input, a versioned PCG32 generator, frame-based combat states, hitbox/hurtbox and pushbox resolution, hit-stop, versioned `.rply` replay I/O, state hashing, a replay diff utility, a pixel canvas/HUD interface, optional optical presentation pass, and integer PCM16 mixing.
+The native game includes:
 
-The CPU-side pixel canvas is not a GPU renderer. The PCM mixer consumes decoded samples and is not a WAV decoder or audio-device backend. Native Duck window, graphics, controller and audio adapters remain separate work. The optical pass is off by default.
+- Arcade / story run against adaptive CPU opponents;
+- local two-player Versus;
+- Training mode and a fighter Gallery;
+- 14 named fighters and 9 arenas;
+- fighter-specific signature routes, comeback routes, guard, evasion, Fake-Out, Just Guard, anti-spam and arena wall-splat mechanics;
+- local win/loss profile and last-match log.
 
-## Build and test
+This is a playable tactical prototype. It is not a claim of finished production art, online PvP, rollback netcode, final sprite animation or DAK release certification.
 
-Requirements: CMake 3.20+, a C++20 compiler, and Python 3 for the optional resource-manifest test.
+## Build on Linux
 
-### Windows (Visual Studio)
+Requirements: CMake 3.20+, a C++20 compiler, X11 development headers and libpng.
 
-```powershell
-cmake -S . -B build -A x64 -DPOTREBY_BUILD_TESTS=ON
-cmake --build build --config Release --parallel
-ctest --test-dir build -C Release --output-on-failure
-```
-
-### Linux
+On Ubuntu/Debian:
 
 ```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DPOTREBY_BUILD_TESTS=ON
+sudo apt-get update
+sudo apt-get install -y build-essential cmake libx11-dev libpng-dev
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 cmake --build build --parallel
 ctest --test-dir build --output-on-failure
 ```
 
-Run the headless demo with `build/potreby_demo` (Windows: `build/Release/potreby_demo.exe`). Run `potreby_replay_smoke` to verify record/playback determinism. Compare two replay files with:
+Run the game from a graphical X11 desktop:
 
 ```sh
-potreby_replay_diff first.rply second.rply
+./build/bin/potreby
 ```
 
-Run resource checks manually:
+CLI checks:
 
 ```sh
-python tools/validate_assets.py \\
-  --sprite-manifest Manifests/sprite-atlas-manifest.v1.json \\
-  --audio-manifest Manifests/audio-source-library.v1.json \\
-  --layer-manifest Manifests/presentation-layers.v1.json \\
-  --moveset Manifests/default-moveset.v1.json \\
-  --asset-root .
+./build/bin/potreby --help
+./build/bin/potreby --version
+./build/bin/potreby --self-test
 ```
 
-Missing archival art/audio payloads are reported as unavailable rather than silently treated as runtime-approved. Use `--strict-files` for a package that must carry every manifest-referenced file.
+The interactive window needs an X11 display. The automated self-test and CLI checks do not.
 
-## Architecture and data contracts
+## Controls
 
-- [Architecture](docs/ARCHITECTURE.md)
-- [Implementation roadmap](docs/ROADMAP.md)
-- [Controls and input contract](docs/CONTROLS.md)
-- [Game design boundary](docs/GAME_DESIGN.md)
-- [Release checklist](docs/RELEASE_CHECKLIST.md)
-- [Moveset schema](Manifests/moveset.schema.v1.json)
-- [Default moveset](Manifests/default-moveset.v1.json)
-- [Presentation layers](Manifests/presentation-layers.v1.json)
+The title screen lists the four modes. In fighter select, Player 1 uses the arrow keys or A/D/W/S; Player 2 uses I/J/K/L. During planning, Player 1 uses Z (punch), X (kick), C (guard), Space (one-shot fake-out), Backspace (undo) and Enter (resolve). Local Player 2 uses N, M, comma and period.
 
-## Preserved project materials
+## Build artifacts
 
-The `Art/`, `Manifests/`, `Project-Canon/`, `Project-Source-Snapshots/`, and archive folders preserve design and historical source data. The archive includes source sheets, processed transparent atlases, legacy packs, historical snapshots, and an index of nine original WAV records plus nine unique MP3 references. The audio-source index records provenance and technical metadata; it does not grant redistribution rights or designate tracks as approved runtime assets. Original materials are not overwritten by generated output.
+GitHub Actions builds and tests the Linux x86_64 executable, then uploads both the raw executable and a TGZ package as workflow artifacts. The package contains the executable, this README and the Apache-2.0 license.
 
-## Honest showcase policy
+The portable package excludes the historical portrait atlas until its redistribution rights have been verified per asset. A source checkout can load the local atlas; the binary package uses a built-in monogram fallback and does not require archived artwork.
 
-The current build does not yet produce real in-game rendered frames. No mock screen or concept art is labeled as gameplay. The release showcase will contain a banner and exactly three genuine gameplay preview frames only after the runnable presentation layer can capture them.
+## Repository map
 
-## Contributing
+- `02-Current-Source/v0.4.0/` — the one active native game, roster data, Reaper source material and native self-tests.
+- `01-Product-Canon/` — product decisions, identity, visual contract and asset provenance.
+- `03-DAK-Integration/` — DAK adapter contracts; these require the corresponding DAK source tree and are not standalone builds.
+- `Art/`, `Manifests/`, `2026-12-22-23/`, `Project-Source-Snapshots/` and dated archives — preserved source/reference material, not extra game executables.
+- root `src/`, `include/`, `tests/` and `tools/` — retained deterministic runtime/replay research foundation; they are not built as a second game target.
 
-See [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md). Every combat-rule change needs a regression test. Platform code must remain outside the deterministic core.
+Historical prototypes and input archives are preserved for provenance, not presented as active competing products.
+
+## License and content
+
+The code distribution includes the repository's Apache License 2.0. Third-party libraries retain their own licenses. Archived artwork and media remain subject to the per-asset provenance and redistribution audit; their presence in Git does not grant permission to bundle them.

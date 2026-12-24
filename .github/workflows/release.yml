@@ -1,4 +1,4 @@
-name: Release package
+name: Potreby tagged release build
 
 on:
   push:
@@ -9,23 +9,52 @@ permissions:
   contents: read
 
 jobs:
-  package:
-    runs-on: ubuntu-latest
+  release-package:
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Check out tagged source
+        uses: actions/checkout@v7
         with:
-          python-version: "3.x"
-      - name: Configure release build
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DPOTREBY_BUILD_TESTS=ON -DPOTREBY_BUILD_TOOLS=ON
+          ref: ${{ github.ref_name }}
+
+      - name: Install native dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake libx11-dev libpng-dev xvfb
+
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+
       - name: Build
-        run: cmake --build build --config Release --parallel
-      - name: Smoke tests
-        run: ctest --test-dir build -C Release --output-on-failure
-      - name: Create package after successful tests
-        run: cpack --config build/CPackConfig.cmake -G ZIP
-      - uses: actions/upload-artifact@v4
+        run: cmake --build build --parallel
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Smoke-test the X11 game window
+        run: |
+          set +e
+          timeout 3s xvfb-run -a build/bin/potreby > /tmp/potreby-window.log 2>&1
+          result=$?
+          if [ "$result" -ne 124 ]; then
+            cat /tmp/potreby-window.log
+            exit 1
+          fi
+          echo "Potreby opened and kept its X11 window alive for three seconds."
+
+      - name: Package
+        run: cmake --build build --target package
+
+      - name: Stage outputs
+        run: |
+          mkdir -p dist
+          install -m 0755 build/bin/potreby dist/potreby-linux-x86_64
+          cp build/Potreby-0.4.0-Linux-x86_64.tar.gz dist/
+
+      - name: Upload release candidate
+        uses: actions/upload-artifact@v4
         with:
-          name: potreby-release-package
-          path: "*.zip"
+          name: Potreby-release-linux-x86_64-${{ github.ref_name }}
+          path: dist/*
           if-no-files-found: error
+          retention-days: 90
