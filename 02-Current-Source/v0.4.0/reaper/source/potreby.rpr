@@ -5,6 +5,9 @@ import "potreby_data.rpr" as data
 import "potreby_engine.rpr" as engine
 import "potreby_ai.rpr" as ai
 import "potreby_arcade.rpr" as arcade
+import "potreby_time.rpr" as time
+import "potreby_replay.rpr" as replay
+import "potreby_scene.rpr" as scene
 
 export craft roster() {
     yield data["fighter_definitions"]()
@@ -50,4 +53,24 @@ export craft arcade_completion(session) {
 
 export craft start_next_round(world) {
     yield engine["next_round"](world)
+}
+
+export craft simulation_rate_hz() {
+    yield time["tick_rate_hz"]()
+}
+
+export craft replay_header(seed, stage_id, player1_id, player2_id) {
+    yield replay["make_replay_header"](seed, stage_id, player1_id, player2_id)
+}
+
+export craft replay_frame(tick, player1_input, player2_input, world) {
+    yield replay["make_replay_frame"](tick, player1_input, player2_input, world)
+}
+
+export craft replay_step(world, replay_record) {
+    yield replay["apply_replay_frame"](world, replay_record)
+}
+
+export craft scene_layers(profile_id) {
+    yield scene["scene_layers"](profile_id)
 }

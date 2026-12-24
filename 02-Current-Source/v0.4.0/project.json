@@ -3,7 +3,7 @@
   "version": "0.4.0",
   "id": "potreby",
   "name": "Potreby",
-  "product": "Duck",
+  "product": "DAK",
   "category": "Games",
   "kind": "2d-fighting-game",
   "project_root": "projects/potreby",
@@ -15,8 +15,14 @@
     "reaper_game_data": "reaper/source/potreby_data.rpr",
     "reaper_cpu": "reaper/source/potreby_ai.rpr",
     "reaper_campaign": "reaper/source/potreby_arcade.rpr",
+    "reaper_clock": "reaper/source/potreby_time.rpr",
+    "reaper_replay": "reaper/source/potreby_replay.rpr",
+    "reaper_scene_profiles": "reaper/source/potreby_scene.rpr",
+    "reaper_acceptance": "reaper/tests/test_potreby.rpr",
+    "reaper_replay_acceptance": "reaper/tests/test_replay.rpr",
     "visual_standard": "docs/visual-standard.md",
-    "implementation_status": "docs/status.md"
+    "implementation_status": "docs/status.md",
+    "architecture_update": "docs/status-2026-12-24.md"
   },
   "roster": [
     "ivan",
@@ -35,6 +41,10 @@
     "max"
   ],
   "stage_count": 9,
+  "scene_profiles": [
+    "helios",
+    "industar"
+  ],
   "canonical_runtime": {
     "language": "Reaper",
     "source_extension": ".rpr",
@@ -52,12 +62,21 @@
       "libpng"
     ]
   },
+  "developer_tools": {
+    "offline_wav_synth": {
+      "source": "tools/potreby_wav_synth.cpp",
+      "target": "potreby_wav_synth",
+      "runtime_linked": false,
+      "format": "mono PCM16 RIFF/WAVE"
+    }
+  },
   "content_policy": {
     "allow_unapproved_roster_entries": false,
     "allow_workbook_placeholders_as_game_content": false,
     "allow_audio_production_modules": false,
     "online_pvp_claimed": false,
-    "final_sprite_assets_claimed": false
+    "final_sprite_assets_claimed": false,
+    "runtime_audio_claimed": false
   },
   "artwork": {
     "portrait_atlas": "assets/fighters/fighters_atlas.png",
