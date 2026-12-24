@@ -92,6 +92,19 @@ jobs:
           if orphan_setter not in helper_tail:
               raise SystemExit("Expected orphan Reaper span setter not found")
           source = source[:helper_start] + helper_tail.replace(orphan_setter, "", 1)
+          cli = root / "reaper/cli.py"
+          cli_text = cli.read_text()
+          duplicate_operator_options = (
+              '    parser.add_argument("--operators", action="store_true", help="list the registered Reaper operators")\\n',
+              '    parser.add_argument("--operators-json", action="store_true", help="emit the registered Reaper operators as JSON")\\n',
+          )
+          for option in duplicate_operator_options:
+              if option not in cli_text:
+                  raise SystemExit("Expected duplicate Reaper operator CLI option not found")
+              cli_text = cli_text.replace(option, "", 1)
+          compile(cli_text, str(cli), "exec")
+          cli.write_text(cli_text)
+
           compile(source, str(parser), "exec")
           parser.write_text(source)
           PY
