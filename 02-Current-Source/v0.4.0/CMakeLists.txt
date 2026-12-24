@@ -5,8 +5,15 @@ include(CTest)
 find_package(X11 REQUIRED)
 find_package(PNG REQUIRED)
 
+add_library(potreby_shot_timeline STATIC
+    source/shot_timeline.cpp
+    source/shot_timeline.hpp)
+target_include_directories(potreby_shot_timeline PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/source)
+target_compile_features(potreby_shot_timeline PUBLIC cxx_std_20)
+
 add_executable(potreby source/main.cpp)
 target_compile_features(potreby PRIVATE cxx_std_20)
+target_link_libraries(potreby PRIVATE potreby_shot_timeline)
 target_include_directories(potreby PRIVATE ${X11_INCLUDE_DIR})
 target_link_libraries(potreby PRIVATE ${X11_LIBRARIES} PNG::PNG)
 target_compile_definitions(potreby PRIVATE
@@ -16,6 +23,8 @@ target_compile_definitions(potreby PRIVATE
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(potreby PRIVATE
         -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wno-sign-conversion)
+    target_compile_options(potreby_shot_timeline PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
 # Build output belongs in the build tree, never in tracked source folders.
@@ -27,6 +36,9 @@ if(BUILD_TESTING)
     add_test(NAME potreby.self-test COMMAND potreby --self-test)
     add_test(NAME potreby.cli-help COMMAND potreby --help)
     add_test(NAME potreby.cli-version COMMAND potreby --version)
+    add_executable(potreby_shot_timeline_tests tests/shot_timeline_tests.cpp)
+    target_link_libraries(potreby_shot_timeline_tests PRIVATE potreby_shot_timeline)
+    add_test(NAME potreby-shot-timeline COMMAND potreby_shot_timeline_tests)
 endif()
 
 install(TARGETS potreby RUNTIME DESTINATION bin)
