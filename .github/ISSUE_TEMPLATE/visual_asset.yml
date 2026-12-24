@@ -1,7 +1,7 @@
 name: Visual asset or presentation request
 description: Propose a visual change, asset import, animation, or arena presentation update.
 title: "[Visual]: "
-labels: ["visual", "asset-review"]
+labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
