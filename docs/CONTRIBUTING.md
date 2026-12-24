@@ -1,21 +1,22 @@
-# Вклад в Potreby
+# Contributing to Potreby
 
-## Рабочий процесс
+## Workflow
 
-1. Создавайте отдельную ветку для одной задачи.
-2. Перед изменениями ознакомьтесь с `GAME_DESIGN.md` и `ARCHITECTURE.md`.
-3. Для изменения боевых правил добавляйте тест, описывающий ожидаемое поведение.
-4. Не смешивайте платформенный код DAK с переносимым ядром.
-5. Не добавляйте ассеты без источника, автора и подтверждённых условий использования.
+1. Create a focused branch for one change.
+2. Read `GAME_DESIGN.md` and `ARCHITECTURE.md` before changing combat rules.
+3. Add regression coverage for state, collision, hit-stop and replay boundaries.
+4. Keep Duck/host platform code outside the portable deterministic core.
+5. Do not add assets without source, author and usage-rights records.
 
-## Требования к изменениям
+## Requirements
 
-- C++20; предупреждения компилятора должны быть устранены.
-- Имена сущностей и состояний должны отражать игровое назначение.
-- Публичные интерфейсы документируются.
-- Сборка и `ctest` должны проходить локально и в CI.
-- Изменения баланса сопровождаются пояснением причин и влияния.
+- C++20; keep compiler warnings clean.
+- Keep authoritative combat code integer-only and independent of render timing.
+- Version replay format changes; never silently reinterpret an existing `.rply` field.
+- Validate moveset and asset manifests.
+- Run CMake build and CTest before opening a pull request.
+- Describe any change to balance, replay compatibility or resource policy.
 
 ## Pull request
 
-В описании PR укажите: проблему, решение, изменённые правила боя, способ проверки, известные ограничения и необходимость миграции данных.
+Explain the problem, implementation, changed combat rules, verification commands, replay compatibility impact, and known limitations.

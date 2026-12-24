@@ -1,35 +1,33 @@
-# Potreby — игровая концепция
+# Potreby — game design boundary
 
-## Позиционирование
+## Positioning
 
-Potreby — отдельный проект файтинга, разрабатываемый для DAK. Точные сеттинг, художественное направление, состав персонажей и целевые игровые режимы должны быть утверждены до производства финального контента. В этой стартовой версии они намеренно не выдумываются.
+Potreby is a standalone fighting-game project for Duck. The setting, final roster balance, character stories, stage identities and target modes remain governed by the project's canon materials. This runtime increment does not invent replacement lore or silently reclassify archival art as final playable assets.
 
-## Базовый игровой цикл
+## Current headless combat model
 
-1. Игрок выбирает бойца.
-2. Бойцы появляются на арене и ориентируются друг на друга.
-3. Игроки перемещаются, атакуют и защищаются.
-4. Попадания наносят урон и переводят цель в hitstun; блок предотвращает урон и создаёт blockstun.
-5. Раунд заканчивается при потере всей энергии одним из бойцов.
+- Authoritative simulation: 60 fixed ticks per second.
+- Coordinates: Q24.8 fixed-point world units (256 raw values per unit).
+- Default health: 1000 units per fighter.
+- Basic attack: 5 startup ticks, 2 active ticks, 10 recovery ticks.
+- Basic attack damage: 80.
+- Hitstun: 12 ticks; blockstun: 7 ticks; hit-stop: 4 following ticks.
+- Hit and hurt geometry: axis-aligned rectangles; pushboxes keep fighters from occupying the same horizontal space.
+- Input: normalized per tick; opposing directions cancel and block takes priority over attack.
 
-## Прототипная модель боя
+These are baseline engineering values, not final competitive balance. They are encoded in the v1 moveset manifest and protected by combat regression tests.
 
-- Симуляция: 60 фиксированных шагов в секунду.
-- Здоровье по умолчанию: 1000 единиц.
-- Обычная атака: 5 кадров startup, 2 кадра active, 10 кадров recovery.
-- Урон базовой атаки: 80.
-- Hitstun: 12 кадров; blockstun: 7 кадров.
-- Дальность и отбрасывание заданы в абстрактных единицах арены.
+## Deterministic constraints
 
-Это стартовые технические параметры, а не финальный баланс. Их следует вынести в конфигурации персонажей и затем проверять игровыми тестами.
+The renderer does not own combat time. Presentation and audio consume snapshots or PCM buffers but cannot mutate the authoritative world. Replay v1 records normalized tick input, initialization parameters, PRNG version/seed and state hashes. Any replay format or simulation-rule incompatibility requires explicit versioning.
 
-## Вне рамок текущего прототипа
+## Not yet part of the playable build
 
-- финальный ростер, лор и дизайн персонажей;
-- специальные приёмы, комбо, отмены, суперприёмы и ресурсная система;
-- прыжки, приседания, броски, парирование и воздушные состояния;
-- визуальные эффекты, анимации, звук и музыка;
-- меню, обучение, локальный мультиплеер и сетевой режим;
-- сохранения, настройки и телеметрия.
+- final windowed renderer, camera, animation graph and live HUD;
+- native Duck graphics/input/audio adapters;
+- WAV decoder, device mixer integration and runtime-approved music/SFX assignments;
+- final movesets for every character, command buffers, cancels, combos and advanced mechanics;
+- training, local versus menu flow, campaign/story progression and online play;
+- captured release banner and exactly three genuine gameplay preview frames.
 
-Эти пункты не считаются реализованными до появления кода, контента и проверок в репозитории.
+The project remains a deterministic headless runtime foundation until the host presentation and input adapters are implemented and tested.

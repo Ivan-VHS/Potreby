@@ -1,12 +1,13 @@
-# Чек-лист перед публикацией
+# Release checklist
 
-- [ ] Утверждены название, краткое описание и версия релиза.
-- [ ] Выбрана и добавлена лицензия исходного кода.
-- [ ] Для каждого внешнего ассета сохранены автор, источник и условия использования.
-- [ ] Нет секретов, ключей, локальных путей и временных файлов.
-- [ ] Чистая сборка проходит на поддерживаемых платформах.
-- [ ] Все тесты проходят; CI зелёный.
-- [ ] README соответствует фактическому состоянию проекта.
-- [ ] Нереализованные функции явно обозначены.
-- [ ] Добавлены release notes и известные ограничения.
-- [ ] Проверена сборка и запуск на целевой версии DAK (для платформенного релиза).
+- [ ] Version and release notes are approved.
+- [ ] Source license and every redistributed asset's rights are verified.
+- [ ] No credentials, local paths or temporary build files are included.
+- [ ] Clean Windows and Linux builds pass.
+- [ ] CTest passes, including replay smoke and resource validation.
+- [ ] `potreby_replay_diff` can inspect generated `.rply` files.
+- [ ] Runtime audio assignments contain only approved WAV payloads.
+- [ ] README and known limitations match the shipped build.
+- [ ] Banner and exactly three gameplay preview frames are genuine captures from the release candidate.
+- [ ] Duck platform integration is tested on the declared target version.
+- [ ] CPack/release artifact is generated only after build and smoke tests pass.

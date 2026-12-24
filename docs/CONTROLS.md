@@ -1,18 +1,20 @@
-# Управление и ввод
+# Controls and input contract
 
-## Текущая модель
+## Normalized input
 
-Ядро принимает нормализованный `InputFrame` для каждого игрока:
+The core receives one normalized `InputFrame` for each player and authoritative tick:
 
-| Поле | Назначение |
+| Field | Meaning |
 |---|---|
-| `move_left` | движение влево |
-| `move_right` | движение вправо |
-| `attack` | запуск базовой атаки, когда боец управляем |
-| `block` | удержание блока, когда боец управляем |
+| `move_left` | Move left |
+| `move_right` | Move right |
+| `attack` | Request the basic attack while controllable |
+| `block` | Hold guard while controllable |
 
-Блок имеет приоритет над атакой, если оба флага переданы одновременно. Во время Startup, Active, Recovery, Hitstun и Blockstun новые команды не принимаются.
+Normalization is deterministic: simultaneous left/right cancels movement; block wins over attack in the same tick. The core does not read keyboard keys, gamepads, OS events or DAK APIs.
 
-## Что ещё предстоит определить
+## Sampling policy
 
-Физические клавиши, раскладка геймпада, переназначение, буфер команд, окна ввода, диагонали, задержка ввода и правила одновременных нажатий должны быть определены в отдельном input-слое. Не привязывайте боевую симуляцию к конкретной клавиатуре или API DAK.
+The host adapter samples physical devices and buffers commands by simulation tick. When a render update produces multiple catch-up ticks, the adapter must define whether commands are consumed once, repeated, or taken from a timestamped input queue. The recommended policy is a tick-indexed queue so replay recording observes the exact command consumed by each tick.
+
+Input buffering, command recognition, motion inputs, remapping, controller layouts and accessibility options are not part of the current combat core.

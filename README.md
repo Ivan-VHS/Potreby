@@ -1,47 +1,71 @@
-# Potreby Complete Fighting Library v1
+# Potreby
 
-This is a consolidated, hash-indexed preservation package for Potreby fighter art, sprites, historical visual work, source snapshots and user-supplied audio.
+Potreby is a fighting-game project for Duck. The repository preserves the project's artwork, source snapshots and user-supplied audio indexes while also containing a portable C++20 deterministic combat/runtime foundation.
 
-## Contents
+## Runtime status
 
-- `Art/Original-User-Sheets/` — both new 15-cell fighter design sheets.
-- `Art/Processed-Fighter-Atlases/` — transparent PNG atlases for IDs 1–15 and 16–30 (5×3, 256×288 cells).
-- `Art/References/` — older character sheets, portraits, animation strip and runtime/UI references.
-- `Art/Legacy-Packs/` — the three original ZIP art/source collections preserved byte-for-byte.
-- `Audio/WAV/` — all nine uploaded WAV files.
-- `Audio/MP3/` — all unique uploaded MP3 music references.
-- `Project-Canon/` and `Project-Source-Snapshots/` — user canon and preserved 0.3 code/data/policy snapshot.
-- `Manifests/` — atlas/source-audio manifests, full per-file SHA-256 index, and original artwork index.
+The active CMake target is a headless combat core, not yet a full windowed game. It includes a 60 Hz integer fixed-step model, Q24.8 world coordinates, normalized input, a versioned PCG32 generator, frame-based combat states, hitbox/hurtbox and pushbox resolution, hit-stop, versioned `.rply` replay I/O, state hashing, a replay diff utility, a pixel canvas/HUD interface, optional optical presentation pass, and integer PCM16 mixing.
 
-## Audio custody
+The CPU-side pixel canvas is not a GPU renderer. The PCM mixer consumes decoded samples and is not a WAV decoder or audio-device backend. Native Duck window, graphics, controller and audio adapters remain separate work. The optical pass is off by default.
 
-No original WAV is transcoded or overwritten. The 9 WAV files are preserved byte-for-byte, with hashes, channel counts, sample rates, bit depth and duration in `Manifests/audio-source-library.v1.json`. MP3 reference tracks are also preserved; one duplicate upload is represented once because its SHA-256 matches exactly. No track is considered runtime-approved by inclusion in this archive.
+## Build and test
 
-## Graphics scope
+Requirements: CMake 3.20+, a C++20 compiler, and Python 3 for the optional resource-manifest test.
 
-The two user-provided sheets are converted into transparent 5×3 atlases. Atlas 1 references the already established 15-fighter roster; atlas 2 references 15 new fighter identities. Each cell is indexed by stable fighter ID in the source repository. The full source sheets are retained.
+### Windows (Visual Studio)
 
-## Historical work
+```powershell
+cmake -S . -B build -A x64 -DPOTREBY_BUILD_TESTS=ON
+cmake --build build --config Release --parallel
+ctest --test-dir build -C Release --output-on-failure
+```
 
-Previous packs and the legacy character atlas are retained for traceability. These are not silently reclassified as final or currently playable assets.
+### Linux
 
-## HYR game-engine integration
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DPOTREBY_BUILD_TESTS=ON
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+```
 
-**HopeYouRise (HYR) is a general-purpose game engine only. It is not a game or a Potreby subsystem.** Potreby is a separate game that consumes HYR capabilities.
+Run the headless demo with `build/potreby_demo` (Windows: `build/Release/potreby_demo.exe`). Run `potreby_replay_smoke` to verify record/playback determinism. Compare two replay files with:
 
-The integration boundary is:
+```sh
+potreby_replay_diff first.rply second.rply
+```
 
-- **HYR (Reaper repository):** reusable C17 engine runtime and CPU reference renderer.
-- **Reaper:** language-level game policies and versioned presentation contracts.
-- **DAK:** native user-space host, sessions, input/surface callbacks and presentation lifecycle.
-- **Potreby:** authoritative fighter roster, match/combat state, hit confirmation, damage, rounds, replay and game-specific assets.
+Run resource checks manually:
 
-Potreby is designed to use the external-world presentation mode: its native simulation remains authoritative and HYR/Reaper should consume a read-only, generation-bound match snapshot. Do not create a second mutable HYR world for the same match.
+```sh
+python tools/validate_assets.py \\
+  --sprite-manifest Manifests/sprite-atlas-manifest.v1.json \\
+  --audio-manifest Manifests/audio-source-library.v1.json \\
+  --layer-manifest Manifests/presentation-layers.v1.json \\
+  --moveset Manifests/default-moveset.v1.json \\
+  --asset-root .
+```
 
-The intended visual motion set is idle, walk, light, heavy, special, guard and hit reaction. The target presentation contract uses the authoritative 60 Hz match frame index and freezes visual clip time during Potreby hitstop. The live host integration is **deferred**: DAK PR #898 records that the earlier adapter proposal in PR #768 does not match the current DAK public animation/render APIs and CMake targets. Reconcile those interfaces before treating the bridge as implemented. Until then, atlas decoding and compositing with the arena/HUD remain pending.
+Missing archival art/audio payloads are reported as unavailable rather than silently treated as runtime-approved. Use `--strict-files` for a package that must carry every manifest-referenced file.
 
-HYR does not add an audio mixer, DSP suite, codec stack or audio-device backend. The preserved source audio remains in this archive under its existing provenance; playback and DSP are handled outside the engine.
+## Architecture and data contracts
 
-See [HYR integration contract](docs/HYR_INTEGRATION_V1.md) and [machine-readable contract](contracts/hyr/potreby-engine.v1.json).
+- [Architecture](docs/ARCHITECTURE.md)
+- [Implementation roadmap](docs/ROADMAP.md)
+- [Controls and input contract](docs/CONTROLS.md)
+- [Game design boundary](docs/GAME_DESIGN.md)
+- [Release checklist](docs/RELEASE_CHECKLIST.md)
+- [Moveset schema](Manifests/moveset.schema.v1.json)
+- [Default moveset](Manifests/default-moveset.v1.json)
+- [Presentation layers](Manifests/presentation-layers.v1.json)
 
-The active Potreby implementation remains in DAK at https://github.com/Ivan-VHS/DAK/tree/main/projects/potreby. The standalone HYR engine source remains in Reaper at https://github.com/Ivan-VHS/Reaper/tree/main/hyr. DAK PR #767 is the open draft for the generic HYR host adapter. DAK PR #768 is an earlier Potreby bridge proposal; DAK PR #898 later records that the bridge is deferred pending API/CMake reconciliation. None of these should be described as a qualified live-window integration.
+## Preserved project materials
+
+The `Art/`, `Manifests/`, `Project-Canon/`, `Project-Source-Snapshots/`, and archive folders preserve design and historical source data. The archive includes source sheets, processed transparent atlases, legacy packs, historical snapshots, and an index of nine original WAV records plus nine unique MP3 references. The audio-source index records provenance and technical metadata; it does not grant redistribution rights or designate tracks as approved runtime assets. Original materials are not overwritten by generated output.
+
+## Honest showcase policy
+
+The current build does not yet produce real in-game rendered frames. No mock screen or concept art is labeled as gameplay. The release showcase will contain a banner and exactly three genuine gameplay preview frames only after the runnable presentation layer can capture them.
+
+## Contributing
+
+See [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md). Every combat-rule change needs a regression test. Platform code must remain outside the deterministic core.
