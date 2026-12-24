@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - "02-Current-Source/v0.4.0/reaper/**"
+      - "frameworks/**"
+      - "web-surfaces/**"
       - ".github/workflows/reaper-contracts.yml"
   push:
     branches: [main]
