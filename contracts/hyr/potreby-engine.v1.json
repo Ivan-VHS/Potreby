@@ -14,8 +14,14 @@
     "source_path": "hyr",
     "native_language": "C17",
     "cmake_target": "hyr",
-    "source_pin": "dbb58c87842de138f8ffad817e0806491649899b",
-    "current_renderer": "bounded-ARGB8888-CPU-reference"
+    "source_pin": "e861041ffe528a2212ee6fdb1bc0d3d4aeb56e24",
+    "current_renderer": "bounded-ARGB8888-CPU-reference",
+    "native_systems": [
+      "q16-matrix-and-projection",
+      "generation-safe-scene-graph",
+      "3d-aabb-narrow-phase-contact",
+      "tick-based-animation-and-frame-events"
+    ]
   },
   "language_policy": {
     "name": "Reaper",
@@ -97,7 +103,8 @@
     "live_window_composition": "not-qualified",
     "gpu_renderer": "not-implemented",
     "asset_streaming": "not-implemented",
-    "2_5d_and_3d_paths": "roadmap"
+    "2_5d_and_3d_paths": "roadmap",
+    "hyr_native_systems": "implemented-in-reaper-commit-ci-pending"
   },
   "source_of_truth": {
     "potreby_runtime": "Ivan-VHS/DAK/projects/potreby",
