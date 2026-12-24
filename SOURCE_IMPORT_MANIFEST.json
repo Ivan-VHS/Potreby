@@ -1,0 +1,33 @@
+{
+  "schema": "potreby.source-import.v1",
+  "destination": "Ivan-VHS/Potreby",
+  "sources": {
+    "DAK": {
+      "repository": "Ivan-VHS/DAK",
+      "source_branch": "main",
+      "source_commit": "aad47132015d41ed43e4ac396743374522f170fc",
+      "source_tree": "f8035a08ccc2381a4ca450e4fdbcbf9f0e03cc67",
+      "source_blob_count": 5226,
+      "gitlink_count": 8,
+      "imported_file_count_including_metadata": 5227,
+      "imported_bytes": 38698051,
+      "largest_file_bytes": 2880246
+    },
+    "Reaper": {
+      "repository": "Ivan-VHS/Reaper",
+      "source_branch": "main",
+      "source_commit": "61e1a3c64aad608812126ecf00f96991f52f9def",
+      "source_tree": "aea1fc9c84414b1b2c849494e8aaaf1287225ff2",
+      "source_blob_count": 4966,
+      "gitlink_count": 0,
+      "imported_file_count_including_metadata": 4967,
+      "imported_bytes": 35941595,
+      "largest_file_bytes": 864843
+    }
+  },
+  "notes": [
+    "Each source is imported from its main branch as a tracked directory snapshot.",
+    "Git metadata is removed from the imported working trees so the files belong to Potreby.",
+    "Nested gitlinks are recorded in SOURCE_GITLINKS.json; their independent repositories are not silently flattened."
+  ]
+}

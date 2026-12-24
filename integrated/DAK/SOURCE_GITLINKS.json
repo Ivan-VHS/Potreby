@@ -1,0 +1,39 @@
+{
+  "schema": "potreby.source-gitlinks.v1",
+  "repository": "Ivan-VHS/DAK",
+  "source_commit": "aad47132015d41ed43e4ac396743374522f170fc",
+  "gitlinks": [
+    {
+      "path": "ecosystem/OPlague",
+      "commit": "6e0a4cfaa0ceec1d7d37e5bd6c231a5f52b6cc38"
+    },
+    {
+      "path": "ecosystem/Pytyliki",
+      "commit": "a022c2c8e66791d428579488e1b9d98cb02a1a68"
+    },
+    {
+      "path": "ecosystem/Reaper",
+      "commit": "1e39880d97eefcb239cc1b9b585470e68a5d2a12"
+    },
+    {
+      "path": "ecosystem/VentuSample",
+      "commit": "585bae797181c8f7558ca2a9954af966ec35d6ed"
+    },
+    {
+      "path": "federation/OPlague",
+      "commit": "83e6396fde04eef7224bcfe38dd872086ce4d39c"
+    },
+    {
+      "path": "federation/Pytyliki",
+      "commit": "c1112de22c6283b552b0c2dff16613b9d0f3d179"
+    },
+    {
+      "path": "federation/Reaper",
+      "commit": "bc6363aabd588c6216140fe0a40c11fc623a9544"
+    },
+    {
+      "path": "federation/VentuSample",
+      "commit": "192943a7968b06b2dda696fea8488d39d12f8b1f"
+    }
+  ]
+}

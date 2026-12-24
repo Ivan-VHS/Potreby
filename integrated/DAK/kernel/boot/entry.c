@@ -1,0 +1,869 @@
+#include <stddef.h>
+#include <stdint.h>
+
+#include "boot_info.h"
+#include "product_identity.h"
+#include "idt.h"
+#include "frame_allocator.h"
+#include "invariants.h"
+#include "capability_ledger.h"
+#include "event_journal.h"
+#include "limine.h"
+#include "interrupts.h"
+#include "../graphics/framebuffer_compositor.h"
+#include "../arch/x86_64/gdt.h"
+#include "../arch/x86_64/paging.h"
+#include "../net/firewall_system.h"
+#include "../../foundation/rule_epoch.h"
+#include "../../foundation/predictive_guard.h"
+
+#define SERIAL_PORT 0x3f8u
+#define MAX_BOOT_REGIONS DAK_BOOT_MAX_MEMORY_REGIONS
+#define DAK_BOOT_AUDIT_RECORDS 32u
+#define DAK_BOOT_AUDIT_SUBSYSTEM 1u
+
+enum {
+    DAK_BOOT_EVENT_JOURNAL_READY = 1u,
+    DAK_BOOT_EVENT_LEDGER_READY = 2u,
+    DAK_BOOT_EVENT_GDT_READY = 3u,
+    DAK_BOOT_EVENT_IDT_READY = 4u,
+    DAK_BOOT_EVENT_INFO_VALIDATED = 5u,
+    DAK_BOOT_EVENT_MEMORY_READY = 6u,
+    DAK_BOOT_EVENT_INTEGRITY_READY = 7u,
+    DAK_BOOT_EVENT_PAGING_READY = 8u,
+    DAK_BOOT_EVENT_STAGE1_READY = 9u,
+    DAK_BOOT_EVENT_FAILURE = 255u
+};
+
+extern unsigned char __kernel_start[];
+extern unsigned char __kernel_end[];
+extern unsigned char __limine_requests_start[];
+extern unsigned char __limine_requests_end[];
+extern unsigned char __text_start[];
+extern unsigned char __text_end[];
+extern unsigned char __rodata_start[];
+extern unsigned char __rodata_end[];
+extern unsigned char __data_start[];
+extern unsigned char __data_end[];
+
+__attribute__((used, section(".limine_requests_start"), aligned(8)))
+static volatile uint64_t requests_start[4] = LIMINE_REQUESTS_START_MARKER;
+
+__attribute__((used, section(".limine_requests"), aligned(8)))
+static volatile uint64_t base_revision[3] = LIMINE_BASE_REVISION(6);
+
+__attribute__((used, section(".limine_requests"), aligned(8)))
+static volatile struct limine_bootloader_info_request bootloader_request = {
+    .id = LIMINE_BOOTLOADER_INFO_REQUEST_ID,
+    .revision = 0
+};
+
+__attribute__((used, section(".limine_requests"), aligned(8)))
+static volatile struct limine_firmware_type_request firmware_request = {
+    .id = LIMINE_FIRMWARE_TYPE_REQUEST_ID,
+    .revision = 0
+};
+
+__attribute__((used, section(".limine_requests"), aligned(8)))
+static volatile struct limine_hhdm_request hhdm_request = {
+    .id = LIMINE_HHDM_REQUEST_ID,
+    .revision = 0
+};
+
+__attribute__((used, section(".limine_requests"), aligned(8)))
+static volatile struct limine_framebuffer_request framebuffer_request = {
+    .id = LIMINE_FRAMEBUFFER_REQUEST_ID,
+    .revision = 0
+};
+
+__attribute__((used, section(".limine_requests"), aligned(8)))
+static volatile struct limine_memmap_request memory_map_request = {
+    .id = LIMINE_MEMMAP_REQUEST_ID,
+    .revision = 0
+};
+
+__attribute__((used, section(".limine_requests"), aligned(8)))
+static volatile struct limine_executable_address_request executable_address_request = {
+    .id = LIMINE_EXECUTABLE_ADDRESS_REQUEST_ID,
+    .revision = 0
+};
+
+__attribute__((used, section(".limine_requests"), aligned(8)))
+static volatile struct limine_stack_size_request stack_size_request = {
+    .id = LIMINE_STACK_SIZE_REQUEST_ID,
+    .revision = 0,
+    .stack_size = 0x40000
+};
+
+__attribute__((used, section(".limine_requests_end"), aligned(8)))
+static volatile uint64_t requests_end[2] = LIMINE_REQUESTS_END_MARKER;
+
+static dakos_memory_region boot_regions[MAX_BOOT_REGIONS];
+static struct limine_framebuffer *active_framebuffer;
+static dakos_frame_allocator early_frame_allocator;
+static uint64_t first_frame_phys;
+static duckos_page_table_space kernel_page_tables;
+static dak_rule_registry active_rule_models;
+static dak_predictor install_predictor;
+
+/* Boot-only state: interrupts remain disabled and all storage is static. */
+static dak_event_journal boot_audit_journal;
+static dak_event_record boot_audit_storage[DAK_BOOT_AUDIT_RECORDS];
+static dak_capability_ledger boot_capabilities;
+static const dak_capability_principal boot_kernel_authority = {
+    UINT64_C(1), UINT64_C(1)
+};
+static uint64_t boot_audit_tick;
+static int boot_audit_ready;
+
+#define BOOT_SURFACE_MAX_WIDTH 1280u
+#define BOOT_SURFACE_MAX_HEIGHT 720u
+static uint32_t boot_surface_pixels[BOOT_SURFACE_MAX_WIDTH * BOOT_SURFACE_MAX_HEIGHT];
+static duckos_framebuffer_compositor boot_compositor;
+static uint32_t boot_surface_width;
+static uint32_t boot_surface_height;
+static int boot_surface_initialized;
+
+static inline void port_out8(uint16_t port, uint8_t value) {
+    __asm__ volatile ("outb %0, %1" : : "a"(value), "Nd"(port));
+}
+
+static inline uint8_t port_in8(uint16_t port) {
+    uint8_t value;
+    __asm__ volatile ("inb %1, %0" : "=a"(value) : "Nd"(port));
+    return value;
+}
+
+static void serial_init(void) {
+    port_out8((uint16_t)(SERIAL_PORT + 1u), 0x00u);
+    port_out8((uint16_t)(SERIAL_PORT + 3u), 0x80u);
+    port_out8((uint16_t)(SERIAL_PORT + 0u), 0x01u);
+    port_out8((uint16_t)(SERIAL_PORT + 1u), 0x00u);
+    port_out8((uint16_t)(SERIAL_PORT + 3u), 0x03u);
+    port_out8((uint16_t)(SERIAL_PORT + 2u), 0xc7u);
+    port_out8((uint16_t)(SERIAL_PORT + 4u), 0x0bu);
+}
+
+static void serial_putc(char value) {
+    for (uint32_t spin = 0u; spin < 1000000u; ++spin) {
+        if ((port_in8((uint16_t)(SERIAL_PORT + 5u)) & 0x20u) != 0u) {
+            port_out8((uint16_t)SERIAL_PORT, (uint8_t)value);
+            return;
+        }
+    }
+}
+
+static void serial_write(const char *text) {
+    if (text == NULL) return;
+    while (*text != '\0') {
+        if (*text == '\n') serial_putc('\r');
+        serial_putc(*text++);
+    }
+}
+
+static void serial_hex(uint64_t value) {
+    static const char digits[] = "0123456789abcdef";
+    serial_write("0x");
+    for (int shift = 60; shift >= 0; shift -= 4) {
+        serial_putc(digits[(value >> (uint32_t)shift) & 0x0fu]);
+    }
+}
+
+static void serial_decimal(uint64_t value) {
+    char buffer[21];
+    size_t length = 0u;
+    do {
+        buffer[length++] = (char)('0' + (value % 10u));
+        value /= 10u;
+    } while (value != 0u && length < sizeof(buffer));
+    while (length != 0u) serial_putc(buffer[--length]);
+}
+
+static void halt_forever(void) __attribute__((noreturn));
+static void halt_forever(void) {
+    for (;;) __asm__ volatile ("cli; hlt");
+}
+
+static void draw_rect(uint64_t x, uint64_t y, uint64_t width,
+                      uint64_t height, uint8_t r, uint8_t g, uint8_t b) {
+    const uint32_t pixel = UINT32_C(0xff000000) |
+        ((uint32_t)r << 16U) | ((uint32_t)g << 8U) | (uint32_t)b;
+    uint64_t row, column;
+    if (x >= boot_surface_width || y >= boot_surface_height) return;
+    if (width > (uint64_t)boot_surface_width - x)
+        width = (uint64_t)boot_surface_width - x;
+    if (height > (uint64_t)boot_surface_height - y)
+        height = (uint64_t)boot_surface_height - y;
+    for (row = 0U; row < height; ++row) {
+        uint32_t *destination =
+            &boot_surface_pixels[(y + row) * BOOT_SURFACE_MAX_WIDTH + x];
+        for (column = 0U; column < width; ++column) {
+            destination[column] = pixel;
+        }
+    }
+}
+
+static uint8_t glyph_row(char value, uint8_t row) {
+    static const uint8_t alphabet[26][7] = {
+        {14,17,17,31,17,17,17}, {30,17,17,30,17,17,30},
+        {14,17,16,16,16,17,14}, {30,17,17,17,17,17,30},
+        {31,16,16,30,16,16,31}, {31,16,16,30,16,16,16},
+        {14,17,16,23,17,17,15}, {17,17,17,31,17,17,17},
+        {14,4,4,4,4,4,14}, {7,2,2,2,18,18,12},
+        {17,18,20,24,20,18,17}, {16,16,16,16,16,16,31},
+        {17,27,21,21,17,17,17}, {17,25,21,19,17,17,17},
+        {14,17,17,17,17,17,14}, {30,17,17,30,16,16,16},
+        {14,17,17,17,21,18,13}, {30,17,17,30,20,18,17},
+        {15,16,16,14,1,1,30}, {31,4,4,4,4,4,4},
+        {17,17,17,17,17,17,14}, {17,17,17,17,17,10,4},
+        {17,17,17,21,21,21,10}, {17,17,10,4,10,17,17},
+        {17,17,10,4,4,4,4}, {31,1,2,4,8,16,31}
+    };
+    static const uint8_t zero[7] = {14,17,19,21,25,17,14};
+    if (value >= 'a' && value <= 'z') value = (char)(value - 'a' + 'A');
+    if (value >= 'A' && value <= 'Z') return alphabet[(uint8_t)value - (uint8_t)'A'][row];
+    if (value == '0') return zero[row];
+    return 0u;
+}
+
+static void draw_text(
+    uint64_t x,
+    uint64_t y,
+    const char *text,
+    uint64_t scale,
+    uint8_t r,
+    uint8_t g,
+    uint8_t b
+) {
+    if (text == NULL || scale == 0u) return;
+    while (*text != '\0') {
+        for (uint8_t row = 0u; row < 7u; ++row) {
+            const uint8_t bits = glyph_row(*text, row);
+            for (uint8_t column = 0u; column < 5u; ++column) {
+                if ((bits & (uint8_t)(1u << (4u - column))) == 0u) continue;
+                draw_rect(
+                    x + (uint64_t)column * scale,
+                    y + (uint64_t)row * scale,
+                    scale,
+                    scale,
+                    r, g, b
+                );
+            }
+        }
+        x += 6u * scale;
+        ++text;
+    }
+}
+
+static void draw_centered(
+    uint64_t y,
+    const char *text,
+    uint64_t scale,
+    uint8_t r,
+    uint8_t g,
+    uint8_t b
+) {
+    if (boot_surface_width == 0u || text == NULL) return;
+    size_t length = 0u;
+    while (text[length] != '\0') ++length;
+    const uint64_t width = (uint64_t)length * 6u * scale;
+    const uint64_t x = boot_surface_width > width ?
+        (boot_surface_width - width) / 2u : 8u;
+    draw_text(x, y, text, scale, r, g, b);
+}
+
+static int present_boot_surface(void) {
+    return duckos_framebuffer_compositor_present(&boot_compositor) ==
+           DUCKOS_FRAMEBUFFER_OK;
+}
+
+static void draw_boot_screen(void) {
+    struct limine_framebuffer *fb = active_framebuffer;
+    draw_rect(0u, 0u, fb->width, fb->height, 7u, 7u, 7u);
+    draw_rect(0u, 0u, fb->width, 92u, 255u, 212u, 0u);
+    draw_text(28u, 29u, "DAK OS", 4u, 7u, 7u, 7u);
+
+    const uint64_t body_y = boot_surface_height > 140u ?
+        boot_surface_height / 2u - 70u : 8u;
+    draw_centered(body_y, "NATIVE MEMORY READY", 3u, 255u, 215u, 0u);
+    draw_centered(body_y + 70u, "MEMORY MAP VALIDATED", 2u, 90u, 220u, 120u);
+    draw_centered(body_y + 112u, "FRAME ALLOCATOR READY", 2u, 255u, 215u, 0u);
+    if (boot_surface_width > 64u && boot_surface_height > 45u) {
+        draw_rect(32u, boot_surface_height - 42u,
+                  boot_surface_width - 64u, 3u, 255u, 215u, 0u);
+    }
+    if (!present_boot_surface()) {
+        serial_write("framebuffer compositor present failed; serial console remains active\n");
+        boot_surface_initialized = 0;
+    }
+}
+
+
+static int memory_type_from_limine(uint64_t source, uint32_t *destination) {
+    if (destination == NULL) return 0;
+    switch (source) {
+        case LIMINE_MEMMAP_USABLE:
+            *destination = DAK_MEMORY_USABLE;
+            return 1;
+        case LIMINE_MEMMAP_RESERVED:
+        case LIMINE_MEMMAP_BOOTLOADER_RECLAIMABLE:
+        case LIMINE_MEMMAP_EXECUTABLE_AND_MODULES:
+        case LIMINE_MEMMAP_RESERVED_MAPPED:
+            *destination = DAK_MEMORY_RESERVED;
+            return 1;
+        case LIMINE_MEMMAP_ACPI_RECLAIMABLE:
+            *destination = DAK_MEMORY_ACPI_RECLAIMABLE;
+            return 1;
+        case LIMINE_MEMMAP_ACPI_NVS:
+            *destination = DAK_MEMORY_ACPI_NVS;
+            return 1;
+        case LIMINE_MEMMAP_BAD_MEMORY:
+            *destination = DAK_MEMORY_BAD;
+            return 1;
+        case LIMINE_MEMMAP_FRAMEBUFFER:
+            *destination = DAK_MEMORY_MMIO;
+            return 1;
+        default:
+            return 0;
+    }
+}
+
+static int prepare_boot_info(dakos_boot_info_v1 *info) {
+    struct limine_memmap_response *map = memory_map_request.response;
+    struct limine_executable_address_response *image = executable_address_request.response;
+    struct limine_hhdm_response *hhdm = hhdm_request.response;
+
+    if (info == NULL || map == NULL || image == NULL || hhdm == NULL) {
+        serial_write("DAK_BOOT_ERROR missing required Limine response\n");
+        return 0;
+    }
+    if (map->entry_count == 0u || map->entry_count > MAX_BOOT_REGIONS ||
+        map->entries == NULL) {
+        serial_write("DAK_BOOT_ERROR memory map exceeds v1 capacity\n");
+        return 0;
+    }
+    if (image->virtual_base != (uint64_t)(uintptr_t)__kernel_start) {
+        serial_write("DAK_BOOT_ERROR kernel virtual base mismatch\n");
+        return 0;
+    }
+
+    for (uint64_t index = 0u; index < map->entry_count; ++index) {
+        const struct limine_memmap_entry *source = map->entries[index];
+        if (source == NULL ||
+            !memory_type_from_limine(source->type, &boot_regions[index].type)) {
+            serial_write("DAK_BOOT_ERROR unsupported memory-map entry\n");
+            return 0;
+        }
+        boot_regions[index].base = source->base;
+        boot_regions[index].length = source->length;
+        boot_regions[index].flags = 0u;
+    }
+
+    info->struct_size = (uint32_t)sizeof(*info);
+    info->version = DAK_BOOT_INFO_VERSION;
+    info->flags = 0u;
+    info->kernel_phys_base = image->physical_base;
+    info->kernel_size =
+        (uint64_t)(uintptr_t)__kernel_end - (uint64_t)(uintptr_t)__kernel_start;
+    info->initramfs_phys_base = 0u;
+    info->initramfs_size = 0u;
+    info->framebuffer_phys_base = 0u;
+    info->framebuffer_size = 0u;
+    info->framebuffer_width = 0u;
+    info->framebuffer_height = 0u;
+    info->framebuffer_pitch = 0u;
+    info->framebuffer_bpp = 0u;
+    info->memory_region_count = (uint32_t)map->entry_count;
+    info->reserved = 0u;
+
+    struct limine_firmware_type_response *firmware = firmware_request.response;
+    if (firmware != NULL) info->flags = firmware->firmware_type;
+
+    struct limine_framebuffer_response *fb_response = framebuffer_request.response;
+    if (fb_response != NULL && fb_response->framebuffer_count != 0u &&
+        fb_response->framebuffers != NULL && fb_response->framebuffers[0] != NULL) {
+        active_framebuffer = fb_response->framebuffers[0];
+        const struct limine_framebuffer *fb = active_framebuffer;
+        if (fb->address == NULL || (uint64_t)(uintptr_t)fb->address < hhdm->offset ||
+            fb->width == 0u || fb->height == 0u ||
+            fb->width > UINT32_MAX || fb->height > UINT32_MAX ||
+            fb->pitch == 0u || fb->pitch > UINT32_MAX ||
+            (fb->bpp != 16u && fb->bpp != 24u && fb->bpp != 32u) ||
+            fb->memory_model != LIMINE_FRAMEBUFFER_RGB ||
+            fb->height > UINT64_MAX / fb->pitch) {
+            serial_write("DAK_BOOT_ERROR invalid framebuffer response\n");
+            return 0;
+        }
+
+        info->framebuffer_phys_base =
+            (uint64_t)(uintptr_t)fb->address - hhdm->offset;
+        info->framebuffer_size = fb->pitch * fb->height;
+        info->framebuffer_width = (uint32_t)fb->width;
+        info->framebuffer_height = (uint32_t)fb->height;
+        info->framebuffer_pitch = (uint32_t)fb->pitch;
+        info->framebuffer_bpp = fb->bpp;
+    }
+    return 1;
+}
+
+static int initialize_early_memory(uint32_t memory_region_count) {
+    struct limine_hhdm_response *hhdm = hhdm_request.response;
+    if (hhdm == NULL) return 0;
+
+    if (dakos_frame_allocator_init(
+            &early_frame_allocator,
+            boot_regions,
+            memory_region_count,
+            0x00100000u
+        ) != DAK_FRAME_ALLOCATOR_OK) {
+        return 0;
+    }
+
+    if (dakos_frame_allocator_allocate(
+            &early_frame_allocator,
+            &first_frame_phys
+        ) != DAK_FRAME_ALLOCATOR_OK) {
+        return 0;
+    }
+
+    const uint64_t original_frame_phys = first_frame_phys;
+    if (hhdm->offset > (uint64_t)UINTPTR_MAX ||
+        original_frame_phys > (uint64_t)UINTPTR_MAX - hhdm->offset) {
+        return 0;
+    }
+
+    const uintptr_t mapped_address =
+        (uintptr_t)(hhdm->offset + original_frame_phys);
+    volatile uint64_t *page = (volatile uint64_t *)mapped_address;
+    for (size_t index = 0u;
+         index < (size_t)(DAK_FRAME_PAGE_SIZE / sizeof(uint64_t));
+         ++index) {
+        page[index] = 0u;
+    }
+
+    if (duckos_frame_allocator_release(
+            &early_frame_allocator, original_frame_phys, 1u
+        ) != DUCKOS_FRAME_ALLOCATOR_OK) {
+        return 0;
+    }
+
+    uint64_t reused_frame_phys = 0u;
+    if (duckos_frame_allocator_allocate(
+            &early_frame_allocator, &reused_frame_phys
+        ) != DUCKOS_FRAME_ALLOCATOR_OK || reused_frame_phys != original_frame_phys) {
+        return 0;
+    }
+
+    first_frame_phys = reused_frame_phys;
+    return early_frame_allocator.allocated_pages == 1u &&
+        early_frame_allocator.free_pages + early_frame_allocator.allocated_pages ==
+            early_frame_allocator.total_pages;
+}
+
+static int protect_kernel_sections(void) {
+    uint64_t read_only = DUCKOS_PAGE_PRESENT;
+    uint64_t writable = DUCKOS_PAGE_PRESENT | DUCKOS_PAGE_WRITABLE;
+    if (duckos_x86_paging_nx_enabled()) {
+        read_only |= DUCKOS_PAGE_NX;
+        writable |= DUCKOS_PAGE_NX;
+    }
+
+    return duckos_x86_paging_protect_range(
+            &kernel_page_tables,
+            (uint64_t)(uintptr_t)__limine_requests_start,
+            (uint64_t)(uintptr_t)__limine_requests_end,
+            read_only
+        ) &&
+        duckos_x86_paging_protect_range(
+            &kernel_page_tables,
+            (uint64_t)(uintptr_t)__text_start,
+            (uint64_t)(uintptr_t)__text_end,
+            DUCKOS_PAGE_PRESENT
+        ) &&
+        duckos_x86_paging_protect_range(
+            &kernel_page_tables,
+            (uint64_t)(uintptr_t)__rodata_start,
+            (uint64_t)(uintptr_t)__rodata_end,
+            read_only
+        ) &&
+        duckos_x86_paging_protect_range(
+            &kernel_page_tables,
+            (uint64_t)(uintptr_t)__data_start,
+            (uint64_t)(uintptr_t)__data_end,
+            writable
+        );
+}
+
+static int verify_kernel_page_permissions(void) {
+    uint64_t physical = 0u;
+    uint64_t flags = 0u;
+    const uint64_t text_address = (uint64_t)(uintptr_t)__text_start;
+    const uint64_t rodata_address = (uint64_t)(uintptr_t)__rodata_start;
+    const uint64_t data_address = (uint64_t)(uintptr_t)__data_start;
+
+    if (duckos_page_table_translate(
+            &kernel_page_tables, text_address, &physical, &flags
+        ) != DUCKOS_PAGE_TABLE_OK ||
+        (flags & DUCKOS_PAGE_WRITABLE) != 0u) {
+        return 0;
+    }
+    if (duckos_x86_paging_nx_enabled() != 0 &&
+        (flags & DUCKOS_PAGE_NX) != 0u) {
+        return 0;
+    }
+
+    if (duckos_page_table_translate(
+            &kernel_page_tables, rodata_address, &physical, &flags
+        ) != DUCKOS_PAGE_TABLE_OK ||
+        (flags & DUCKOS_PAGE_WRITABLE) != 0u) {
+        return 0;
+    }
+    if (duckos_x86_paging_nx_enabled() != 0 &&
+        (flags & DUCKOS_PAGE_NX) == 0u) {
+        return 0;
+    }
+
+    if (duckos_page_table_translate(
+            &kernel_page_tables, data_address, &physical, &flags
+        ) != DUCKOS_PAGE_TABLE_OK ||
+        (flags & DUCKOS_PAGE_WRITABLE) == 0u) {
+        return 0;
+    }
+    if (duckos_x86_paging_nx_enabled() != 0 &&
+        (flags & DUCKOS_PAGE_NX) == 0u) {
+        return 0;
+    }
+    return 1;
+}
+
+
+static int verify_live_page_mapping(void) {
+    const uint64_t test_virtual = UINT64_C(0xFFFF900000000000);
+    uint64_t test_physical = 0u;
+    uint64_t translated = 0u;
+    uint64_t flags = 0u;
+    const uint64_t map_flags = DUCKOS_PAGE_PRESENT | DUCKOS_PAGE_WRITABLE |
+        (duckos_x86_paging_nx_enabled() ? DUCKOS_PAGE_NX : 0u);
+
+    if (duckos_frame_allocator_allocate(&early_frame_allocator,
+                                        &test_physical) != DUCKOS_FRAME_ALLOCATOR_OK) {
+        return 0;
+    }
+    if (duckos_page_table_map(&kernel_page_tables, test_virtual,
+                              test_physical, map_flags) != DUCKOS_PAGE_TABLE_OK) {
+        (void)duckos_frame_allocator_release(&early_frame_allocator,
+                                              test_physical, 1u);
+        return 0;
+    }
+
+    const int mapped = duckos_page_table_translate(
+        &kernel_page_tables, test_virtual, &translated, &flags);
+    const int mapping_valid = mapped == DUCKOS_PAGE_TABLE_OK &&
+        translated == test_physical &&
+        (flags & (DUCKOS_PAGE_PRESENT | DUCKOS_PAGE_WRITABLE)) ==
+            (DUCKOS_PAGE_PRESENT | DUCKOS_PAGE_WRITABLE);
+
+    const int unmapped = duckos_page_table_unmap(&kernel_page_tables, test_virtual);
+    const int absent = duckos_page_table_translate(
+        &kernel_page_tables, test_virtual, &translated, &flags) ==
+        DUCKOS_PAGE_TABLE_NOT_MAPPED;
+    const int released = duckos_frame_allocator_release(
+        &early_frame_allocator, test_physical, 1u) == DUCKOS_FRAME_ALLOCATOR_OK;
+    return mapping_valid && unmapped == DUCKOS_PAGE_TABLE_OK && absent && released;
+}
+
+static int append_boot_event(uint16_t code, uint8_t severity, const char *message) {
+    dak_event_input event = {0};
+    size_t length = 0u;
+
+    if (boot_audit_ready == 0 || message == NULL || boot_audit_tick == UINT64_MAX)
+        return 0;
+
+    /* Boot-local ordering only; no wall clock or calibrated timer is assumed. */
+    event.monotonic_ticks = boot_audit_tick;
+    event.subsystem = DAK_BOOT_AUDIT_SUBSYSTEM;
+    event.code = code;
+    event.severity = severity;
+
+    /* Reject truncation; the journal accepts only printable ASCII messages. */
+    while (length + 1u < sizeof(event.message) && message[length] != '\0') {
+        event.message[length] = message[length];
+        ++length;
+    }
+    if (message[length] != '\0') return 0;
+
+    if (dak_event_journal_append(&boot_audit_journal, &event, NULL) !=
+        DAK_EVENT_JOURNAL_OK) {
+        return 0;
+    }
+    ++boot_audit_tick;
+    return 1;
+}
+
+static int initialize_boot_security(void) {
+    if (dak_event_journal_init(
+            &boot_audit_journal,
+            boot_audit_storage,
+            DAK_BOOT_AUDIT_RECORDS
+        ) != DAK_EVENT_JOURNAL_OK) {
+        return 0;
+    }
+    boot_audit_ready = 1;
+    if (!append_boot_event(
+            DAK_BOOT_EVENT_JOURNAL_READY,
+            DAK_EVENT_INFO,
+            "boot audit journal initialized")) {
+        return 0;
+    }
+
+    if (dak_capability_ledger_init(
+            &boot_capabilities,
+            UINT64_C(1),
+            boot_kernel_authority,
+            NULL
+        ) != DAK_CAPABILITY_OK) {
+        (void)append_boot_event(
+            DAK_BOOT_EVENT_FAILURE,
+            DAK_EVENT_CRITICAL,
+            "capability ledger initialization failed");
+        return 0;
+    }
+    return append_boot_event(
+        DAK_BOOT_EVENT_LEDGER_READY,
+        DAK_EVENT_INFO,
+        "capability ledger initialized");
+}
+
+static void initialize_kernel_integrity_core(void) {
+    /* No model is active at cold boot; install remains denied until verified publication. */
+    dak_rule_registry_init(&active_rule_models);
+    dak_predictor_init(&install_predictor);
+}
+
+static void boot_failure(const char *reason) __attribute__((noreturn));
+static void boot_failure(const char *reason) {
+    if (boot_audit_ready != 0) {
+        (void)append_boot_event(
+            DAK_BOOT_EVENT_FAILURE,
+            DAK_EVENT_CRITICAL,
+            "boot halted; see serial diagnostic");
+    }
+    serial_write("DAK_BOOT_ERROR ");
+    serial_write(reason);
+    serial_write("\n");
+    if (boot_surface_initialized != 0) {
+        draw_rect(0u, 0u, boot_surface_width, 12u, 180u, 30u, 30u);
+        (void)present_boot_surface();
+    }
+    halt_forever();
+}
+
+static void record_boot_milestone(uint16_t code, const char *message) {
+    if (!append_boot_event(code, DAK_EVENT_INFO, message))
+        boot_failure("boot audit journal rejected a milestone");
+}
+
+
+static const char *exception_name(uint64_t vector) {
+    static const char *const names[DAK_X86_EXCEPTION_COUNT] = {
+        "DIVIDE ERROR", "DEBUG", "NON-MASKABLE INTERRUPT", "BREAKPOINT",
+        "OVERFLOW", "BOUND RANGE", "INVALID OPCODE", "DEVICE NOT AVAILABLE",
+        "DOUBLE FAULT", "COPROCESSOR OVERRUN", "INVALID TSS",
+        "SEGMENT NOT PRESENT", "STACK FAULT", "GENERAL PROTECTION",
+        "PAGE FAULT", "RESERVED", "X87 FLOATING POINT", "ALIGNMENT CHECK",
+        "MACHINE CHECK", "SIMD FLOATING POINT", "VIRTUALIZATION",
+        "CONTROL PROTECTION", "RESERVED", "RESERVED", "RESERVED",
+        "RESERVED", "RESERVED", "RESERVED", "HYPERVISOR INJECTION",
+        "VMM COMMUNICATION", "SECURITY EXCEPTION", "RESERVED"
+    };
+    return vector < DAK_X86_EXCEPTION_COUNT ? names[vector] : "UNKNOWN";
+}
+
+void dakos_x86_exception_dispatch(const dakos_x86_exception_frame *frame) {
+    __asm__ volatile ("cli");
+    serial_write("\nDAK_EXCEPTION ");
+    if (frame == NULL) {
+        serial_write("frame=null\n");
+    } else {
+        serial_write("vector=");
+        serial_decimal(frame->vector);
+        serial_write(" name=");
+        serial_write(exception_name(frame->vector));
+        serial_write(" error=");
+        serial_hex(frame->error_code);
+        if (frame->vector == 14u) {
+            uint64_t fault_address;
+            __asm__ volatile ("mov %%cr2, %0" : "=r"(fault_address));
+            serial_write(" cr2=");
+            serial_hex(fault_address);
+        }
+        serial_write(" rip=");
+        serial_hex(frame->rip);
+        serial_write(" cs=");
+        serial_hex(frame->cs);
+        serial_write(" rflags=");
+        serial_hex(frame->rflags);
+        serial_write("\n");
+    }
+
+    if (boot_surface_initialized != 0) {
+        draw_rect(0u, 0u, boot_surface_width, 84u, 150u, 22u, 22u);
+        draw_text(24u, 20u, "KERNEL EXCEPTION", 3u, 255u, 255u, 255u);
+        draw_text(24u, 52u, "SYSTEM HALTED", 2u, 255u, 215u, 0u);
+        (void)present_boot_surface();
+    }
+    halt_forever();
+}
+
+void _start(void) __attribute__((noreturn));
+void _start(void) {
+    __asm__ volatile ("cli");
+    serial_init();
+    const dak_product_identity_v1 *product = dak_product_identity_current();
+    if (!dak_product_identity_validate(product, sizeof(*product))) {
+        boot_failure("invalid DAK product identity");
+    }
+    serial_write("product=");
+    serial_write(product->product_id);
+    serial_write(" kernel bootstrap\n");
+    if (!initialize_boot_security()) {
+        boot_failure("could not initialize boot capability ledger and audit journal");
+    }
+    serial_write("security=capability-ledger-v1 audit=bounded-memory-journal\n");
+    if (dak_net_firewall_system_init() != DAK_NET_FIREWALL_OK) {
+        boot_failure("could not initialize native network firewall policy core");
+    }
+    if (dak_net_firewall_system_control_init(
+            &boot_capabilities, boot_kernel_authority, boot_audit_tick
+        ) != DAK_NET_FIREWALL_CONTROL_OK) {
+        boot_failure("could not authorize native network firewall service");
+    }
+    serial_write("network_firewall=ipv4-policy-core control=capability-ledger nic_datapath=not-bound\n");
+    if (!dakos_x86_gdt_init()) {
+        boot_failure("could not install owned x86_64 GDT/TSS");
+    }
+    record_boot_milestone(DAK_BOOT_EVENT_GDT_READY, "bootstrap GDT and TSS ready");
+    serial_write("gdt=owned tss=loaded rsp0=bootstrap ist=df,nmi,pf\n");
+    if (!dakos_x86_interrupts_init()) {
+        boot_failure("could not install CPU exception IDT");
+    }
+    serial_write("exceptions=0..31 idt=loaded maskable_interrupts=disabled\n");
+    record_boot_milestone(DAK_BOOT_EVENT_IDT_READY, "CPU exception IDT ready");
+    serial_write("exception_ist=double-fault:1 nmi:2 page-fault:3\n");
+    serial_write("\nDAK_BOOT begin protocol=limine base_revision=6\n");
+
+    if (!LIMINE_BASE_REVISION_SUPPORTED(base_revision)) {
+        boot_failure("bootloader does not support required Limine base revision 6");
+    }
+
+    struct limine_bootloader_info_response *bootloader = bootloader_request.response;
+    if (bootloader != NULL) {
+        serial_write("bootloader=");
+        serial_write(bootloader->name);
+        serial_write(" version=");
+        serial_write(bootloader->version);
+        serial_write("\n");
+    }
+
+    dakos_boot_info_v1 info;
+    if (!prepare_boot_info(&info)) {
+        boot_failure("could not construct the v1 boot handoff");
+    }
+
+    const dakos_boot_info_status validation =
+        dakos_boot_info_validate(
+            &info,
+            boot_regions,
+            (size_t)info.memory_region_count
+        );
+    if (validation != DAK_BOOT_INFO_OK) {
+        serial_write("boot-info status=");
+        serial_write(dakos_boot_info_status_name(validation));
+        serial_write("\n");
+        boot_failure("boot handoff validation rejected firmware state");
+    }
+    record_boot_milestone(
+        DAK_BOOT_EVENT_INFO_VALIDATED,
+        "firmware boot information validated");
+
+    if (!initialize_early_memory(info.memory_region_count)) {
+        boot_failure("bootstrap physical frame allocation failed");
+    }
+    record_boot_milestone(DAK_BOOT_EVENT_MEMORY_READY, "early frame allocator ready");
+    initialize_kernel_integrity_core();
+    record_boot_milestone(
+        DAK_BOOT_EVENT_INTEGRITY_READY,
+        "kernel integrity policy core initialized");
+
+    if (!duckos_x86_paging_takeover(
+            &kernel_page_tables,
+            &early_frame_allocator,
+            hhdm_request.response->offset
+        )) {
+        boot_failure("could not clone and activate owned x86_64 page tables");
+    }
+    if (!protect_kernel_sections()) {
+        boot_failure("could not establish kernel section page permissions");
+    }
+    if (!verify_kernel_page_permissions()) {
+        boot_failure("kernel text, rodata or data page permissions are invalid");
+    }
+    if (!verify_live_page_mapping()) {
+        boot_failure("live page-table map/protect/unmap smoke test failed");
+    }
+
+    serial_write("paging=owned-cr3 root=");
+    serial_hex(kernel_page_tables.root_physical);
+    serial_write(" nx=");
+    serial_write(duckos_x86_paging_nx_enabled() ? "enabled" : "unavailable");
+    serial_write(" write_protect=enabled vm=map-protect-unmap-verified\n");
+    record_boot_milestone(
+        DAK_BOOT_EVENT_PAGING_READY,
+        "owned page tables and live mapping checks passed");
+
+    serial_write("firmware=");
+    serial_decimal(info.flags);
+    serial_write(" memory_regions=");
+    serial_decimal(info.memory_region_count);
+    serial_write(" kernel_phys=");
+    serial_hex(info.kernel_phys_base);
+    serial_write(" kernel_bytes=");
+    serial_decimal(info.kernel_size);
+    serial_write("\n");
+
+    serial_write("dak-kernel-integrity=initialized rule-model=empty predictor=ready DAKS=v1\n");
+
+    serial_write("memory=early-frame-allocator page_size=4096 usable_pages=");
+    serial_decimal(early_frame_allocator.total_pages);
+    serial_write(" free_pages=");
+    serial_decimal(early_frame_allocator.total_pages - early_frame_allocator.allocated_pages);
+    serial_write(" allocated_pages=");
+    serial_decimal(early_frame_allocator.allocated_pages);
+    serial_write(" reserved_pages=");
+    serial_decimal(early_frame_allocator.reserved_pages);
+    serial_write(" managed_pages=");
+    serial_decimal(early_frame_allocator.managed_pages);
+    serial_write(" first_frame_phys=");
+    serial_hex(first_frame_phys);
+    serial_write(" reuse=verified\n");
+
+    if (active_framebuffer != NULL) {
+        draw_boot_screen();
+        serial_write("framebuffer=");
+        serial_decimal(info.framebuffer_width);
+        serial_putc('x');
+        serial_decimal(info.framebuffer_height);
+        serial_putc('x');
+        serial_decimal(info.framebuffer_bpp);
+        serial_write("\n");
+    } else {
+        serial_write("framebuffer=unavailable; serial console remains active\n");
+    }
+
+    record_boot_milestone(
+        DAK_BOOT_EVENT_STAGE1_READY,
+        "Stage 1 boot handoff ready");
+    serial_write("DAK_BOOT_OK stage=1 handoff=v1 frames=1 reaper_policy=reference-only\n");
+    serial_write("DAK_STAGE1_SMOKE_OK\n");
+    halt_forever();
+}

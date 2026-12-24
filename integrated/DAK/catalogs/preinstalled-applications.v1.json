@@ -1,0 +1,616 @@
+{
+  "schema": "DAK.preinstalled-applications.v1",
+  "version": 1,
+  "operating_system": "DAK",
+  "maturity_status": "specified",
+  "distribution_intent": "preinstalled",
+  "note": "Product specification only. The 20 application entries define intended product scope; browser panels are partial local prototypes and do not prove native DAK services or boot-image inclusion.",
+  "applications": [
+    {
+      "id": "cockos",
+      "name": "Cockos",
+      "domain": "audio_recording",
+      "maturity_status": "specified",
+      "capabilities": [
+        "per_application_volume_mixer",
+        "voice_recorder",
+        "multitrack_recording",
+        "call_noise_suppression"
+      ],
+      "boundaries": [
+        "Visible microphone permission and recording state",
+        "Per-application control depends on host audio-session support",
+        "Not specified as a professional DAW or hidden recorder"
+      ],
+      "naming_review": "required_before_public_distribution",
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "prototype/mora-home.html"
+      ]
+    },
+    {
+      "id": "kavun",
+      "name": "Kavun",
+      "domain": "photos_memories",
+      "maturity_status": "specified",
+      "concepts": [
+        "event_place_slices",
+        "story_albums"
+      ],
+      "capabilities": [
+        "event_place_grouping",
+        "non_destructive_retouch",
+        "story_albums",
+        "visual_content_search"
+      ],
+      "boundaries": [
+        "Slices are logical groups and need not duplicate source files",
+        "Location and image indexing are user-controllable",
+        "Private media metadata requires privacy controls"
+      ],
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "prototype/mora-home.html"
+      ]
+    },
+    {
+      "id": "ka-bon",
+      "name": "Ka-bon",
+      "domain": "finance_receipts",
+      "maturity_status": "specified",
+      "capabilities": [
+        "camera_receipt_capture",
+        "receipt_field_extraction",
+        "categorized_expenses",
+        "subscription_tracking",
+        "recurring_payment_reminders",
+        "shared_family_budget"
+      ],
+      "boundaries": [
+        "Extracted values require user confirmation",
+        "No payment execution or automatic transfers are specified",
+        "Financial and family data require explicit access controls"
+      ],
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "prototype/mora-home.html"
+      ]
+    },
+    {
+      "id": "gloverty",
+      "name": "Gloverty",
+      "domain": "automation_gestures",
+      "maturity_status": "specified",
+      "capabilities": [
+        "if_then_automation",
+        "touchpad_gesture_configuration",
+        "touchscreen_gesture_configuration",
+        "keyboard_shortcuts",
+        "no_code_macros"
+      ],
+      "boundaries": [
+        "Rules expose triggers actions scope and enabled state",
+        "Privileged or destructive actions require permission and confirmation",
+        "Loop prevention and failure behavior are required"
+      ],
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "prototype/mora-home.html"
+      ]
+    },
+    {
+      "id": "po",
+      "name": "Po",
+      "domain": "web_browser",
+      "maturity_status": "specified",
+      "capabilities": [
+        "vertical_tabs",
+        "reading_mode",
+        "tracker_protection",
+        "command_address_bar"
+      ],
+      "boundaries": [
+        "Tracker protection is not anonymity",
+        "Site permissions and private browsing state must be understandable",
+        "Commands must be distinguishable from URLs and searches"
+      ],
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "prototype/mora-home.html"
+      ]
+    },
+    {
+      "id": "illidia",
+      "name": "Illidia",
+      "domain": "gaming",
+      "maturity_status": "specified",
+      "capabilities": [
+        "game_library",
+        "optional_cloud_saves",
+        "game_clip_capture",
+        "user_controlled_clip_sharing",
+        "achievement_profile",
+        "session_do_not_disturb"
+      ],
+      "boundaries": [
+        "Cloud saves require a compatible provider and conflict handling",
+        "Clip capture and sharing require user control",
+        "Do Not Disturb must be reversible"
+      ],
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "prototype/mora-home.html"
+      ]
+    },
+    {
+      "id": "unify",
+      "name": "Unify",
+      "domain": "device_connectivity",
+      "maturity_status": "specified",
+      "capabilities": [
+        "paired_device_clipboard",
+        "phone_notification_forwarding",
+        "one_touch_file_transfer",
+        "selected_settings_sync",
+        "browser_tab_sync",
+        "lost_device_discovery"
+      ],
+      "boundaries": [
+        "Pairing must be authenticated and revocable",
+        "Sharing permissions are configurable per data type",
+        "Lost-device discovery is not guaranteed live location tracking"
+      ],
+      "capabilities": [
+        "component_formula_parser",
+        "bounded_integration_graph",
+        "language_toolchain_selection",
+        "reaper_source_package_generation",
+        "package_sha256_validation",
+        "local_experimental_catalog"
+      ],
+      "boundaries": [
+        "Mora browser interface previews formulas and stores drafts only in the current browser profile",
+        "Native duckos jora CLI creates source-first packages and performs bounded static checks",
+        "Reaper reference-runtime static checking does not prove native compilation or executable runtime behavior",
+        "Local catalog publication is limited to experimental and verified_preview channels",
+        "No public store backend, native application installer, kernel service or boot-image integration is provided"
+      ],
+      "naming_review": "not_assessed"
+    },
+    {
+      "id": "sestem",
+      "name": "Sestem",
+      "domain": "system_overview",
+      "maturity_status": "specified",
+      "capabilities": [
+        "shell_health_summary",
+        "subsystem_maturity_view",
+        "shortcuts_to_system_tools"
+      ],
+      "boundaries": [
+        "Reads selected file metadata only",
+        "Does not extract archives, execute embedded files or scan for malware"
+      ],
+      "naming_review": "not_assessed"
+    },
+    {
+      "id": "concrete-thump",
+      "name": "Concrete Thump",
+      "domain": "rhythm_planning",
+      "maturity_status": "specified",
+      "capabilities": [
+        "bpm_selection",
+        "swing_selection",
+        "local_rhythm_profiles",
+        "bounded_local_audio_sample_import",
+        "local_audio_sample_preview",
+        "sample_provenance_metadata",
+        "sixteen_step_browser_sequencer",
+        "browser_synthesized_trap_drums_and_808",
+        "local_choir_sample_chopping",
+        "four_bar_wav_render",
+        "production_prompt_export_500_characters",
+        "reaper_timing_helper_export"
+      ],
+      "boundaries": [
+        "Saves BPM, swing, sequence and sample metadata in Mora browser storage; audio file bytes are not stored in the profile",
+        "The browser prototype imports user-selected audio only for local preview and sequencing; files are not uploaded or transmitted",
+        "The browser sequencer synthesizes a bounded kick, snare, hi-hat and 808 pattern and can render a four-bar WAV",
+        "Choir chops are sourced from user-selected audio; no third-party recordings are bundled or fetched",
+        "The Reaper helper calculates reference swing timing markers; it does not play audio, create MIDI or control a DAW",
+        "No native DuckOS audio driver, system mixer, low-latency service, device routing or multitrack DAW is claimed"
+      ],
+      "naming_review": "not_assessed"
+    },
+    {
+      "id": "exedotexe",
+      "name": "EXEdotEXE",
+      "domain": "executable_inspection",
+      "maturity_status": "specified",
+      "capabilities": [
+        "pe_elf_header_inspection",
+        "local_sha256_report",
+        "bounded_user_selected_file"
+      ],
+      "boundaries": [
+        "Inspects a user-selected file in the browser",
+        "Not an antivirus, publisher-signature validator or EXE runtime"
+      ],
+      "naming_review": "not_assessed"
+    },
+    {
+      "id": "setupup",
+      "name": "SetupUP",
+      "domain": "first_run_setup",
+      "maturity_status": "specified",
+      "capabilities": [
+        "theme_selection",
+        "workspace_preferences",
+        "setup_completion_marker"
+      ],
+      "boundaries": [
+        "Changes Mora browser-profile preferences only",
+        "Not an OS installer, disk partitioner or bootloader configurator"
+      ],
+      "naming_review": "not_assessed"
+    },
+    {
+      "id": "orriganize",
+      "name": "Orriganize",
+      "domain": "projects_tasks",
+      "maturity_status": "specified",
+      "capabilities": [
+        "local_project_lists",
+        "task_capture",
+        "manual_item_removal"
+      ],
+      "boundaries": [
+        "Entries remain in the current browser profile",
+        "No OS scheduler, account sync or shared collaboration"
+      ],
+      "naming_review": "not_assessed"
+    },
+    {
+      "id": "abriganza",
+      "name": "Abriganza",
+      "domain": "archive_inspection",
+      "maturity_status": "specified",
+      "capabilities": [
+        "archive_metadata_selection",
+        "filename_and_size_report",
+        "bounded_file_selection"
+      ],
+      "boundaries": [
+        "Reads selected file metadata only",
+        "Does not extract archives, execute embedded files or scan for malware"
+      ],
+      "naming_review": "not_assessed"
+    },
+    {
+      "id": "olaab",
+      "name": "Olaab",
+      "domain": "media_collections",
+      "maturity_status": "specified",
+      "capabilities": [
+        "local_album_labels",
+        "media_tag_lists",
+        "collection_notes"
+      ],
+      "boundaries": [
+        "Stores text references and labels only",
+        "Does not duplicate source media or provide cloud media sync"
+      ],
+      "naming_review": "not_assessed"
+    },
+    {
+      "id": "concrete-thump",
+      "name": "Concrete Thump",
+      "domain": "rhythm_planning",
+      "maturity_status": "specified",
+      "capabilities": [
+        "bpm_selection",
+        "swing_selection",
+        "local_rhythm_profiles"
+      ],
+      "boundaries": [
+        "Saves rhythm metadata in Mora browser storage",
+        "Does not synthesize, record or route audio"
+      ],
+      "naming_review": "not_assessed"
+    },
+    {
+      "id": "po-2",
+      "name": "Po-2",
+      "domain": "manual_route_planning",
+      "maturity_status": "specified",
+      "capabilities": [
+        "manual_stop_list",
+        "ordered_waypoints",
+        "local_route_notes"
+      ],
+      "boundaries": [
+        "User enters stop names manually",
+        "No GPS, live maps, navigation or location tracking"
+      ],
+      "naming_review": "not_assessed"
+    },
+    {
+      "id": "poi",
+      "name": "Poi",
+      "domain": "quick_capture",
+      "maturity_status": "specified",
+      "capabilities": [
+        "quick_text_capture",
+        "local_saved_items",
+        "manual_item_removal"
+      ],
+      "boundaries": [
+        "Stores short text entries locally",
+        "No system-wide search or global capture shortcut"
+      ],
+      "naming_review": "not_assessed"
+    },
+    {
+      "id": "poi-2",
+      "name": "Poi-2",
+      "domain": "knowledge_cards",
+      "maturity_status": "specified",
+      "capabilities": [
+        "local_reference_cards",
+        "card_capture",
+        "manual_card_removal"
+      ],
+      "boundaries": [
+        "Stores text cards in the Mora Mora user-space data",
+        "No semantic index, external knowledge source or cloud collaboration"
+      ],
+      "naming_review": "not_assessed"
+    },
+    {
+      "id": "sestem",
+      "name": "Sestem",
+      "domain": "system_overview",
+      "maturity_status": "specified",
+      "capabilities": [
+        "shell_health_summary",
+        "subsystem_maturity_view",
+        "shortcuts_to_system_tools"
+      ],
+      "boundaries": [
+        "Reports documented shell and project states only",
+        "Does not read native hardware sensors or claim kernel health"
+      ],
+      "naming_review": "not_assessed"
+    },
+    {
+      "id": "setupup",
+      "name": "SetupUP",
+      "domain": "first_run_setup",
+      "maturity_status": "specified",
+      "capabilities": [
+        "theme_selection",
+        "workspace_preferences",
+        "setup_completion_marker"
+      ],
+      "boundaries": [
+        "Changes Mora browser-profile preferences only",
+        "Not an OS installer, disk partitioner or bootloader configurator"
+      ],
+      "naming_review": "not_assessed"
+    },
+    {
+      "id": "seu-beu",
+      "name": "Seu-Beu",
+      "domain": "sharing_review",
+      "maturity_status": "specified",
+      "capabilities": [
+        "recipient_checklist",
+        "content_scope_checklist",
+        "retention_checklist"
+      ],
+      "boundaries": [
+        "Provides a user-operated review checklist only",
+        "Does not encrypt, authenticate recipients or enforce OS permissions"
+      ],
+      "naming_review": "not_assessed"
+    },
+    {
+      "id": "love-il",
+      "name": "Love-IL",
+      "domain": "private_journal",
+      "maturity_status": "specified",
+      "capabilities": [
+        "local_text_entries",
+        "entry_removal",
+        "profile_scoped_storage"
+      ],
+      "boundaries": [
+        "Journal text stays in the current browser profile",
+        "No cloud sync, medical advice or secure-vault claim"
+      ],
+      "naming_review": "not_assessed"
+    }
+  ],
+  "workflows": [
+    {
+      "id": "automation.weekly-budget-summary.v1",
+      "source": "gloverty",
+      "target": "ka-bon",
+      "trigger": "scheduled_weekly",
+      "action": "prepare_weekly_budget_summary",
+      "maturity_status": "specified",
+      "user_consent_required": true
+    },
+    {
+      "id": "media.event-memory-assembly.v1",
+      "source": "cockos",
+      "target": "kavun",
+      "trigger": "user_selects_recording_or_media",
+      "action": "add_to_event_slice",
+      "maturity_status": "specified",
+      "user_consent_required": true
+    },
+    {
+      "id": "continuity.browser-tabs.v1",
+      "source": "po",
+      "target": "unify",
+      "trigger": "user_selects_tabs_for_transfer",
+      "action": "transfer_tabs_to_paired_device",
+      "maturity_status": "specified",
+      "user_consent_required": true
+    },
+    {
+      "id": "continuity.game-clips.v1",
+      "source": "illidia",
+      "target": "unify",
+      "trigger": "user_selects_clip_for_transfer",
+      "action": "transfer_clip_to_paired_device",
+      "maturity_status": "specified",
+      "user_consent_required": true
+    },
+    {
+      "id": "planning.poi-to-orriganize.v1",
+      "source": "poi",
+      "target": "orriganize",
+      "trigger": "user_selects_saved_capture",
+      "action": "add_capture_to_project_list",
+      "maturity_status": "specified",
+      "user_consent_required": true
+    },
+    {
+      "id": "media.olaab-to-kavun.v1",
+      "source": "olaab",
+      "target": "kavun",
+      "trigger": "user_selects_album_reference",
+      "action": "open_selected_media_collection",
+      "maturity_status": "specified",
+      "user_consent_required": true
+    },
+    {
+      "id": "knowledge.poi-to-poi-2.v1",
+      "source": "poi",
+      "target": "poi-2",
+      "trigger": "user_promotes_saved_note",
+      "action": "create_knowledge_card_from_selected_text",
+      "maturity_status": "specified",
+      "user_consent_required": true
+    },
+    {
+      "id": "gaming.gamecharager-to-exedotexe.v1",
+      "source": "gamecharager",
+      "target": "exedotexe",
+      "trigger": "user_selects_executable",
+      "action": "request_read_only_executable_inspection",
+      "maturity_status": "specified",
+      "user_consent_required": true
+    },
+    {
+      "id": "audio.concrete-thump-to-cockos.v1",
+      "source": "concrete-thump",
+      "target": "cockos",
+      "trigger": "user_exports_rhythm_profile",
+      "action": "hand_off_bpm_and_swing_metadata",
+      "maturity_status": "specified",
+      "user_consent_required": true
+    }
+  ],
+  "integration_contract_requirements": [
+    "versioned_event_or_action_id",
+    "sender_and_receiver",
+    "validated_payload",
+    "explicit_opt_in_and_permissions",
+    "retry_cancellation_and_duplicate_handling",
+    "visible_result",
+    "retention_and_privacy_policy"
+  ],
+  "prototype": {
+    "path": "prototype/mora-home.html",
+    "maturity_status": "partial",
+    "runtime": "browser",
+    "storage": [
+      "localStorage",
+      "IndexedDB"
+    ],
+    "scope": "Interactive local prototype. It is not a native DAK system application or proof of integration with OS services.",
+    "app_boundaries": {
+      "cockos": [
+        "Microphone recording and local track import/mixdown are available where browser media APIs permit.",
+        "Per-application volume settings are stored as preferences and do not change OS audio sessions."
+      ],
+      "kavun": [
+        "Local media import, event slices, metadata search and non-destructive preview/export are available.",
+        "Image understanding and automatic location recognition are not connected."
+      ],
+      "ka-bon": [
+        "Local expense, receipt attachment, subscription and family-member records are available.",
+        "Receipt OCR, banking and cloud family sharing are not connected."
+      ],
+      "gloverty": [
+        "Rules can be created, enabled and manually run against supported local actions.",
+        "OS-wide scheduling, input gestures and global shortcuts are not connected."
+      ],
+      "po": [
+        "Tab records, external navigation and pasted-text reading view are available.",
+        "The network stack, browser-engine isolation and tracker blocking are not connected."
+      ],
+      "illidia": [
+        "Local game catalogue, progress, achievements and user-authorized screen clips are available.",
+        "Native executable launch, cloud saves and platform achievement providers are not connected."
+      ],
+      "unify": [
+        "Local clipboard APIs and manual JSON export/import for tabs, clips and selected settings are available.",
+        "Secure device pairing, live sync, phone notifications and lost-device discovery are not connected."
+      ],
+      "sestem": [
+        "Displays Mora shell state and documented subsystem maturity; does not collect native hardware telemetry."
+      ],
+      "setupup": [
+        "Stores theme selection and a completion marker in local browser preferences; no OS installation."
+      ],
+      "orriganize": [
+        "Stores up to 100 text entries per list in namespaced browser localStorage; no system scheduler."
+      ],
+      "abriganza": [
+        "Reads selected archive filename and size only; no archive extraction."
+      ],
+      "olaab": [
+        "Stores album and collection labels only; no media duplication or cloud indexing."
+      ],
+      "concrete-thump": [
+        "Stores bounded BPM and swing values as local metadata; no audio generation."
+      ],
+      "seu-beu": [
+        "Runs a manual sharing checklist; no encryption or identity verification."
+      ],
+      "love-il": [
+        "Stores text entries in the current browser profile; no cloud sync."
+      ],
+      "poi": [
+        "Stores quick text captures locally."
+      ],
+      "poi-2": [
+        "Stores simple text knowledge cards locally; no semantic search."
+      ],
+      "po-2": [
+        "Stores a manually ordered list of route stops; no GPS or map service."
+      ],
+      "gamecharager": [
+        "Stores game profile names and uses the read-only executable inspector; no process launch."
+      ],
+      "exedotexe": [
+        "Reuses local PE/ELF inspection and SHA-256; no executable launch or signature validation."
+      ]
+    }
+  },
+  "interfaces": [
+    {
+      "id": "unify.transfer.v1",
+      "transport": "user-selected-json-file",
+      "status": "partial",
+      "schema": "schemas/unify.transfer.v1.schema.json",
+      "max_package_bytes": 20971520,
+      "max_clip_bytes": 12582912,
+      "scope": "Manual export/import of selected browser tabs, user-selected clips and selected local settings; not live device synchronization."
+    }
+  ]
+}
