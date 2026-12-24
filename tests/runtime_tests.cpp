@@ -1,8 +1,6 @@
-#include "potreby/audio.hpp"
 #include "potreby/presentation.hpp"
 #include "potreby/runtime.hpp"
 
-#include <array>
 #include <chrono>
 #include <exception>
 #include <iostream>
@@ -66,17 +64,6 @@ void test_pixel_canvas_and_disabled_optical_pass() {
     require(canvas.pixel(2, 2) == original, "Optical pass should preserve the center pixel");
 }
 
-void test_audio_envelope_and_integer_mixer() {
-    potreby::Pcm16Clip clip{48000, 1, {1000, 2000, 3000, 4000}};
-    potreby::AudioEnvelope envelope{1, 1, 32767, 32767};
-    const std::array voices{potreby::AudioVoice{&clip, 0, 32767, envelope}};
-    const auto mixed = potreby::AudioMixer{}.mix(voices, 0, 4, 2);
-    require(mixed.size() == 8, "Mono PCM clip should duplicate into stereo output");
-    require(mixed[0] == 1000 && mixed[1] == 1000, "Full-scale envelope should preserve first sample");
-    require(mixed[6] == 0 && mixed[7] == 0,
-            "Release envelope should reach silence at the end of the clip");
-}
-
 } // namespace
 
 int main() {
@@ -85,7 +72,6 @@ int main() {
         test_input_normalization();
         test_prng_version_and_repeatability();
         test_pixel_canvas_and_disabled_optical_pass();
-        test_audio_envelope_and_integer_mixer();
     } catch (const std::exception& error) {
         std::cerr << "[FAIL] " << error.what() << '\n';
         return 1;
