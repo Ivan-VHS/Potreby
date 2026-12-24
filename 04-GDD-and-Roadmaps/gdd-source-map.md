@@ -36,3 +36,9 @@ Potreby консолидирует два переданных GDD и Reaper-п�
 - Native C++ tactical prototype — compatibility/playable presentation track, пока не подключён к Reaper runtime.
 - Не переносить устаревший 8/16-геройный ростер и старую Ponble-идентичность.
 - Не добавлять в Potreby отдельный production-audio generator/plugin suite; звуковая интеграция возможна только как game-event host adapter.
+
+
+## Engine and HYR integration
+
+- [Potreby Game Engine & HopeYouRise Integration v1](POTREBY_GAME_ENGINE_AND_HYR_INTEGRATION_V1.md) — records the existing HYR clock/render projection, Potreby's authoritative combat state, pinned source provenance, current maturity and verification gates.
+- The Reaper Game Engine roadmap workbook is already stored in this folder. Keep the binary workbook as source material; the integration document is its readable implementation map.
