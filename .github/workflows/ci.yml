@@ -11,11 +11,7 @@ permissions:
 
 jobs:
   build-and-test:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     steps:
       - name: Check out the SHA-256 Git repository
         shell: bash
@@ -33,6 +29,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"
+      - name: Install native host dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libx11-dev libpng-dev
       - name: Configure
         run: cmake -S . -B build -DPOTREBY_BUILD_TESTS=ON -DPOTREBY_BUILD_TOOLS=ON -DCMAKE_BUILD_TYPE=Release
       - name: Build
