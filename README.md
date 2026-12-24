@@ -1,5 +1,17 @@
 # Potreby
 
+## Repository map
+
+> One-screen navigation by functional area. Paths are unchanged; this map groups the existing tree.
+
+- **Active C++ core:** [src/](src/) · [include/](include/) · [tests/](tests/) · [tools/](tools/) · [CMakeLists.txt](CMakeLists.txt)
+- **Versioned source packages:** [02-Current-Source/](02-Current-Source/) · [Potreby/](Potreby/) · [Potreby_Reaper_Fighting/](Potreby_Reaper_Fighting/)
+- **DAK integration:** [03-DAK-Integration/](03-DAK-Integration/) · [contracts/](contracts/) · [DAK_INTEGRATION.md](DAK_INTEGRATION.md)
+- **Game canon and specs:** [01-Product-Canon/](01-Product-Canon/) · [04-GDD-and-Roadmaps/](04-GDD-and-Roadmaps/) · [Project-Canon/](Project-Canon/) · [docs/](docs/) · [Manifests/](Manifests/)
+- **Art and game resources:** [Art/](Art/) · [artwork/](artwork/) · [assets/](assets/) · [atlases/](atlases/) · [characters/](characters/) · [references/](references/) · [screenshots/](screenshots/) · [source-sheets/](source-sheets/)
+- **History and research:** [Project-Source-Snapshots/](Project-Source-Snapshots/) · [05-Chat-Extracts/](05-Chat-Extracts/) · [09-Research-and-Provenance/](09-Research-and-Provenance/) · [2026-12-22-23/](2026-12-22-23/)
+- **Builds and archives:** [08-Build-Artifacts/](08-Build-Artifacts/) · [release/](release/) · [source/](source/) · [Potreby_Complete_Fighting_Library_v1/](Potreby_Complete_Fighting_Library_v1/)
+- **Root:** [README.md](README.md) · [README_RU.md](README_RU.md) · [SHA256SUMS.txt](SHA256SUMS.txt) · [LICENSE](LICENSE)
 Potreby is a fighting-game project for Duck. The repository preserves the project's artwork, source snapshots and user-supplied audio indexes while also containing a portable C++20 deterministic combat/runtime foundation.
 
 ## Runtime status
