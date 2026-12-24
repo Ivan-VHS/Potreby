@@ -34,6 +34,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Work around duplicated console-script key in pinned Reaper metadata
+        run: sed -i '/^ivhs-installer = "reaper\\.ivhs_installer:main"$/d' Reaper/pyproject.toml
+
       - name: Install Reaper reference runtime
         run: python -m pip install -e ./Reaper
 
