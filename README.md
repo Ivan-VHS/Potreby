@@ -36,12 +36,12 @@ The integration boundary is:
 - **DAK:** native user-space host, sessions, input/surface callbacks and presentation lifecycle.
 - **Potreby:** authoritative fighter roster, match/combat state, hit confirmation, damage, rounds, replay and game-specific assets.
 
-Potreby uses the external-world presentation mode: the native Potreby simulation remains authoritative and HYR/Reaper consumes a read-only, generation-bound match snapshot. Do not create a second mutable HYR world for the same match. Animation advances from the 60 Hz match frame index and freezes during Potreby hitstop.
+Potreby is designed to use the external-world presentation mode: its native simulation remains authoritative and HYR/Reaper should consume a read-only, generation-bound match snapshot. Do not create a second mutable HYR world for the same match.
 
-The intended visual motion set is idle, walk, light, heavy, special, guard and hit reaction. The host must decode approved atlas sources into bounded caller-owned pixel buffers and composite the output with the arena/HUD. This presentation bridge is not yet evidence that the live game window consumes the renderer.
+The intended visual motion set is idle, walk, light, heavy, special, guard and hit reaction. The target presentation contract uses the authoritative 60 Hz match frame index and freezes visual clip time during Potreby hitstop. The live host integration is **deferred**: DAK PR #898 records that the earlier adapter proposal in PR #768 does not match the current DAK public animation/render APIs and CMake targets. Reconcile those interfaces before treating the bridge as implemented. Until then, atlas decoding and compositing with the arena/HUD remain pending.
 
 HYR does not add an audio mixer, DSP suite, codec stack or audio-device backend. The preserved source audio remains in this archive under its existing provenance; playback and DSP are handled outside the engine.
 
 See [HYR integration contract](docs/HYR_INTEGRATION_V1.md) and [machine-readable contract](contracts/hyr/potreby-engine.v1.json).
 
-The active Potreby implementation remains in DAK at https://github.com/Ivan-VHS/DAK/tree/main/projects/potreby. The standalone HYR engine source remains in Reaper at https://github.com/Ivan-VHS/Reaper/tree/main/hyr. The DAK host adapter is tracked in PR #767 and the Potreby presentation bridge in PR #768; neither is described as merged or release-qualified here.
+The active Potreby implementation remains in DAK at https://github.com/Ivan-VHS/DAK/tree/main/projects/potreby. The standalone HYR engine source remains in Reaper at https://github.com/Ivan-VHS/Reaper/tree/main/hyr. DAK PR #767 is the open draft for the generic HYR host adapter. DAK PR #768 is an earlier Potreby bridge proposal; DAK PR #898 later records that the bridge is deferred pending API/CMake reconciliation. None of these should be described as a qualified live-window integration.
