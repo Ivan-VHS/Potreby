@@ -34,10 +34,86 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Apply CI-only compatibility fixes to pinned Reaper checkout
+      - name: Repair pinned Reaper bootstrap defects in CI checkout only
         run: |
-          sed -i '/^ivhs-installer = "reaper.*ivhs_installer:main"$/d' Reaper/pyproject.toml
-          sed -i '/MOST_RU_KEYWORD_ALIASES as KEYWORD_ALIASES,/d' Reaper/reaper/lexer.py
+          python - <<'PY'
+          from pathlib import Path
+
+          root = Path("Reaper")
+          pyproject = root / "pyproject.toml"
+          pyproject_text = pyproject.read_text()
+          duplicate_entry = 'ivhs-installer = "reaper.ivhs_installer:main"\\n'
+          if duplicate_entry not in pyproject_text:
+              raise SystemExit("Expected duplicate Reaper console-script entry not found")
+          pyproject.write_text(pyproject_text.replace(duplicate_entry, "", 1))
+
+          lexer = root / "reaper/lexer.py"
+          lexer_text = lexer.read_text()
+          lexer_text = lexer_text.replace(
+              "    MOST_RU_KEYWORD_ALIASES as KEYWORD_ALIASES,\\n", "", 1
+          )
+          lexer.write_text(lexer_text)
+
+          parser = root / "reaper/parser.py"
+          source = parser.read_text()
+          node_start = source.index("@dataclass(slots=True)\\nclass Node:")
+          helper_start = source.index("\\ndef _cover_spans", node_start)
+
+          node_class = """@dataclass(slots=True)
+          class Node:
+              kind: str
+              token: Token
+              value: Any = None
+              children: list["Node"] | None = None
+              metadata: dict[str, Any] | None = None
+              end_token: Token | None = field(default=None, repr=False, compare=False)
+              start_token: Token | None = field(default=None, repr=False, compare=False)
+              _span_override: SourceSpan | None = field(default=None, repr=False, compare=False)
+              source_buffer: SourceBuffer | None = field(default=None, repr=False, compare=False)
+
+              @property
+              def span(self) -> SourceSpan | None:
+                  if self._span_override is not None:
+                      return self._span_override
+                  spans: list[SourceSpan | None] = [
+                      getattr(self.start_token or self.token, "span", None)
+                  ]
+                  if self.children:
+                      spans.extend(
+                          child.span for child in self.children if isinstance(child, Node)
+                      )
+                  spans.append(getattr(self.end_token, "span", None))
+                  return _cover_spans(*spans)
+
+              @span.setter
+              def span(self, value: SourceSpan | None) -> None:
+                  self._span_override = value
+
+              def __post_init__(self) -> None:
+                  if self.span is not None:
+                      return
+                  spans: list[SourceSpan | None] = [
+                      getattr(self.start_token or self.token, "span", None)
+                  ]
+                  if self.children:
+                      spans.extend(
+                          child.span for child in self.children if isinstance(child, Node)
+                      )
+                  spans.append(getattr(self.end_token, "span", None))
+                  self.span = _cover_spans(*spans)
+          """
+
+          source = source[:node_start] + node_class + source[helper_start:]
+          orphan_setter = (
+              "\\n\\n    @span.setter\\n"
+              "    def span(self, value: SourceSpan | None) -> None:\\n"
+              "        self._span_override = value\\n"
+          )
+          if orphan_setter not in source:
+              raise SystemExit("Expected misplaced Reaper span setter not found")
+          source = source.replace(orphan_setter, "\\n", 1)
+          parser.write_text(source)
+          PY
 
       - name: Install Reaper reference runtime
         run: python -m pip install -e ./Reaper
