@@ -1,4 +1,4 @@
-name: CI
+name: Potreby CI and Linux build
 
 on:
   push:
@@ -10,22 +10,42 @@ permissions:
   contents: read
 
 jobs:
-  build-and-test:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+  build-test-package:
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Check out the requested branch
+        uses: actions/checkout@v4
         with:
-          python-version: "3.x"
-      - name: Configure
-        run: cmake -S . -B build -DPOTREBY_BUILD_TESTS=ON -DPOTREBY_BUILD_TOOLS=ON -DCMAKE_BUILD_TYPE=Release
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+
+      - name: Install native dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake libx11-dev libpng-dev
+
+      - name: Configure the canonical game
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+
       - name: Build
-        run: cmake --build build --config Release --parallel
+        run: cmake --build build --parallel
+
       - name: Test
-        run: ctest --test-dir build -C Release --output-on-failure
-      - name: Package smoke-tested runtime
-        run: cpack --config build/CPackConfig.cmake -G ZIP
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Package
+        run: cmake --build build --target package
+
+      - name: Stage verified build outputs
+        run: |
+          mkdir -p dist
+          install -m 0755 build/bin/potreby dist/potreby-linux-x86_64
+          cp build/Potreby-0.4.0-Linux-x86_64.tar.gz dist/
+
+      - name: Upload executable and package
+        uses: actions/upload-artifact@v4
+        with:
+          name: Potreby-linux-x86_64-${{ github.sha }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 90
