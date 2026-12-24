@@ -1,89 +1,99 @@
 # Potreby — BO3 match and replay integrity
 
-Status: Reaper reference-runtime module; not part of the default C++20 game target.
+Status: Reaper reference-runtime module layered directly over the canonical
+\`potreby_round_8slots_v2.rpr\` controller.
 
 ## Files
 
-- source/potreby_replay.rpr — deterministic replay input validation and world checksums.
-- source/potreby_match_bo3.rpr — round reset, BO3 result aggregation, streak maxima and final replay digest.
-- tests/test_match_bo3.rpr — contract tests for the BO3/replay layer.
+- \`source/potreby_round_8slots_v2.rpr\` — authoritative eight-cell round loop.
+- \`source/potreby_replay.rpr\` — bounded deterministic checksum fold.
+- \`source/potreby_match_bo3.rpr\` — BO3 orchestration, round reset, streak
+  aggregation and final replay-hash verification.
+- \`tests/test_match_bo3.rpr\` — complete 2:0 and 0:0:3 playback fixtures.
 
 ## Replay contract
 
-The replay log is a positional row:
+The replay log is:
 
-    [seed_hash, p1_slots, p2_slots, frames, expected_match_hash]
+    [seed_hash, p1_slots[8], p2_slots[8], frames, expected_match_hash]
 
-Each player plan has exactly eight action packets. A packet keeps the existing engine ABI:
+Each plan contains exactly eight action IDs supported by the round controller:
 
-    [horizontal_axis(-1/0/1), guard_held(bool), button_edge(0/1/2/3)]
+- \`0\` — Punch
+- \`1\` — Kick
+- \`2\` — Guard
 
-A replay frame is:
+Each replay frame is:
 
-    [round_tick, round_no, elapsed_microseconds, p1_slot_index, p2_slot_index]
+    [tick, round_no, dt, p1_slot_idx, p2_slot_idx]
 
-elapsed_microseconds follows the exact 60 Hz integer cadence:
-floor(tick * 1,000,000 / 60) - floor((tick - 1) * 1,000,000 / 60).
-This alternates 16666/16667 microseconds and totals exactly one second per
-60 ticks. The simulation still receives exactly one step_world call per replay
-frame; host render cadence never enters combat state.
+The slot indexes identify the active cursor values **before** the frame is
+applied. A cursor advances only when the eight-slot controller resolves a
+contact; therefore indexes can repeat across frames while fighters approach
+contact. The frame tick is the next logical 60 Hz simulation tick and restarts
+at one for each round. Replay frame \`dt\` is stored and replayed as supplied,
+bounded to \`0.05\` seconds.
 
-Frames are ordered by round and tick. Tick numbering restarts at one at each
-round. A finished 2:0 match must not contain a third-round frame tail.
+The authoritative step is \`round["step_round"](state, frame[2])\`. Match
+orchestration does not reimplement movement, contact, streak or round-outcome
+rules; it calls the canonical eight-slot controller.
 
 ## Match semantics
 
-- Maximum of three rounds; each round has a 2700-tick limit.
-- HP is restored to base_hp before every round.
-- HP, attack state, guard state, combo/streak and fighter positions are reset
-  at each round boundary. Stamina and meter carry forward from the previous
-  round. The eight-slot player plans are outside the round state and are reused
-  unchanged in every round.
-- A player wins the match immediately after their second round win.
-- Draws increment draws only. They do not change either win count.
-- After round three, the side with more round wins wins the match; equal win
-  counts produce match_draw.
-- Equal HP at a terminal round and a simultaneous knockout are normalized to a
-  draw. This overrides the legacy engine's player-one timer-tie preference.
+- Maximum of three rounds, each limited to 2700 logical ticks.
+- Both locked eight-cell plans are reused unchanged in every round.
+- HP resets to \`base_hp\`; current and best streak, position, hop state and
+  contact latch reset from the supplied base fighters before each round.
+- Each round summary records the controller's best streak for both fighters.
+- A second round win closes the match immediately (2:0).
+- Draws increment \`draws\` only; they do not award either player a win or
+  half-point.
+- After round three, the side with more round wins wins the match. Equal win
+  counts produce \`match_draw\` (including 1:1:1 and 0:0:3).
 
 ## Hash construction
 
-The digest is deterministic and order-sensitive. It folds:
+The replay digest folds:
 
-1. The replay seed and all fields of all eight slots for both players.
-2. For every frame: tick, round, integer duration, both selected slot indices,
-   and the post-step world_checksum.
-3. For every round: round number, outcome code, remaining HP, round-best
-   streaks, ticks used and the round digest.
+1. The replay seed and all eight actions for both players.
+2. Every applied frame's tick, round number, duration in microseconds, active
+   slot indexes and post-step round fingerprint.
+3. Every completed round's outcome, remaining HP, best streaks, ticks used and
+   round digest.
 
-The implementation reuses the bounded polynomial checksum_fold contract
-from potreby_replay.rpr (modulus 1000003). This is a deterministic replay
-checksum, not a cryptographic hash or an authentication mechanism. It is
-intended to detect accidental replay divergence and mismatched replay inputs;
-do not use it as a security signature.
+The implementation reuses the bounded \`checksum_fold\` function from
+\`potreby_replay.rpr\` (modulus 1,000,003). It is an order-sensitive,
+deterministic divergence checksum, **not a cryptographic hash or security
+signature**. It detects changed inputs or simulation results when replayed
+under the same runtime/ruleset; it must not be used for authentication.
 
-## Public Reaper API
+## Public API
 
-run_match_bo3(base_round, replay_log, base_hp) returns the match-state row:
+\`run_match_bo3(base_round, replay_log, base_hp)\` returns:
 
     [round_no, 3, p1_wins, p2_wins, draws,
      p1_match_best_streak, p2_match_best_streak, outcome, history[3], replay_hash]
 
-verify_replay_match(base_round, replay_log, base_hp) returns:
-
-    [verified, actual_match_state, expected_hash, diagnostic]
-
-Each history entry is either an empty row (round not played) or:
+Each completed history entry is:
 
     [round_no, outcome, p1_hp, p2_hp, p1_best_streak,
      p2_best_streak, ticks_used, round_hash]
 
-The replay verifier compares actual_match_state[9] with the
-expected_match_hash field of the replay log. Structural and ordering
-violations are rejected before simulation.
+Unplayed rounds remain empty rows. Match outcomes are
+\`ongoing\`, \`p1_match_win\`, \`p2_match_win\` or \`match_draw\`.
 
-## Test
+\`verify_replay_match(base_round, replay_log, base_hp)\` returns:
 
-Run tests/test_match_bo3.rpr with the Reaper v1 reference runtime, alongside
-the existing Potreby Reaper tests. The top-level CMake target remains the
-native C++20 game; this module does not add a second game executable.
+    [verified, actual_match_state, expected_hash, diagnostic]
+
+The verifier validates the replay structure, runs the match from the eight-cell
+controller, then compares the recomputed final match hash with
+\`expected_match_hash\`.
+
+## Tests
+
+Run \`tests/test_match_bo3.rpr\` with the Reaper reference runtime. It exercises
+an eight-hit 2:0 match with match-wide streak aggregation, a three-draw 0:0:3
+match, and both successful and failed expected-hash verification. The
+repository CI workflow installs a pinned Reaper reference runtime and executes
+this suite alongside the existing eight-slot acceptance tests.
