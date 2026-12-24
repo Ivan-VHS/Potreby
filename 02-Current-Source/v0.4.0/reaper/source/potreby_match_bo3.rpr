@@ -1,0 +1,349 @@
+# POTREBY — deterministic best-of-three match orchestration.
+# The combat engine remains one-tick deterministic; this module owns round/match state.
+#
+# Replay log row:
+# [seed_hash, p1_slots[8], p2_slots[8], frames, expected_match_hash]
+#
+# Replay frame row:
+# [round_tick, round_no, elapsed_microseconds, p1_slot_index, p2_slot_index]
+#
+# Slot packet uses the engine replay contract:
+# [horizontal_axis(-1/0/1), guard_held(bool), button_edge(0/1/2/3)].
+#
+# Match state row:
+# [round_no, max_rounds, p1_wins, p2_wins, draws,
+#  p1_match_best_streak, p2_match_best_streak, outcome, history[3], replay_hash]
+#
+# A round summary row:
+# [round_no, outcome, p1_hp, p2_hp, p1_best_streak, p2_best_streak,
+#  ticks_used, round_hash]
+
+import "potreby_engine.rpr" as engine
+import "potreby_replay.rpr" as replay
+
+export craft max_rounds() {
+    yield 3
+}
+
+export craft round_tick_limit() {
+    yield 2700
+}
+
+export craft plan_slot_count() {
+    yield 8
+}
+
+# Exact integer microsecond cadence for a 60 Hz clock.
+# The 16666/16667 pattern totals exactly one second every 60 ticks.
+export craft frame_delta_us(tick) {
+    assert(tick > 0, "replay tick must be positive")
+    yield ((tick * 1000000) // 60) - (((tick - 1) * 1000000) // 60)
+}
+
+export craft max_streak(lhs, rhs) {
+    when lhs > rhs { yield lhs }
+    yield rhs
+}
+
+export craft slot_plan_valid(plan) {
+    when (plan :: size()) != 8 { yield false }
+
+    vary valid := true
+    each packet in plan {
+        when not replay["input_packet_valid"](packet) {
+            change valid := false
+        }
+    }
+    yield valid
+}
+
+export craft replay_frame_valid(frame, round_no, tick) {
+    when (frame :: size()) != 5 { yield false }
+    when tick <= 0 { yield false }
+    when frame[0] != tick or frame[1] != round_no { yield false }
+    when frame[2] != frame_delta_us(tick) { yield false }
+    when frame[3] < 0 or frame[3] >= 8 { yield false }
+    when frame[4] < 0 or frame[4] >= 8 { yield false }
+    yield true
+}
+
+export craft replay_log_valid(log) {
+    when (log :: size()) != 5 { yield false }
+    when not slot_plan_valid(log[1]) or not slot_plan_valid(log[2]) { yield false }
+
+    make frames := log[3]
+    when (frames :: size()) == 0 { yield false }
+
+    vary valid := true
+    vary first_frame := true
+    vary last_round := 1
+    vary last_tick := 0
+
+    each frame in frames {
+        when (frame :: size()) != 5 {
+            change valid := false
+        }
+        when (frame :: size()) == 5 {
+            when first_frame {
+                when frame[1] != 1 or frame[0] != 1 {
+                    change valid := false
+                }
+                change first_frame := false
+            }
+            otherwise {
+                when frame[1] == last_round {
+                    when frame[0] != last_tick + 1 {
+                        change valid := false
+                    }
+                }
+                otherwise {
+                    when frame[1] != last_round + 1 or frame[0] != 1 {
+                        change valid := false
+                    }
+                    change last_round := frame[1]
+                    change last_tick := 0
+                }
+            }
+
+            when frame[1] < 1 or frame[1] > 3 {
+                change valid := false
+            }
+            when not replay_frame_valid(frame, frame[1], frame[0]) {
+                change valid := false
+            }
+            change last_tick := frame[0]
+        }
+    }
+
+    yield valid
+}
+
+# Bind the full eight-cell plans into the root replay digest, not only the
+# selected slot indices. A changed unused slot therefore changes the hash too.
+export craft hash_slot_plan(seed_hash, plan) {
+    vary checksum := seed_hash
+    vary slot := 0
+    loop while slot < 8 {
+        make packet := plan[slot]
+        change checksum := replay["checksum_fold"](checksum, slot)
+        change checksum := replay["checksum_fold"](checksum, packet[0])
+        change checksum := replay["checksum_fold"](checksum, replay["bool_code"](packet[1]))
+        change checksum := replay["checksum_fold"](checksum, packet[2])
+        change slot := slot + 1
+    }
+    yield checksum
+}
+
+export craft match_seed_hash(log) {
+    vary checksum := replay["checksum_fold"](log[0], 3)
+    change checksum := replay["checksum_fold"](checksum, 1)
+    change checksum := hash_slot_plan(checksum, log[1])
+    change checksum := replay["checksum_fold"](checksum, 2)
+    change checksum := hash_slot_plan(checksum, log[2])
+    yield checksum
+}
+
+export craft round_outcome_code(outcome) {
+    when outcome == "p1_win" { yield 1 }
+    when outcome == "p2_win" { yield 2 }
+    yield 3
+}
+
+export craft hash_match_step(seed_hash, round_no, outcome_code, p1_hp, p2_hp,
+                             p1_best, p2_best, ticks_used, round_hash) {
+    vary checksum := seed_hash
+    each value in [round_no, outcome_code, p1_hp, p2_hp, p1_best, p2_best,
+                   ticks_used, round_hash] {
+        change checksum := replay["checksum_fold"](checksum, value)
+    }
+    yield checksum
+}
+
+# The legacy engine resolves a timer tie in favor of player one. The BO3
+# contract explicitly makes equal terminal HP a draw, and also handles a
+# simultaneous knockout before the legacy engine changes phase.
+export craft normalize_round_draw(previous_world, current_world) {
+    when current_world[0][5] != current_world[1][5] {
+        yield current_world
+    }
+    when current_world[5] == "fight" and current_world[0][5] > 0 {
+        yield current_world
+    }
+
+    yield [
+        current_world[0], current_world[1], current_world[2], current_world[3],
+        current_world[4], "round_over", current_world[6], current_world[7],
+        -1, previous_world[9], previous_world[10]
+    ]
+}
+
+# Rebuild both combatants from their canonical definitions. This resets HP,
+# attack state, combo/streak, meter and stamina; player plans live in replay_log
+# and are deliberately not changed here.
+export craft reset_round_state(base_world, previous_world, round_no, base_hp, p1_wins, p2_wins) {
+    assert(round_no >= 1 and round_no <= 3, "round number must be in 1..3")
+    assert(base_hp > 0, "base HP must be positive")
+
+    make positioned := engine["place_world"](
+        previous_world, base_world[0][3], base_world[1][3]
+    )
+    make faced := engine["face_pair"](positioned[0], positioned[1])
+
+    make p1 := engine["fighter_replace"](
+        faced[0], faced[0][3], faced[0][4], base_hp, faced[0][6], faced[0][7],
+        "idle", 0, 0, false, 0, false, 0, 0
+    )
+    make p2 := engine["fighter_replace"](
+        faced[1], faced[1][3], faced[1][4], base_hp, faced[1][6], faced[1][7],
+        "idle", 0, 0, false, 0, false, 0, 0
+    )
+
+    yield [
+        p1, p2, 0, 2700, round_no, "fight", 0, base_world[7], 0,
+        p1_wins, p2_wins
+    ]
+}
+
+export craft resolve_match_outcome(p1_wins, p2_wins, round_no, limit) {
+    when p1_wins >= 2 { yield "p1_match_win" }
+    when p2_wins >= 2 { yield "p2_match_win" }
+
+    when round_no >= limit {
+        when p1_wins > p2_wins { yield "p1_match_win" }
+        when p2_wins > p1_wins { yield "p2_match_win" }
+        yield "match_draw"
+    }
+
+    yield "ongoing"
+}
+
+export craft history_with_round(history, round_no, summary) {
+    when round_no == 1 { yield [summary, history[1], history[2]] }
+    when round_no == 2 { yield [history[0], summary, history[2]] }
+    when round_no == 3 { yield [history[0], history[1], summary] }
+    assert(false, "history round index must be in 1..3")
+    yield history
+}
+
+# Returns [finished_world, next_frame_cursor, p1_best, p2_best, round_hash].
+export craft play_single_round(initial_world, log, start_cursor, round_no, seed_hash) {
+    make frames := log[3]
+    vary world := initial_world
+    vary cursor := start_cursor
+    vary p1_best := 0
+    vary p2_best := 0
+    vary round_hash := replay["checksum_fold"](seed_hash, round_no)
+
+    loop while world[5] == "fight" and cursor < (frames :: size()) {
+        make frame := frames[cursor]
+        assert(
+            replay_frame_valid(frame, round_no, world[2] + 1),
+            "replay frame is out of order or has invalid tick/round/dt/slot"
+        )
+
+        make p1_action := log[1][frame[3]]
+        make p2_action := log[2][frame[4]]
+        make stepped := engine["step_world"](world, p1_action, p2_action)
+        change world := normalize_round_draw(world, stepped)
+
+        change p1_best := max_streak(p1_best, world[0][12])
+        change p2_best := max_streak(p2_best, world[1][12])
+
+        change round_hash := replay["checksum_fold"](round_hash, frame[0])
+        change round_hash := replay["checksum_fold"](round_hash, frame[1])
+        change round_hash := replay["checksum_fold"](round_hash, frame[2])
+        change round_hash := replay["checksum_fold"](round_hash, frame[3])
+        change round_hash := replay["checksum_fold"](round_hash, frame[4])
+        change round_hash := replay["checksum_fold"](round_hash, replay["world_checksum"](world))
+
+        change cursor := cursor + 1
+    }
+
+    assert(world[5] != "fight", "replay ended before the round reached RoundEnd")
+    yield [world, cursor, p1_best, p2_best, round_hash]
+}
+
+export craft run_match_bo3(base_round, log, base_hp) {
+    assert(replay_log_valid(log), "invalid BO3 replay log")
+    assert(base_hp > 0, "base HP must be positive")
+
+    vary round_no := 0
+    vary p1_wins := 0
+    vary p2_wins := 0
+    vary draws := 0
+    vary p1_match_best := 0
+    vary p2_match_best := 0
+    vary outcome := "ongoing"
+    vary history := [[], [], []]
+    vary frame_cursor := 0
+    vary previous_round := base_round
+    vary replay_hash := match_seed_hash(log)
+
+    loop while outcome == "ongoing" and round_no < 3 {
+        make next_round_no := round_no + 1
+        make round_start := reset_round_state(
+            base_round, previous_round, next_round_no, base_hp, p1_wins, p2_wins
+        )
+        make played := play_single_round(
+            round_start, log, frame_cursor, next_round_no, replay_hash
+        )
+        change frame_cursor := played[1]
+        make finished := played[0]
+        change previous_round := finished
+        make winner_id := finished[8]
+
+        vary round_result := "draw"
+        when winner_id == base_round[0][0] {
+            change p1_wins := p1_wins + 1
+            change round_result := "p1_win"
+        }
+        when winner_id == base_round[1][0] {
+            change p2_wins := p2_wins + 1
+            change round_result := "p2_win"
+        }
+        when winner_id == -1 {
+            change draws := draws + 1
+        }
+
+        make next_p1_best := max_streak(p1_match_best, played[2])
+        make next_p2_best := max_streak(p2_match_best, played[3])
+        make summary := [
+            next_round_no, round_result, finished[0][5], finished[1][5],
+            played[2], played[3], finished[2], played[4]
+        ]
+
+        change history := history_with_round(history, next_round_no, summary)
+        change replay_hash := hash_match_step(
+            replay_hash, next_round_no, round_outcome_code(round_result),
+            finished[0][5], finished[1][5], played[2], played[3],
+            finished[2], played[4]
+        )
+        change p1_match_best := next_p1_best
+        change p2_match_best := next_p2_best
+        change round_no := next_round_no
+        change outcome := resolve_match_outcome(p1_wins, p2_wins, round_no, 3)
+    }
+
+    assert(
+        frame_cursor == (log[3] :: size()),
+        "replay contains frames after the match ended"
+    )
+
+    yield [
+        round_no, 3, p1_wins, p2_wins, draws, p1_match_best, p2_match_best,
+        outcome, history, replay_hash
+    ]
+}
+
+# Result row: [verified, actual_match_state, expected_hash, diagnostic].
+export craft verify_replay_match(base_round, log, base_hp) {
+    when not replay_log_valid(log) {
+        yield [false, [], log[4], "invalid replay log"]
+    }
+
+    make actual := run_match_bo3(base_round, log, base_hp)
+    when actual[9] == log[4] {
+        yield [true, actual, log[4], "ok"]
+    }
+    yield [false, actual, log[4], "replay hash mismatch"]
+}
