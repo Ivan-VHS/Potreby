@@ -5,6 +5,7 @@ import "potreby_data.rpr" as data
 import "potreby_engine.rpr" as engine
 import "potreby_ai.rpr" as ai
 import "potreby_arcade.rpr" as arcade
+import "potreby_round_8slots_v2.rpr" as round8
 
 export craft roster() {
     yield data["fighter_definitions"]()
@@ -50,4 +51,17 @@ export craft arcade_completion(session) {
 
 export craft start_next_round(world) {
     yield engine["next_round"](world)
+}
+
+# Eight-slot timed mode v2. The controller keeps its own deterministic state row.
+export craft make_eight_slot_plan(picks) {
+    yield round8["make_plan"](picks)
+}
+
+export craft new_eight_slot_round(p1_plan, p2_plan, p1, p2, min_touch_gap) {
+    yield round8["new_round"](p1_plan, p2_plan, p1, p2, min_touch_gap)
+}
+
+export craft tick_eight_slot_round(state, dt) {
+    yield round8["step_round"](state, dt)
 }
