@@ -1,50 +1,91 @@
-# Potreby Complete Fighting Library v1
+# Potreby
 
-This is a consolidated, hash-indexed preservation package for Potreby fighter art, sprites, historical visual work, source snapshots and user-supplied audio.
+**Potreby** is a tactical fighting game for **DAK**. The repository has one default product build: the native C++20/X11 game in `02-Current-Source/v0.4.0`.
 
-## Contents
+## The playable game
 
-- `Art/Original-User-Sheets/` — both new 15-cell fighter design sheets.
-- `Art/Processed-Fighter-Atlases/` — transparent PNG atlases for IDs 1–15 and 16–30 (5×3, 256×288 cells).
-- `Art/References/` — older character sheets, portraits, animation strip and runtime/UI references.
-- `Art/Legacy-Packs/` — the three original ZIP art/source collections preserved byte-for-byte.
-- `Audio/WAV/` — all nine uploaded WAV files.
-- `Audio/MP3/` — all unique uploaded MP3 music references.
-- `Project-Canon/` and `Project-Source-Snapshots/` — user canon and preserved 0.3 code/data/policy snapshot.
-- `Manifests/` — atlas/source-audio manifests, full per-file SHA-256 index, and original artwork index.
+The canonical gameplay path is a tactical duel: choose a fighter, plan a ten-input sequence, then watch the resolver play it across eight combat cells. This is the selected game loop; the separate real-time Reaper path remains a technical prototype, not a second game.
 
-## Audio custody
+The native game includes:
 
-No original WAV is transcoded or overwritten. The 9 WAV files are preserved byte-for-byte, with hashes, channel counts, sample rates, bit depth and duration in `Manifests/audio-source-library.v1.json`. MP3 reference tracks are also preserved; one duplicate upload is represented once because its SHA-256 matches exactly. No track is considered runtime-approved by inclusion in this archive.
+- Arcade / story run against adaptive CPU opponents;
+- local two-player Versus;
+- Training mode and a fighter Gallery;
+- 14 named fighters and 9 arenas;
+- fighter-specific signature routes, comeback routes, guard, evasion, Fake-Out, Just Guard, anti-spam and arena wall-splat mechanics;
+- local win/loss profile and last-match log.
 
-## Graphics scope
+This is a playable tactical prototype. It is not a claim of finished production art, online PvP, rollback netcode, final sprite animation or DAK release certification.
 
-The two user-provided sheets are converted into transparent 5×3 atlases. Atlas 1 references the already established 15-fighter roster; atlas 2 references 15 new fighter identities. Each cell is indexed by stable fighter ID in the source repository. The full source sheets are retained.
+## Install a published release (Linux x86_64)
 
-## Historical work
+The normal user path is the prebuilt release installer; it does not compile the source tree.
 
-Previous packs and the legacy character atlas are retained for traceability. These are not silently reclassified as final or currently playable assets.
+From a Potreby checkout:
 
-## HYR game-engine integration
+```sh
+python3 tools/install_potreby.py
+```
 
-**HopeYouRise (HYR) is a general-purpose game engine only. It is not a game or a Potreby subsystem.** Potreby is a separate game that consumes HYR capabilities.
+The installer selects the newest stable GitHub Release containing both the Linux x86_64 TGZ package and `SHA256SUMS`. It verifies the archive before extraction and rejects unsafe archive entries.
 
-The integration boundary is:
+Installed files go to `~/.local/opt/potreby/<release-tag>/`. The launcher is placed at `~/.local/bin/potreby`; add `~/.local/bin` to `PATH` when needed. To install a specific preview or tagged release, pass `--release <tag>`.
 
-- **HYR (Reaper repository):** reusable C17 engine runtime and CPU reference renderer.
-- **Reaper:** language-level game policies and versioned presentation contracts.
-- **DAK:** native user-space host, sessions, input/surface callbacks and presentation lifecycle.
-- **Potreby:** authoritative fighter roster, match/combat state, hit confirmation, damage, rounds, replay and game-specific assets.
+**Availability:** the current GitHub Releases page does not yet contain a compatible install package. The installer reports this clearly until a tagged release publishes the package and checksum. Windows and macOS packages are not claimed.
 
-Potreby is designed to use the external-world presentation mode: its native simulation remains authoritative and HYR/Reaper should consume a read-only, generation-bound match snapshot. Do not create a second mutable HYR world for the same match.
+## Developer build on Linux
 
-The intended visual motion set is idle, walk, light, heavy, special, guard and hit reaction. The target presentation contract uses the authoritative 60 Hz match frame index and freezes visual clip time during Potreby hitstop. The live host integration is **deferred**: DAK PR #898 records that the earlier adapter proposal in PR #768 does not match the current DAK public animation/render APIs and CMake targets. Reconcile those interfaces before treating the bridge as implemented. Until then, atlas decoding and compositing with the arena/HUD remain pending.
+Requirements: CMake 3.20+, a C++20 compiler, X11 development headers and libpng.
 
-HYR does not add an audio mixer, DSP suite, codec stack or audio-device backend. The preserved source audio remains in this archive under its existing provenance; playback and DSP are handled outside the engine.
+On Ubuntu/Debian:
 
-See [HYR integration contract](docs/HYR_INTEGRATION_V1.md) and [machine-readable contract](contracts/hyr/potreby-engine.v1.json).
+```sh
+sudo apt-get update
+sudo apt-get install -y build-essential cmake libx11-dev libpng-dev
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+```
 
-The active Potreby implementation remains in DAK at https://github.com/Ivan-VHS/DAK/tree/main/projects/potreby. The standalone HYR engine source remains in Reaper at https://github.com/Ivan-VHS/Reaper/tree/main/hyr. DAK PR #767 is the open draft for the generic HYR host adapter. DAK PR #768 is an earlier Potreby bridge proposal; DAK PR #898 later records that the bridge is deferred pending API/CMake reconciliation. None of these should be described as a qualified live-window integration.
+Run the game from a graphical X11 desktop:
+
+```sh
+./build/bin/potreby
+```
+
+CLI checks:
+
+```sh
+./build/bin/potreby --help
+./build/bin/potreby --version
+./build/bin/potreby --self-test
+```
+
+The interactive window needs an X11 display. The automated self-test and CLI checks do not.
+
+## Controls
+
+The title screen lists the four modes. In fighter select, Player 1 uses the arrow keys or A/D/W/S; Player 2 uses I/J/K/L. During planning, Player 1 uses Z (punch), X (kick), C (guard), Space (one-shot fake-out), Backspace (undo) and Enter (resolve). Local Player 2 uses N, M, comma and period.
+
+## Release package and installation
+
+The tagged release workflow compiles and tests the Linux x86_64 executable, creates a TGZ installation package, generates SHA-256 checksums, and attaches the executable, package and checksum file to the GitHub Release after the checks pass. The TGZ contains the executable, this README and the Apache-2.0 license.
+
+The portable package excludes the historical portrait atlas until its redistribution rights have been verified per asset. A source checkout can load the local atlas; the binary package uses a built-in monogram fallback and does not require archived artwork.
+
+## Repository map
+
+- `02-Current-Source/v0.4.0/` — the one active native game, roster data, Reaper source material and native self-tests.
+- `01-Product-Canon/` — product decisions, identity, visual contract and asset provenance.
+- `03-DAK-Integration/` — DAK adapter contracts; these require the corresponding DAK source tree and are not standalone builds.
+- `Art/`, `Manifests/`, `2026-12-22-23/`, `Project-Source-Snapshots/` and dated archives — preserved source/reference material, not extra game executables.
+- root `src/`, `include/`, `tests/` and `tools/` — retained deterministic runtime/replay research foundation; they are not built as a second game target.
+
+Historical prototypes and input archives are preserved for provenance, not presented as active competing products.
+
+## License and content
+
+The code distribution includes the repository's Apache License 2.0. Third-party libraries retain their own licenses. Archived artwork and media remain subject to the per-asset provenance and redistribution audit; their presence in Git does not grant permission to bundle them.
 
 ## Polyglot Native
 

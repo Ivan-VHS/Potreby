@@ -72,3 +72,11 @@
 - Vera’s five-pose selection strip is reference art, not approved production frame data.
 - Portraits must not be substituted for full-body animation, hurtboxes, hitboxes or turnaround sheets.
 - Unnamed tiles from the broader 22-slot selection composition remain unassigned.
+
+
+## Figma 2027 native surface refinement
+
+- Native screens use the verified POTREBY visual-bible palette: INK `#090A0C`, STEEL `#1B1D1F`, SIGNAL `#FFC714`, PAPER `#F2F2E8`, DANGER `#D42629`, ENERGY `#21B2C7`, and ARCANE `#7A52BF`.
+- The title screen keeps the high-contrast arena identity, with a larger typographic hierarchy and layered native panels. Fighter-specific accents remain separate and gameplay-significant.
+- The concept key art at `assets/visuals/potreby-arena-keyart.svg` is a reference/preview asset. It does not replace approved fighter sprites, hitbox data, frame sequences or arena gameplay layers.
+- Native display fonts use available X11 core families with a safe fallback; no external font installation is required to launch the game.
