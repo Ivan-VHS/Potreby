@@ -56,22 +56,8 @@ jobs:
 
           parser = root / "reaper/parser.py"
           source = parser.read_text()
-          node_start = source.index("@dataclass(slots=True)\nclass Node:")
-          helper_start = source.index("\ndef _cover_spans", node_start)
-
-          node_class = """@dataclass(slots=True)
-          class Node:
-              kind: str
-              token: Token
-              value: Any = None
-              children: list["Node"] | None = None
-              metadata: dict[str, Any] | None = None
-              end_token: Token | None = field(default=None, repr=False, compare=False)
-              start_token: Token | None = field(default=None, repr=False, compare=False)
-              _span_override: SourceSpan | None = field(default=None, repr=False, compare=False)
-              source_buffer: SourceBuffer | None = field(default=None, repr=False, compare=False)
-
-              @property
+          node_init = "    def __post_init__(self) -> None:\n"
+          node_properties = """    @property
               def span(self) -> SourceSpan | None:
                   if self._span_override is not None:
                       return self._span_override
@@ -90,30 +76,22 @@ jobs:
                   self._span_override = value
 
               def __post_init__(self) -> None:
-                  if self.span is not None:
-                      return
-                  spans: list[SourceSpan | None] = [
-                      getattr(self.start_token or self.token, "span", None)
-                  ]
-                  if self.children:
-                      spans.extend(
-                          child.span for child in self.children if isinstance(child, Node)
-                      )
-                  spans.append(getattr(self.end_token, "span", None))
-                  self.span = _cover_spans(*spans)
           """
+          if node_init not in source:
+              raise SystemExit("Expected Reaper Node initializer not found")
+          source = source.replace(node_init, node_properties, 1)
+          source = source.replace("self.span = Span.cover(*spans)", "self.span = _cover_spans(*spans)", 1)
 
-          source = source[:node_start] + node_class + source[helper_start:]
+          helper_start = source.index("\ndef _cover_spans")
           helper_tail = source[helper_start:]
           orphan_setter = (
-              "\n\n    @span.setter\n"
+              "    @span.setter\n"
               "    def span(self, value: SourceSpan | None) -> None:\n"
               "        self._span_override = value\n"
           )
           if orphan_setter not in helper_tail:
-              raise SystemExit("Expected misplaced Reaper span setter not found after span helper")
-          helper_tail = helper_tail.replace(orphan_setter, "\n", 1)
-          source = source[:helper_start] + helper_tail
+              raise SystemExit("Expected orphan Reaper span setter not found")
+          source = source[:helper_start] + helper_tail.replace(orphan_setter, "", 1)
           compile(source, str(parser), "exec")
           parser.write_text(source)
           PY
