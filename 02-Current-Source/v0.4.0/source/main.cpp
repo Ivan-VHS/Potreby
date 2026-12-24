@@ -21,6 +21,7 @@
 #include <stdexcept>
 #include <sys/types.h>
 #include <unistd.h>
+#include "presentation_theme.hpp"
 
 #ifndef POTREBY_VERSION
 #define POTREBY_VERSION "0.4.0"
@@ -29,7 +30,6 @@
 namespace potreby {
 constexpr int SW=1280, SH=720;
 using Clock=std::chrono::steady_clock;
-struct Color{int r,g,b;};
 enum class Passive{Ivan,Mora,Generic};
 struct Fighter{
  const char* name; const char* alias; const char* archetype; const char* home;
@@ -100,7 +100,7 @@ class Game{
  XFontStruct* fontForSize(int size) const { return size>=18 && titleFont ? titleFont : (font ? font : titleFont); }
  void text(int x,int y,const std::string&s,Color c,int size=14){if(c.r+c.g+c.b<360)c={235,238,242};set(c);XFontStruct* selected=fontForSize(size);if(selected)XSetFont(d,gc,selected->fid);XDrawString(d,w,gc,x,y,s.c_str(),(int)s.size());}
  void center(int y,const std::string&s,Color c,int size=14){XFontStruct* selected=fontForSize(size);int width=selected?XTextWidth(selected,s.c_str(),(int)s.size()):(int)s.size()*8;text((W-width)/2,y,s,c,size);}
- void panel(int x,int y,int ww,int hh){rect(x+8,y+8,ww,hh,{3,4,6});rect(x,y,ww,hh,{19,21,23});rect(x,y,ww,hh,{59,64,66},false);rect(x+1,y+1,ww-2,hh-2,{30,33,35},false);line(x+10,y+1,x+ww-10,y+1,{255,199,20},2);line(x+1,y+10,x+1,y+hh-10,{255,199,20},2);}
+ void panel(int x,int y,int ww,int hh){rect(x+ui::panelShadowOffset,y+ui::panelShadowOffset,ww,hh,ui::panelShadow);rect(x,y,ww,hh,ui::panelSurface);rect(x,y,ww,hh,ui::panelOutline,false);line(x+ui::panelCornerInset,y+1,x+ww-ui::panelCornerInset,y+1,ui::signalYellow,2);}
  void label(int x,int y,const std::string&s){text(x,y,s,{255,230,0});}
  void loadPortraitAtlas(){
   std::filesystem::path path;
