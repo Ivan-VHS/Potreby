@@ -26,18 +26,23 @@ export craft empty_plan() {
     yield [[], 0, false]
 }
 
-export craft plan_valid(plan) {
+export craft plan_shape_valid(plan) {
     when (plan :: size()) != 3 { yield false }
-    when (plan[0] :: size()) != 8 { yield false }
-    when plan[1] < 0 or plan[1] > 8 { yield false }
-    when not plan[2] { yield false }
+    when (plan[1] < 0 or plan[1] > 8) { yield false }
+    when (plan[0] :: size()) > 8 { yield false }
+    when plan[2] and (plan[0] :: size()) != 8 { yield false }
+    when not plan[2] and plan[1] != 0 { yield false }
 
     vary index := 0
-    loop while index < 8 {
+    loop while index < (plan[0] :: size()) {
         when not slot_action_valid(plan[0][index]) { yield false }
         change index := index + 1
     }
     yield true
+}
+
+export craft plan_valid(plan) {
+    yield plan_shape_valid(plan) and plan[2]
 }
 
 # Returns [accepted, plan]. The input is copied as a new locked plan only
@@ -118,7 +123,7 @@ export craft hop_and_move(fighter, target_x, dt, stop_distance) {
     make remaining := max_number(distance - stop_distance, 0.0)
     make safe_dt := max_number(dt, 0.0)
     make travel_limit := 135.0 * safe_dt
-    vary travel := remaining
+    vary travel := remaining * 0.5
     when travel_limit < travel { change travel := travel_limit }
     make next_x := fighter[4] + direction * travel
     make next_hop_t := fighter[6] + safe_dt * 9.5
@@ -284,7 +289,7 @@ export craft round_valid(state) {
          state[2] != "contact" and state[2] != "round_end" { yield false }
     when state[3] != "ongoing" and state[3] != "p1_win" and
          state[3] != "p2_win" and state[3] != "draw" { yield false }
-    when not plan_valid(state[5]) or not plan_valid(state[6]) { yield false }
+    when not plan_shape_valid(state[5]) or not plan_shape_valid(state[6]) { yield false }
     when state[5][1] != state[6][1] { yield false }
     when not fighter_valid(state[7]) or not fighter_valid(state[8]) { yield false }
     when state[4] < 0.0 { yield false }
@@ -331,11 +336,11 @@ export craft step_round(state, dt) {
     make action_b := state[6][0][cursor_b]
     make reach_a := reach_for_action(state[7], action_a)
     make reach_b := reach_for_action(state[8], action_b)
-    make stop_a := state[7][8] + state[8][8] + reach_a + state[4]
-    make stop_b := state[7][8] + state[8][8] + reach_b + state[4]
+    make shared_reach := max_number(reach_a, reach_b)
+    make stop_distance := state[7][8] + state[8][8] + shared_reach + state[4]
 
-    make p1_moved := hop_and_move(state[7], state[8][4], dt, stop_a)
-    make p2_moved := hop_and_move(state[8], state[7][4], dt, stop_b)
+    make p1_moved := hop_and_move(state[7], state[8][4], dt, stop_distance)
+    make p2_moved := hop_and_move(state[8], state[7][4], dt, stop_distance)
     make touch_a := fighters_touching(p1_moved, p2_moved, action_a, state[4])
     make touch_b := fighters_touching(p2_moved, p1_moved, action_b, state[4])
 
