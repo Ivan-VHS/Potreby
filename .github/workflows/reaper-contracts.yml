@@ -42,7 +42,7 @@ jobs:
           root = Path("Reaper")
           pyproject = root / "pyproject.toml"
           pyproject_text = pyproject.read_text()
-          duplicate_entry = 'ivhs-installer = "reaper.ivhs_installer:main"\\n'
+          duplicate_entry = 'ivhs-installer = "reaper.ivhs_installer:main"\n'
           if duplicate_entry not in pyproject_text:
               raise SystemExit("Expected duplicate Reaper console-script entry not found")
           pyproject.write_text(pyproject_text.replace(duplicate_entry, "", 1))
@@ -50,14 +50,14 @@ jobs:
           lexer = root / "reaper/lexer.py"
           lexer_text = lexer.read_text()
           lexer_text = lexer_text.replace(
-              "    MOST_RU_KEYWORD_ALIASES as KEYWORD_ALIASES,\\n", "", 1
+              "    MOST_RU_KEYWORD_ALIASES as KEYWORD_ALIASES,\n", "", 1
           )
           lexer.write_text(lexer_text)
 
           parser = root / "reaper/parser.py"
           source = parser.read_text()
-          node_start = source.index("@dataclass(slots=True)\\nclass Node:")
-          helper_start = source.index("\\ndef _cover_spans", node_start)
+          node_start = source.index("@dataclass(slots=True)\nclass Node:")
+          helper_start = source.index("\ndef _cover_spans", node_start)
 
           node_class = """@dataclass(slots=True)
           class Node:
@@ -105,13 +105,13 @@ jobs:
 
           source = source[:node_start] + node_class + source[helper_start:]
           orphan_setter = (
-              "\\n\\n    @span.setter\\n"
-              "    def span(self, value: SourceSpan | None) -> None:\\n"
-              "        self._span_override = value\\n"
+              "\n\n    @span.setter\n"
+              "    def span(self, value: SourceSpan | None) -> None:\n"
+              "        self._span_override = value\n"
           )
           if orphan_setter not in source:
               raise SystemExit("Expected misplaced Reaper span setter not found")
-          source = source.replace(orphan_setter, "\\n", 1)
+          source = source.replace(orphan_setter, "\n", 1)
           parser.write_text(source)
           PY
 
