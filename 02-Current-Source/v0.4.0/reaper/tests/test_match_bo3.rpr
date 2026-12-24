@@ -53,7 +53,7 @@ assert(win_state[2] == 2 and win_state[3] == 0,
        "the early match score must be 2:0")
 assert(win_state[4] == 0 and win_state[7] == "p1_match_win",
        "wins and draws must be counted independently")
-assert(win_state[8][2] == [], "a 2:0 match must not play round three")
+assert((win_state[8][2] :: size()) == 0, "a 2:0 match must not play round three")
 assert(win_state[5] == 8, "match best streak must retain the eight-hit round")
 assert(win_state[8][0][4] == 8 and win_state[8][1][4] == 8,
        "round history must retain each round's best streak")
