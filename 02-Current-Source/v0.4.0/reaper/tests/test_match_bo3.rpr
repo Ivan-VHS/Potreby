@@ -1,5 +1,5 @@
 # POTREBY BO3 — Reaper reference-runtime contract tests.
-import "../source/potreby_round_8slots_v2.rpr" as round
+import "../source/potreby_round_8slots_v2.rpr" as eight
 import "../source/potreby_match_bo3.rpr" as match
 
 assert(match["match_max_rounds"]() == 3, "BO3 maximum must be three rounds")
@@ -27,12 +27,12 @@ assert(match["max_streak"](9, 3) == 9, "match streak never decreases")
 
 # Large legal reach keeps both fighters in the contact window after pushback.
 # P1 kicks beat P2 punches, creating eight clean P1 hits and a 2:0 match.
-make p1 := round["make_fighter"](1, 150, 100.0, 1, 1000.0, 1000.0, 1000.0)
-make p2 := round["make_fighter"](2, 150, 120.0, -1, 1000.0, 1000.0, 1000.0)
-make p1_plan := round["make_plan"](p1_win_slots)
-make p2_plan := round["make_plan"](p2_win_slots)
+make p1 := eight["make_fighter"](1, 150, 100.0, 1, 1000.0, 1000.0, 1000.0)
+make p2 := eight["make_fighter"](2, 150, 120.0, -1, 1000.0, 1000.0, 1000.0)
+make p1_plan := eight["make_plan"](p1_win_slots)
+make p2_plan := eight["make_plan"](p2_win_slots)
 assert(p1_plan[0] and p2_plan[0], "both eight-slot plans must lock")
-make win_base := round["new_round"](
+make win_base := eight["new_round"](
     p1_plan[1], p2_plan[1], p1, p2, 0.0
 )
 
@@ -76,8 +76,8 @@ assert(not rejected_win[0] and rejected_win[3] == "replay hash mismatch",
 # Two identical punch plans trade clean hits. HP stays equal and all three
 # rounds end as draws; neither side receives a win or half-point.
 make draw_slots := [0, 0, 0, 0, 0, 0, 0, 0]
-make draw_plan := round["make_plan"](draw_slots)
-make draw_base := round["new_round"](
+make draw_plan := eight["make_plan"](draw_slots)
+make draw_base := eight["new_round"](
     draw_plan[1], draw_plan[1], p1, p2, 0.0
 )
 make draw_frames := [
