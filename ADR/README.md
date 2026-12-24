@@ -9,7 +9,6 @@ ADRs record the constraint, decision and engineering cost at the time of writing
 | [0003](0003-data-driven-move-tables.md) | Move tables outside solver logic; integer-only balance arithmetic | Accepted |
 | [0004](0004-input-replay-checksums.md) | Input-sequence replay with post-step checksums | Accepted as format/API contract |
 | [0005](0005-layered-stage-profiles.md) | Layered stage profiles with fixed-point parallax | Accepted as data contract |
-| [0006](0006-offline-wav-synthesis.md) | Standalone offline WAV synthesis utility | Accepted |
 
 ## Record format
 

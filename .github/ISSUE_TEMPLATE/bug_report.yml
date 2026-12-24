@@ -1,0 +1,32 @@
+name: Bug report
+description: Report a reproducible Potreby runtime or tooling issue.
+title: "bug: "
+labels: [bug]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the observed behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction steps
+      description: Include exact inputs/ticks or replay file details when possible.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes: 
+      label: Build and environment
+      description: OS, compiler, CMake version, build command and test output.
+    validations:
+      required: true

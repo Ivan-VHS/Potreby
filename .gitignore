@@ -1,0 +1,29 @@
+# CMake build trees and generated files
+/build/
+/cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+CTestTestfile.cmake
+Makefile
+compile_commands.json
+CPackConfig.cmake
+CPackSourceConfig.cmake
+*.tar.gz
+/dist/
+
+# IDE and local workspace state
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Generated replays, logs and local captures
+*.rply
+*.log
+/captures/
+
+# OS metadata
+.DS_Store
+Thumbs.db

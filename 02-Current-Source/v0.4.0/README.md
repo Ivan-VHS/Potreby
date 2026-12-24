@@ -1,48 +1,54 @@
-# Potreby 0.4.0 — source package
+# Potreby 0.4.0 — native tactical fighting game
 
-Potreby is a fighting game for DAK. This package contains the current native C++20/X11 host prototype and the Reaper v1 simulation source snapshot.
+This source snapshot is the active native game target included by the repository-root CMake project. Build from the repository root; do not extract a second package or build an archived executable.
 
-## Runtime/source boundaries
+## Playable modes
 
-- Reaper .rpr contains the real-time 60 Hz combat prototype, fighter/move tables, deterministic CPU policy and nine-stage arcade route.
-- The new Reaper modules define integer clock arithmetic, input replay records and layered scene metadata.
-- The native C++20/X11 executable remains a legacy tactical presentation proof. It is not yet connected to the Reaper combat loop.
-- Helios and Industar are data profiles. Their asset keys do not mean final scene art or renderer support is already shipped.
-- WAV synthesis is a separate developer tool; no audio playback or runtime audio subsystem is included.
+- Arcade / story run against adaptive CPU opponents.
+- Local two-player Versus.
+- Training mode and fighter Gallery.
+- Tactical match loop: plan up to ten inputs, then resolve the plan over eight combat cells.
 
-## Native host build
+## Roster and arenas
 
-Requirements: CMake 3.20+, C++20, X11 development files and libpng.
+This branch contains fourteen named fighter entries: Ivan, Mora, Kurt, Vita, R-01, Blop, Shadow, Skech, Vera, Leia, Marta, Nika, Boris and Max. It also contains nine named arenas. This is the roster of source branch 0.4.0, not a claim that every identity or balance value is the final canon for all future versions.
 
-~~~sh
+## Native mechanics
+
+The current host implements fighter-specific signature and comeback routes, guard, evasion, one-shot Fake-Out, Just Guard, anti-spam penalties, arena wall-splat, adaptive CPU planning, profile persistence and match logging.
+
+## Build and test
+
+From the repository root:
+
+```sh
+sudo apt-get install -y build-essential cmake libx11-dev libpng-dev
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 cmake --build build --parallel
 ctest --test-dir build --output-on-failure
-~~~
+./build/bin/potreby
+```
 
-The CTest suite covers the native self-test, CLI help/version and the offline WAV generator self-test. It does not execute Reaper .rpr source.
+The active host is Linux/X11. Its CLI and self-tests run without a graphical display; the interactive window requires X11.
 
-## Offline WAV preview
+## Art and package boundary
 
-~~~sh
-./build/potreby_wav_synth --self-test
-./build/potreby_wav_synth --output preview.wav --frequency 440 --sample-rate 22050 --duration-ms 180
-~~~
+A source checkout can load `assets/fighters/fighters_atlas.png` and its provenance index. Portable build artifacts deliberately do not redistribute the atlas until per-asset rights are verified; the binary uses its built-in monogram fallback when no local atlas is present. Portrait art is not represented as frame-by-frame combat animation.
 
-## Reaper modules
+## Reaper and DAK status
 
-- reaper/source/potreby.rpr — public API
-- reaper/source/potreby_engine.rpr — combat state and fixed-step resolver
-- reaper/source/potreby_data.rpr — roster, arenas and move templates
-- reaper/source/potreby_ai.rpr — deterministic CPU opponent
-- reaper/source/potreby_arcade.rpr — nine-stage arcade progression
-- reaper/source/potreby_time.rpr — integer 60 Hz clock
-- reaper/source/potreby_replay.rpr — ordered inputs and state checksums
-- reaper/source/potreby_scene.rpr — Helios/Industar layer profiles
-- reaper/tests/test_potreby.rpr and test_replay.rpr — Reaper acceptance programs
+The Reaper source remains a separate deterministic simulation prototype, not the shipped C++ host runtime. Alongside the existing timed v2 controller, it now includes a strict eight-slot hop/contact/recovery mode: both players lock eight `Punch`/`Kick`/`Guard` actions, hop toward one another, and resolve each attack only when its own reach check touches the opponent. The strict mode includes a six-tick Recover phase, 28-unit pushback, a cursor constrained to `0..7`, and KO/eighth-contact termination. See `reaper/docs/round_8slots.md` and run `reaper/tests/test_potreby_round_8slots.rpr` with the pinned Reaper v1 reference runtime. It is exposed through `new_eight_slot_contact_round`, `begin_eight_slot_contact_round`, and `tick_eight_slot_contact_round` in `reaper/source/potreby.rpr`; the earlier timed v2 functions remain available unchanged. Neither Reaper mode is wired into the default native game loop.
 
-The Reaper acceptance programs require the Reaper v1 reference runtime. Runtime execution was not available during this update; these tests are authored, not reported as passed.
+DAK adapter material lives in `03-DAK-Integration/` and requires the corresponding DAK source tree. The current Linux/X11 host is not a DAK desktop certification.
 
-## Current limits
+No online PvP, rollback, final sprite animation library, full audio backend or production campaign persistence is claimed. Potreby remains free of audio-production modules.
 
-No release-ready DAK desktop integration, Reaper-to-renderer/input adapter, final full-body sprite animation library, online PvP, rollback networking or production replay storage is claimed. The tactical-versus-real-time product decision remains documented in the repository's open-decision log.
+## Additional Reaper contracts
+
+- `potreby_time.rpr` provides an integer microsecond phase accumulator at 60 logical ticks per second.
+- `potreby_data.rpr` keeps move timing and damage in integer tables with numerator/denominator scaling.
+- `potreby_replay.rpr` stores normalized player inputs and a post-step world checksum; the checksum is diagnostic, not cryptographic.
+- `potreby_scene.rpr` defines Helios and Industar six-layer metadata with Q16 parallax and U16 opacity.
+- `tests/test_replay.rpr` checks clock, move-data, scene and replay invariants with the pinned Reaper reference runtime.
+
+These are source contracts; native renderer/input integration and replay-file persistence remain separate work. Potreby does not add an audio-production subsystem.

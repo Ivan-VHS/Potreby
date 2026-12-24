@@ -1,63 +1,96 @@
 # Potreby
 
-Deterministic fighting-game engineering for DAK: a fixed-tick combat core, explicit content data, reproducible input traces, and layered stage contracts.
+**Potreby** is a tactical fighting game for **DAK**. The repository has one default product build: the native C++20/X11 game in `02-Current-Source/v0.4.0`.
 
-<p align="center">
-  <img src="POTREBY_8K_Impact_ContactSheet.jpg" alt="Potreby visual contact sheet" width="32%" />
-  <img src="POTREBY_Impact_03_Illidia_vs_Blob.gif" alt="Potreby impact animation study" width="32%" />
-  <img src="selected-character-atlas.webp" alt="Potreby character atlas reference" width="32%" />
-</p>
-<p align="center"><sub>Archive contact sheet · impact study · roster atlas reference. These are references, not a claim that final in-game animation is complete.</sub></p>
+## The playable game
 
-| System | Contract | Current state |
-|---|---|---|
-| Simulation time | Integer microseconds accumulated against 60 ticks/s | Reaper clock module added |
-| Combat solver | Reaper .rpr, frame-based startup / active / recovery, hitstop and guard | 0.4.0 prototype; native host is not yet connected |
-| Stage composition | Ordered layers, Q16 parallax, U16 opacity; Helios and Industar profiles | Data contract added; renderer/assets remain separate |
-| WAV synthesis | Deterministic PCM16 WAV generation, offline only | Standalone C++20 developer tool |
+The canonical gameplay path is a tactical duel: choose a fighter, plan a ten-input sequence, then watch the resolver play it across eight combat cells. This is the selected game loop; the separate real-time Reaper path remains a technical prototype, not a second game.
 
-## Build and verify
+The native game includes:
 
-Requirements: CMake 3.20+, a C++20 compiler, X11 development files and libpng for the native host target.
+- Arcade / story run against adaptive CPU opponents;
+- local two-player Versus;
+- Training mode and a fighter Gallery;
+- 14 named fighters and 9 arenas;
+- fighter-specific signature routes, comeback routes, guard, evasion, Fake-Out, Just Guard, anti-spam and arena wall-splat mechanics;
+- local win/loss profile and last-match log.
 
-~~~sh
-git clone https://github.com/Ivan-VHS/Potreby.git
-cd Potreby
+This is a playable tactical prototype. It is not a claim of finished production art, online PvP, rollback netcode, final sprite animation or DAK release certification.
 
-cmake -S 02-Current-Source/v0.4.0 -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build build/potreby --parallel
-ctest --test-dir build/potreby --output-on-failure
+## Install a published release (Linux x86_64)
 
-# Native host help / version
-./02-Current-Source/v0.4.0/release/bin/potreby --help
-./02-Current-Source/v0.4.0/release/bin/potreby --version
-~~~
+The normal user path is the prebuilt release installer; it does not compile the source tree.
 
-If the selected generator is multi-configuration, the executable may be under a configuration subdirectory such as Release. The native host target is an integration prototype; it is not yet the Reaper real-time renderer/input host.
+From a Potreby checkout:
 
-## Offline WAV utility
+```sh
+python3 tools/install_potreby.py
+```
 
-The WAV generator is deliberately outside the gameplay runtime. It creates a short mono PCM16 tone using integer phase and envelope arithmetic; it does not load samples, play audio, or add an audio subsystem to Potreby.
+The installer selects the newest stable GitHub Release containing both the Linux x86_64 TGZ package and `SHA256SUMS`. It verifies the archive before extraction and rejects unsafe archive entries.
 
-~~~sh
-cmake --build build/potreby --target potreby_wav_synth
-build/potreby/potreby_wav_synth --self-test
-build/potreby/potreby_wav_synth --output preview.wav --frequency 440 --sample-rate 22050 --duration-ms 180
-~~~
+Installed files go to `~/.local/opt/potreby/<release-tag>/`. The launcher is placed at `~/.local/bin/potreby`; add `~/.local/bin` to `PATH` when needed. To install a specific preview or tagged release, pass `--release <tag>`.
 
-On multi-configuration generators, this tool may also be placed under the build configuration directory.
+**Availability:** the current GitHub Releases page does not yet contain a compatible install package. The installer reports this clearly until a tagged release publishes the package and checksum. Windows and macOS packages are not claimed.
 
-## Reaper source
+## Developer build on Linux
 
-The public entry point is 02-Current-Source/v0.4.0/reaper/source/potreby.rpr. Its imported modules separate content tables, simulation, CPU policy, arcade progression, integer time, replay records and scene-layer data. Replay frames preserve both players' normalized inputs and a post-step world checksum; persistent replay-file storage is still a separate task.
+Requirements: CMake 3.20+, a C++20 compiler, X11 development headers and libpng.
 
-The Reaper acceptance programs are in 02-Current-Source/v0.4.0/reaper/tests. They target the Reaper v1 reference runtime. That runtime was not available during this repository update, so the Reaper tests are authored but **not reported as executed**. Native CMake/CTest does not execute .rpr programs.
+On Ubuntu/Debian:
 
-## Architecture decisions
+```sh
+sudo apt-get update
+sudo apt-get install -y build-essential cmake libx11-dev libpng-dev
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+```
 
-- [ADR index](ADR/README.md)
-- [Architecture and implementation status](02-Current-Source/v0.4.0/docs/status-2026-12-24.md)
-- [Known conflicts and open product decisions](01-Product-Canon/CONFLICTS_AND_OPEN_DECISIONS.md)
-- [Archive inventory and provenance](ARCHIVE_OVERVIEW.md)
+Run the game from a graphical X11 desktop:
 
-The existing product-canon conflict between the tactical design and the real-time Reaper prototype remains visible; this update does not silently resolve it. The Reaper work adds reproducible engineering contracts without claiming that the native presentation, final animation assets, DAK desktop integration, online play or production replay storage are complete.
+```sh
+./build/bin/potreby
+```
+
+CLI checks:
+
+```sh
+./build/bin/potreby --help
+./build/bin/potreby --version
+./build/bin/potreby --self-test
+```
+
+The interactive window needs an X11 display. The automated self-test and CLI checks do not.
+
+## Controls
+
+The title screen lists the four modes. In fighter select, Player 1 uses the arrow keys or A/D/W/S; Player 2 uses I/J/K/L. During planning, Player 1 uses Z (punch), X (kick), C (guard), Space (one-shot fake-out), Backspace (undo) and Enter (resolve). Local Player 2 uses N, M, comma and period.
+
+## Release package and installation
+
+The tagged release workflow compiles and tests the Linux x86_64 executable, creates a TGZ installation package, generates SHA-256 checksums, and attaches the executable, package and checksum file to the GitHub Release after the checks pass. The TGZ contains the executable, this README and the Apache-2.0 license.
+
+The portable package excludes the historical portrait atlas until its redistribution rights have been verified per asset. A source checkout can load the local atlas; the binary package uses a built-in monogram fallback and does not require archived artwork.
+
+## Repository map
+
+- `02-Current-Source/v0.4.0/` — the one active native game, roster data, Reaper source material and native self-tests.
+- `01-Product-Canon/` — product decisions, identity, visual contract and asset provenance.
+- `03-DAK-Integration/` — DAK adapter contracts; these require the corresponding DAK source tree and are not standalone builds.
+- `Art/`, `Manifests/`, `2026-12-22-23/`, `Project-Source-Snapshots/` and dated archives — preserved source/reference material, not extra game executables.
+- root `src/`, `include/`, `tests/` and `tools/` — retained deterministic runtime/replay research foundation; they are not built as a second game target.
+
+Historical prototypes and input archives are preserved for provenance, not presented as active competing products.
+
+## License and content
+
+The code distribution includes the repository's Apache License 2.0. Third-party libraries retain their own licenses. Archived artwork and media remain subject to the per-asset provenance and redistribution audit; their presence in Git does not grant permission to bundle them.
+
+## Polyglot Native
+
+Optional native interop module: [ABI, build instructions and project-specific boundaries](modules/polyglot-native/README.md) · [C ABI header](modules/polyglot-native/include/ivhs_polyglot.h) · [smoke test](modules/polyglot-native/tests/polyglot_smoke.c).
+
+## Reaper timing, replay and scene contracts
+
+The versioned Reaper source includes an integer 60 Hz clock, normalized-input replay records with post-step checksums, integer-only move-template arithmetic, and Helios/Industar scene-layer metadata. These are deterministic source/data contracts; the native C++20/X11 host is not yet wired to the Reaper simulation or scene renderer. Reaper acceptance programs are exercised by the dedicated reference-runtime workflow.

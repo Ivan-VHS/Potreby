@@ -1,0 +1,14 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.wav binary
+*.mp3 binary
+*.zip binary
+*.7z binary
+*.tar binary
+*.gz binary
+*.xz binary
+*.rply binary
