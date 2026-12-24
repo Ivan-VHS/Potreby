@@ -108,13 +108,13 @@ jobs:
 
           profiles = root / "reaper/syntax_profiles.py"
           profile_text = profiles.read_text()
-          locale_field = '    default_locale: str = "en"\\n'
-          unicode_field = "    unicode_identifiers: bool = True\\n"
-          if unicode_field.strip() not in profile_text:
+          locale_field = '    default_locale: str = "en"'
+          unicode_field = '    unicode_identifiers: bool = True'
+          if "unicode_identifiers" not in profile_text:
               if locale_field not in profile_text:
                   raise SystemExit("Expected Reaper syntax profile locale field not found")
               profile_text = profile_text.replace(
-                  locale_field, locale_field + unicode_field, 1
+                  locale_field, locale_field + "\n" + unicode_field, 1
               )
           compile(profile_text, str(profiles), "exec")
           profiles.write_text(profile_text)
