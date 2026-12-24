@@ -42,3 +42,13 @@ The Reaper source remains a separate deterministic simulation prototype, not the
 DAK adapter material lives in `03-DAK-Integration/` and requires the corresponding DAK source tree. The current Linux/X11 host is not a DAK desktop certification.
 
 No online PvP, rollback, final sprite animation library, full audio backend or production campaign persistence is claimed. Potreby remains free of audio-production modules.
+
+## Additional Reaper contracts
+
+- `potreby_time.rpr` provides an integer microsecond phase accumulator at 60 logical ticks per second.
+- `potreby_data.rpr` keeps move timing and damage in integer tables with numerator/denominator scaling.
+- `potreby_replay.rpr` stores normalized player inputs and a post-step world checksum; the checksum is diagnostic, not cryptographic.
+- `potreby_scene.rpr` defines Helios and Industar six-layer metadata with Q16 parallax and U16 opacity.
+- `tests/test_replay.rpr` checks clock, move-data, scene and replay invariants with the pinned Reaper reference runtime.
+
+These are source contracts; native renderer/input integration and replay-file persistence remain separate work. Potreby does not add an audio-production subsystem.

@@ -5,6 +5,9 @@ import "potreby_data.rpr" as data
 import "potreby_engine.rpr" as engine
 import "potreby_ai.rpr" as ai
 import "potreby_arcade.rpr" as arcade
+import "potreby_time.rpr" as time
+import "potreby_replay.rpr" as replay
+import "potreby_scene.rpr" as scene
 import "potreby_round_8slots_v2.rpr" as round8_timed
 import "potreby_round_8slots.rpr" as round8_contact
 
@@ -78,4 +81,24 @@ export craft begin_eight_slot_contact_round(state, p1_picks, p2_picks) {
 
 export craft tick_eight_slot_contact_round(state, dt) {
     yield round8_contact["step_round"](state, dt)
+}
+
+export craft simulation_rate_hz() {
+    yield time["tick_rate_hz"]()
+}
+
+export craft replay_header(seed, stage_id, player1_id, player2_id) {
+    yield replay["make_replay_header"](seed, stage_id, player1_id, player2_id)
+}
+
+export craft replay_frame(tick, player1_input, player2_input, world) {
+    yield replay["make_replay_frame"](tick, player1_input, player2_input, world)
+}
+
+export craft replay_step(world, replay_record) {
+    yield replay["apply_replay_frame"](world, replay_record)
+}
+
+export craft scene_layers(profile_id) {
+    yield scene["scene_layers"](profile_id)
 }
