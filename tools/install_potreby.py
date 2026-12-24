@@ -22,6 +22,11 @@ import urllib.request
 from pathlib import Path, PurePosixPath
 from typing import Any
 
+try:
+    from .install_transaction import activate_payload
+except ImportError:  # direct execution: python tools/install_potreby.py
+    from install_transaction import activate_payload
+
 API = "https://api.github.com/repos/Ivan-VHS/Potreby"
 ASSET_PATTERN = re.compile(r"^Potreby-[0-9][A-Za-z0-9.+-]*-Linux-x86_64\.tar\.gz$")
 
@@ -173,24 +178,13 @@ def install(args: argparse.Namespace) -> Path:
         binary = binaries[0]
         binary.chmod(binary.stat().st_mode | 0o111)
 
-        shutil.rmtree(archive_path)
-        checksum_path.unlink(missing_ok=True)
-        if destination.exists():
-            raise InstallError(f"Installation destination already exists: {destination}")
-        os.replace(payload, destination)
-
         local_bin = Path.home() / ".local" / "bin"
-        local_bin.mkdir(parents=True, exist_ok=True)
         launcher = local_bin / "potreby"
-        if launcher.exists() and not launcher.is_symlink():
-            print(f"Installed successfully to: {destination}", file=sys.stdout)
+        activation = activate_payload(
+            payload, destination, launcher, binary.relative_to(payload).as_posix()
+        )
+        if activation["launcher_preserved"]:
             print(f"Existing launcher was not replaced: {launcher}", file=sys.stdout)
-        else:
-            temporary_link = local_bin / ".potreby-link.tmp"
-            temporary_link.unlink(missing_ok=True)
-            temporary_link.symlink_to(destination / binary.relative_to(payload))
-            os.replace(temporary_link, launcher)
-
         return destination
     finally:
         shutil.rmtree(stage, ignore_errors=True)
