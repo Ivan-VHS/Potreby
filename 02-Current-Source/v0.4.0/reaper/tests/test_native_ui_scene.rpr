@@ -1,7 +1,7 @@
 # Potreby Combo Arena — native Reaper UI scene contract acceptance.
-import "../frameworks/native_ui_scene_v1.rpr" as ui
-import "../web-surfaces/manifest.rpr" as manifest
-import "../web-surfaces/potreby-combo-arena.rpr" as combo
+import "../../../frameworks/native_ui_scene_v1.rpr" as ui
+import "../../../web-surfaces/manifest.rpr" as manifest
+import "../../../web-surfaces/potreby-combo-arena.rpr" as combo
 
 make scene := combo["scene"]()
 
