@@ -17,7 +17,23 @@ The native game includes:
 
 This is a playable tactical prototype. It is not a claim of finished production art, online PvP, rollback netcode, final sprite animation or DAK release certification.
 
-## Build on Linux
+## Install a published release (Linux x86_64)
+
+The normal user path is the prebuilt release installer; it does not compile the source tree.
+
+From a Potreby checkout:
+
+```sh
+python3 tools/install_potreby.py
+```
+
+The installer selects the newest stable GitHub Release containing both the Linux x86_64 TGZ package and `SHA256SUMS`. It verifies the archive before extraction and rejects unsafe archive entries.
+
+Installed files go to `~/.local/opt/potreby/<release-tag>/`. The launcher is placed at `~/.local/bin/potreby`; add `~/.local/bin` to `PATH` when needed. To install a specific preview or tagged release, pass `--release <tag>`.
+
+**Availability:** the current GitHub Releases page does not yet contain a compatible install package. The installer reports this clearly until a tagged release publishes the package and checksum. Windows and macOS packages are not claimed.
+
+## Developer build on Linux
 
 Requirements: CMake 3.20+, a C++20 compiler, X11 development headers and libpng.
 
@@ -51,9 +67,9 @@ The interactive window needs an X11 display. The automated self-test and CLI che
 
 The title screen lists the four modes. In fighter select, Player 1 uses the arrow keys or A/D/W/S; Player 2 uses I/J/K/L. During planning, Player 1 uses Z (punch), X (kick), C (guard), Space (one-shot fake-out), Backspace (undo) and Enter (resolve). Local Player 2 uses N, M, comma and period.
 
-## Build artifacts
+## Release package and installation
 
-GitHub Actions builds and tests the Linux x86_64 executable, then uploads both the raw executable and a TGZ package as workflow artifacts. The package contains the executable, this README and the Apache-2.0 license.
+The tagged release workflow compiles and tests the Linux x86_64 executable, creates a TGZ installation package, generates SHA-256 checksums, and attaches the executable, package and checksum file to the GitHub Release after the checks pass. The TGZ contains the executable, this README and the Apache-2.0 license.
 
 The portable package excludes the historical portrait atlas until its redistribution rights have been verified per asset. A source checkout can load the local atlas; the binary package uses a built-in monogram fallback and does not require archived artwork.
 
