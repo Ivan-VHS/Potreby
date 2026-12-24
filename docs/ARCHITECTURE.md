@@ -1,24 +1,27 @@
-# Potreby runtime architecture
+# Potreby reference combat-runtime architecture
+
+> This document describes the retained deterministic combat/replay research foundation under root `src/`. It is not the active game runtime. The default CMake target is the native tactical game in `02-Current-Source/v0.4.0/`.
 
 ## Runtime boundaries
 
 ```text
-Duck / host platform adapter
+Host platform adapter
         |
 Input mapping -> normalized InputFrame
         |
 FixedStepAccumulator (60 authoritative ticks / second)
         |
 CombatSimulation (integer-only deterministic rules)
-        |                         \
-Replay (.rply) + state hash       HUD snapshot
-        |                          |
-Replay diff / CI smoke             PixelCanvas / optional optical pass
-                                   |
-                         Host renderer and audio device adapter
+        |
+Replay (.rply) + state hash
+        |
+Replay diff / regression tests
+
+Separate native product:
+02-Current-Source/v0.4.0 -> C++20 / X11 tactical fighting game
 ```
 
-The combat library has no window-system, GPU, controller, filesystem, or audio-device dependency. Platform adapters translate host events into `InputFrame` values and call the accumulator. Rendering consumes snapshots; it must not mutate the simulation.
+The reference combat library has no window-system, GPU, controller or filesystem dependency. Platform adapters translate host events into `InputFrame` values and call the accumulator. Rendering consumes snapshots; it must not mutate the simulation.
 
 ## Authoritative time and coordinates
 
@@ -28,17 +31,6 @@ The combat library has no window-system, GPU, controller, filesystem, or audio-d
 - The `Tick` counter is a 64-bit unsigned integer.
 - Contradictory left/right input cancels. Block takes priority over attack in the same normalized input frame.
 - Rendering cadence is independent. The host may call the accumulator at any render rate; it may execute zero, one, or several simulation ticks per render update.
-
-Example host loop:
-
-```cpp
-potreby::FixedStepAccumulator clock;
-clock.advance(elapsed_since_last_render, [&] {
-    simulation.step(player_one_input_for_next_tick, player_two_input_for_next_tick);
-});
-```
-
-Input must be sampled/buffered by tick at the platform boundary. Do not reuse one live keyboard state for multiple catch-up ticks unless that sampling policy is intentionally part of the input adapter.
 
 ## Combat resolution order
 
@@ -54,7 +46,7 @@ Hitboxes and hurtboxes are axis-aligned rectangles in fixed-point arena units. P
 
 ## Moveset contract
 
-`Manifests/moveset.schema.v1.json` defines the external v1 data shape. `Manifests/default-moveset.v1.json` is the canonical example. The C++ `validate_moveset()` checks schema version, non-empty and unique IDs, frame-data bounds, and hitbox geometry before a data-driven moveset is installed. `tools/validate_assets.py` performs the corresponding manifest-level checks without an external Python package.
+`Manifests/moveset.schema.v1.json` defines the external v1 data shape. `Manifests/default-moveset.v1.json` is the reference example. The C++ `validate_moveset()` checks schema version, non-empty and unique IDs, frame-data bounds, and hitbox geometry before a data-driven moveset is installed. `tools/validate_assets.py` performs manifest-level checks without an external Python package.
 
 ## Randomness and state hashing
 
@@ -71,18 +63,16 @@ Hitboxes and hurtboxes are axis-aligned rectangles in fixed-point arena units. P
 - initial fighter positions, health and hurtbox dimensions, plus move frame data/hitbox parameters;
 - contiguous records containing `uint64 tick`, two normalized 4-bit input masks, and `uint64 state_hash`.
 
-Unknown versions, non-contiguous ticks, unknown input bits, non-normalized inputs, and truncated records are rejected. The format is intentionally versioned before online/netcode work begins. Do not change field order or meaning without incrementing the file format version.
+Unknown versions, non-contiguous ticks, unknown input bits, non-normalized inputs, and truncated records are rejected. Do not change field order or meaning without incrementing the file format version.
 
 `potreby_replay_smoke` records and replays a deterministic fixture. `potreby_replay_diff A.rply B.rply` reports the first tick whose normalized input or state hash differs.
 
-## Presentation and audio
+## Presentation reference
 
-`PixelCanvas` is a CPU-side RGBA8888 pixel surface. The HUD is generated from immutable fighter snapshots. Camera layer IDs `helios_44m` and `industar_50` are declared in `Manifests/presentation-layers.v1.json`; the integer vignette optical pass is disabled by default and must be explicitly enabled.
+`PixelCanvas` is a CPU-side RGBA8888 pixel surface. The HUD is generated from immutable fighter snapshots. Camera layer IDs `helios_44m` and `industar_50` are declared in `Manifests/presentation-layers.v1.json`; the integer vignette pass is disabled by default.
 
-The PCM16 mixer uses integer Q15 gain and per-voice attack/sustain/release envelopes. It accepts already decoded mono/stereo PCM buffers; a host audio adapter or approved decoder is responsible for WAV file I/O and device output. The source WAV custody index remains `Manifests/audio-source-library.v1.json`; absence from the source checkout is not treated as approval to redistribute or ship a track.
+No audio runtime or audio-production module is part of Potreby. Legacy audio custody metadata, where present in historical manifests, is archival provenance only and is not built or packaged.
 
-## Build and quality gates
+## Build and quality boundary
 
-The project is C++20 and builds with CMake 3.20+ on Windows and Linux. `ctest` covers combat boundaries, input normalization, fixed-step cadence, PRNG repeatability, presentation defaults, PCM mixing, moveset validation, and replay smoke. Resource manifest validation runs when Python 3 is available.
-
-No final gameplay screenshots are generated from the headless core. The three preview frames and banner belong to the showcase/release phase and must be captured from an actual runnable presentation build.
+The reference root runtime remains preserved for engineering research. It is not the default game target and its old Windows/Linux matrix is not the current product build contract. The active product build is the native Linux/X11 tactical game; see the root README and `02-Current-Source/v0.4.0/README.md`.

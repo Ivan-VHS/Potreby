@@ -1,0 +1,138 @@
+name: Potreby Reaper reference contracts
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "02-Current-Source/v0.4.0/reaper/**"
+      - ".github/workflows/reaper-contracts.yml"
+  push:
+    branches: [main]
+    paths:
+      - "02-Current-Source/v0.4.0/reaper/**"
+      - ".github/workflows/reaper-contracts.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  reaper-reference:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out Potreby
+        uses: actions/checkout@v7
+
+      - name: Check out the pinned Reaper reference runtime
+        uses: actions/checkout@v7
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: fcded898d8d3e1c0111ad870d5e1a4451ee9ec77
+          path: Reaper
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Repair pinned Reaper bootstrap defects in CI checkout only
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          root = Path("Reaper")
+          pyproject = root / "pyproject.toml"
+          pyproject_text = pyproject.read_text()
+          duplicate_entry = 'ivhs-installer = "reaper.ivhs_installer:main"\n'
+          if duplicate_entry not in pyproject_text:
+              raise SystemExit("Expected duplicate Reaper console-script entry not found")
+          pyproject.write_text(pyproject_text.replace(duplicate_entry, "", 1))
+
+          lexer = root / "reaper/lexer.py"
+          lexer_text = lexer.read_text()
+          lexer_text = lexer_text.replace(
+              "    MOST_RU_KEYWORD_ALIASES as KEYWORD_ALIASES,\n", "", 1
+          )
+          lexer.write_text(lexer_text)
+
+          parser = root / "reaper/parser.py"
+          source = parser.read_text()
+          node_init = "    def __post_init__(self) -> None:\n"
+          node_properties = """    @property
+              def span(self) -> SourceSpan | None:
+                  if self._span_override is not None:
+                      return self._span_override
+                  spans: list[SourceSpan | None] = [
+                      getattr(self.start_token or self.token, "span", None)
+                  ]
+                  if self.children:
+                      spans.extend(
+                          child.span for child in self.children if isinstance(child, Node)
+                      )
+                  spans.append(getattr(self.end_token, "span", None))
+                  return _cover_spans(*spans)
+
+              @span.setter
+              def span(self, value: SourceSpan | None) -> None:
+                  self._span_override = value
+
+              def __post_init__(self) -> None:
+          """
+          if node_init not in source:
+              raise SystemExit("Expected Reaper Node initializer not found")
+          source = source.replace(node_init, node_properties, 1)
+          source = source.replace("self.span = Span.cover(*spans)", "self.span = _cover_spans(*spans)", 1)
+
+          helper_start = source.index("\ndef _cover_spans")
+          helper_tail = source[helper_start:]
+          orphan_setter = (
+              "    @span.setter\n"
+              "    def span(self, value: SourceSpan | None) -> None:\n"
+              "        self._span_override = value\n"
+          )
+          if orphan_setter not in helper_tail:
+              raise SystemExit("Expected orphan Reaper span setter not found")
+          source = source[:helper_start] + helper_tail.replace(orphan_setter, "", 1)
+          cli = root / "reaper/cli.py"
+          cli_text = cli.read_text()
+          cli_lines = cli_text.splitlines(keepends=True)
+          filtered_cli_lines = [
+              line for line in cli_lines
+              if not line.startswith('    parser.add_argument("--operators"')
+              and not line.startswith('    parser.add_argument("--operators-json"')
+          ]
+          if len(filtered_cli_lines) != len(cli_lines) - 2:
+              raise SystemExit("Expected exactly two duplicate Reaper operator CLI options")
+          cli_text = "".join(filtered_cli_lines)
+          compile(cli_text, str(cli), "exec")
+          cli.write_text(cli_text)
+
+          profiles = root / "reaper/syntax_profiles.py"
+          profile_text = profiles.read_text()
+          locale_field = '    default_locale: str = "en"\\n'
+          unicode_field = "    unicode_identifiers: bool = True\\n"
+          if unicode_field.strip() not in profile_text:
+              if locale_field not in profile_text:
+                  raise SystemExit("Expected Reaper syntax profile locale field not found")
+              profile_text = profile_text.replace(
+                  locale_field, locale_field + unicode_field, 1
+              )
+          compile(profile_text, str(profiles), "exec")
+          profiles.write_text(profile_text)
+
+          compile(source, str(parser), "exec")
+          parser.write_text(source)
+          PY
+
+      - name: Install Reaper reference runtime
+        run: python -m pip install -e ./Reaper
+
+      - name: Check Potreby Reaper modules and tests
+        run: |
+          python -m reaper --check 02-Current-Source/v0.4.0/reaper/source/potreby_match_bo3.rpr
+          python -m reaper --check 02-Current-Source/v0.4.0/reaper/tests/test_potreby_round_8slots_v2.rpr
+          python -m reaper --check 02-Current-Source/v0.4.0/reaper/tests/test_match_bo3.rpr
+
+      - name: Run Potreby Reaper acceptance tests
+        run: |
+          python -m reaper 02-Current-Source/v0.4.0/reaper/tests/test_potreby_round_8slots_v2.rpr
+          python -m reaper 02-Current-Source/v0.4.0/reaper/tests/test_match_bo3.rpr

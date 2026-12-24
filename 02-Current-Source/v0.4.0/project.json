@@ -3,7 +3,7 @@
   "version": "0.4.0",
   "id": "potreby",
   "name": "Potreby",
-  "product": "Duck",
+  "product": "DAK",
   "category": "Games",
   "kind": "2d-fighting-game",
   "project_root": "projects/potreby",
@@ -16,7 +16,13 @@
     "reaper_cpu": "reaper/source/potreby_ai.rpr",
     "reaper_campaign": "reaper/source/potreby_arcade.rpr",
     "visual_standard": "docs/visual-standard.md",
-    "implementation_status": "docs/status.md"
+    "implementation_status": "docs/status.md",
+    "reaper_clock": "reaper/source/potreby_time.rpr",
+    "reaper_replay": "reaper/source/potreby_replay.rpr",
+    "reaper_scene_profiles": "reaper/source/potreby_scene.rpr",
+    "reaper_acceptance": "reaper/tests/test_potreby.rpr",
+    "reaper_replay_acceptance": "reaper/tests/test_replay.rpr",
+    "architecture_update": "docs/status-2026-12-24.md"
   },
   "roster": [
     "ivan",
@@ -57,7 +63,8 @@
     "allow_workbook_placeholders_as_game_content": false,
     "allow_audio_production_modules": false,
     "online_pvp_claimed": false,
-    "final_sprite_assets_claimed": false
+    "final_sprite_assets_claimed": false,
+    "runtime_audio_claimed": false
   },
   "artwork": {
     "portrait_atlas": "assets/fighters/fighters_atlas.png",
@@ -79,5 +86,9 @@
     "arenas": 9,
     "legacy_art_sources": 1,
     "derived_portrait_crops": 14
-  }
+  },
+  "scene_profiles": [
+    "helios",
+    "industar"
+  ]
 }
