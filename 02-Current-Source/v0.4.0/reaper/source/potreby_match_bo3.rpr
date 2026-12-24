@@ -14,7 +14,7 @@
 # [round_no, outcome, p1_hp, p2_hp, p1_best_streak, p2_best_streak,
 #  ticks_used, round_hash]
 
-import "potreby_round_8slots_v2.rpr" as round
+import "potreby_round_8slots_v2.rpr" as eight
 import "potreby_replay.rpr" as replay
 
 export craft match_max_rounds() {
@@ -38,7 +38,7 @@ export craft slot_plan_valid(slots) {
     when (slots :: size()) != 8 { yield false }
     vary valid := true
     each action in slots {
-        when not round["slot_action_valid"](action) {
+        when not eight["slot_action_valid"](action) {
             change valid := false
         }
     }
@@ -142,7 +142,7 @@ export craft hash_replay_frame(seed_hash, frame, state) {
     vary checksum := seed_hash
     change checksum := replay["checksum_fold"](checksum, frame[0])
     change checksum := replay["checksum_fold"](checksum, frame[1])
-    change checksum := replay["checksum_fold"](checksum, (frame[2] * 1000000) as u32)
+    change checksum := replay["checksum_fold"](checksum, frame[2] * 1000000)
     change checksum := replay["checksum_fold"](checksum, frame[3])
     change checksum := replay["checksum_fold"](checksum, frame[4])
     change checksum := replay["checksum_fold"](checksum, state[9])
@@ -176,17 +176,17 @@ export craft reset_round_state(base_round, p1_slots, p2_slots, round_no,
     assert(slot_plan_valid(p1_slots) and slot_plan_valid(p2_slots),
            "both fighters require eight valid slots")
 
-    make p1 := round["fighter_rewrite"](
+    make p1 := eight["fighter_rewrite"](
         base_round[7], base_hp, 0, 0, base_round[7][4], base_round[7][5],
         0.0, 0.0, false
     )
-    make p2 := round["fighter_rewrite"](
+    make p2 := eight["fighter_rewrite"](
         base_round[8], base_hp, 0, 0, base_round[8][4], base_round[8][5],
         0.0, 0.0, false
     )
     make p1_plan := [p1_slots, 0, true]
     make p2_plan := [p2_slots, 0, true]
-    make fresh := round["new_round"](
+    make fresh := eight["new_round"](
         p1_plan, p2_plan, p1, p2, base_round[4]
     )
 
@@ -233,7 +233,7 @@ export craft play_single_round(initial_round, frames, start_cursor, round_no,
             "replay frame does not match the active round tick or slot cursors"
         )
 
-        make next_state := round["step_round"](state, frame[2])
+        make next_state := eight["step_round"](state, frame[2])
         assert(next_state[0] == state[0] + 1,
                "round controller did not advance exactly one logical tick")
 
