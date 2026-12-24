@@ -1,14 +1,16 @@
-# Potreby implementation roadmap
+# Potreby reference-runtime roadmap
 
-This roadmap describes the implementation in the repository. A checkbox means code or a repeatable check exists; it does not imply a finished game or a DAK production release.
+> **Scope:** this roadmap tracks the retained root-level deterministic runtime/replay research workstream. It does not describe the active game executable. The root CMake project now builds the native tactical game in `02-Current-Source/v0.4.0/`.
+
+This roadmap describes the reference runtime implementation. A checkbox means code or a repeatable check exists; it does not imply a finished product or a DAK production release.
 
 ## A — Foundation
 
-- [x] Existing C++20/CMake target retained and extended.
+- [x] C++20/CMake reference runtime retained.
 - [x] `.gitignore`, `.gitattributes`, `.editorconfig` added.
-- [x] Architecture and verified build commands documented.
-- [x] Windows and Linux CI build matrix added.
-- [x] Clean configure/build/test is a CI gate.
+- [x] Architecture and build commands documented for the reference runtime.
+- [x] Historical Windows/Linux CI matrix recorded.
+- [x] Reference combat tests and resource validators retained.
 
 ## B — Authoritative tick
 
@@ -16,7 +18,7 @@ This roadmap describes the implementation in the repository. A checkbox means co
 - [x] Q24.8 fixed-point world coordinate type and documented units.
 - [x] 64-bit tick counter and canonical `InputFrame`.
 - [x] PCG-XSH-RR 64/32 algorithm with explicit version 1.
-- [x] Cadence test: equal elapsed time at 60 and 120 render updates yields 60 simulation ticks.
+- [x] Cadence test for equal elapsed time at 60 and 120 render updates.
 
 ## C — Combat foundation
 
@@ -29,31 +31,29 @@ This roadmap describes the implementation in the repository. A checkbox means co
 
 ## D — Replay
 
-- [x] `.rply` v1 header, explicit little-endian fields and version checks.
+- [x] `.rply` v1 header and explicit little-endian fields.
 - [x] Per-tick normalized input recording.
 - [x] Deterministic state hash.
-- [x] Replay record/playback smoke test in CTest/CI.
+- [x] Replay record/playback smoke test in the reference test suite.
 - [x] First-difference CLI tool.
 
-## E — Presentation and resources
+## E — Reference presentation and resources
 
 - [x] CPU pixel canvas and HUD snapshot interface.
-- [x] `helios_44m` and `industar_50` presentation layer records.
-- [x] Optional integer optical pass, disabled by default.
+- [x] Camera layer records and optional integer optical pass.
 - [x] PCM16 integer mixer with per-voice envelopes.
 - [x] Atlas, presentation-layer, moveset and WAV source-manifest validators.
-- [ ] Real host audio decoder/device adapter and runtime-approved WAV assignments.
-- [ ] Renderer/window/input adapter and in-game HUD capture.
+- [ ] Production host audio decoder/device adapter.
+- [ ] Connection of this reference runtime to a supported host renderer.
 
 ## F — Showcase and release cycle
 
-- [x] README build/test commands match the current CMake project.
+- [x] Historical reference-runtime build/test commands retained.
 - [x] Issue and pull-request templates.
-- [x] CPack packaging target; release workflow runs tests before packaging.
-- [ ] Banner captured from final presentation build.
-- [ ] Exactly three genuine in-game preview frames captured from a runnable build.
-- [ ] Local smoke-tested Windows/Duck packages and release notes.
+- [x] CPack packaging support for the reference runtime.
+- [ ] Final art and visual regression pipeline.
+- [ ] Production integration with the Reaper reference runtime.
 
 ## Current boundary
 
-This increment delivers a deterministic headless combat/runtime foundation. It is not a complete playable fighting game, not a renderer, not a production audio backend, and not a verified native Duck application. Stage F visual assets remain open until the presentation adapter can produce genuine captures.
+The items above describe a preserved engineering workstream. The active native product is a separate tactical game target; it is Linux/X11-only, and its limits are documented in the root README and `02-Current-Source/v0.4.0/README.md`.
