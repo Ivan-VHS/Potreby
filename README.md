@@ -1,6 +1,8 @@
 # Potreby Complete Fighting Library v1
 
-This is a consolidated, hash-indexed preservation package for Potreby fighter art, sprites, historical visual work, source snapshots and user-supplied audio.
+Potreby is the fighting game and canonical home for its game-specific canon, roster, combat rules, match state, replay semantics, presentation assets and player-facing experience.
+
+The complete tracked source trees of **DAK** and **Reaper** are being consolidated into this repository as ordinary directories under `integrated/`. This preserves their source files alongside Potreby's own material without confusing operating-system or language-toolchain code with the game's combat authority. See [DAK and Reaper source consolidation](MIGRATION_DAK_REAPER.md).
 
 ## Contents
 
@@ -12,6 +14,8 @@ This is a consolidated, hash-indexed preservation package for Potreby fighter ar
 - `Audio/MP3/` — all unique uploaded MP3 music references.
 - `Project-Canon/` and `Project-Source-Snapshots/` — user canon and preserved 0.3 code/data/policy snapshot.
 - `Manifests/` — atlas/source-audio manifests, full per-file SHA-256 index, and original artwork index.
+- `integrated/DAK/` — full tracked DAK source tree.
+- `integrated/Reaper/` — full tracked Reaper source tree.
 
 ## Audio custody
 
@@ -31,9 +35,9 @@ Previous packs and the legacy character atlas are retained for traceability. The
 
 The integration boundary is:
 
-- **HYR (Reaper repository):** reusable C17 engine runtime and CPU reference renderer.
-- **Reaper:** language-level game policies and versioned presentation contracts.
-- **DAK:** native user-space host, sessions, input/surface callbacks and presentation lifecycle.
+- **HYR (`integrated/Reaper/hyr`):** reusable C17 engine runtime and CPU reference renderer.
+- **Reaper (`integrated/Reaper`):** programming language, language-level game policies and versioned presentation contracts.
+- **DAK (`integrated/DAK`):** operating-system and native user-space host source, sessions, input/surface callbacks and presentation lifecycle.
 - **Potreby:** authoritative fighter roster, match/combat state, hit confirmation, damage, rounds, replay and game-specific assets.
 
 Potreby is designed to use the external-world presentation mode: its native simulation remains authoritative and HYR/Reaper should consume a read-only, generation-bound match snapshot. Do not create a second mutable HYR world for the same match.
@@ -42,6 +46,6 @@ The intended visual motion set is idle, walk, light, heavy, special, guard and h
 
 HYR does not add an audio mixer, DSP suite, codec stack or audio-device backend. The preserved source audio remains in this archive under its existing provenance; playback and DSP are handled outside the engine.
 
-See [HYR integration contract](docs/HYR_INTEGRATION_V1.md) and [machine-readable contract](contracts/hyr/potreby-engine.v1.json).
+See [HYR integration contract](docs/HYR_INTEGRATION_V1.md), [machine-readable contract](contracts/hyr/potreby-engine.v1.json) and [source consolidation record](MIGRATION_DAK_REAPER.md).
 
-The active Potreby implementation remains in DAK at https://github.com/Ivan-VHS/DAK/tree/main/projects/potreby. The standalone HYR engine source remains in Reaper at https://github.com/Ivan-VHS/Reaper/tree/main/hyr. DAK PR #767 is the open draft for the generic HYR host adapter. DAK PR #768 is an earlier Potreby bridge proposal; DAK PR #898 later records that the bridge is deferred pending API/CMake reconciliation. None of these should be described as a qualified live-window integration.
+The active Potreby implementation will be available in the imported source tree at `integrated/DAK/projects/potreby`. The standalone HYR engine source will be available at `integrated/Reaper/hyr`. The original repositories remain unchanged upstream. DAK PR #767, Potreby bridge proposal PR #768 and deferral record PR #898 remain historical integration references; none should be described as a qualified live-window integration.
