@@ -11,7 +11,6 @@ permissions:
 
 jobs:
   import-source-trees:
-    if: startsWith(github.event.head_commit.message, 'ci: add one-time DAK and Reaper import workflow')
     runs-on: ubuntu-latest
     timeout-minutes: 90
 
@@ -82,10 +81,10 @@ jobs:
 
               gitlinks = []
               blob_count = 0
-              for item in raw.split(b"\\0"):
+              for item in raw.split(b"\0"):
                   if not item:
                       continue
-                  metadata, path = item.split(b"\\t", 1)
+                  metadata, path = item.split(b"\t", 1)
                   mode, kind, object_id = metadata.decode("ascii").split()
                   if kind == "blob":
                       blob_count += 1
@@ -101,7 +100,7 @@ jobs:
                       "repository": f"Ivan-VHS/{name}",
                       "source_commit": commit,
                       "gitlinks": gitlinks
-                  }, ensure_ascii=False, indent=2) + "\\n",
+                  }, ensure_ascii=False, indent=2) + "\n",
                   encoding="utf-8"
               )
 
@@ -139,7 +138,7 @@ jobs:
               }
 
           Path("workspace/SOURCE_IMPORT_MANIFEST.json").write_text(
-              json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n",
+              json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
               encoding="utf-8"
           )
           PY
