@@ -104,14 +104,17 @@ jobs:
           """
 
           source = source[:node_start] + node_class + source[helper_start:]
+          helper_tail = source[helper_start:]
           orphan_setter = (
               "\n\n    @span.setter\n"
               "    def span(self, value: SourceSpan | None) -> None:\n"
               "        self._span_override = value\n"
           )
-          if orphan_setter not in source:
-              raise SystemExit("Expected misplaced Reaper span setter not found")
-          source = source.replace(orphan_setter, "\n", 1)
+          if orphan_setter not in helper_tail:
+              raise SystemExit("Expected misplaced Reaper span setter not found after span helper")
+          helper_tail = helper_tail.replace(orphan_setter, "\n", 1)
+          source = source[:helper_start] + helper_tail
+          compile(source, str(parser), "exec")
           parser.write_text(source)
           PY
 
