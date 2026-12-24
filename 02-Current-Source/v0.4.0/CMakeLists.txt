@@ -24,6 +24,10 @@ set_target_properties(potreby PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${POTREBY_RUNTIME_DIR}")
 
 if(BUILD_TESTING)
+    add_executable(potreby.presentation-theme-tests tests/test_presentation_theme.cpp)
+    target_include_directories(potreby.presentation-theme-tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/source)
+    add_test(NAME potreby.presentation-theme COMMAND potreby.presentation-theme-tests)
+
     add_test(NAME potreby.self-test COMMAND potreby --self-test)
     add_test(NAME potreby.cli-help COMMAND potreby --help)
     add_test(NAME potreby.cli-version COMMAND potreby --version)
