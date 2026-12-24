@@ -1,10 +1,12 @@
 # ПОТРЕБЫ — public Reaper game API.
-# Import this module from a Reaper host instead of binding UI code to engine internals.
+# The timed v2 controller remains available alongside the strict contact/recovery mode.
 
 import "potreby_data.rpr" as data
 import "potreby_engine.rpr" as engine
 import "potreby_ai.rpr" as ai
 import "potreby_arcade.rpr" as arcade
+import "potreby_round_8slots_v2.rpr" as round8_timed
+import "potreby_round_8slots.rpr" as round8_contact
 
 export craft roster() {
     yield data["fighter_definitions"]()
@@ -50,4 +52,30 @@ export craft arcade_completion(session) {
 
 export craft start_next_round(world) {
     yield engine["next_round"](world)
+}
+
+# Backward-compatible timed v2 API.
+export craft make_eight_slot_plan(picks) {
+    yield round8_timed["make_plan"](picks)
+}
+
+export craft new_eight_slot_round(p1_plan, p2_plan, p1, p2, min_touch_gap) {
+    yield round8_timed["new_round"](p1_plan, p2_plan, p1, p2, min_touch_gap)
+}
+
+export craft tick_eight_slot_round(state, dt) {
+    yield round8_timed["step_round"](state, dt)
+}
+
+# Strict eight-slot hop/contact/recovery API matching the contact-first ruleset.
+export craft new_eight_slot_contact_round(p1_body, p2_body, touch_epsilon) {
+    yield round8_contact["make_round_state"](p1_body, p2_body, touch_epsilon)
+}
+
+export craft begin_eight_slot_contact_round(state, p1_picks, p2_picks) {
+    yield round8_contact["start_round"](state, p1_picks, p2_picks)
+}
+
+export craft tick_eight_slot_contact_round(state, dt) {
+    yield round8_contact["step_round"](state, dt)
 }
