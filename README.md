@@ -45,3 +45,7 @@ HYR does not add an audio mixer, DSP suite, codec stack or audio-device backend.
 See [HYR integration contract](docs/HYR_INTEGRATION_V1.md) and [machine-readable contract](contracts/hyr/potreby-engine.v1.json).
 
 The active Potreby implementation remains in DAK at https://github.com/Ivan-VHS/DAK/tree/main/projects/potreby. The standalone HYR engine source remains in Reaper at https://github.com/Ivan-VHS/Reaper/tree/main/hyr. DAK PR #767 is the open draft for the generic HYR host adapter. DAK PR #768 is an earlier Potreby bridge proposal; DAK PR #898 later records that the bridge is deferred pending API/CMake reconciliation. None of these should be described as a qualified live-window integration.
+
+## Polyglot Native
+
+Optional native interop module: [ABI, build instructions and project-specific boundaries](modules/polyglot-native/README.md) · [C ABI header](modules/polyglot-native/include/ivhs_polyglot.h) · [smoke test](modules/polyglot-native/tests/polyglot_smoke.c).
