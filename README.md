@@ -1,59 +1,26 @@
-# Potreby × DAK — полный архив материалов
+# Potreby Complete Fighting Library v1
 
-**Дата сборки:** 24 декабря 2026 года  
-**Назначение:** единый пакет для переноса в отдельный репозиторий проекта Potreby, игры для операционной системы DAK.
+This is a consolidated, hash-indexed preservation package for Potreby fighter art, sprites, historical visual work, source snapshots and user-supplied audio.
 
-## Что внутри
+## Contents
 
-| Раздел | Содержимое |
-|---|---|
-| `01-Product-Canon/` | Единый продуктовый канон Potreby, правила боя, визуальный стандарт, статус и дорожная карта |
-| `02-Current-Source/v0.4.0/` | Полная доступная распакованная исходная ветка: C++20/X11 host prototype, Reaper `.rpr`, данные, тесты, CMake и документация |
-| `03-DAK-Integration/` | DAK application/combat schemas, manifest, Reaper/DAK contract, C17 combat adapter и тестовый файл |
-| `04-GDD-and-Roadmaps/` | Две мастер-книги GDD, карта исходных таблиц, traceability и дорожная карта Reaper engine |
-| `05-Chat-Extracts/` | Отфильтрованные фрагменты чатов по игровому дизайну, движку, графике и анимации |
-| `06-Visual-Concepts/` | Иллюстрации и концепты бойцов, арен, визуального интерфейса и боевых искусств из библиотеки за 22–24 декабря |
-| `07-Historical-Archives/` | Первоначальные архивы 0.2.x, Reaper, character art, полный исторический production library, manga pack, battle demos, impact pack и предыдущий стартовый ZIP |
-| `08-Build-Artifacts/` | Ранее найденный ELF-бинарник неизвестной версии; не является подтверждённой релизной сборкой |
-| `09-Research-and-Provenance/` | Контрольные суммы и происхождение найденных исходников |
+- `Art/Original-User-Sheets/` — both new 15-cell fighter design sheets.
+- `Art/Processed-Fighter-Atlases/` — transparent PNG atlases for IDs 1–15 and 16–30 (5×3, 256×288 cells).
+- `Art/References/` — older character sheets, portraits, animation strip and runtime/UI references.
+- `Art/Legacy-Packs/` — the three original ZIP art/source collections preserved byte-for-byte.
+- `Audio/WAV/` — all nine uploaded WAV files.
+- `Audio/MP3/` — all unique uploaded MP3 music references.
+- `Project-Canon/` and `Project-Source-Snapshots/` — user canon and preserved 0.3 code/data/policy snapshot.
+- `Manifests/` — atlas/source-audio manifests, full per-file SHA-256 index, and original artwork index.
 
-## Главный продуктовый ориентир
+## Audio custody
 
-Potreby — самостоятельный 2D/2.5D-файтинг для **DAK**. В `01-Product-Canon/POTREBY_CANON_v1.md` зафиксированы тактическая дуэль, чтение намерений противника, ритм, дистанция, выносливость и последовательное разрешение столкновений. Этот документ — основной продуктовый ориентир; код и тесты показывают только то, что действительно реализовано в конкретной ветке.
+No original WAV is transcoded or overwritten. The 9 WAV files are preserved byte-for-byte, with hashes, channel counts, sample rates, bit depth and duration in `Manifests/audio-source-library.v1.json`. MP3 reference tracks are also preserved; one duplicate upload is represented once because its SHA-256 matches exactly. No track is considered runtime-approved by inclusion in this archive.
 
-## Проверки доступной исходной ветки
+## Graphics scope
 
-Для `02-Current-Source/v0.4.0/` выполнена локальная сборка CMake/C++20:
+The two user-provided sheets are converted into transparent 5×3 atlases. Atlas 1 references the already established 15-fighter roster; atlas 2 references 15 new fighter identities. Each cell is indexed by stable fighter ID in the source repository. The full source sheets are retained.
 
-- configure: PASS;
-- native build: PASS;
-- CTest: **3/3 PASS** (`potreby.self-test`, `potreby.cli-help`, `potreby.cli-version`).
+## Historical work
 
-Это подтверждает сборку нативного прототипа, но не означает, что он уже соответствует всем решениям продуктового канона или встроен в DAK.
-
-**Не подтверждено:** запуск Reaper acceptance suite (reference runtime отсутствовал в среде); сборка DAK C17 adapter (в архиве нет внешнего `dak/game/engine.h`); интеграция в рабочий DAK launcher; визуальная проверка на настоящем DAK desktop; финальные спрайт-листы и полная анимация; сетевой PvP, rollback, реплеи и сохранение кампании.
-
-## Важные правила использования
-
-1. Не считать исторические ZIP и концепт-постеры действующей реализацией игры.
-2. Не повышать имена/ростеры из старых картинок до канона автоматически.
-3. Не объединять Reaper real-time prototype и тактическую модель в один якобы готовый runtime: расхождение описано в `01-Product-Canon/CONFLICTS_AND_OPEN_DECISIONS.md`.
-4. В историческом пакете есть аудиофайлы и старые аудио-эксперименты. Они сохранены как архивные исходные материалы, а не как действующий модуль или производственная подсистема Potreby.
-5. Перед публичной дистрибуцией провести проверку лицензий, авторства и происхождения каждого внешнего/генерированного ассета.
-6. Неизвестный ELF-файл в `08-Build-Artifacts/` не запускать как релиз: версия и происхождение не подтверждены.
-
-## С чего начинать перенос в репозиторий
-
-1. Сначала прочитать `01-Product-Canon/POTREBY_CANON_v1.md` и `01-Product-Canon/CONFLICTS_AND_OPEN_DECISIONS.md`.
-2. Разрешить расхождение между канонической тактической боевой моделью и доступной Reaper-веткой.
-3. Утвердить актуальный ростер и проверить соответствие `project.json`, `data/fighters.v1.json`, DAK manifest и визуальных атласов.
-4. Выбрать единственную authoritative native/runtime ветку и привести DAK schemas, host adapter и тесты к одному контракту.
-5. Только после этого создавать release candidate и публиковать финальные игровые скриншоты/ассеты.
-
-## Пропуски библиотеки
-
-В доступной библиотеке найден checksum-файл для `Potreby-0.6.0-source-package.tar.xz`, но сам архив 0.6.0 не был найден. Контрольная сумма сохранена в `09-Research-and-Provenance/checksums/`. В чате также упоминается `Arcade_Fighter_89x150_ModKit.xlsx`, но сам бинарный файл этой книги среди доступных материалов не обнаружен; её наличие не заявляется.
-
-## Полный комплект в трёх томах
-
-Чтобы сохранить крупные исторические медиа-пакеты без потери файлов, полный сборник распространяется тремя ZIP-томами; состав описан в `VOLUME_INDEX.md`.
+Previous packs and the legacy character atlas are retained for traceability. These are not silently reclassified as final or currently playable assets.
