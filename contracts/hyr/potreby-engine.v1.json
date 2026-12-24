@@ -90,8 +90,10 @@
   },
   "maturity": {
     "contract": "documented",
-    "dak_hyr_host_adapter": "open-pr-767",
-    "potreby_presentation_bridge": "open-pr-768",
+    "dak_hyr_host_adapter": "open-draft-pr-767",
+    "potreby_bridge_proposal": "open-pr-768-deferred",
+    "bridge_blocker": "public-animation-render-api-and-cmake-reconciliation",
+    "corrective_audit": "open-pr-898",
     "live_window_composition": "not-qualified",
     "gpu_renderer": "not-implemented",
     "asset_streaming": "not-implemented",
