@@ -142,7 +142,8 @@ export craft hash_replay_frame(seed_hash, frame, state) {
     vary checksum := seed_hash
     change checksum := replay["checksum_fold"](checksum, frame[0])
     change checksum := replay["checksum_fold"](checksum, frame[1])
-    change checksum := replay["checksum_fold"](checksum, frame[2] * 1000000)
+    make dt_microseconds := (frame[2] * 1000000) // 1
+    change checksum := replay["checksum_fold"](checksum, dt_microseconds)
     change checksum := replay["checksum_fold"](checksum, frame[3])
     change checksum := replay["checksum_fold"](checksum, frame[4])
     change checksum := replay["checksum_fold"](checksum, state[9])
