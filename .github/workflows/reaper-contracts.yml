@@ -94,14 +94,15 @@ jobs:
           source = source[:helper_start] + helper_tail.replace(orphan_setter, "", 1)
           cli = root / "reaper/cli.py"
           cli_text = cli.read_text()
-          duplicate_operator_options = (
-              '    parser.add_argument("--operators", action="store_true", help="list the registered Reaper operators")\\n',
-              '    parser.add_argument("--operators-json", action="store_true", help="emit the registered Reaper operators as JSON")\\n',
-          )
-          for option in duplicate_operator_options:
-              if option not in cli_text:
-                  raise SystemExit("Expected duplicate Reaper operator CLI option not found")
-              cli_text = cli_text.replace(option, "", 1)
+          cli_lines = cli_text.splitlines(keepends=True)
+          filtered_cli_lines = [
+              line for line in cli_lines
+              if not line.startswith('    parser.add_argument("--operators"')
+              and not line.startswith('    parser.add_argument("--operators-json"')
+          ]
+          if len(filtered_cli_lines) != len(cli_lines) - 2:
+              raise SystemExit("Expected exactly two duplicate Reaper operator CLI options")
+          cli_text = "".join(filtered_cli_lines)
           compile(cli_text, str(cli), "exec")
           cli.write_text(cli_text)
 
