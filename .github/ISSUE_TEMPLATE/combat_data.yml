@@ -1,7 +1,7 @@
 name: Combat data or balance proposal
 description: Propose a change to move data, frame timing, match rules, or fighter balance.
 title: "[Combat data]: "
-labels: ["combat-data", "needs-design-review"]
+labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
