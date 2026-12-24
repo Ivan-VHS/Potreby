@@ -1,52 +1,45 @@
-name: Potreby CI
+name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, "feat/**", "fix/**"]
   pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  group: potreby-ci-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  native-core:
-    name: Native core / ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
+  build-and-test:
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-    timeout-minutes: 20
+    runs-on: ${{ matrix.os }}
     steps:
-      - name: Check out source
-        uses: actions/checkout@v4
-
-      - name: Configure CMake
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DPOTREBY_BUILD_TESTS=ON -DPOTREBY_BUILD_DEMO=ON
-
-      - name: Build
-        run: cmake --build build --config Release --parallel 2
-
-      - name: Run CTest
-        run: ctest --test-dir build --build-config Release --output-on-failure
-
-  project-data:
-    name: Project data contracts
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Check out source
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - name: Check out the SHA-256 Git repository
+        shell: bash
+        env:
+          REPOSITORY: ${{ github.repository }}
+          EVENT_REF: ${{ github.ref }}
+          EVENT_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          git init --object-format=sha256 .
+          git remote add origin "https://github.com/${REPOSITORY}.git"
+          git fetch --no-tags origin "${EVENT_REF}"
+          git checkout --detach "${EVENT_SHA}"
+          test "$(git rev-parse --show-object-format)" = "sha256"
+      - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
-
-      - name: Validate authoritative v0.4.0 data
+          python-version: "3.x"
+      - name: Configure
+        run: cmake -S . -B build -DPOTREBY_BUILD_TESTS=ON -DPOTREBY_BUILD_TOOLS=ON -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --config Release --parallel
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure
+      - name: Validate authoritative game data
         run: python tools/validate_data.py
+      - name: Package smoke-tested runtime
+        run: cpack --config build/CPackConfig.cmake -G ZIP

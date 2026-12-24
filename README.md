@@ -1,72 +1,102 @@
-# Potreby — fighting-game engineering repository
+# Potreby
 
-Potreby is a fighting-game project organized around a testable combat core, versioned fighter and arena data, Reaper source material, DAK integration contracts, and a preserved visual archive.
+**Potreby** is a tactical fighting game for **DAK**. The repository has one default product build: the native C++20/X11 game in `02-Current-Source/v0.4.0`.
 
-The repository keeps implementation, design decisions, historical assets, and verification evidence distinct. A source file or artwork pack being present does not automatically make it the current runtime authority or a release-ready asset.
+## The playable game
 
-## Engineering identity
+The canonical gameplay path is a tactical duel: choose a fighter, plan a ten-input sequence, then watch the resolver play it across eight combat cells. This is the selected game loop; the separate real-time Reaper path remains a technical prototype, not a second game.
 
-The visual reference is a restrained instrument-panel system: graphite surfaces, white technical text, and signal yellow for focus and critical state. The current web reference uses a near-black canvas, slate-like panels, muted secondary labels, and a limited accent palette.
+The native game includes:
 
-See [the repository engineering profile](docs/REPOSITORY_PROFILE.md) for the palette, directory map, runtime boundaries, and contribution rules.
+- Arcade / story run against adaptive CPU opponents;
+- local two-player Versus;
+- Training mode and a fighter Gallery;
+- 14 named fighters and 9 arenas;
+- fighter-specific signature routes, comeback routes, guard, evasion, Fake-Out, Just Guard, anti-spam and arena wall-splat mechanics;
+- local win/loss profile and last-match log.
 
-## Build the root C++20 core
+This is a playable tactical prototype. It is not a claim of finished production art, online PvP, rollback netcode, final sprite animation or DAK release certification.
 
-Requirements: CMake 3.20+ and a C++20 compiler.
+## Install a published release (Linux x86_64)
+
+The normal user path is the prebuilt release installer; it does not compile the source tree.
+
+From a Potreby checkout:
 
 ```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DPOTREBY_BUILD_TESTS=ON
-cmake --build build --config Release --parallel
-ctest --test-dir build --build-config Release --output-on-failure
-python tools/validate_data.py
+python3 tools/install_potreby.py
 ```
 
-The default root build compiles `src/` and `tests/`. It does not combine every historical source snapshot into one executable.
+The installer selects the newest stable GitHub Release containing both the Linux x86_64 TGZ package and `SHA256SUMS`. It verifies the archive before extraction and rejects unsafe archive entries.
+
+Installed files go to `~/.local/opt/potreby/<release-tag>/`. The launcher is placed at `~/.local/bin/potreby`; add `~/.local/bin` to `PATH` when needed. To install a specific preview or tagged release, pass `--release <tag>`.
+
+**Availability:** the current GitHub Releases page does not yet contain a compatible install package. The installer reports this clearly until a tagged release publishes the package and checksum. Windows and macOS packages are not claimed.
+
+## Developer build on Linux
+
+Requirements: CMake 3.20+, a C++20 compiler, X11 development headers and libpng.
+
+On Ubuntu/Debian:
+
+```sh
+sudo apt-get update
+sudo apt-get install -y build-essential cmake libx11-dev libpng-dev
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+```
+
+Run the game from a graphical X11 desktop:
+
+```sh
+./build/bin/potreby
+```
+
+CLI checks:
+
+```sh
+./build/bin/potreby --help
+./build/bin/potreby --version
+./build/bin/potreby --self-test
+```
+
+The interactive window needs an X11 display. The automated self-test and CLI checks do not.
+
+## Controls
+
+The title screen lists the four modes. In fighter select, Player 1 uses the arrow keys or A/D/W/S; Player 2 uses I/J/K/L. During planning, Player 1 uses Z (punch), X (kick), C (guard), Space (one-shot fake-out), Backspace (undo) and Enter (resolve). Local Player 2 uses N, M, comma and period.
+
+## Release package and installation
+
+The tagged release workflow compiles and tests the Linux x86_64 executable, creates a TGZ installation package, generates SHA-256 checksums, and attaches the executable, package and checksum file to the GitHub Release after the checks pass. The TGZ contains the executable, this README and the Apache-2.0 license.
+
+The portable package excludes the historical portrait atlas until its redistribution rights have been verified per asset. A source checkout can load the local atlas; the binary package uses a built-in monogram fallback and does not require archived artwork.
 
 ## Repository map
 
-| Path | Purpose |
-|---|---|
-| `01-Product-Canon/` | Product canon, open decisions, visual standard, and roadmap |
-| `02-Current-Source/v0.4.0/` | Versioned source package with Reaper files, C++ host snapshot, data, and tests |
-| `03-DAK-Integration/` | DAK schemas, manifest, adapter prototype, and integration contract |
-| `04-GDD-and-Roadmaps/` | Game-design workbooks and source traceability |
-| `05-Chat-Extracts/` | Selected project decision and source extracts |
-| `08-Build-Artifacts/` | Recovered artifacts; unverified binaries are not releases |
-| `09-Research-and-Provenance/` | Build reports and checksums |
-| `include/`, `src/`, `tests/` | Root C++20 combat-core implementation and tests |
-| `docs/` | Architecture, game design, controls, roadmap, and contributor guidance |
-| `tools/` | Dependency-light validation utilities |
-| `Manifests/`, `Art/`, `artwork/`, `atlases/`, `characters/`, `references/` | Visual source material, manifests, and historical assets |
+- `02-Current-Source/v0.4.0/` — the one active native game, roster data, Reaper source material and native self-tests.
+- `01-Product-Canon/` — product decisions, identity, visual contract and asset provenance.
+- `03-DAK-Integration/` — DAK adapter contracts; these require the corresponding DAK source tree and are not standalone builds.
+- `Art/`, `Manifests/`, `2026-12-22-23/`, `Project-Source-Snapshots/` and dated archives — preserved source/reference material, not extra game executables.
+- root `src/`, `include/`, `tests/` and `tools/` — retained deterministic runtime/replay research foundation; they are not built as a second game target.
 
-The nested `Potreby/` folder and `02-Current-Source/v0.4.0/` are separate source snapshots. Read their local README files before building them; they are not implicitly part of the root CMake target.
+Historical prototypes and input archives are preserved for provenance, not presented as active competing products.
 
-## What the current code proves
+## License and content
 
-- The root native target is C++20 and builds a small platform-independent combat simulation.
-- The simulation advances one logical frame per call, uses integer arena coordinates, and has explicit fighter states.
-- The versioned v0.4.0 data snapshot contains 14 fighter records and nine arena records; the repository validator checks their stable IDs and asset references.
-- Root CI builds and tests the native core on Ubuntu and Windows.
+The code distribution includes the repository's Apache License 2.0. Third-party libraries retain their own licenses. Archived artwork and media remain subject to the per-asset provenance and redistribution audit; their presence in Git does not grant permission to bundle them.
 
-The 60 Hz value is the simulation target declared by the core. The host is responsible for fixed-rate scheduling; the simulation does not own a real-time clock.
+## Polyglot Native
 
-## Explicit non-claims
+Optional native interop module: [ABI, build instructions and project-specific boundaries](modules/polyglot-native/README.md) · [C ABI header](modules/polyglot-native/include/ivhs_polyglot.h) · [smoke test](modules/polyglot-native/tests/polyglot_smoke.c).
 
-The current root core is not a complete production fighter runtime. Reaper runtime execution and DAK desktop integration depend on external runtimes/headers and are not certified by the root CMake job. The web page is a presentation prototype, not an integrated renderer. Full frame-by-frame fighter animation, a production audio engine, replay serialization, rollback, and online PvP are not claimed as implemented.
+## Engineering workflow
 
-Historical audio and art material is preserved for provenance only. Potreby does not include an audio production subsystem. Helios and Industar are visual directions for future arena work, not current arena IDs in the v0.4.0 data file.
+The repository also includes issue and pull-request templates, a security policy, editor and Git attributes, and a machine-checked repository profile. Validate the versioned game data with:
 
-## Project documents
+```sh
+python tools/validate_data.py
+```
 
-- [Repository engineering profile](docs/REPOSITORY_PROFILE.md)
-- [Product canon](01-Product-Canon/POTREBY_CANON_v1.md)
-- [Open conflicts and decisions](01-Product-Canon/CONFLICTS_AND_OPEN_DECISIONS.md)
-- [Visual standard](01-Product-Canon/visual-standard.md)
-- [Implementation status](01-Product-Canon/Implementation-Status-2026-12-18.md)
-- [DAK integration notes](DAK_INTEGRATION.md)
-- [Build and provenance report](09-Research-and-Provenance/BUILD-REPORT.md)
-- [Russian archive guide](README_RU.md)
-
-## Pull request standard
-
-Every behavior change should include a focused test. Data changes must preserve stable IDs and pass `python tools/validate_data.py`. New assets require a source and rights record. PRs must distinguish checks that passed from runtimes or environments that were unavailable.
+See [the repository engineering profile](docs/REPOSITORY_PROFILE.md) for contribution boundaries and validation requirements.

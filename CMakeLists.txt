@@ -1,42 +1,18 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(Potreby
-    VERSION 0.1.0
-    DESCRIPTION "Fighting game prototype for DAK"
-    LANGUAGES CXX
-)
+project(Potreby VERSION 0.4.0 LANGUAGES CXX)
 
-option(POTREBY_BUILD_TESTS "Build Potreby tests" ON)
-option(POTREBY_BUILD_DEMO "Build the command-line combat demo" ON)
+include(CTest)
 
-add_library(potreby_core
-    src/combat_simulation.cpp
-)
+# Exactly one default product target: the native tactical fighting game.
+add_subdirectory(02-Current-Source/v0.4.0)
 
-add_library(Potreby::Core ALIAS potreby_core)
-
-target_include_directories(potreby_core
-    PUBLIC
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-        $<INSTALL_INTERFACE:include>
-)
-
-target_compile_features(potreby_core PUBLIC cxx_std_20)
-
-if(MSVC)
-    target_compile_options(potreby_core PRIVATE /W4 /permissive-)
-else()
-    target_compile_options(potreby_core PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-endif()
-
-if(POTREBY_BUILD_DEMO)
-    add_executable(potreby_demo src/main.cpp)
-    target_link_libraries(potreby_demo PRIVATE Potreby::Core)
-endif()
-
-if(POTREBY_BUILD_TESTS)
-    enable_testing()
-    add_executable(potreby_tests tests/combat_tests.cpp)
-    target_link_libraries(potreby_tests PRIVATE Potreby::Core)
-    add_test(NAME potreby_combat_tests COMMAND potreby_tests)
-endif()
+# Keep CPack at the repository root so "cmake --build build --target package"
+# is always available from the documented top-level build directory.
+set(CPACK_PACKAGE_NAME "Potreby")
+set(CPACK_PACKAGE_VENDOR "Ivan-VHS")
+set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Potreby native tactical fighting game")
+set(CPACK_PACKAGE_FILE_NAME "Potreby-${PROJECT_VERSION}-${CMAKE_SYSTEM_NAME}-${CMAKE_SYSTEM_PROCESSOR}")
+set(CPACK_GENERATOR "TGZ")
+include(CPack)

@@ -21,6 +21,7 @@
 #include <stdexcept>
 #include <sys/types.h>
 #include <unistd.h>
+#include "presentation_theme.hpp"
 
 #ifndef POTREBY_VERSION
 #define POTREBY_VERSION "0.4.0"
@@ -29,7 +30,6 @@
 namespace potreby {
 constexpr int SW=1280, SH=720;
 using Clock=std::chrono::steady_clock;
-struct Color{int r,g,b;};
 enum class Passive{Ivan,Mora,Generic};
 struct Fighter{
  const char* name; const char* alias; const char* archetype; const char* home;
@@ -77,7 +77,7 @@ const std::array<Arena,9> ARENAS={{
 }};
 
 class Game{
- Display* d=nullptr; Window w=0; GC gc=0; XFontStruct* font=nullptr; XImage* portraitAtlas=nullptr; Atom wmDelete{};
+ Display* d=nullptr; Window w=0; GC gc=0; XFontStruct* font=nullptr; XFontStruct* titleFont=nullptr; XImage* portraitAtlas=nullptr; Atom wmDelete{};
  std::unordered_map<unsigned,unsigned long> colorCache;
  Screen screen=Screen::Title; Mode mode=Mode::Arcade;
  int p1=0,p2=1,arena=0; int round=1,cell=0,wins=0,losses=0,storyStage=0;
@@ -97,9 +97,10 @@ class Game{
  void line(int x1,int y1,int x2,int y2,Color c,int width=2){set(c);XSetLineAttributes(d,gc,width,LineSolid,CapRound,JoinRound);XDrawLine(d,w,gc,x1,y1,x2,y2);}
  void circle(int x,int y,int r,Color c,bool fill=true){set(c);if(fill)XFillArc(d,w,gc,x-r,y-r,r*2,r*2,0,360*64);else XDrawArc(d,w,gc,x-r,y-r,r*2,r*2,0,360*64);}
  void poly(std::vector<XPoint> pts,Color c,bool fill=true){set(c);if(fill)XFillPolygon(d,w,gc,pts.data(),(int)pts.size(),Convex,CoordModeOrigin);else XDrawLines(d,w,gc,pts.data(),(int)pts.size(),CoordModeOrigin);}
- void text(int x,int y,const std::string&s,Color c,int size=14){if(c.r+c.g+c.b<360)c={235,238,242};set(c);(void)size;if(font)XSetFont(d,gc,font->fid);XDrawString(d,w,gc,x,y,s.c_str(),(int)s.size());}
- void center(int y,const std::string&s,Color c,int size=14){int width=(int)s.size()*8;text((W-width)/2,y,s,c,size);}
- void panel(int x,int y,int ww,int hh){rect(x+7,y+7,ww,hh,{3,4,6});rect(x,y,ww,hh,{19,22,27});rect(x,y,ww,hh,{255,230,0},false);}
+ XFontStruct* fontForSize(int size) const { return size>=18 && titleFont ? titleFont : (font ? font : titleFont); }
+ void text(int x,int y,const std::string&s,Color c,int size=14){if(c.r+c.g+c.b<360)c={235,238,242};set(c);XFontStruct* selected=fontForSize(size);if(selected)XSetFont(d,gc,selected->fid);XDrawString(d,w,gc,x,y,s.c_str(),(int)s.size());}
+ void center(int y,const std::string&s,Color c,int size=14){XFontStruct* selected=fontForSize(size);int width=selected?XTextWidth(selected,s.c_str(),(int)s.size()):(int)s.size()*8;text((W-width)/2,y,s,c,size);}
+ void panel(int x,int y,int ww,int hh){rect(x+ui::panelShadowOffset,y+ui::panelShadowOffset,ww,hh,ui::panelShadow);rect(x,y,ww,hh,ui::panelSurface);rect(x,y,ww,hh,ui::panelOutline,false);line(x+ui::panelCornerInset,y+1,x+ww-ui::panelCornerInset,y+1,ui::signalYellow,2);}
  void label(int x,int y,const std::string&s){text(x,y,s,{255,230,0});}
  void loadPortraitAtlas(){
   std::filesystem::path path;
@@ -127,7 +128,17 @@ class Game{
   png_image_free(&image);
  }
  void drawPortrait(int x,int y,int fighter){
-  if(!portraitAtlas||fighter<0||fighter>=(int)FIGHTERS.size())return;
+  if(fighter<0||fighter>=(int)FIGHTERS.size())return;
+  if(!portraitAtlas){
+   const Fighter&person=FIGHTERS[(std::size_t)fighter];
+   const std::string initials=std::string(person.name).substr(0,2);
+   rect(x,y,64,64,{12,15,21});
+   rect(x,y,64,64,person.accent,false);
+   circle(x+32,y+30,21,person.ink,false);
+   text(x+32-(int)initials.size()*4,y+36,initials,person.accent,20);
+   line(x+10,y+49,x+54,y+49,person.accent,2);
+   return;
+  }
   const int sx=(fighter%4)*64,sy=(fighter/4)*64;
   XPutImage(d,w,gc,portraitAtlas,sx,sy,x,y,64,64);
  }
@@ -331,28 +342,29 @@ class Game{
  void initNextRound(){n1=n2=0;seq1.fill(0);seq2.fill(0);moves1.clear();moves2.clear();resetRoundMechanics();cell=0;screen=Screen::Plan;fightClock=Clock::now();}
 
  void drawPaper(){
-  rect(0,0,W,H,{9,11,14});
-  for(int y=34;y<H;y+=34)line(0,y,W,y,{19,22,27},1);
-  for(int x=60;x<W;x+=240)line(x,0,x,H,{15,18,22},1);
-  rect(0,0,W,6,{255,230,0});
+  const Color top={13,16,19},bottom={6,8,11};
+  for(int band=0;band<16;band++){const int y=band*H/16;const int r=top.r+(bottom.r-top.r)*band/15;const int g=top.g+(bottom.g-top.g)*band/15;const int b=top.b+(bottom.b-top.b)*band/15;rect(0,y,W,H/16+1,{r,g,b});}
+  for(int y=36;y<H;y+=36)line(0,y,W,y,{28,32,36},1);
+  for(int x=60;x<W;x+=240)line(x,0,x,H,{17,21,24},1);
+  line(0,7,W,7,{255,199,20},2);line(0,H-8,W,H-8,{67,74,78},1);
  }
  void drawLogo(int y){
-  center(y,"P O T R E B Y",{245,246,248});
-  text(115,y+28,"IVAN  //  MORA     —     DUCK FIGHTING PROJECT",{255,230,0});
+  center(y,"P O T R E B Y",{245,246,248},24);
+  text(115,y+28,"ARCADE FIGHTING SYSTEM   /   DUCK",{255,199,20},10);
  }
  void drawHero(){rect(680,120,500,440,{17,20,26});rect(690,130,480,420,{9,12,18});drawScene(720,220,400,280,arena);drawFighterArt(830,450,0,true,1.8f);drawFighterArt(1030,450,1,false,1.7f);line(925,180,955,490,{255,230,0},2);}
  void drawTitle(){
   drawPaper();drawLogo(95);
-  text(115,240,"FOURTEEN FIGHTERS. NINE ARENAS.",{245,246,248});
-  text(115,278,"CHOOSE YOUR FIGHTER. WRITE THE LAST PANEL.",{255,230,0});
-  text(115,333,"A TACTICAL MANGA FIGHTER BUILT AROUND THREE BUTTONS.",{176,182,191});
-  text(115,362,"PLAN TEN INPUTS. WATCH THEM COLLIDE IN EIGHT CELLS.",{176,182,191});
+  text(115,240,"FOURTEEN FIGHTERS. NINE ARENAS.",{245,246,248},20);
+  text(115,278,"CHOOSE YOUR FIGHTER. WRITE THE LAST PANEL.",{255,199,20},16);
+  text(115,333,"A TACTICAL ARCADE FIGHTER BUILT AROUND THREE BUTTONS.",{176,182,191},14);
+  text(115,362,"PLAN TEN INPUTS. WATCH THEM COLLIDE IN EIGHT CELLS.",{176,182,191},14);
   panel(115,415,480,205);
-  text(142,455,"[1]  ARCADE / STORY RUN",{245,246,248});
-  text(142,493,"[2]  LOCAL VERSUS",{245,246,248});
-  text(142,531,"[3]  TRAINING DOJO",{245,246,248});
-  text(142,569,"[4]  FIGHTER GALLERY",{245,246,248});
-  text(142,600,"ENTER: START     ESC: QUIT",{255,230,0});
+  text(142,455,"01   ARCADE / STORY RUN",{245,246,248},16);
+  text(142,493,"02   LOCAL VERSUS",{245,246,248},16);
+  text(142,531,"03   TRAINING DOJO",{245,246,248},16);
+  text(142,569,"04   FIGHTER GALLERY",{245,246,248},16);
+  text(142,600,"ENTER: START     ESC: QUIT",{255,199,20},12);
   drawHero();
   text(850,590,"WINS  "+std::to_string(wins)+"     LOSSES  "+std::to_string(losses),{245,246,248});
   text(115,666,"ROSTER: 14 NAMED FIGHTERS",{176,182,191});
@@ -609,8 +621,8 @@ class Game{
    fakeTest.resolveCell();if(!fakeTest.burnNextP2)return 16;
    return 0;
   }
-  explicit Game(bool self=false){loadProfile();if(!self){d=XOpenDisplay(nullptr);if(!d)throw std::runtime_error("Cannot open X display. Run from a graphical Linux desktop.");int sn=DefaultScreen(d);w=XCreateSimpleWindow(d,RootWindow(d,sn),30,30,SW,SH,2,BlackPixel(d,sn),WhitePixel(d,sn));XStoreName(d,w,"Potreby — 14 fighters");XSelectInput(d,w,ExposureMask|KeyPressMask|StructureNotifyMask);wmDelete=XInternAtom(d,"WM_DELETE_WINDOW",False);XSetWMProtocols(d,w,&wmDelete,1);gc=XCreateGC(d,w,0,nullptr);font=XLoadQueryFont(d,"9x15bold");if(!font)font=XLoadQueryFont(d,"fixed");loadPortraitAtlas();XMapWindow(d,w);XFlush(d);}}
-  ~Game(){if(d){if(portraitAtlas)XDestroyImage(portraitAtlas);if(font)XFreeFont(d,font);XFreeGC(d,gc);XDestroyWindow(d,w);XCloseDisplay(d);}}
+  explicit Game(bool self=false){if(!self)loadProfile();if(!self){d=XOpenDisplay(nullptr);if(!d)throw std::runtime_error("Cannot open X display. Run from a graphical Linux desktop.");int sn=DefaultScreen(d);w=XCreateSimpleWindow(d,RootWindow(d,sn),30,30,SW,SH,2,BlackPixel(d,sn),WhitePixel(d,sn));XStoreName(d,w,"Potreby — 14 fighters");XSelectInput(d,w,ExposureMask|KeyPressMask|StructureNotifyMask);wmDelete=XInternAtom(d,"WM_DELETE_WINDOW",False);XSetWMProtocols(d,w,&wmDelete,1);gc=XCreateGC(d,w,0,nullptr);titleFont=XLoadQueryFont(d,"12x24");if(!titleFont)titleFont=XLoadQueryFont(d,"10x20");font=XLoadQueryFont(d,"9x15bold");if(!font)font=XLoadQueryFont(d,"fixed");if(!titleFont)titleFont=font;loadPortraitAtlas();XMapWindow(d,w);XFlush(d);}}
+  ~Game(){if(d){if(portraitAtlas)XDestroyImage(portraitAtlas);if(titleFont&&titleFont!=font)XFreeFont(d,titleFont);if(font)XFreeFont(d,font);XFreeGC(d,gc);XDestroyWindow(d,w);XCloseDisplay(d);}}
   int run(){while(running){while(XPending(d)){XEvent e;XNextEvent(d,&e);if(e.type==ClientMessage&&(Atom)e.xclient.data.l[0]==wmDelete)running=false;else if(e.type==KeyPress){KeySym k=XLookupKeysym(&e.xkey,0);handle(k);}}tick();render();usleep(16000);}return 0;}
 };
 }

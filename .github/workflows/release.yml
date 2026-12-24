@@ -1,0 +1,85 @@
+name: Potreby tagged release build
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release-package:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Check out tagged source
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Install native dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake libx11-dev libpng-dev xvfb
+
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Smoke-test the X11 game window
+        run: |
+          set +e
+          timeout 3s xvfb-run -a build/bin/potreby > /tmp/potreby-window.log 2>&1
+          result=$?
+          if [ "$result" -ne 124 ]; then
+            cat /tmp/potreby-window.log
+            exit 1
+          fi
+          echo "Potreby opened and kept its X11 window alive for three seconds."
+
+      - name: Package
+        run: cmake --build build --target package
+
+      - name: Stage outputs and checksums
+        run: |
+          mkdir -p dist
+          install -m 0755 build/bin/potreby dist/potreby-linux-x86_64
+          cp build/Potreby-0.4.0-Linux-x86_64.tar.gz dist/
+          (cd dist && sha256sum potreby-linux-x86_64 Potreby-0.4.0-Linux-x86_64.tar.gz > SHA256SUMS)
+
+      - name: Upload release candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: Potreby-release-linux-x86_64-${{ github.ref_name }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 90
+
+  publish-release:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: release-package
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download verified release assets
+        uses: actions/download-artifact@v8
+        with:
+          name: Potreby-release-linux-x86_64-${{ github.ref_name }}
+          path: release-assets
+
+      - name: Publish release and attach binaries
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Potreby ${{ github.ref_name }}
+          generate_release_notes: true
+          files: release-assets/*
