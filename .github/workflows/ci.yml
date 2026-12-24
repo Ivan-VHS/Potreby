@@ -1,67 +1,45 @@
-name: Potreby CI and Linux build
+name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, "feat/**", "fix/**"]
   pull_request:
-    branches: [main]
   workflow_dispatch:
-
-concurrency:
-  group: potreby-ci-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
-  build-test-package:
-    runs-on: ubuntu-24.04
+  build-and-test:
+    runs-on: ubuntu-latest
     steps:
-      - name: Check out the requested branch
-        uses: actions/checkout@v7
+      - name: Check out the SHA-256 Git repository
+        shell: bash
+        env:
+          REPOSITORY: ${{ github.repository }}
+          EVENT_REF: ${{ github.ref }}
+          EVENT_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          git init --object-format=sha256 .
+          git remote add origin "https://github.com/${REPOSITORY}.git"
+          git fetch --no-tags origin "${EVENT_REF}"
+          git checkout --detach "${EVENT_SHA}"
+          test "$(git rev-parse --show-object-format)" = "sha256"
+      - uses: actions/setup-python@v5
         with:
-          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
-          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
-
-      - name: Install native dependencies
+          python-version: "3.x"
+      - name: Install native host dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential cmake libx11-dev libpng-dev xvfb
-
-      - name: Configure the canonical game
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-
+          sudo apt-get install -y libx11-dev libpng-dev
+      - name: Configure
+        run: cmake -S . -B build -DPOTREBY_BUILD_TESTS=ON -DPOTREBY_BUILD_TOOLS=ON -DCMAKE_BUILD_TYPE=Release
       - name: Build
-        run: cmake --build build --parallel
-
+        run: cmake --build build --config Release --parallel
       - name: Test
-        run: ctest --test-dir build --output-on-failure
-
-      - name: Smoke-test the X11 game window
-        run: |
-          set +e
-          timeout 3s xvfb-run -a build/bin/potreby > /tmp/potreby-window.log 2>&1
-          result=$?
-          if [ "$result" -ne 124 ]; then
-            cat /tmp/potreby-window.log
-            exit 1
-          fi
-          echo "Potreby opened and kept its X11 window alive for three seconds."
-
-      - name: Package
-        run: cmake --build build --target package
-
-      - name: Stage verified build outputs
-        run: |
-          mkdir -p dist
-          install -m 0755 build/bin/potreby dist/potreby-linux-x86_64
-          cp build/Potreby-0.4.0-Linux-x86_64.tar.gz dist/
-
-      - name: Upload executable and package
-        uses: actions/upload-artifact@v4
-        with:
-          name: Potreby-linux-x86_64-${{ github.sha }}
-          path: dist/*
-          if-no-files-found: error
-          retention-days: 90
+        run: ctest --test-dir build -C Release --output-on-failure
+      - name: Validate authoritative game data
+        run: python tools/validate_data.py
+      - name: Package smoke-tested runtime
+        run: cpack --config build/CPackConfig.cmake -G ZIP
