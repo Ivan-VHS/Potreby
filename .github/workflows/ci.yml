@@ -1,0 +1,52 @@
+name: Potreby CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: potreby-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  native-core:
+    name: Native core / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Configure CMake
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DPOTREBY_BUILD_TESTS=ON -DPOTREBY_BUILD_DEMO=ON
+
+      - name: Build
+        run: cmake --build build --config Release --parallel 2
+
+      - name: Run CTest
+        run: ctest --test-dir build --build-config Release --output-on-failure
+
+  project-data:
+    name: Project data contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate authoritative v0.4.0 data
+        run: python tools/validate_data.py
