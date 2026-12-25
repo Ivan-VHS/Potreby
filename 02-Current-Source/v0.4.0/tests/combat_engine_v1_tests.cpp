@@ -250,7 +250,7 @@ void test_ground_bounce_uses_fixed_physics_ticks()
     start(engine, fighter("One", 400, bounce), fighter("Two", 480));
     for (int tick = 0; tick < 6; ++tick) engine.step({ButtonLight, 0, 0}, {});
     engine.step({}, {});
-    engine.step_ticks(24);
+    engine.step_ticks(12);
     bool saw_bounce = false;
     for (const auto& event : engine.events())
         saw_bounce = saw_bounce || event.type == CombatEventType::GroundBounce;
