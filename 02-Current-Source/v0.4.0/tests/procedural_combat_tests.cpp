@@ -114,7 +114,7 @@ void test_connected_hit_reduces_health()
 void test_head_and_leg_contacts_report_distinct_hit_zones()
 {
     ProceduralCombat head_combat;
-    head_combat.start(config(400, 470), all(CombatAction::Hand), all(CombatAction::Guard));
+    head_combat.start(config(400, 470), all(CombatAction::Hand), all(CombatAction::Hand));
     head_combat.step_ticks(30);
     bool head_hit = false;
     for (const auto& event : head_combat.events()) {
@@ -124,7 +124,7 @@ void test_head_and_leg_contacts_report_distinct_hit_zones()
     require(head_hit, "A clean hand contact should identify the head hurtbox");
 
     ProceduralCombat leg_combat;
-    leg_combat.start(config(400, 520), all(CombatAction::Foot), all(CombatAction::Guard));
+    leg_combat.start(config(400, 520), all(CombatAction::Foot), all(CombatAction::Hand));
     leg_combat.step_ticks(40);
     bool leg_hit = false;
     for (const auto& event : leg_combat.events()) {
