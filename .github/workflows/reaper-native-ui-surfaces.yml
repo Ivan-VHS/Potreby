@@ -27,6 +27,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: Ivan-VHS/Reaper
+          ref: feat/native-scene-web-adapter-v1
           path: vendor/Reaper
       - name: Set up Python
         uses: actions/setup-python@v5
