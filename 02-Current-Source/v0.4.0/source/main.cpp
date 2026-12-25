@@ -899,7 +899,7 @@ void recordMatch(){std::filesystem::create_directories(savePath.parent_path());s
    while(combatAccumulator>=fixedStep&&steps<32&&combatEngine.active()){
     combatEngine.step_frame();combatAccumulator-=fixedStep;++steps;
     combatView=combatEngine.snapshot();
-    hp1=combatView.players[0].hp;hp2=combatView.players[1].hp;
+    hp1=displayCombatHp(p1,combatView.players[0].hp);hp2=displayCombatHp(p2,combatView.players[1].hp);
     p1X=static_cast<int>(std::lround(combatView.players[0].x));
     p2X=static_cast<int>(std::lround(combatView.players[1].x));
     cell=combatView.cell_index;
@@ -1000,6 +1000,10 @@ void recordMatch(){std::filesystem::create_directories(savePath.parent_path());s
       liveRoundTest.moves1.size()!=8||liveRoundTest.moves2.size()!=8)return 34;
     if(liveRoundTest.hp1!=liveRoundTest.maxHp(liveRoundTest.p1)||
        liveRoundTest.hp2!=liveRoundTest.maxHp(liveRoundTest.p2))return 36;
+   Game rosterHpTest(true);rosterHpTest.p1=9;rosterHpTest.p2=12;
+   rosterHpTest.resetCombatPlans();rosterHpTest.startResolution();
+   if(rosterHpTest.hp1!=rosterHpTest.maxHp(rosterHpTest.p1)||
+      rosterHpTest.hp2!=rosterHpTest.maxHp(rosterHpTest.p2))return 37;
    const auto eventCountBefore=liveRoundTest.combatEngine.events().size();
    liveRoundTest.combatEngine.step_frame();liveRoundTest.processCombatEvents();
    if(liveRoundTest.combatEngine.events().size()<=eventCountBefore||
