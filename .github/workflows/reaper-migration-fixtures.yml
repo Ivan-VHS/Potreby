@@ -50,3 +50,7 @@ jobs:
           python -m reaper --check "reaper/tests/install_release_policy_v1_tests.rpr"
           python -m reaper "reaper/tests/install_release_policy_v1_tests.rpr" | tee "$RUNNER_TEMP/reaper-fixture-3.log"
           grep -Fxq "POTREBY_REAPER_INSTALL_RELEASE_POLICY_V1:PASS" "$RUNNER_TEMP/reaper-fixture-3.log"
+          echo "Checking reaper/tests/presentation_contracts_v1_tests.rpr"
+          python -m reaper --check "reaper/tests/presentation_contracts_v1_tests.rpr"
+          python -m reaper "reaper/tests/presentation_contracts_v1_tests.rpr" | tee "$RUNNER_TEMP/reaper-fixture-4.log"
+          grep -Fxq "POTREBY_REAPER_PRESENTATION_CONTRACTS_V1:PASS" "$RUNNER_TEMP/reaper-fixture-4.log"
