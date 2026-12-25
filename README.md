@@ -34,6 +34,18 @@ The registered Python CTest gates cover the release-bundle verifier, source/vers
 
 The supported release artifact is `Potreby-<version>-Linux-x86_64.tar.gz`. It has a root-relative `bin/` and `share/` layout so the existing installer can verify and install it without unpacking a version-wrapper directory. The package contains only the executable, this README and the project license; historical or candidate media is excluded unless its provenance and redistribution rights are individually approved.
 
+## Install a published release
+
+On Linux x86_64, run the user-space release installer from the repository root:
+
+```sh
+python tools/install_potreby.py
+```
+
+The installer selects the newest stable release that contains both the Linux x86_64 TGZ and `SHA256SUMS`, verifies the archive digest, checks the exact minimal package layout, and activates the version under `~/.local/opt/potreby/`. It creates `~/.local/bin/potreby` when that launcher path is available. User data remains outside the versioned application directory.
+
+To include a preview release, use `python tools/install_potreby.py --include-prereleases`. To select an exact published tag, use `python tools/install_potreby.py --release v0.4.0`. The installer does not compile source code; when no compatible release asset has been published, it stops with a clear message and points to the Releases page.
+
 A release build runs the native build and CTest suite, validates the project data/assets and the eight-repository calibration manifest, smoke-tests the X11 window under Xvfb, builds the TGZ, checks the packaged CLI, compares package documentation with the source checkout, verifies ELF64 little-endian x86_64 identity and byte-for-byte binary parity, then writes `RELEASE-MANIFEST.json` and `SHA256SUMS`.
 
 ```sh
