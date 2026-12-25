@@ -27,6 +27,27 @@ bool valid_action(CombatAction action) noexcept
     return action == CombatAction::Hand || action == CombatAction::Foot ||
            action == CombatAction::Guard;
 }
+
+void hash_u64(std::uint64_t& hash, std::uint64_t value) noexcept
+{
+    constexpr std::uint64_t prime = 1099511628211ull;
+    for (unsigned int byte = 0; byte < 8; ++byte) {
+        hash ^= static_cast<std::uint8_t>(value & 0xffu);
+        hash *= prime;
+        value >>= 8;
+    }
+}
+
+void hash_string(std::uint64_t& hash, const std::string& value) noexcept
+{
+    constexpr std::uint64_t prime = 1099511628211ull;
+    for (const unsigned char character : value) {
+        hash ^= character;
+        hash *= prime;
+    }
+    hash ^= 0xffu;
+    hash *= prime;
+}
 } // namespace
 
 void ProceduralCombat::start(const ProceduralCombatConfig& config,
@@ -70,6 +91,9 @@ void ProceduralCombat::start(const ProceduralCombatConfig& config,
     winner_ = -1;
     procedure_counts_.fill(0);
     events_.clear();
+    telemetry_.reset();
+    frame_journal_.reset();
+    for (auto& input_buffer : input_buffers_) input_buffer.clear();
 
     const std::array<FighterCombatDefinition, 2> definitions = {
         config.player_one, config.player_two
@@ -96,6 +120,27 @@ void ProceduralCombat::start(const ProceduralCombatConfig& config,
             config.max_cell_seconds * kCombatTicksPerSecond);
     }
     begin_cell();
+}
+
+bool ProceduralCombat::queue_input(int player, CombatAction action,
+                                   InputPriority priority) noexcept
+{
+    if (player < 0 || player >= static_cast<int>(input_buffers_.size()) ||
+        !active_ || finished_ || !valid_action(action)) {
+        telemetry_.record_event(CombatTelemetryEvent::InputDropped);
+        return false;
+    }
+
+    BufferedCombatCommand command = BufferedCombatCommand::Hand;
+    switch (action) {
+    case CombatAction::Hand: command = BufferedCombatCommand::Hand; break;
+    case CombatAction::Foot: command = BufferedCombatCommand::Foot; break;
+    case CombatAction::Guard: command = BufferedCombatCommand::Guard; break;
+    }
+    const bool accepted = input_buffers_[static_cast<std::size_t>(player)].submit(
+        command, static_cast<std::uint64_t>(total_ticks_), priority);
+    if (!accepted) telemetry_.record_event(CombatTelemetryEvent::InputDropped);
+    return accepted;
 }
 
 void ProceduralCombat::advance(double elapsed_seconds)
@@ -151,6 +196,89 @@ const std::vector<CombatEvent>& ProceduralCombat::events() const noexcept { retu
 const CombatEvent* ProceduralCombat::latest_event() const noexcept
 {
     return events_.empty() ? nullptr : &events_.back();
+}
+CombatTelemetrySnapshot ProceduralCombat::telemetry() const noexcept
+{
+    return telemetry_.snapshot();
+}
+std::uint64_t ProceduralCombat::replay_digest() const noexcept
+{
+    return frame_journal_.digest();
+}
+std::uint64_t ProceduralCombat::journaled_frames() const noexcept
+{
+    return frame_journal_.total_records();
+}
+
+std::uint64_t ProceduralCombat::state_hash() const noexcept
+{
+    std::uint64_t hash = 14695981039346656037ull;
+    const auto add_int = [&hash](int value) {
+        hash_u64(hash, static_cast<std::uint64_t>(static_cast<std::int64_t>(value)));
+    };
+
+    hash_u64(hash, static_cast<std::uint64_t>(total_ticks_));
+    hash_u64(hash, static_cast<std::uint64_t>(current_cell_));
+    add_int(current_procedure_);
+    add_int(cell_elapsed_ticks_);
+    add_int(hitstop_ticks_);
+    hash_u64(hash, random_state_);
+    hash_u64(hash, event_sequence_);
+    hash_u64(hash, active_ ? 1u : 0u);
+    hash_u64(hash, finished_ ? 1u : 0u);
+    add_int(winner_);
+    add_int(config_.arena_width);
+    add_int(config_.min_cell_seconds);
+    add_int(config_.max_cell_seconds);
+
+    for (std::size_t index = 0; index < fighters_.size(); ++index) {
+        const auto& fighter = fighters_[index];
+        const auto& state = fighter.state;
+        hash_string(hash, fighter.definition.name);
+        add_int(fighter.definition.max_health);
+        add_int(fighter.definition.hand_damage);
+        add_int(fighter.definition.foot_damage);
+        add_int(fighter.definition.movement_speed);
+        add_int(fighter.definition.guard_strength);
+        hash_string(hash, state.name);
+        add_int(state.health);
+        add_int(state.x);
+        add_int(state.jump_height);
+        add_int(state.facing);
+        add_int(state.stun_ticks);
+        add_int(state.attack_elapsed_ticks);
+        hash_u64(hash, state.guarding ? 1u : 0u);
+        hash_u64(hash, state.attacking ? 1u : 0u);
+        hash_u64(hash, state.hit_applied ? 1u : 0u);
+        hash_u64(hash, static_cast<std::uint64_t>(state.motion));
+        add_int(fighter.cooldown_ticks);
+        add_int(fighter.jump_remaining_ticks);
+        add_int(fighter.jump_total_ticks);
+        add_int(fighter.jump_apex);
+        add_int(fighter.attack_startup_ticks);
+        add_int(fighter.attack_active_ticks);
+        add_int(fighter.attack_recovery_ticks);
+        add_int(fighter.attack_damage);
+        add_int(fighter.knockback);
+        add_int(fighter.tactical_variant);
+        add_int(fighter.combo_damage_percent);
+        add_int(fighter.combo_counter_damage);
+        hash_u64(hash, static_cast<std::uint64_t>(fighter.attack_action));
+        hash_u64(hash, fighter.combo_active ? 1u : 0u);
+        hash_u64(hash, fighter.action_override.has_value() ? 1u : 0u);
+        if (fighter.action_override.has_value()) {
+            hash_u64(hash, static_cast<std::uint64_t>(*fighter.action_override));
+        }
+        hash_u64(hash, input_buffers_[index].digest());
+        for (const auto action : plans_[index]) {
+            hash_u64(hash, static_cast<std::uint64_t>(action));
+        }
+    }
+    for (std::size_t index = 0; index < cell_duration_ticks_.size(); ++index) {
+        add_int(cell_duration_ticks_[index]);
+        add_int(procedure_counts_[index]);
+    }
+    return hash;
 }
 
 const char* ProceduralCombat::action_name(CombatAction action) noexcept
@@ -245,6 +373,22 @@ ProceduralCombat::ComboInfo ProceduralCombat::combo_for_cell(int player,
 
 void ProceduralCombat::emit(CombatEventType type, int actor, int damage, std::string message)
 {
+    switch (type) {
+    case CombatEventType::AttackStarted:
+        telemetry_.record_event(CombatTelemetryEvent::AttackStarted, damage);
+        break;
+    case CombatEventType::HitConnected:
+        telemetry_.record_event(CombatTelemetryEvent::HitConnected, damage);
+        break;
+    case CombatEventType::AttackBlocked:
+        telemetry_.record_event(CombatTelemetryEvent::AttackBlocked, damage);
+        break;
+    case CombatEventType::CounterConnected:
+        telemetry_.record_event(CombatTelemetryEvent::CounterConnected, damage);
+        break;
+    default:
+        break;
+    }
     events_.push_back({++event_sequence_, type, static_cast<int>(current_cell_),
                        current_procedure_, actor, damage, std::move(message)});
     if (events_.size() > 160) events_.erase(events_.begin(), events_.begin() + 32);
@@ -259,6 +403,7 @@ void ProceduralCombat::begin_cell()
     cell_elapsed_ticks_ = 0;
     current_procedure_ = -1;
     for (auto& fighter : fighters_) {
+        fighter.action_override.reset();
         fighter.combo_active = false;
         fighter.combo_damage_percent = 100;
         fighter.combo_counter_damage = 0;
@@ -314,6 +459,7 @@ void ProceduralCombat::step_fixed()
 
     if (fighters_[0].state.health <= 0 || fighters_[1].state.health <= 0) {
         finish_round();
+        record_frame();
         return;
     }
 
@@ -328,10 +474,19 @@ void ProceduralCombat::step_fixed()
         ++current_cell_;
         if (current_cell_ >= kCombatCellCount) {
             finish_round();
+            record_frame();
             return;
         }
         begin_cell();
     }
+    record_frame();
+}
+
+void ProceduralCombat::record_frame() noexcept
+{
+    const int gap = std::abs(fighters_[1].state.x - fighters_[0].state.x);
+    telemetry_.record_frame(gap);
+    (void)frame_journal_.append(static_cast<std::uint64_t>(total_ticks_), state_hash());
 }
 
 void ProceduralCombat::update_fighter(int index)
@@ -339,7 +494,25 @@ void ProceduralCombat::update_fighter(int index)
     auto& fighter = fighters_[static_cast<std::size_t>(index)];
     auto& opponent = fighters_[static_cast<std::size_t>(1 - index)];
     auto& state = fighter.state;
-    const auto action = plans_[static_cast<std::size_t>(index)][current_cell_];
+    const auto buffered = input_buffers_[static_cast<std::size_t>(index)].pop(
+        static_cast<std::uint64_t>(total_ticks_));
+    if (buffered.has_value()) {
+        switch (buffered->command) {
+        case BufferedCombatCommand::Hand:
+            fighter.action_override = CombatAction::Hand;
+            break;
+        case BufferedCombatCommand::Foot:
+            fighter.action_override = CombatAction::Foot;
+            break;
+        case BufferedCombatCommand::Guard:
+            fighter.action_override = CombatAction::Guard;
+            break;
+        }
+        const auto delay = static_cast<std::uint64_t>(total_ticks_) - buffered->submitted_tick;
+        telemetry_.record_input_delay(delay);
+    }
+    const auto action = fighter.action_override.value_or(
+        plans_[static_cast<std::size_t>(index)][current_cell_]);
     if (state.health <= 0) {
         state.motion = CombatMotion::Knockout;
         state.guarding = false;
