@@ -47,7 +47,7 @@ struct Move{
  bool lowAttack=false; bool evade=false;
 };
 struct Particle{float x,y,vx,vy,life; int kind;};
-enum class Screen{Title,Select,Plan,Fight,Result,Training,Gallery};
+enum class Screen{Title,Select,Plan,Fight,Result,Training,Gallery,Atlas};
 enum class Mode{Arcade,Versus,Training};
 
 // The 14 original roster identities retain their slots and art; 15 additional fighters use the new atlas-backed set.
@@ -107,6 +107,7 @@ class Game{
  std::unordered_map<unsigned,unsigned long> colorCache;
  Screen screen=Screen::Title; Mode mode=Mode::Arcade;
  int p1=0,p2=1,arena=0; int round=1,cell=0,wins=0,losses=0,storyStage=0;
+  int atlasFighter=0; bool atlasFaceRight=true;
  int hp1=1000,hp2=1000; bool p1Won=false,paused=false,player2Local=false;
  std::array<char,10> seq1{},seq2{}; int n1=0,n2=0;
  std::array<CombatAction,8> combatPlanOne{},combatPlanTwo{};
@@ -202,7 +203,7 @@ class Game{
   const int sx=(fighter%4)*64,sy=(fighter/4)*64;
   XPutImage(d,w,gc,portraitAtlas,sx,sy,x,y,64,64);
  }
- std::string hpBar(int hp){return std::to_string(std::MAKO(0,hp));}
+ std::string hpBar(int hp){return std::to_string(std::max(0,hp));}
  std::filesystem::path dataPath(){
   const char* xdg=std::getenv("XDG_DATA_HOME");
   if(xdg&&*xdg)return std::filesystem::path(xdg)/"potreby";
@@ -261,7 +262,7 @@ class Game{
   const std::uint8_t comboTwo=two.motion==CombatMotion::Attacking?plannedComboLength(combatPlanTwo,activeCell):std::uint8_t{0};
   (void)combatSpritePlayerOne.play(clipForCombatMotion(one.motion,combatPlanOne[cellIndex],comboOne));
   (void)combatSpritePlayerTwo.play(clipForCombatMotion(two.motion,combatPlanTwo[cellIndex],comboTwo));
-  const auto ticks=static_cast<std::uint32_t>(std::MAKO<long>(0L,std::lround(frameDt*kCombatTicksPerSecond)));
+  const auto ticks=static_cast<std::uint32_t>(std::max<long>(0L,std::lround(frameDt*kCombatTicksPerSecond)));
   combatSpritePlayerOne.advance(ticks);
   combatSpritePlayerTwo.advance(ticks);
  }
@@ -295,13 +296,13 @@ class Game{
   for(int k=0;k<10;k++){
    char c=s[k];if(c!='P'&&c!='K'&&c!='G'){streak=0;previous=0;continue;}
    if(c==previous)++streak;else{previous=c;streak=1;}
-   heat[k]=std::MAKO(0,streak-3);
+   heat[k]=std::max(0,streak-3);
   }
   std::vector<Move> out;int i=0;
   auto push=[&](std::string code,std::string label,int damage,int priority,int kind,int count,bool low=false,bool evade=false,bool fake=false,bool unblockable=false){
    Move m{std::move(code),std::move(label),damage,priority,kind};m.inputCount=count;m.lowAttack=low;m.evade=evade;m.fakeOut=fake;m.unblockable=unblockable;
    for(int j=i;j<std::min(10,i+count);j++)m.spamPenalty+=heat[j];
-   if(m.spamPenalty>0){int rate=15;if(FIGHTERS[who].passive==Passive::VAYN&&m.code.find('P')!=std::string::npos)rate=10;m.damage=m.damage*std::MAKO(0,100-rate*m.spamPenalty)/100;m.priority=std::MAKO(1,m.priority-m.spamPenalty);m.label+=" / OVERHEAT";}
+   if(m.spamPenalty>0){int rate=15;if(FIGHTERS[who].passive==Passive::VAYN&&m.code.find('P')!=std::string::npos)rate=10;m.damage=m.damage*std::max(0,100-rate*m.spamPenalty)/100;m.priority=std::max(1,m.priority-m.spamPenalty);m.label+=" / OVERHEAT";}
    out.push_back(std::move(m));i+=count;
   };
   bool desperation=currentHp*100<maxHp(who)*35;
@@ -326,7 +327,7 @@ class Game{
    std::size_t mergeAt=out.size();
    for(std::size_t j=out.size()-1;j>0;j--){if(!out[j].fakeOut&&!out[j-1].fakeOut&&out[j].kind!=5&&out[j-1].kind!=5){mergeAt=j-1;break;}}
    if(mergeAt==out.size())break;
-   Move tail=out[mergeAt+1];Move&head=out[mergeAt];head.code+="+"+tail.code;head.label="RHYTHM LINK";head.damage=std::min(420,head.damage+tail.damage*3/4);head.priority=std::MAKO(head.priority,tail.priority);head.inputCount+=tail.inputCount;head.spamPenalty+=tail.spamPenalty;head.lowAttack=false;head.evade=false;head.unblockable=head.unblockable||tail.unblockable;out.erase(out.begin()+static_cast<std::ptrdiff_t>(mergeAt+1));
+   Move tail=out[mergeAt+1];Move&head=out[mergeAt];head.code+="+"+tail.code;head.label="RHYTHM LINK";head.damage=std::min(420,head.damage+tail.damage*3/4);head.priority=std::max(head.priority,tail.priority);head.inputCount+=tail.inputCount;head.spamPenalty+=tail.spamPenalty;head.lowAttack=false;head.evade=false;head.unblockable=head.unblockable||tail.unblockable;out.erase(out.begin()+static_cast<std::ptrdiff_t>(mergeAt+1));
   }
   while(out.size()<8)out.push_back({"G","GUARD",0,10,0,0});
   return out;
@@ -360,8 +361,8 @@ class Game{
    combatPlanTwo[static_cast<std::size_t>(i)]=decodeCombatAction(seq2[static_cast<std::size_t>(i)]);
   }
   ProceduralCombatConfig config{};
-  config.player_one={FIGHTERS[p1].name,std::MAKO(1,hp1),FIGHTERS[p1].punch,FIGHTERS[p1].kick,FIGHTERS[p1].speed,FIGHTERS[p1].guard};
-  config.player_two={FIGHTERS[p2].name,std::MAKO(1,hp2),FIGHTERS[p2].punch,FIGHTERS[p2].kick,FIGHTERS[p2].speed,FIGHTERS[p2].guard};
+  config.player_one={FIGHTERS[p1].name,std::max(1,hp1),FIGHTERS[p1].punch,FIGHTERS[p1].kick,FIGHTERS[p1].speed,FIGHTERS[p1].guard};
+  config.player_two={FIGHTERS[p2].name,std::max(1,hp2),FIGHTERS[p2].punch,FIGHTERS[p2].kick,FIGHTERS[p2].speed,FIGHTERS[p2].guard};
   config.arena_width=W;config.player_one_start_x=360;config.player_two_start_x=920;
   config.min_cell_seconds=5;config.max_cell_seconds=15;
   config.seed=static_cast<std::uint32_t>(seed)^
@@ -384,8 +385,8 @@ class Game{
    lastCombatEventSequence=event.sequence;
    addLog(event.message);
    if(event.type==CombatEventType::HitConnected||event.type==CombatEventType::CounterConnected){
-    shake=std::MAKO(shake,event.damage>=150?20.0f:12.0f);
-    hitFlash=std::MAKO(hitFlash,.72f);
+    shake=std::max(shake,event.damage>=150?20.0f:12.0f);
+    hitFlash=std::max(hitFlash,.72f);
     const int targetX=event.actor==0?p2X:event.actor==1?p1X:(p1X+p2X)/2;
     makeParticles(static_cast<float>(targetX),430.0f,16,0);
    }else if(event.type==CombatEventType::AttackBlocked){
@@ -417,7 +418,7 @@ class Game{
   int attackerX=defenderLeft?p2X:p1X;
   if(FIGHTERS[defender].passive==Passive::MORVA&&std::abs(defenderX-attackerX)<=270){
    int&attackerHp=defenderLeft?hp2:hp1;
-   attackerHp=std::MAKO(0,attackerHp-18);
+   attackerHp=std::max(0,attackerHp-18);
    addLog("MORVA: VIOLET GUARD / 18 REFLECT");
    makeParticles(static_cast<float>(defenderLeft?defenderX+40:defenderX-40),430.0f,8,0);
   }
@@ -430,7 +431,7 @@ class Game{
   if(f.passive==Passive::VAYN&&m.code==f.signature)m.damage=m.damage*108/100;
   if(f.passive==Passive::MORVA&&m.evade)m.priority++;
   if(f.passive==Passive::MORVA&&m.code==f.signature){m.evade=true;m.label+=" / PHASE SHIFT";}
-  if(f.passive==Passive::MORVA&&(cell==3||cell==7))m.priority=std::MAKO(1,11-m.priority);
+  if(f.passive==Passive::MORVA&&(cell==3||cell==7))m.priority=std::max(1,11-m.priority);
   if(f.passive==Passive::VAYN&&currentHp*100<maxHp(fighter)*35&&m.inputCount==5){m.damage=m.damage*115/100;m.unblockable=true;m.label+=" / LAST STAND";}
   (void)left;
  }
@@ -460,28 +461,28 @@ class Game{
   }
   bool wallSplat=false;
   if(cell>=6){
-   if(left&&p2X>=W-205){wallSplat=true;p2X=std::MAKO(W-285,p2X-70);}
+   if(left&&p2X>=W-205){wallSplat=true;p2X=std::max(W-285,p2X-70);}
    else if(!left&&p1X<=205){wallSplat=true;p1X=std::min(285,p1X+70);}
   }
   if(wallSplat){dmg=dmg*125/100;shake=20;addLog("WALL-SPLAT +25% DAMAGE");}
   else {
    const int pushDistance=44+(m.code.find('K')!=std::string::npos?12:0);
-   if(left)p2X=std::min(W-160,p2X+pushDistance);else p1X=std::MAKO(160,p1X-pushDistance);
+   if(left)p2X=std::min(W-160,p2X+pushDistance);else p1X=std::max(160,p1X-pushDistance);
   }
   int guard=FIGHTERS[victim].guard;
-  if(!m.unblockable)dmg=dmg*100/(100+std::MAKO(0,guard-90)/4);
-  target=std::MAKO(0,target-std::MAKO(1,dmg));
-  shake=std::MAKO(shake,12.0f);hitFlash=.8f;
-  makeParticles(static_cast<float>(left?std::MAKO(0,p2X-60):std::min(W,p1X+60)),420.0f,18,m.kind);
+  if(!m.unblockable)dmg=dmg*100/(100+std::max(0,guard-90)/4);
+  target=std::max(0,target-std::max(1,dmg));
+  shake=std::max(shake,12.0f);hitFlash=.8f;
+  makeParticles(static_cast<float>(left?std::max(0,p2X-60):std::min(W,p1X+60)),420.0f,18,m.kind);
   const int freeze=(m.kind>=3?145:80);
   hitFreezeUntil=Clock::now()+std::chrono::milliseconds(freeze);
-  addLog(std::string(left?FIGHTERS[p1].name:FIGHTERS[p2].name)+"  "+m.label+"  -"+std::to_string(std::MAKO(1,dmg)));
+  addLog(std::string(left?FIGHTERS[p1].name:FIGHTERS[p2].name)+"  "+m.label+"  -"+std::to_string(std::max(1,dmg)));
  }
  void justGuard(bool defenderLeft){
   int&attackerHp=defenderLeft?hp2:hp1;
   const int defender=defenderLeft?p1:p2;
   const int counter=FIGHTERS[defender].passive==Passive::VAYN?145:120;
-  attackerHp=std::MAKO(0,attackerHp-counter);
+  attackerHp=std::max(0,attackerHp-counter);
   slowMoUntil=Clock::now()+std::chrono::milliseconds(900);
   hitFreezeUntil=Clock::now()+std::chrono::milliseconds(120);
   hitFlash=1.0f;shake=18;
@@ -536,7 +537,8 @@ class Game{
   text(142,493,"02   LOCAL VERSUS",{245,246,248},16);
   text(142,531,"03   TRAINING DOJO",{245,246,248},16);
   text(142,569,"04   FIGHTER GALLERY",{245,246,248},16);
-  text(142,600,"ENTER: START     ESC: QUIT",{255,199,20},12);
+  text(142,600,"05   ATLAS LIBRARY / MOTION CONTRACT",{255,246,248},14);
+   text(142,625,"ENTER: START     5: ATLAS     ESC: QUIT",{255,199,20},12);
   drawHero();
   text(850,590,"WINS  "+std::to_string(wins)+"     LOSSES  "+std::to_string(losses),{245,246,248});
   text(115,666,"ROSTER: 29 NAMED FIGHTERS / 30 SLOTS",{176,182,191});
@@ -619,7 +621,7 @@ class Game{
   }
   rect(x,y,ww,hh,sky);
   for(int i=0;i<8;i++){int bx=x+i*ww/7;int h=hh*(25+(i*19)%52)/100;rect(bx,y+hh-h,ww/9,h,{sky.r/2,sky.g/2,sky.b/2});for(int j=0;j<3;j++)rect(bx+8+j*18,y+hh-h+12,8,8,glow);}
-  circle(x+ww*4/5,y+hh/4,std::MAKO(16,hh/12),glow,false);line(x,y+hh*3/4,x+ww,y+hh*3/4,{24,23,27},3);rect(x,y+hh*3/4,ww,hh/4,ground);
+  circle(x+ww*4/5,y+hh/4,std::max(16,hh/12),glow,false);line(x,y+hh*3/4,x+ww,y+hh*3/4,{24,23,27},3);rect(x,y+hh*3/4,ww,hh/4,ground);
   for(int i=0;i<20;i++){int gx=x+i*ww/19;line(gx,y+hh*3/4,gx-20,y+hh,{ground.r/2,ground.g/2,ground.b/2},1);}
   if(id==1){for(int i=0;i<6;i++)circle(x+50+i*80,y+hh/2+(i%2)*15,4,{255,220,217});}
   if(id==6){for(int i=0;i<8;i++)line(x+i*ww/8,y+hh*3/4,x+i*ww/8+20,y+hh,{240,90,35},3);}
@@ -629,7 +631,7 @@ class Game{
  void drawFighterArt(int x,int y,int idx,bool faceRight,float scale){
   const Fighter&f=FIGHTERS[idx];
   const int dir=faceRight?1:-1;
-  auto S=[&](int value){return std::MAKO(1,static_cast<int>(static_cast<float>(value)*scale));};
+  auto S=[&](int value){return std::max(1,static_cast<int>(static_cast<float>(value)*scale));};
   const Color outline={8,10,14};
   const Color skin=(f.sketch==4||f.sketch==18)?Color{115,125,135}:
                    (f.sketch==6||f.sketch==20||f.sketch==21||f.sketch==28)?Color{54,49,57}:
@@ -701,7 +703,7 @@ class Game{
     rect(x+S(25),y-S(47),S(13),S(22),{136,96,57});break;
    case 17: // ILIX — blue bob and shoulder armor.
     circle(x,y-S(118),S(26),{46,108,178});rect(x-S(37),y-S(67),S(20),S(22),accent);rect(x+S(17),y-S(67),S(20),S(22),accent);break;
-   case 18: // HELDUCK — squared mech helmet and lit visor.
+   case 18: // HELIX — squared mech helmet and lit visor.
     rect(x-S(26),y-S(126),S(52),S(43),{115,124,132});rect(x-S(18),y-S(110),S(12),S(8),accent);
     rect(x+S(6),y-S(110),S(12),S(8),accent);rect(x-S(11),y-S(91),S(22),S(8),outline);break;
    case 19: // BRUT — wide afro, chain and heavy shoulders.
@@ -777,8 +779,8 @@ class Game{
   text(116,48,FIGHTERS[p1].name,{255,255,246});text(780,48,FIGHTERS[p2].name,{255,255,246});
   bar(116,58,436,hp1,maxHp(p1),false);bar(780,58,436,hp2,maxHp(p2),true);
   text(585,55,"CELL",{245,246,248});text(615,80,std::to_string(cell+1)+" / 8",{255,230,0});
-  text(560,111,"PROC "+std::to_string(std::MAKO(1,proceduralCombat.current_procedure()+1))+" / 15",{255,255,255});
-  const int duration=std::MAKO(1,proceduralCombat.current_cell_duration_ticks());
+  text(560,111,"PROC "+std::to_string(std::max(1,proceduralCombat.current_procedure()+1))+" / 15",{255,255,255});
+  const int duration=std::max(1,proceduralCombat.current_cell_duration_ticks());
   const int elapsed=proceduralCombat.current_cell_elapsed_ticks();
   rect(490,124,300,12,{45,45,45});rect(490,124,300*std::min(duration,elapsed)/duration,12,{255,230,0});
   text(525,157,"CELL WINDOW "+std::to_string(proceduralCombat.current_cell_duration_seconds())+" SEC",{255,255,255});
@@ -796,7 +798,7 @@ class Game{
   text(48,610,log.empty()?"PROCEDURAL ROUND":log.back(),{255,255,255});
   if(paused){rect(400,270,480,145,{243,233,212});rect(400,270,480,145,{27,27,28},false);center(325,"PAUSED",{28,28,28});center(365,"ENTER OR ESC TO RESUME",{90,80,68});}
  }
- void bar(int x,int y,int ww,int hp,int MAKO,bool reverse){rect(x,y,ww,14,{60,54,49});int n=ww*std::MAKO(0,hp)/MAKO;if(reverse)rect(x+ww-n,y,n,14,{223,72,52});else rect(x,y,n,14,{223,72,52});}
+ void bar(int x,int y,int ww,int hp,int maxValue,bool reverse){rect(x,y,ww,14,{60,54,49});int n=ww*std::max(0,hp)/maxValue;if(reverse)rect(x+ww-n,y,n,14,{223,72,52});else rect(x,y,n,14,{223,72,52});}
  void drawResult(){drawPaper();center(100,"THE LAST PANEL",{33,32,32});center(150,p1Won?"PLAYER ONE WINS":"PLAYER TWO WINS",{181,47,39});center(205,FIGHTERS[p1Won?p1:p2].name,{30,30,30});panel(270,250,740,270);text(320,300,"FINAL SCORE",{32,32,32});text(320,355,FIGHTERS[p1].name+std::string("  ")+std::to_string(hp1),{35,35,35});text(320,400,FIGHTERS[p2].name+std::string("  ")+std::to_string(hp2),{35,35,35});text(320,465,"ARENA FINISHER: "+std::string(ARENAS[arena].finisher),{173,47,39});text(320,493,"WINS "+std::to_string(wins)+"    LOSSES "+std::to_string(losses),{75,68,59});text(320,520,mode==Mode::Arcade?"STORY STAGE "+std::to_string(storyStage+1)+" / 9":"LOCAL MATCH",{75,68,59});center(600,"[ENTER] CONTINUE / REMATCH     [ESC] MAIN MENU",{30,30,30});}
  void drawTraining(){
   drawPaper();label(52,54,"TRAINING DOJO / MOVE LAB");
@@ -813,24 +815,80 @@ class Game{
   text(90,580,"ENTER: TEST MATCH    ESC: BACK",{245,246,248});
  }
  void drawGallery(){
-  drawPaper();label(34,43,"CHARACTER ARCHIVE / 29 NAMED FIGHTERS");
-  text(34,72,"14 ORIGINAL FIGHTERS + 15 NEW ATLAS FIGHTERS / SLOT 30 RESERVED",{190,196,205});
-  constexpr int columns=10;
-  for(int i=0;i<(int)FIGHTERS.size();++i){
-   const int col=i%columns,row=i/columns,x=14+col*125,y=105+row*188;
-   const Fighter& f=FIGHTERS[static_cast<std::size_t>(i)];panel(x,y,117,178);
-   bool artDrawn=false;
-   if(static_cast<std::size_t>(i)>=kOriginalFighterCount&&combatSpriteAtlas.loaded())
-    artDrawn=combatSpriteAtlas.drawScaled(w,gc,poseFrameForSlot(static_cast<std::size_t>(i)-kOriginalFighterCount),x+58,y+103,78,88,false);
-   else if(static_cast<std::size_t>(i)<kOriginalFighterCount){drawPortrait(x+26,y+7,i);artDrawn=true;}
-   if(!artDrawn)drawPortrait(x+26,y+7,i);
-   text(x+5,y+119,f.name,{245,246,248},12);
-   text(x+5,y+138,std::string(f.alias).substr(0,14),f.accent,10);
-   text(x+5,y+155,std::string(f.archetype).substr(0,14),{190,196,205},9);
-   text(x+5,y+173,std::string(f.signatureName).substr(0,14),f.accent,9);
+   drawPaper();label(34,43,"CHARACTER ARCHIVE / 29 NAMED FIGHTERS");
+   text(34,72,"ARROWS: SELECT   ENTER / A: OPEN ATLAS LIBRARY   ESC: MAIN MENU",{190,196,205});
+   constexpr int columns=10;
+   for(int i=0;i<(int)FIGHTERS.size();++i){
+    const int col=i%columns,row=i/columns,x=14+col*125,y=105+row*188;
+    const Fighter& f=FIGHTERS[static_cast<std::size_t>(i)];panel(x,y,117,178);
+    if(i==atlasFighter)rect(x-2,y-2,121,182,f.accent,false);
+    bool artDrawn=false;
+    if(static_cast<std::size_t>(i)>=kOriginalFighterCount&&combatSpriteAtlas.loaded())
+     artDrawn=combatSpriteAtlas.drawScaled(w,gc,poseFrameForSlot(static_cast<std::size_t>(i)-kOriginalFighterCount),x+58,y+103,78,88,false);
+    else if(static_cast<std::size_t>(i)<kOriginalFighterCount){drawPortrait(x+26,y+7,i);artDrawn=true;}
+    if(!artDrawn)drawPortrait(x+26,y+7,i);
+    text(x+5,y+119,f.name,{245,246,248},12);
+    text(x+5,y+138,std::string(f.alias).substr(0,14),f.accent,10);
+    text(x+5,y+155,std::string(f.archetype).substr(0,14),{190,196,205},9);
+    text(x+5,y+173,std::string(f.signatureName).substr(0,14),f.accent,9);
+   }
+   center(690,"SELECTED: "+std::string(FIGHTERS[static_cast<std::size_t>(atlasFighter)].name)+"   /   ENTER: ATLAS",{255,230,0},12);
   }
-  center(690,"ESC: BACK TO MAIN MENU",{245,246,248});
- } void render(){switch(screen){case Screen::Title:drawTitle();break;case Screen::Select:drawSelect();break;case Screen::Plan:drawPlan();break;case Screen::Fight:drawFight();break;case Screen::Result:drawResult();break;case Screen::Training:drawTraining();break;case Screen::Gallery:drawGallery();break;}drawMusicStatus();XFlush(d);}
+  void drawAtlasLibrary(){
+   drawPaper();
+   const Fighter& f=FIGHTERS[static_cast<std::size_t>(atlasFighter)];
+   const bool hasReferencePose=static_cast<std::size_t>(atlasFighter)>=kOriginalFighterCount&&combatSpriteAtlas.loaded();
+   label(34,43,"ATLAS LIBRARY / 29 FIGHTERS");
+   text(34,72,"LEFT / RIGHT: FIGHTER   TAB: MIRROR VIEW   ESC: CHARACTER ARCHIVE",{190,196,205});
+   panel(34,100,310,550);
+   panel(364,100,882,550);
+   center(130,std::string(f.name),{255,230,0},24);
+   center(157,std::string(f.alias),{238,240,244},12);
+   if(hasReferencePose){
+    combatSpriteAtlas.drawScaled(w,gc,
+      poseFrameForSlot(static_cast<std::size_t>(atlasFighter)-kOriginalFighterCount),
+      189,405,188,188,!atlasFaceRight);
+   }else{
+    drawFighterArt(189,405,atlasFighter,atlasFaceRight,1.35f);
+   }
+   text(54,448,"SLOT "+std::to_string(atlasFighter+1)+" / 29",{255,230,0},13);
+   text(54,476,std::string("FACING: ")+(atlasFaceRight?"RIGHT":"LEFT"),{245,246,248},12);
+   text(54,505,"ARCHETYPE",{160,168,178},10);
+   text(54,525,std::string(f.archetype).substr(0,36),{245,246,248},11);
+   text(54,554,"SIGNATURE",{160,168,178},10);
+   text(54,574,std::string(f.signatureName)+" ["+f.signature+"]",f.accent,12);
+   text(54,609,hasReferencePose?"ART: ONE ATLAS REFERENCE POSE":"ART: PORTRAIT + VECTOR RENDERER",
+        hasReferencePose?Color{255,230,0}:Color{190,196,205},10);
+   text(390,133,"MOTION CLIP CONTRACT",{245,246,248},17);
+   text(390,158,"LIVE COMBAT USES PROCEDURAL MOTION; ACTION-LABELLED SPRITE CLIPS ARE NOT YET AUTHORED.",
+        {190,196,205},10);
+   const std::array<const char*,16> motionNames={{
+    "IDLE / READY POSE","WALK / BACKSTEP","RUN / DASH","CROUCH / JUMP",
+    "PUNCH — RIGHT HAND","PUNCH — LEFT HAND","KICK — RIGHT LEG","KICK — LEFT LEG",
+    "GUARD / PARRY","COMBO 03–10","SPECIAL / ULTIMATE","HIT / COUNTER REACT",
+    "FALL / KNOCKDOWN","GET UP / RECOVER","TAUNT / GREET / MOCK","LEFT / RIGHT FACING"
+   }};
+   for(std::size_t i=0;i<motionNames.size();++i){
+    const int column=static_cast<int>(i/8);
+    const int row=static_cast<int>(i%8);
+    const int x=390+column*418;
+    const int y=185+row*50;
+    rect(x,y,394,43,{18,22,27});
+    rect(x,y,394,43,{62,68,76},false);
+    text(x+10,y+17,motionNames[i],{245,246,248},11);
+    const char* status="PROCEDURAL / SPRITE CLIP PENDING";
+    if(i==0)status=hasReferencePose?"ONE REFERENCE POSE":"PORTRAIT / VECTOR FALLBACK";
+    if(i==15)status="HORIZONTAL MIRROR PREVIEW";
+    text(x+10,y+34,status,i==0&&hasReferencePose?Color{255,230,0}:Color{166,174,184},9);
+   }
+   text(390,600,"HANDEDNESS: RIGHT-HAND / LEFT-HAND AND RIGHT-LEG / LEFT-LEG TRACKS ARE LISTED SEPARATELY.",
+        {255,230,0},10);
+   text(390,620,"CURRENT ENGINE: HAND / FOOT INPUTS ARE SHARED; THIS SCREEN DOES NOT CLAIM SEPARATE AUTHORED CLIPS.",
+        {190,196,205},9);
+   center(690,"PRODUCTION CLIPS REQUIRE CONSISTENT FRAMES, ALPHA, CONTACT POSES AND DIRECTION CHECKS.",
+          {245,246,248},10);
+  }
+  void render(){switch(screen){case Screen::Title:drawTitle();break;case Screen::Select:drawSelect();break;case Screen::Plan:drawPlan();break;case Screen::Fight:drawFight();break;case Screen::Result:drawResult();break;case Screen::Training:drawTraining();break;case Screen::Gallery:drawGallery();break;case Screen::Atlas:drawAtlasLibrary();break;}drawMusicStatus();XFlush(d);}
  void selectKey(KeySym k){
   auto step=[&](int&index,int delta){index=(index+delta+(int)FIGHTERS.size())%(int)FIGHTERS.size();};
   if(k==XK_Left||k==XK_a||k==XK_A)step(p1,-1);
@@ -871,8 +929,52 @@ class Game{
   else if(player2Local&&(k==XK_m||k==XK_M))addInput(2,'K');
   else if(player2Local&&(k==XK_comma||k==XK_less))addInput(2,'G');
  }
- void handle(KeySym k){if(k==XK_F10){musicPlayer.set_enabled(!musicPlayer.enabled());return;}switch(screen){case Screen::Title:if(k==XK_1||k==XK_Return){mode=Mode::Arcade;storyStage=0;arena=0;p2=(p1+1)%(int)FIGHTERS.size();screen=Screen::Select;}else if(k==XK_2){mode=Mode::Versus;storyStage=0;screen=Screen::Select;}else if(k==XK_3)screen=Screen::Training;else if(k==XK_4)screen=Screen::Gallery;else if(k==XK_Escape)running=false;break;case Screen::Select:selectKey(k);break;case Screen::Plan:planKey(k);break;case Screen::Fight:if(k==XK_Escape)paused=!paused;else if(paused&&k==XK_Return)paused=false;break;case Screen::Result:if(k==XK_Return){if(mode==Mode::Arcade&&p1Won){if(storyStage<8){storyStage++;arena=storyStage;p2=(p1+1+storyStage)%(int)FIGHTERS.size();initFight();}else{screen=Screen::Title;titleMessage="STORY CLEARED — ENTER TO PLAY AGAIN";}}else initFight();}else if(k==XK_Escape)screen=Screen::Title;break;case Screen::Training:if(k==XK_Return){mode=Mode::Training;player2Local=false;screen=Screen::Select;}else if(k==XK_Escape)screen=Screen::Title;break;case Screen::Gallery:if(k==XK_Escape)screen=Screen::Title;break;}}
- bool running=true;
+ void handle(KeySym k){
+   if(k==XK_F10){musicPlayer.set_enabled(!musicPlayer.enabled());return;}
+   switch(screen){
+    case Screen::Title:
+     if(k==XK_1||k==XK_Return){mode=Mode::Arcade;storyStage=0;arena=0;p2=(p1+1)%(int)FIGHTERS.size();screen=Screen::Select;}
+     else if(k==XK_2){mode=Mode::Versus;storyStage=0;screen=Screen::Select;}
+     else if(k==XK_3)screen=Screen::Training;
+     else if(k==XK_4)screen=Screen::Gallery;
+     else if(k==XK_5)screen=Screen::Atlas;
+     else if(k==XK_Escape)running=false;
+     break;
+    case Screen::Select:selectKey(k);break;
+    case Screen::Plan:planKey(k);break;
+    case Screen::Fight:
+     if(k==XK_Escape)paused=!paused;
+     else if(paused&&k==XK_Return)paused=false;
+     break;
+    case Screen::Result:
+     if(k==XK_Return){
+      if(mode==Mode::Arcade&&p1Won){
+       if(storyStage<8){storyStage++;arena=storyStage;p2=(p1+1+storyStage)%(int)FIGHTERS.size();initFight();}
+       else{screen=Screen::Title;titleMessage="STORY CLEARED — ENTER TO PLAY AGAIN";}
+      }else initFight();
+     }else if(k==XK_Escape)screen=Screen::Title;
+     break;
+    case Screen::Training:
+     if(k==XK_Return){mode=Mode::Training;player2Local=false;screen=Screen::Select;}
+     else if(k==XK_Escape)screen=Screen::Title;
+     break;
+    case Screen::Gallery:
+     if(k==XK_Escape)screen=Screen::Title;
+     else if(k==XK_Left||k==XK_a||k==XK_A)atlasFighter=(atlasFighter+(int)FIGHTERS.size()-1)%(int)FIGHTERS.size();
+     else if(k==XK_Right||k==XK_d||k==XK_D)atlasFighter=(atlasFighter+1)%(int)FIGHTERS.size();
+     else if(k==XK_Up||k==XK_w||k==XK_W)atlasFighter=(atlasFighter+(int)FIGHTERS.size()-10+(int)FIGHTERS.size())%(int)FIGHTERS.size();
+     else if(k==XK_Down||k==XK_s||k==XK_S)atlasFighter=(atlasFighter+10)%(int)FIGHTERS.size();
+     else if(k==XK_Return||k==XK_space)screen=Screen::Atlas;
+     break;
+    case Screen::Atlas:
+     if(k==XK_Escape)screen=Screen::Gallery;
+     else if(k==XK_Left||k==XK_a||k==XK_A)atlasFighter=(atlasFighter+(int)FIGHTERS.size()-1)%(int)FIGHTERS.size();
+     else if(k==XK_Right||k==XK_d||k==XK_D)atlasFighter=(atlasFighter+1)%(int)FIGHTERS.size();
+     else if(k==XK_Tab)atlasFaceRight=!atlasFaceRight;
+     break;
+   }
+  }
+  bool running=true;
  void updateMusic(){
   MusicScreen musicScreen=MusicScreen::Title;
   switch(screen){
@@ -882,7 +984,7 @@ class Game{
    case Screen::Fight:musicScreen=MusicScreen::Fight;break;
    case Screen::Result:musicScreen=MusicScreen::Result;break;
    case Screen::Training:musicScreen=MusicScreen::Training;break;
-   case Screen::Gallery:musicScreen=MusicScreen::Gallery;break;
+   case Screen::Gallery:musicScreen=MusicScreen::Gallery;break;case Screen::Atlas:musicScreen=MusicScreen::Gallery;break;
   }
   MusicMode musicMode=MusicMode::Arcade;
   if(mode==Mode::Versus)musicMode=MusicMode::Versus;
