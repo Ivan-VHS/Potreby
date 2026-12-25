@@ -44,4 +44,4 @@ Configure with POTREBY_IMAGEFORGE_MODEL, POTREBY_IMAGEFORGE_FIGHTER and POTREBY_
 
 ## Hardware and model requirements
 
-The script does not bundle AI weights or require a network API. Reaper ImageForge must be installed with the imageforge optional dependencies and a compatible local model. A GPU is recommended for large diffusion models; CPU fallback is supported but can be very slow.
+The script does not bundle AI weights or require a network API. Reaper ImageForge must be installed with the imageforge optional dependencies and a compatible local model. It sends an `Idempotency-Key` per fighter-art request; supply `--idempotency-key` when a retry must reuse a previously submitted request. A GPU is recommended for large diffusion models; CPU fallback is supported but can be very slow.
