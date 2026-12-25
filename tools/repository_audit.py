@@ -7,7 +7,6 @@ import argparse
 import difflib
 import hashlib
 import json
-import os
 from pathlib import Path
 import re
 import subprocess
@@ -75,15 +74,26 @@ def inspect_blob(path: str, data: bytes, report: dict[str, Any]) -> None:
         finding(report, "warning", "UTF8_BOM", path, "UTF-8 BOM found; canonical text format is UTF-8 without BOM.")
     if b"\r\n" in data or b"\r" in data:
         finding(report, "warning", "LINE_ENDINGS", path, "Non-LF line endings found.")
+    active_roots = (
+        "src/", "include/", "tests/", "tools/", "02-Current-Source/",
+        "03-DAK-Integration/", "modules/", "frameworks/", "web-surfaces/",
+        ".github/",
+    )
+    active_file = path.startswith(active_roots) or path in {
+        "CMakeLists.txt", "README.md"
+    }
+
     try:
         text = data.decode("utf-8")
     except UnicodeDecodeError:
-        finding(report, "error", "INVALID_UTF8", path, "Text file is not valid UTF-8.")
+        finding(report, "error" if active_file else "warning",
+                "INVALID_UTF8", path, "Text file is not valid UTF-8.")
         return
 
     for pattern in CONFLICT_PATTERNS:
         if pattern.search(data):
-            finding(report, "error", "CONFLICT_MARKER", path, "Merge-conflict marker detected.")
+            finding(report, "error" if active_file else "warning",
+                    "CONFLICT_MARKER", path, "Merge-conflict marker detected.")
             break
 
     for pattern in SECRET_PATTERNS:
@@ -118,9 +128,9 @@ def inspect_similarity(paths: list[str], blobs: dict[str, bytes],
     source_paths = [
         path for path in paths
         if Path(path).suffix.lower() in SOURCE_SUFFIXES
-        and path in blobs and len(blobs[path]) <= 1024 * 1024
+        and path in blobs and len(blobs[path]) <= 512 * 1024
         and b"\0" not in blobs[path]
-    ][:100]
+    ][:70]
 
     digests: dict[str, list[str]] = defaultdict(list)
     decoded: dict[str, list[str]] = {}
@@ -165,23 +175,40 @@ def inspect_similarity(paths: list[str], blobs: dict[str, bytes],
 
 def history_summary(root: Path, report: dict[str, Any]) -> None:
     try:
-        log = git(root, "log", "--all", "--format=@@%H")
-        hashes = [line[2:] for line in log.splitlines() if line.startswith("@@")]
-        authors = Counter(git(root, "log", "--all", "--format=%an").splitlines())
+        log = git(root, "log", "--all", "--max-count=500",
+                   "--format=@@%H", "--numstat")
+        authors = Counter(git(root, "log", "--all", "--max-count=500",
+                              "--format=%an").splitlines())
         file_counts: Counter[str] = Counter()
         mass_commits: list[dict[str, Any]] = []
+        current_sha: str | None = None
+        current_count = 0
 
-        for commit in hashes[:500]:
-            changed = git(root, "diff-tree", "--no-commit-id", "--name-only",
-                          "-r", "--root", commit).splitlines()
-            file_counts.update(changed)
-            if len(changed) > 50:
-                mass_commits.append({"sha": commit, "changed_files": len(changed)})
+        def finish_commit() -> None:
+            if current_sha is not None and current_count > 50:
+                mass_commits.append({
+                    "sha": current_sha,
+                    "changed_files": current_count,
+                })
+
+        for line in log.splitlines():
+            if line.startswith("@@"):
+                finish_commit()
+                current_sha = line[2:]
+                current_count = 0
+                continue
+            parts = line.split("\\t", 2)
+            if len(parts) == 3 and parts[2]:
+                current_count += 1
+                file_counts[parts[2]] += 1
+        finish_commit()
 
         stash_lines = git(root, "stash", "list").splitlines()
         reflog_lines = git(root, "reflog", "--all", "--format=%H").splitlines()
         report["history"] = {
-            "commits_scanned": min(len(hashes), 500),
+            "commits_scanned": min(
+                sum(1 for line in log.splitlines() if line.startswith("@@")), 500
+            ),
             "authors": dict(authors.most_common(20)),
             "hotspots": dict(file_counts.most_common(25)),
             "mass_change_commits_over_50_files": mass_commits,

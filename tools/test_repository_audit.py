@@ -23,6 +23,15 @@ class RepositoryAuditTests(unittest.TestCase):
         repository_audit.inspect_blob("src/bad.cpp", b"\xff\xfe", self.report)
         self.assertIn("INVALID_UTF8", self.codes())
 
+
+    def test_preserved_archive_encoding_is_warning_not_blocking(self):
+        repository_audit.inspect_blob(
+            "Project-Source-Snapshots/old-notes.txt", b"\xff\xfe", self.report
+        )
+        invalid = [x for x in self.report["findings"] if x["code"] == "INVALID_UTF8"]
+        self.assertEqual(len(invalid), 1)
+        self.assertEqual(invalid[0]["severity"], "warning")
+
     def test_detects_bom_and_crlf_as_warnings(self):
         repository_audit.inspect_blob(
             "docs/example.md", b"\xef\xbb\xbf# Title\r\n", self.report
