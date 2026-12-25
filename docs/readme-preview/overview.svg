@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+<title id="title">Potreby — native tactical fighting game prototype</title>
+<desc id="desc">A restrained product architecture preview showing the C++20 X11 application, validation gates and reproducible Linux release package.</desc>
+<rect width="1200" height="360" fill="#101214"/>
+<path d="M0 0H1200" stroke="#E8C64A" stroke-width="8"/>
+<text x="64" y="78" fill="#F5F5F0" font-family="Arial,sans-serif" font-size="46" font-weight="700">POTREBY</text>
+<text x="66" y="114" fill="#B8BEC2" font-family="Arial,sans-serif" font-size="18" letter-spacing="2">NATIVE TACTICAL FIGHTING GAME / LINUX x86_64</text>
+<path d="M64 145H1136" stroke="#596168" stroke-width="1"/>
+<g transform="translate(64 184)">
+ <rect width="290" height="112" rx="12" fill="#202428" stroke="#687179" stroke-width="2"/>
+ <rect width="7" height="112" rx="3" fill="#E8C64A"/>
+ <text x="28" y="35" fill="#E8C64A" font-family="Arial,sans-serif" font-size="14" font-weight="700" letter-spacing="2">01 / PRODUCT</text>
+ <text x="28" y="68" fill="#F5F5F0" font-family="Arial,sans-serif" font-size="21" font-weight="600">C++20 + X11 host</text>
+ <text x="28" y="92" fill="#B8BEC2" font-family="Arial,sans-serif" font-size="14">60 Hz combat contract</text>
+</g>
+<path d="M372 240H421m-12 -9 12 9 -12 9" fill="none" stroke="#E8C64A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(441 184)">
+ <rect width="290" height="112" rx="12" fill="#202428" stroke="#687179" stroke-width="2"/>
+ <rect width="7" height="112" rx="3" fill="#E8C64A"/>
+ <text x="28" y="35" fill="#E8C64A" font-family="Arial,sans-serif" font-size="14" font-weight="700" letter-spacing="2">02 / QUALITY</text>
+ <text x="28" y="68" fill="#F5F5F0" font-family="Arial,sans-serif" font-size="21" font-weight="600">Build + CTest gates</text>
+ <text x="28" y="92" fill="#B8BEC2" font-family="Arial,sans-serif" font-size="14">Data, assets, audit checks</text>
+</g>
+<path d="M749 240H798m-12 -9 12 9 -12 9" fill="none" stroke="#E8C64A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(818 184)">
+ <rect width="318" height="112" rx="12" fill="#202428" stroke="#687179" stroke-width="2"/>
+ <rect width="7" height="112" rx="3" fill="#E8C64A"/>
+ <text x="28" y="35" fill="#E8C64A" font-family="Arial,sans-serif" font-size="14" font-weight="700" letter-spacing="2">03 / DELIVERY</text>
+ <text x="28" y="68" fill="#F5F5F0" font-family="Arial,sans-serif" font-size="21" font-weight="600">Linux x86_64 TGZ</text>
+ <text x="28" y="92" fill="#B8BEC2" font-family="Arial,sans-serif" font-size="14">SHA256 + release manifest</text>
+</g>
+<text x="64" y="332" fill="#B8BEC2" font-family="Arial,sans-serif" font-size="13">Architecture and release-flow preview · not a gameplay screenshot</text>
+</svg>
