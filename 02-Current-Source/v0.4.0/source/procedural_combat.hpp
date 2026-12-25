@@ -14,6 +14,12 @@ inline constexpr int kCombatTicksPerSecond = 60;
 
 enum class CombatAction : std::uint8_t { Hand = 0, Foot = 1, Guard = 2 };
 enum class LimbSide : std::uint8_t { Left = 0, Right = 1 };
+inline LimbSide nextLimbSide(bool& next_right) noexcept
+{
+    const LimbSide side = next_right ? LimbSide::Right : LimbSide::Left;
+    next_right = !next_right;
+    return side;
+}
 enum class CombatMotion : std::uint8_t {
     Idle, Advancing, Retreating, Jumping, Attacking, Guarding, Hitstun, Knockout
 };
