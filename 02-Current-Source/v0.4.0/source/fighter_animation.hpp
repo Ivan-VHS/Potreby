@@ -7,10 +7,9 @@
 #include <string_view>
 #include <vector>
 
-namespace potreby {
+#include "procedural_combat.hpp"
 
-enum class CombatMotion : std::uint8_t;
-enum class CombatAction : std::uint8_t;
+namespace potreby {
 
 inline constexpr std::size_t kFighterSpriteSlots = 15;
 inline constexpr int kSpriteAtlasColumns = 5;
@@ -83,6 +82,51 @@ private:
     std::uint32_t frame_elapsed_ticks_ = 0;
     bool using_fallback_ = false;
     bool finished_ = false;
+};
+
+struct PosePoint {
+    float x = 0.0F;
+    float y = 0.0F;
+};
+
+struct ProceduralPose {
+    PosePoint head{0.0F, -111.0F};
+    PosePoint shoulder{0.0F, -75.0F};
+    PosePoint hip{0.0F, -32.0F};
+    PosePoint front_elbow{23.0F, -60.0F};
+    PosePoint front_hand{39.0F, -43.0F};
+    PosePoint rear_elbow{-22.0F, -61.0F};
+    PosePoint rear_hand{-34.0F, -44.0F};
+    PosePoint front_knee{15.0F, -4.0F};
+    PosePoint front_foot{22.0F, 0.0F};
+    PosePoint rear_knee{-15.0F, -4.0F};
+    PosePoint rear_foot{-24.0F, 0.0F};
+};
+
+struct ProceduralPoseInput {
+    CombatMotion motion = CombatMotion::Idle;
+    CombatAction action = CombatAction::Hand;
+    int attack_elapsed_ticks = -1;
+    int attack_startup_ticks = 0;
+    int attack_active_ticks = 0;
+    int attack_recovery_ticks = 0;
+    int jump_height = 0;
+    int stun_ticks = 0;
+    std::uint8_t combo_length = 0;
+    std::uint64_t simulation_tick = 0;
+};
+
+class ProceduralAnimationMixer {
+public:
+    // Blends locomotion, attack/guard overlays and impact reactions in
+    // simulation time. The host may call this with more than one tick.
+    void update(const ProceduralPoseInput& input, std::uint32_t ticks = 1) noexcept;
+    [[nodiscard]] const ProceduralPose& pose() const noexcept;
+
+private:
+    ProceduralPose pose_{};
+    bool initialized_ = false;
+    CombatMotion last_motion_ = CombatMotion::Idle;
 };
 
 [[nodiscard]] std::string_view animationClipName(AnimationClip clip) noexcept;
