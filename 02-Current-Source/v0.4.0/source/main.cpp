@@ -87,6 +87,7 @@ class Game{
  std::array<CombatAction,8> combatPlanOne{},combatPlanTwo{};
  ProceduralCombat proceduralCombat;
  std::uint64_t lastCombatEventSequence=0;
+ int lastPlanner=1;
  std::vector<Move> moves1,moves2; std::vector<Particle> particles; std::vector<std::string> log;
  bool burnNextP1=false,burnNextP2=false;
  int arenaDamageStage=0,p1X=360,p2X=920,cpuDifficulty=1;
@@ -695,12 +696,12 @@ class Game{
   auto& n=who==1?n1:n2;auto& sequence=who==1?seq1:seq2;
   if(n>=8)return;
   if(c!='P'&&c!='K'&&c!='G')return;
-  sequence[static_cast<std::size_t>(n++)]=c;
+  sequence[static_cast<std::size_t>(n++)]=c;lastPlanner=who;
  }
  void planKey(KeySym k){
   if(k==XK_Escape){screen=Screen::Select;return;}
   if(k==XK_BackSpace){
-   if(player2Local&&n2>0&&(n1==8||n2>=n1))--n2;
+   if(lastPlanner==2&&player2Local&&n2>0)--n2;
    else if(n1>0)--n1;
    else if(player2Local&&n2>0)--n2;
    return;
