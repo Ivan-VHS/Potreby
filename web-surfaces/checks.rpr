@@ -1,0 +1,8 @@
+import "product-site-index.rpr" as product
+import "ui-2027-index.rpr" as shell
+assert(product["validate"](), "Potreby product-site scene validates")
+assert(shell["validate"](), "Potreby 2027 UI shell scene validates")
+assert(product["component_count"]() == 28, "product site sections are present")
+assert(shell["component_count"]() == 37, "2027 workspace regions are present")
+assert(shell["action_count"]() == 18, "eight navigation, eight cell, resolve and search actions are mapped")
+emit "POTREBY_REAPER_WEB_SURFACES:PASS"
