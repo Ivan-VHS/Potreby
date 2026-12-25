@@ -185,6 +185,31 @@ void test_seed_replays_the_same_outcome()
             "Identical seeds and plans must produce identical simulation states");
 }
 
+void test_invalid_fighter_stats_and_actions_are_rejected()
+{
+    auto bad_stats = config();
+    bad_stats.player_one.hand_damage = -1;
+    ProceduralCombat first;
+    bool stats_rejected = false;
+    try {
+        first.start(bad_stats, all(CombatAction::Guard), all(CombatAction::Guard));
+    } catch (const std::invalid_argument&) {
+        stats_rejected = true;
+    }
+    require(stats_rejected, "Negative fighter damage must be rejected before simulation");
+
+    auto invalid_plan = all(CombatAction::Guard);
+    invalid_plan[3] = static_cast<CombatAction>(255);
+    ProceduralCombat second;
+    bool action_rejected = false;
+    try {
+        second.start(config(), invalid_plan, all(CombatAction::Guard));
+    } catch (const std::invalid_argument&) {
+        action_rejected = true;
+    }
+    require(action_rejected, "Unknown combat actions must be rejected before simulation");
+}
+
 void test_advance_caps_catch_up_and_ignores_invalid_time()
 {
     ProceduralCombat combat;
@@ -255,6 +280,7 @@ int main()
         test_pushboxes_prevent_fighter_body_overlap();
         test_eight_cells_end_the_round();
         test_seed_replays_the_same_outcome();
+        test_invalid_fighter_stats_and_actions_are_rejected();
         test_advance_caps_catch_up_and_ignores_invalid_time();
         test_block_contact_freezes_fighter_state_for_hitstop();
         test_one_hundred_headless_rounds_complete_all_cells();
