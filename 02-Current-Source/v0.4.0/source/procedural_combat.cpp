@@ -512,9 +512,8 @@ void ProceduralCombat::apply_contact(const Contact& contact)
     }
 
     int damage = std::max(1, contact.damage);
-    const bool wall_splat =
-        (contact.defender == 0 && defender.state.x <= 92) ||
-        (contact.defender == 1 && defender.state.x >= config_.arena_width - 92);
+    const bool wall_splat = defender.state.x <= 92 ||
+                            defender.state.x >= config_.arena_width - 92;
     if (wall_splat) damage = damage * 125 / 100;
     defender.state.health = std::max(0, defender.state.health - damage);
     defender.state.stun_ticks = kHitStun;
