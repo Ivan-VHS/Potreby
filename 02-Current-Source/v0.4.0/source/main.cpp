@@ -340,6 +340,10 @@ class Game{
  void exportCombatAudioLog(){
   if(savePath.empty())return;
   const auto path=savePath.parent_path()/"last_combat_audio.json";
+  if(path.parent_path().empty())return;
+  std::error_code directoryError;
+  std::filesystem::create_directories(path.parent_path(),directoryError);
+  if(directoryError)return;
   auto temporary=path;temporary+=".tmp";
   std::ofstream output(temporary,std::ios::out|std::ios::trunc);
   if(!output)return;
@@ -993,6 +997,10 @@ void recordMatch(){std::filesystem::create_directories(savePath.parent_path());s
    if(inputTest.planTwo.cells[1]!=combat::Action::Hand||
       inputTest.selectedSlotTwo!=1)return 33;
    Game liveRoundTest(true);liveRoundTest.resetCombatPlans();
+   const auto audioTestDirectory=std::filesystem::temp_directory_path()/"potreby-live-audio-self-test";
+   std::error_code audioCleanupError;
+   std::filesystem::remove_all(audioTestDirectory,audioCleanupError);
+   liveRoundTest.savePath=audioTestDirectory/"profile.dat";
    liveRoundTest.planOne.cells[0]=combat::Action::Hand;
    liveRoundTest.planOne.cells[1]=combat::Action::Foot;
    liveRoundTest.startResolution();
@@ -1008,6 +1016,15 @@ void recordMatch(){std::filesystem::create_directories(savePath.parent_path());s
    liveRoundTest.combatEngine.step_frame();liveRoundTest.processCombatEvents();
    if(liveRoundTest.combatEngine.events().size()<=eventCountBefore||
       liveRoundTest.combatEngine.snapshot().checksum==0)return 35;
+   liveRoundTest.exportCombatAudioLog();
+   const auto audioTapePath=audioTestDirectory/"last_combat_audio.json";
+   std::ifstream audioTape(audioTapePath);
+   if(!audioTape)return 38;
+   const std::string audioTapeContents((std::istreambuf_iterator<char>(audioTape)),
+                                        std::istreambuf_iterator<char>());
+   if(audioTapeContents.find(""Type": "MicroMoveStarted"")==std::string::npos)return 39;
+   audioTape.close();
+   std::filesystem::remove_all(audioTestDirectory,audioCleanupError);
    combat::FighterPlan proceduralGuards{};
    proceduralGuards.cells.fill(combat::Action::Guard);
    combat::CombatEngine proceduralSmoke;
