@@ -2,16 +2,36 @@ cmake_minimum_required(VERSION 3.20)
 project(Potreby VERSION 0.4.0 LANGUAGES CXX)
 
 include(CTest)
+include(GNUInstallDirs)
 find_package(X11 REQUIRED)
 find_package(PNG REQUIRED)
+find_package(Python3 COMPONENTS Interpreter REQUIRED)
 
-add_executable(potreby source/main.cpp source/procedural_combat.cpp)
+add_executable(potreby source/main.cpp source/procedural_combat.cpp
+    source/fighter_animation.cpp source/fighter_sprite_atlas_x11.cpp)
 target_compile_features(potreby PRIVATE cxx_std_20)
 target_include_directories(potreby PRIVATE ${X11_INCLUDE_DIR})
 target_link_libraries(potreby PRIVATE ${X11_LIBRARIES} PNG::PNG)
+
+set(POTREBY_SPRITE_ATLAS_OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/assets/fighters/combat_pose_atlas.png")
+file(GLOB POTREBY_SPRITE_ATLAS_PARTS CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/assets/fighters/combat_pose_atlas.b64/part-*.txt")
+add_custom_command(
+    OUTPUT "${POTREBY_SPRITE_ATLAS_OUTPUT}"
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/assets/fighters"
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/assemble_fighter_sprite_atlas.py"
+            --parts-dir "${CMAKE_CURRENT_SOURCE_DIR}/assets/fighters/combat_pose_atlas.b64"
+            --output "${POTREBY_SPRITE_ATLAS_OUTPUT}"
+    DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tools/assemble_fighter_sprite_atlas.py"
+            ${POTREBY_SPRITE_ATLAS_PARTS}
+    VERBATIM)
+add_custom_target(potreby-sprite-atlas DEPENDS "${POTREBY_SPRITE_ATLAS_OUTPUT}")
+add_dependencies(potreby potreby-sprite-atlas)
 target_compile_definitions(potreby PRIVATE
     POTREBY_VERSION="${PROJECT_VERSION}"
-    POTREBY_ASSET_DIR="${CMAKE_CURRENT_SOURCE_DIR}/assets/fighters")
+    POTREBY_ASSET_DIR="${CMAKE_CURRENT_SOURCE_DIR}/assets/fighters"
+    POTREBY_COMBAT_SPRITE_ATLAS_DEFAULT="${POTREBY_SPRITE_ATLAS_OUTPUT}"
+    POTREBY_INSTALL_ASSET_DIR="${CMAKE_INSTALL_FULL_DATADIR}/potreby/assets/fighters")
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(potreby PRIVATE
@@ -44,9 +64,37 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME potreby.procedural-combat
         COMMAND potreby.procedural-combat-tests)
+
+    add_executable(potreby.fighter-animation-tests
+        tests/fighter_animation_tests.cpp
+        source/fighter_animation.cpp)
+    target_include_directories(potreby.fighter-animation-tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/source)
+    target_compile_features(potreby.fighter-animation-tests PRIVATE cxx_std_20)
+    add_test(NAME potreby.fighter-animation
+        COMMAND potreby.fighter-animation-tests)
+
+    add_executable(potreby.sprite-atlas-x11-tests
+        tests/sprite_atlas_x11_smoke.cpp
+        source/fighter_animation.cpp
+        source/fighter_sprite_atlas_x11.cpp)
+    target_include_directories(potreby.sprite-atlas-x11-tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/source ${X11_INCLUDE_DIR})
+    target_compile_features(potreby.sprite-atlas-x11-tests PRIVATE cxx_std_20)
+    target_link_libraries(potreby.sprite-atlas-x11-tests PRIVATE
+        ${X11_LIBRARIES} PNG::PNG)
+    find_program(POTREBY_XVFB_RUN_EXECUTABLE xvfb-run)
+    if(POTREBY_XVFB_RUN_EXECUTABLE)
+        add_test(NAME potreby.sprite-atlas-x11
+            COMMAND "${POTREBY_XVFB_RUN_EXECUTABLE}" -a
+                    $<TARGET_FILE:potreby.sprite-atlas-x11-tests>
+                    "${POTREBY_SPRITE_ATLAS_OUTPUT}")
+    endif()
 endif()
 
 install(TARGETS potreby RUNTIME DESTINATION bin)
+install(FILES "${POTREBY_SPRITE_ATLAS_OUTPUT}"
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/potreby/assets/fighters")
 # Historical image/media assets are deliberately not redistributed in the
 # runtime archive until their individual rights have been audited.
 install(FILES "${CMAKE_SOURCE_DIR}/README.md"

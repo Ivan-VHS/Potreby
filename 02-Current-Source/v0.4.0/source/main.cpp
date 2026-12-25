@@ -23,6 +23,8 @@
 #include <unistd.h>
 #include "presentation_theme.hpp"
 #include "procedural_combat.hpp"
+#include "fighter_animation.hpp"
+#include "fighter_sprite_atlas_x11.hpp"
 
 #ifndef POTREBY_VERSION
 #define POTREBY_VERSION "0.4.0"
@@ -79,6 +81,9 @@ const std::array<Arena,9> ARENAS={{
 
 class Game{
  Display* d=nullptr; Window w=0; GC gc=0; XFontStruct* font=nullptr; XFontStruct* titleFont=nullptr; XImage* portraitAtlas=nullptr; Atom wmDelete{};
+ FighterSpriteAtlasX11 combatSpriteAtlas;
+ AnimationCatalog combatAnimationCatalog=makePoseOnlyCatalog();
+ AnimationPlayer combatSpritePlayerOne,combatSpritePlayerTwo;
  std::unordered_map<unsigned,unsigned long> colorCache;
  Screen screen=Screen::Title; Mode mode=Mode::Arcade;
  int p1=0,p2=1,arena=0; int round=1,cell=0,wins=0,losses=0,storyStage=0;
@@ -132,6 +137,24 @@ class Game{
   }
   png_image_free(&image);
  }
+ void loadCombatSpriteAtlas(){
+  std::filesystem::path path;
+  if(const char* explicitPath=std::getenv("POTREBY_COMBAT_SPRITE_ATLAS");explicitPath&&*explicitPath)path=explicitPath;
+#ifdef POTREBY_ASSET_DIR
+  if(path.empty())path=std::filesystem::path(POTREBY_ASSET_DIR)/"combat_pose_atlas.png";
+#endif
+  if(path.empty())path="assets/fighters/combat_pose_atlas.png";
+#ifdef POTREBY_COMBAT_SPRITE_ATLAS_DEFAULT
+  if(!std::filesystem::exists(path))path=POTREBY_COMBAT_SPRITE_ATLAS_DEFAULT;
+#endif
+#ifdef POTREBY_INSTALL_ASSET_DIR
+  if(!std::filesystem::exists(path))path=std::filesystem::path(POTREBY_INSTALL_ASSET_DIR)/"combat_pose_atlas.png";
+#endif
+  if(!std::filesystem::exists(path))path="/usr/share/potreby/assets/fighters/combat_pose_atlas.png";
+  std::string error;
+  if(!combatSpriteAtlas.load(d,DefaultScreen(d),path,&error))
+   std::cerr<<"POTREBY sprite atlas: "<<error<<"\n";
+ }
  void drawPortrait(int x,int y,int fighter){
   if(fighter<0||fighter>=(int)FIGHTERS.size())return;
   if(!portraitAtlas){
@@ -182,6 +205,34 @@ class Game{
  void saveProfile(){std::filesystem::create_directories(savePath.parent_path());auto tmp=savePath;tmp+=".tmp";{std::ofstream f(tmp);f<<wins<<" "<<losses<<"\n";}std::filesystem::rename(tmp,savePath);}
  void addLog(const std::string&s){log.push_back(s);if(log.size()>6)log.erase(log.begin());}
  int maxHp(int who)const{return FIGHTERS[who].hp;}
+ void bindCombatSpritePlayers(){
+  combatSpritePlayerOne.bind(combatAnimationCatalog,static_cast<std::size_t>(p1));
+  combatSpritePlayerTwo.bind(combatAnimationCatalog,static_cast<std::size_t>(p2));
+ }
+ std::uint8_t plannedComboLength(const std::array<CombatAction,8>& plan,int slot)const{
+  if(slot<0||slot>=8)return 0;
+  const CombatAction action=plan[static_cast<std::size_t>(slot)];
+  if(action==CombatAction::Guard)return 0;
+  int first=slot,last=slot;
+  while(first>0&&plan[static_cast<std::size_t>(first-1)]==action)--first;
+  while(last<7&&plan[static_cast<std::size_t>(last+1)]==action)++last;
+  const int length=last-first+1;
+  return length>=3&&length<=10?static_cast<std::uint8_t>(length):0;
+ }
+ void updateCombatSpritePlayers(double frameDt){
+  if(!combatSpriteAtlas.loaded())return;
+  const auto& one=proceduralCombat.player_one();
+  const auto& two=proceduralCombat.player_two();
+  const int activeCell=std::clamp(proceduralCombat.current_cell(),0,7);
+  const auto cellIndex=static_cast<std::size_t>(activeCell);
+  const auto comboOne=one.motion==CombatMotion::Attacking?plannedComboLength(combatPlanOne,activeCell):0;
+  const auto comboTwo=two.motion==CombatMotion::Attacking?plannedComboLength(combatPlanTwo,activeCell):0;
+  (void)combatSpritePlayerOne.play(clipForCombatMotion(one.motion,combatPlanOne[cellIndex],comboOne));
+  (void)combatSpritePlayerTwo.play(clipForCombatMotion(two.motion,combatPlanTwo[cellIndex],comboTwo));
+  const auto ticks=static_cast<std::uint32_t>(std::max<long>(0L,std::lround(frameDt*kCombatTicksPerSecond)));
+  combatSpritePlayerOne.advance(ticks);
+  combatSpritePlayerTwo.advance(ticks);
+ }
  static const char* motionName(CombatMotion motion){
   switch(motion){
    case CombatMotion::Idle:return "IDLE";
@@ -204,7 +255,7 @@ class Game{
  void resetRoundMechanics(){
   burnNextP1=burnNextP2=false;
  }
- void initFight(){hp1=maxHp(p1);hp2=maxHp(p2);round=1;cell=0;n1=n2=0;seq1.fill(0);seq2.fill(0);moves1.clear();moves2.clear();particles.clear();log.clear();arenaDamageStage=0;p1X=360;p2X=920;slowMoUntil=Clock::time_point{};resetRoundMechanics();combatPlanOne.fill(CombatAction::Guard);combatPlanTwo.fill(CombatAction::Guard);lastCombatEventSequence=0;addLog(FIGHTERS[p1].name+std::string(" VS ")+FIGHTERS[p2].name+" — EIGHT CELLS. THREE ACTIONS.");screen=Screen::Plan;fightClock=Clock::now();}
+ void initFight(){hp1=maxHp(p1);hp2=maxHp(p2);round=1;cell=0;n1=n2=0;seq1.fill(0);seq2.fill(0);moves1.clear();moves2.clear();particles.clear();log.clear();arenaDamageStage=0;p1X=360;p2X=920;slowMoUntil=Clock::time_point{};resetRoundMechanics();combatPlanOne.fill(CombatAction::Guard);combatPlanTwo.fill(CombatAction::Guard);lastCombatEventSequence=0;bindCombatSpritePlayers();addLog(FIGHTERS[p1].name+std::string(" VS ")+FIGHTERS[p2].name+" — EIGHT CELLS. THREE ACTIONS.");screen=Screen::Plan;fightClock=Clock::now();}
  static bool isAttack(const Move&m){return m.kind!=0&&m.kind!=6&&m.kind!=7;}
  static bool isJustGuard(const Move&defender,const Move&attacker){return defender.kind==0&&isAttack(attacker)&&!attacker.unblockable&&attacker.inputCount==4;}
  std::vector<Move> resolve(const std::array<char,10>&s,int who,int currentHp){
@@ -604,13 +655,30 @@ class Game{
   rect(x-S(5),y-S(29),S(10),S(8),accent);
  }
 
+ void drawCombatFighter(int x,int baseline,int fighterIndex,bool faceRight,
+                        const FighterCombatState& state,CombatAction action,
+                        std::uint8_t comboLength,AnimationPlayer& animation,float fallbackScale){
+  (void)animation.play(clipForCombatMotion(state.motion,action,comboLength));
+  const SpriteFrame* frame=animation.currentFrame();
+  const bool readyPoseFallback=state.motion==CombatMotion::Idle&&animation.usingFallback()&&
+                               animation.activeClip()==AnimationClip::ReadyPose;
+  if(combatSpriteAtlas.loaded()&&frame&&(animation.productionReady()||readyPoseFallback)){
+   if(combatSpriteAtlas.drawScaled(w,gc,*frame,x,baseline,240,240,!faceRight))return;
+  }
+  drawFighterArt(x,baseline,fighterIndex,faceRight,fallbackScale);
+ }
+
  void drawFight(){
   drawArenaBackground();
   if(shake>0){shake*=.84f;if(shake<.6f)shake=0;}
   const auto& one=proceduralCombat.player_one();
   const auto& two=proceduralCombat.player_two();
-  drawFighterArt(one.x+(int)(shake*((cell%2)?1:-1)),505-one.jump_height,p1,one.facing>0,2.15f);
-  drawFighterArt(two.x+(int)(shake*((cell%2)?-1:1)),505-two.jump_height,p2,two.facing>0,2.15f);
+  const int renderCell=std::clamp(proceduralCombat.current_cell(),0,7);
+  const auto renderCellIndex=static_cast<std::size_t>(renderCell);
+  const auto comboOne=one.motion==CombatMotion::Attacking?plannedComboLength(combatPlanOne,renderCell):0;
+  const auto comboTwo=two.motion==CombatMotion::Attacking?plannedComboLength(combatPlanTwo,renderCell):0;
+  drawCombatFighter(one.x+(int)(shake*((cell%2)?1:-1)),505-one.jump_height,p1,one.facing>0,one,combatPlanOne[renderCellIndex],comboOne,combatSpritePlayerOne,2.15f);
+  drawCombatFighter(two.x+(int)(shake*((cell%2)?-1:1)),505-two.jump_height,p2,two.facing>0,two,combatPlanTwo[renderCellIndex],comboTwo,combatSpritePlayerTwo,2.15f);
   if(hitFlash>0){rect(0,0,W,H,{255,246,224},false);hitFlash*=.78f;}
   float particleScale=Clock::now()<slowMoUntil?0.15f:1.0f;
   for(auto &particle:particles){
@@ -665,12 +733,14 @@ class Game{
   for(int i=0;i<(int)FIGHTERS.size();++i){
    const int col=i%7,row=i/7,x=34+col*173,y=118+row*231;
    const Fighter&f=FIGHTERS[(std::size_t)i];
-   panel(x,y,164,214);drawPortrait(x+50,y+12,i);
-   text(x+10,y+101,f.name,{245,246,248});
-   text(x+10,y+126,std::string(f.alias).substr(0,18),f.accent);
-   text(x+10,y+151,std::string(f.archetype).substr(0,18),{190,196,205});
-   text(x+10,y+180,f.signatureName,{245,246,248});
-   text(x+10,y+201,std::string("ROUTE ")+f.signature,f.accent);
+   panel(x,y,164,214);
+   const bool spriteDrawn=combatSpriteAtlas.loaded()&&combatSpriteAtlas.drawScaled(w,gc,poseFrameForSlot(static_cast<std::size_t>(i)),x+82,y+116,104,108,false);
+   if(!spriteDrawn)drawPortrait(x+50,y+12,i);
+   text(x+10,y+125,f.name,{245,246,248});
+   text(x+10,y+147,std::string(f.alias).substr(0,18),f.accent);
+   text(x+10,y+169,std::string(f.archetype).substr(0,18),{190,196,205});
+   text(x+10,y+190,f.signatureName,{245,246,248});
+   text(x+10,y+210,std::string("ROUTE ")+f.signature,f.accent);
   }
   center(690,"ESC: BACK TO MAIN MENU",{245,246,248});
  }
@@ -727,6 +797,7 @@ class Game{
   if(screen==Screen::Fight&&!paused){
    proceduralCombat.advance(frameDt);
    syncProceduralCombat();
+   updateCombatSpritePlayers(frameDt);
   }
   if(screen==Screen::Fight&&paused){panel(420,285,440,120);text(575,330,"PAUSED",{30,30,30});text(485,365,"ENTER: RESUME  /  ESC: RESUME",{80,70,60});}
  }
@@ -839,8 +910,8 @@ class Game{
   windowHints.min_width=SW;windowHints.min_height=SH;
   windowHints.max_width=SW;windowHints.max_height=SH;
   XSetWMNormalHints(d,w,&windowHints);
-  XStoreName(d,w,"Potreby — 14 fighters");XSelectInput(d,w,ExposureMask|KeyPressMask|StructureNotifyMask);wmDelete=XInternAtom(d,"WM_DELETE_WINDOW",False);XSetWMProtocols(d,w,&wmDelete,1);gc=XCreateGC(d,w,0,nullptr);titleFont=XLoadQueryFont(d,"12x24");if(!titleFont)titleFont=XLoadQueryFont(d,"10x20");font=XLoadQueryFont(d,"9x15bold");if(!font)font=XLoadQueryFont(d,"fixed");if(!titleFont)titleFont=font;loadPortraitAtlas();XMapWindow(d,w);XFlush(d);}}
-  ~Game(){if(d){if(portraitAtlas)XDestroyImage(portraitAtlas);if(titleFont&&titleFont!=font)XFreeFont(d,titleFont);if(font)XFreeFont(d,font);XFreeGC(d,gc);XDestroyWindow(d,w);XCloseDisplay(d);}}
+  XStoreName(d,w,"Potreby — 14 fighters");XSelectInput(d,w,ExposureMask|KeyPressMask|StructureNotifyMask);wmDelete=XInternAtom(d,"WM_DELETE_WINDOW",False);XSetWMProtocols(d,w,&wmDelete,1);gc=XCreateGC(d,w,0,nullptr);titleFont=XLoadQueryFont(d,"12x24");if(!titleFont)titleFont=XLoadQueryFont(d,"10x20");font=XLoadQueryFont(d,"9x15bold");if(!font)font=XLoadQueryFont(d,"fixed");if(!titleFont)titleFont=font;loadPortraitAtlas();loadCombatSpriteAtlas();XMapWindow(d,w);XFlush(d);}}
+  ~Game(){if(d){combatSpriteAtlas.reset();if(portraitAtlas)XDestroyImage(portraitAtlas);if(titleFont&&titleFont!=font)XFreeFont(d,titleFont);if(font)XFreeFont(d,font);XFreeGC(d,gc);XDestroyWindow(d,w);XCloseDisplay(d);}}
   int run(){while(running){while(XPending(d)){XEvent e;XNextEvent(d,&e);if(e.type==ClientMessage&&(Atom)e.xclient.data.l[0]==wmDelete)running=false;else if(e.type==KeyPress){KeySym k=XLookupKeysym(&e.xkey,0);handle(k);}}tick();render();usleep(16000);}return 0;}
 };
 }
