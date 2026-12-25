@@ -20,6 +20,7 @@ Never move a row to Delivered because a registry, design, README, schema or gene
 | Track | Current state | Main evidence |
 |---|---|---|
 | Python language | Delivered compatibility baseline: lexer, parser, interpreter, modules, CLI and REPL | `reaper/`, `tests/` |
+| Neural learning v1 | Partial first-party offline CPU engine: autodiff, eight model families, supervised/self-supervised/unsupervised training and JSON checkpoints | `reaper/neural.py`, `tests/test_neural.py`, `docs/NEURAL_FRAMEWORKS_V1.md`; no GPU/native/`.rpr`/Studio parity |
 | Resource controls | Delivered reference-runtime quotas and explicit audit/effect boundaries | Runtime source and quota/security regression tests |
 | MAZA live foundations | Partial: local `.rpr` attachment, hot-refresh and foreground supervisor are implemented in the reference runtime/VM; native AOT excluded; pending required CI evidence | `reaper/maza.py`, `tests/test_maza.py`, `docs/MAZA.md` |
 | Static analysis | Partial conservative type and call diagnostics | `reaper --check`, Studio and LSP tests |
@@ -33,7 +34,7 @@ Never move a row to Delivered because a registry, design, README, schema or gene
 | Rivet assembly | Partial Reaper-native dependency and contract planner for frameworks/multitools | `rivet/engine.rpr`, `rivet/catalog.rpr`, `examples/rivet/`; no source emitter or package backend |
 | Federation | Versioned metadata/adapters for OPlague, VentuSample and optional Pytyliki ABI | Federation manifests and integration tests |
 | МОСТ | Stable `.most` profile; 102 exact aliases (39 reference-runtime, 63 reserved), Unicode identifiers | `docs/MOST_IMPLEMENTATION_STATUS.md`, registry validator |
-| KA | Stable `.ka` profile; 29 executable Ukrainian aliases, Unicode identifiers | `docs/KA_UKRAINIAN_CODING_PROFILE_V1.md`, syntax/profile conformance tests |
+| KA | Stable `.ka` profile; 108 exact Ukrainian aliases (51 reference-runtime, 57 reserved), Unicode identifiers | `docs/KA_UKRAINIAN_CODING_PROFILE_V1.md`, syntax/profile conformance tests |
 | Framework programme | 330 Reaper `.rpr` modules: 5 in batch 01 and 325 indexed modules across domains 02–66 | `reaper/frameworks/`, `framework-index.v1.json`, `tests/test_framework_programme.py`; feature branch CI pending |
 
 ## Workstreams and acceptance gates
@@ -149,6 +150,28 @@ Never move a row to Delivered because a registry, design, README, schema or gene
 - Do not report a framework or multitool as built until source generation, module conformance, resource tests, provenance and package integrity gates pass.
 
 **Acceptance:** Reaper-native examples and negative planner fixtures pass; graph order is deterministic; permissions remain ungranted; current output remains `plan_only` until the source-emission and package ABIs are implemented.
+
+### R10 — Neural learning and local training
+
+**Status: Partial; Python CPU reference engine only.**
+
+- Keep all model execution and training local by default; do not add hosted AI calls, model downloads or implicit data collection.
+- Preserve deterministic tests, explicit training datasets, bounded input dimensions and non-executable JSON checkpoints.
+- Keep native C17/GPU kernels, `.rpr` syntax, Studio controls and VM parity as separate gated deliverables; do not infer them from the Python API.
+
+**Acceptance:** `python -m unittest discover -s tests -p 'test_neural.py' -v` and `python -m reaper.neural self-test` pass on supported Python versions; malformed dimensions/checkpoints fail closed; broader backend status remains Partial until independently qualified.
+
+### R11 — Neural AutoTeacher and model-stack supervision
+
+**Status: Partial; Python reference supervisor is implemented.**
+
+- Diagnose explicit datasets, enforce row/feature/tensor-value and training-step budgets, and report constant or badly scaled features.
+- Route each v1 model to its valid learning mode: supervised, self-supervised reconstruction or unsupervised competitive learning.
+- Use explicit task selection for regression versus classification, deterministic holdout validation, early stopping and optional atomic JSON checkpoints.
+- Keep dataset content out of checkpoint metadata; persist a fingerprint and metrics only.
+- Keep optimizer-state resume, adaptive hyperparameter search, streaming data loaders, GPU/native execution, Reaper source syntax and Studio controls as future separately tested gates.
+
+**Acceptance:** python -m unittest discover -s tests -p 'test_neural_teacher.py' -v and python -m reaper.neural_teacher self-test must pass; the self-test must train all eight model families; resource-limit and malformed-data tests must pass. Broader backend maturity remains Partial until independently qualified.
 
 ## Not a Reaper workstream
 

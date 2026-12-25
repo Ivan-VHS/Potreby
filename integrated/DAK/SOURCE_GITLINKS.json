@@ -1,7 +1,7 @@
 {
   "schema": "potreby.source-gitlinks.v1",
   "repository": "Ivan-VHS/DAK",
-  "source_commit": "aad47132015d41ed43e4ac396743374522f170fc",
+  "source_commit": "bc7f9206204c2297cc4837d3d556d72e063ce5ca",
   "gitlinks": [
     {
       "path": "ecosystem/OPlague",

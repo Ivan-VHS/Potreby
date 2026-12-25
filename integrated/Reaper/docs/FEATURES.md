@@ -20,13 +20,15 @@
 | Dynamic call registry | registered symbol/signature, parameter/result type validators, explicit ownership modes, effect list and fail-closed dispatch | partial; host/runtime registry; unknown targets fail closed only where calls use the registry |
 | Native effect enforcement | DAK operation→resource/right map and capability-ledger reservation/commit; Pytyliki generation-checked resource handles | partial; protected native call paths must route through DAK/adapter; source declaration is never authority |
 | Python runtime | lexer, parser, interpreter, CLI, REPL, modules | available |
+| Reaper neural learning v1 | Rank-2 reverse-mode CPU autodiff, eight model families, Adam/SGD mini-batch training, SOM learning and JSON checkpoints | partial; Python API/CLI only; GPU, native, `.rpr` and Studio integration pending |
+| Reaper neural AutoTeacher v1 | Dataset diagnostics, supervised/self-supervised/unsupervised routing, deterministic holdout, bounded plans, early stopping and optional checkpointing for all eight v1 models | partial; Python reference supervisor only; no native/GPU/Studio integration |
 | Diptera syntax runtime v1 | Seven bounded source builtins plus allocation-free C17 companion helpers | reference runtime + C17 companion; native source lowering not implemented |
 | Reaper Pattern System (RPS) | pattern values, transactional captures, scans, text transformations and bounded tables | design proposal; not implemented |
 | Static type analysis | conservative AST inference, numeric/operator checks, collection/index checks, mutability and call-arity diagnostics | partial; built into `reaper --check`, Studio and LSP; static-only, no source execution |
 | Compiler contract v2 | canonical type/source-map/diagnostic/Typed AST/IR schemas plus Reaper-native structural validators and shape tests | structural validation added; CI pending; semantic producers, SSA verifier and backend consumers are not yet integrated |
 | Hollow v1 | reason-carrying absence record helpers, validation, explicit lossy Option conversion | Reaper standard-library module and example added; static `Hollow<T>` and CI qualification pending |
 | Result / Option values | `Ok`/`Err`, `Some`/`None`, mapping and bounded composition | reference runtime/VM-tested; generic static enforcement and native parity remain partial |
-| Pattern matching | literal/binding/list/map/variant pattern parser helper | planned; `_match_statement` is not wired into the main parser dispatcher |
+| Pattern matching | literal/binding/list/map/variant patterns with optional boolean guards; shared type analysis and tree-walk/VM execution | reference parser, typechecker and interpreter-backed VM path; native AOT lowering remains unsupported |
 | Generics | generic function signature parsing and unification helpers | partial; end-to-end constraint checking, Typed AST/IR and monomorphization pending |
 | Live stream scheduler | bounded stream graph, channels, backpressure, cancellation and structured Task scopes | specified; current fused single-pass stream is not a live async/concurrent scheduler |
 | Async / structured concurrency | Task scopes, cooperative cancellation, bounded channels and worker-pool target contract | specified; no general language-level async executor is shipped |
@@ -36,6 +38,7 @@
 | Reaper Game Engine Roadmap 0–100 | 101 Reaper-authored work-item contracts, stable IDs, dependency validation and maturity inventory | catalog/policy only; not a game-engine runtime |
 | Reaper Game Engine Logic v1 | 25 Reaper functions for bounded fixed-step, collision, input, hitstop, animation, render/audio intents, replay, rollback, snapshots, scripts, AI, progression and telemetry | executable pure logic/validation; host device and privileged mechanisms remain external |
 | Reaper Game Native Mechanisms v1 | Fixed-point OBB rigid-body solver plus Reaper GPU, audio, focused input, network, HMAC and durable-store contracts; C17 host ABI adds capability-gated GPU/audio/sync operations | Reaper solver executable in the reference tree-walk/VM; native device and OS adapters are not yet qualified |
+| Unified Game Online Stack v1 | One engine-owned lifecycle composing transport, HMAC authentication, replay-window, tick/input admission, rollback and durable snapshots | Source-level orchestration policy; real network/crypto/storage providers remain host-qualified work |
 | Quotas/resources | steps, calls, collections, text, heap, open handles | reference runtime |
 | File format registry | suffix/basename metadata, Reaper builtins, C17 lookup ABI | implemented metadata slice; parser/tool adapters and full native source lowering pending |
 | Execution Trace v1 | bounded source-mapped C17 event ledger for compiler/runtime stages | implemented native API; frontend/VM/backend emission hooks pending |
@@ -61,7 +64,7 @@
 | Reaper bytecode VM v1 | Verified stack-bytecode execution for checked i64/u64, bool, text and unit expression values with bounded execution and explicit arithmetic diagnostics | partial: Reaper-authored expression VM; no branches, loops, general calls, collections, ownership frames or host effects |
 | LSP semantic tokens and diagnostics | lexical highlighting plus local inferred-type diagnostics from the reference AST checker | stdio LSP; UTF-16 positions; no cross-file type inference |
 | МОСТ | Stable `.most` profile; 102 aliases: 39 executable, 63 reserved; Unicode identifiers | implemented surface profile; reserved forms fail closed |
-| KA | Stable `.ka` profile; 29 executable Ukrainian aliases; Unicode identifiers | implemented surface profile; shared Reaper semantics |
+| KA | Stable `.ka` profile; 108 exact aliases (51 executable, 57 lexically reserved); Unicode XID identifiers | implemented reference profile; native C17 parser/backend parity is not claimed |
 | QCS | separate lexer/parser/JSON AST | validation tool |
 | THESIS | versioned assertion/evidence graph | no auto-verification |
 | Pytyliki | optional C ABI metric calls | explicit trusted path |

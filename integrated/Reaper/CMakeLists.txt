@@ -66,6 +66,63 @@ endif()
 
 add_library(reaper_ui_extent STATIC src/ui_extent.c)
 
+# Typed, bounded host-neutral web render plan and browser event mailbox.
+add_library(reaper_web_frontend STATIC
+    src/web_frontend.c
+    src/web_render_plan.c
+)
+target_include_directories(reaper_web_frontend PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+set_target_properties(reaper_web_frontend PROPERTIES
+    C_STANDARD 17
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+    POSITION_INDEPENDENT_CODE ON
+)
+if(UNIX)
+    target_link_libraries(reaper_web_frontend PUBLIC m)
+endif()
+if(MSVC)
+    target_compile_options(reaper_web_frontend PRIVATE /W4)
+else()
+    target_compile_options(reaper_web_frontend PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
+option(REAPER_BUILD_WEB_PACKAGE "Generate the Reaper browser host package" OFF)
+option(REAPER_BUILD_WEB_WASM "Build the Reaper web render-plan WASM module (requires WASI SDK)" OFF)
+if(REAPER_BUILD_WEB_PACKAGE OR REAPER_BUILD_WEB_WASM)
+    find_package(Python3 COMPONENTS Interpreter REQUIRED)
+endif()
+if(REAPER_BUILD_WEB_PACKAGE)
+    add_custom_target(reaper-web-package
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/generate_web_host.py
+                --output-dir ${CMAKE_BINARY_DIR}/web
+        WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+        COMMENT "Generating the Reaper browser host package"
+        VERBATIM
+    )
+    add_custom_target(reaper-web-app
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/compile_web_app.py
+                ${CMAKE_CURRENT_SOURCE_DIR}/examples/web_browser_conformance.rpr
+                --output-dir ${CMAKE_BINARY_DIR}/web
+        WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+        COMMENT "Compiling the Reaper browser conformance application"
+        VERBATIM
+    )
+    add_dependencies(reaper-web-app reaper-web-package)
+endif()
+if(REAPER_BUILD_WEB_WASM)
+    add_custom_target(reaper-web-wasm
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/build_web_wasm.py
+                --output-dir ${CMAKE_BINARY_DIR}/web
+        WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+        COMMENT "Building the Reaper WebAssembly render-plan backend"
+        VERBATIM
+    )
+    if(REAPER_BUILD_WEB_PACKAGE)
+        add_dependencies(reaper-web-wasm reaper-web-app)
+    endif()
+endif()
+
 # Bounded, allocation-free HTTP/1.1 request-line parsing for native adapters.
 add_library(reaper_http_request STATIC src/http_request.c)
 target_include_directories(reaper_http_request PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
@@ -274,6 +331,7 @@ reaper_add_source_module(reaper_frontend_objects
     src/typed_expression.c
     src/token_catalog.c
     src/ast_json.c
+    src/music_genre.c
 )
 
 reaper_add_source_module(reaper_ir_objects
@@ -452,6 +510,7 @@ set_target_properties(reaper_hardware reaper_locale_tag reaper_evolution reaper_
 
 # Complete-source frontend and target-independent HIR/MIR/LIR pipeline.
 add_library(reaper_native_backend STATIC
+    src/parser_recovery.c
     src/program_parser.c
     src/hir.c
     src/mir.c
@@ -459,7 +518,7 @@ add_library(reaper_native_backend STATIC
     src/codegen_dak_lir.c
 )
 target_include_directories(reaper_native_backend PUBLIC
-    \${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 target_link_libraries(reaper_native_backend PUBLIC reaper_core reaper_dabi64_runtime)
 set_target_properties(reaper_native_backend PROPERTIES POSITION_INDEPENDENT_CODE ON)
@@ -645,7 +704,7 @@ else()
  target_compile_options(reaper_compiler_runtime PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 add_executable(reaper-c src/main.c)
-target_link_libraries(reaper-c PRIVATE reaper_core)
+target_link_libraries(reaper-c PRIVATE reaper_native_backend)
 add_executable(reaper-compose src/file_composition_cli.c)
 target_link_libraries(reaper-compose PRIVATE reaper_file_composition)
 add_executable(reaper-godra src/godra_cli.c)
@@ -654,6 +713,19 @@ add_executable(reaper-harw src/harw_cli.c)
 target_link_libraries(reaper-harw PRIVATE reaper_core)
 if(REAPER_BUILD_TESTS)
  enable_testing()
+ add_test(NAME native-reaper-c-program-check
+  COMMAND $<TARGET_FILE:reaper-c> --check-program
+   "${CMAKE_CURRENT_SOURCE_DIR}/examples/native/program.rpr")
+ add_test(NAME native-reaper-c-program-rejects-unknown-symbol
+  COMMAND $<TARGET_FILE:reaper-c> --check-program
+   "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/native_program_unknown_symbol.rpr")
+ set_tests_properties(native-reaper-c-program-rejects-unknown-symbol
+  PROPERTIES WILL_FAIL TRUE)
+ add_test(NAME native-reaper-c-dabi64-assembly
+  COMMAND $<TARGET_FILE:reaper-c> --emit-asm --target dak-dabi64-v1
+   "${CMAKE_CURRENT_SOURCE_DIR}/examples/native/program.rpr"
+   -o "${CMAKE_CURRENT_BINARY_DIR}/native-program.s")
+
  if(CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang|AppleClang)$")
   add_test(NAME native-c17-vla-policy
    COMMAND ${CMAKE_COMMAND}
@@ -731,6 +803,10 @@ if(REAPER_BUILD_TESTS)
  target_link_libraries(reaper-lexer-tests PRIVATE reaper_core)
  reaper_enable_native_test_assertions(reaper-lexer-tests)
  add_test(NAME native-lexer COMMAND reaper-lexer-tests)
+ add_executable(reaper-music-genre-tests tests/test_music_genre.c)
+ target_link_libraries(reaper-music-genre-tests PRIVATE reaper_core)
+ reaper_enable_native_test_assertions(reaper-music-genre-tests)
+ add_test(NAME native-music-genre-v1 COMMAND reaper-music-genre-tests)
  add_executable(reaper-typed-expression-tests tests/test_typed_expression.c)
  target_link_libraries(reaper-typed-expression-tests PRIVATE reaper_core)
  reaper_enable_native_test_assertions(reaper-typed-expression-tests)
@@ -765,11 +841,35 @@ if(REAPER_BUILD_TESTS)
  reaper_enable_native_test_assertions(reaper-parser-tests)
  add_test(NAME native-parser COMMAND reaper-parser-tests)
 
+ add_executable(reaper-program-parser-tests tests/test_program_parser.c)
+ target_link_libraries(reaper-program-parser-tests PRIVATE reaper_native_backend)
+ reaper_enable_native_test_assertions(reaper-program-parser-tests)
+ add_test(NAME native-program-parser COMMAND reaper-program-parser-tests)
+
+ add_executable(reaper-parser-recovery-tests tests/test_parser_recovery.c)
+ target_link_libraries(reaper-parser-recovery-tests PRIVATE reaper_native_backend)
+ reaper_enable_native_test_assertions(reaper-parser-recovery-tests)
+ add_test(NAME native-parser-recovery COMMAND reaper-parser-recovery-tests)
+
  add_executable(reaper-frontend-golden-tests tests/golden_runner.c)
  target_link_libraries(reaper-frontend-golden-tests PRIVATE reaper_core)
  reaper_enable_native_test_assertions(reaper-frontend-golden-tests)
  add_test(NAME native-frontend-golden COMMAND reaper-frontend-golden-tests)
  add_test(NAME native-frontend-golden-json COMMAND reaper-frontend-golden-tests --json)
+
+ # Complete-source parser coverage complements the expression Pratt runner.
+ add_executable(reaper-program-parser-tests tests/test_program_parser.c)
+ target_link_libraries(reaper-program-parser-tests PRIVATE reaper_native_backend)
+ reaper_enable_native_test_assertions(reaper-program-parser-tests)
+ add_test(NAME native-program-parser COMMAND reaper-program-parser-tests)
+
+ add_executable(reaper-program-golden-tests tests/program_golden_runner.c)
+ target_link_libraries(reaper-program-golden-tests PRIVATE reaper_native_backend)
+ target_compile_definitions(reaper-program-golden-tests PRIVATE
+  REAPER_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+ reaper_enable_native_test_assertions(reaper-program-golden-tests)
+ add_test(NAME native-program-frontend-golden COMMAND reaper-program-golden-tests)
+ add_test(NAME native-program-frontend-golden-json COMMAND reaper-program-golden-tests --json)
 
  add_executable(reaper-style-fabric-tests tests/test_style_fabric.c)
  target_link_libraries(reaper-style-fabric-tests PRIVATE reaper_core)
@@ -1212,6 +1312,11 @@ if(REAPER_BUILD_TESTS)
     target_link_libraries(reaper-web-frontend-tests PRIVATE reaper_web_frontend)
     reaper_enable_native_test_assertions(reaper-web-frontend-tests)
     add_test(NAME native-web-frontend-event-queue COMMAND reaper-web-frontend-tests)
+
+    add_executable(reaper-web-render-plan-tests tests/test_web_plan.c)
+    target_link_libraries(reaper-web-render-plan-tests PRIVATE reaper_web_frontend)
+    reaper_enable_native_test_assertions(reaper-web-render-plan-tests)
+    add_test(NAME native-web-render-plan COMMAND reaper-web-render-plan-tests)
 endif()
 
 if(REAPER_BUILD_TESTS)
@@ -1283,4 +1388,6 @@ install(TARGETS reaper_system ARCHIVE DESTINATION lib)
 install(TARGETS reaper_toolforge ARCHIVE DESTINATION lib)
 install(TARGETS reaper_dabi64_desktop ARCHIVE DESTINATION lib)
 install(TARGETS reaper_ui_extent ARCHIVE DESTINATION lib)
+install(TARGETS reaper_web_frontend ARCHIVE DESTINATION lib)
+install(FILES include/reaper/web_frontend.h include/reaper/web_render_plan.h include/reaper/web_wasm.h DESTINATION include/reaper)
 install(FILES include/reaper/most_text.h include/reaper/ffi.h include/reaper/system.h include/reaper/intrinsics.h include/reaper/dabi64_desktop.h include/reaper/architecture.h include/reaper/snapshot_audit.h include/reaper/system_features.h include/reaper/godra.h include/reaper/locale_tag.h include/reaper/linguistic_system.h include/reaper/harw.h include/reaper/harw_value.h include/reaper/harw_context.h include/reaper/volt15.h include/reaper/strict_types_v1.h include/reaper/ui_extent.h include/reaper/hope_you_rise_combat.h include/reaper/hope_you_rise_presentation.h DESTINATION include/reaper)

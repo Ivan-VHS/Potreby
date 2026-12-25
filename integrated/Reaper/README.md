@@ -7,7 +7,7 @@ Compact navigation by function; all source paths remain unchanged.
 - **Language:** [reaper/](reaper/) · [src/](src/) · [include/](include/) · [stdlib/](stdlib/) · [language/](language/) · [language-fabric/](language-fabric/) · [selfhost/](selfhost/)
 - **Products:** [applications/](applications/) · [studio/](studio/) · [editors/](editors/) · [backend/](backend/) · [frameworks/](frameworks/) · [games/](games/)
 - **Domains + contracts:** [domains/](domains/) · [hyr/](hyr/) · [plague/](plague/) · [schemas/](schemas/) · [contracts/](contracts/) · [data/](data/) · [spec/](spec/)
-- **QA:** [tests/](tests/) · [examples/](examples/) · [conformance/](conformance/)
+- **QA:** [tests/](tests/) · [examples/](examples/) · [conformance/](conformance/) · [Unified Golden Runner](docs/GOLDEN_RUNNER_V1.md)
 - **Docs + UI:** [docs/](docs/) · [assets/](assets/) · [design-system/](design-system/) · [site/](site/) · [mora/](mora/)
 - **Tooling + policy:** [.github/](.github/) · [tools/](tools/) · [scripts/](scripts/) · [cmake/](cmake/) · [.architecture/](.architecture/) · [.vhs/](.vhs/)
 ## Desktop application
@@ -75,6 +75,7 @@ A construct not implemented by a particular backend must not be assumed to work 
 |---|---|---|
 | Lexer, parser and semantic checks | Frontend for the supported language slice | Defined by semantic tests and conformance cases |
 | Python runtime | Reference execution semantics | Primary behavioral reference |
+| Neural learning v1 | Offline CPU reference engine with eight trainable/self-organizing model families | Partial; no GPU, native backend or `.rpr`/Studio integration |
 | CLI and REPL | Check, run, inspect and report | Python package entry points |
 | Reaper Studio | Tk desktop IDE for .rpr and .ka | IDE availability does not imply backend parity |
 | LSP and DAP | Editor protocol services | Capabilities are tracked separately |
@@ -129,12 +130,37 @@ make verify-all
 
 The repository verification entry point is [scripts/verify-all.sh](scripts/verify-all.sh). Its output and the CI workflow identify the checks exercised on the current commit.
 
+All golden suites share one top-level command:
+
+~~~sh
+python scripts/golden_runner.py
+python scripts/golden_runner.py --json --output build/golden-report.json
+~~~
+
+See [Unified Golden Runner v1](docs/GOLDEN_RUNNER_V1.md) for the native C17, Reaper selfhost and semantic conformance suites included in the aggregate report.
+
 The Makefile also exposes the standard CMake flow:
 
 ~~~sh
 make build
 make test
 ~~~
+
+## First-party neural learning
+
+Reaper includes an offline CPU neural-learning engine with eight model families: Balam, Chinch Sopio-M, JJUUy, Bell AMI, U men YART, Soni Spros, Pbravanchio and EVANJELLY. It provides local automatic differentiation, mini-batch training, Adam/SGD and JSON checkpoints without external AI services. See [Neural Frameworks v1](docs/NEURAL_FRAMEWORKS_V1.md).
+
+```sh
+reaper-neural catalog
+reaper-neural self-test
+```
+
+## Neural stack AutoTeacher
+
+The reaper.neural_teacher.AutoTeacher API supervises all eight neural model families: dataset preflight, learning-mode selection, deterministic validation splits, bounded training plans, early stopping and optional JSON checkpoints. Training stays local and uses only explicitly supplied data. See docs/NEURAL_AUTO_TEACHER_V1.md.
+
+    reaper-neural-teacher train --data dataset.json --model all --task regression --checkpoint-dir models/learned
+    reaper-neural-teacher self-test
 
 ## CLI reference
 
@@ -185,6 +211,13 @@ The integrated Reaper build also exposes `reaper_hope_you_rise_combat` and `reap
 
 ## Documentation and contribution
 
+### Release lifecycle
+
+- [Release lifecycle specification](release/SPEC.md) — Alpha/Beta/RC/GA/LTS gates, deterministic artifacts, SemVer, incident triage and integration boundaries.
+- [Release controller policy](release/release_lifecycle.rpr) and [executable policy tests](release/release_lifecycle_tests.rpr).
+- [Release grammar and record shapes](release/GRAMMAR.md) · [Migration policy](release/MIGRATION.md) · [Known issues and evidence ledger](release/KNOWN_ISSUES.md).
+
+
 - [Reaper 2027 Language Quality Standard](docs/REAPER_2027_LANGUAGE_STANDARD.md) — 300 evidence-tracked qualities and six acceptance gates.
 - [Reaper Project Check v1](docs/REAPER_PROJECT_CHECK_V1.md) — non-executing checks for multi-file `.rpr` projects, import boundaries and effect policies.
 
@@ -192,6 +225,7 @@ The integrated Reaper build also exposes `reaper_hope_you_rise_combat` and `reap
 - [NEKA-27 Polyglot Profile](docs/NEKA27_POLYGLOT_INTEGRATION_V1.md) — 63-module normalized catalog, bounded epoch integration and explicit adapter maturity boundaries.
 - [Semantic Core](docs/REAPER_SEMANTIC_CORE_V1.md)
 - [Feature matrix](docs/FEATURES.md)
+- [Complete Ivan-VHS application visual surface standard](docs/IVHS_COMPLETE_UI_SURFACE_STANDARD_V1.md) — screen inventory, shared UI grammar and acceptance criteria for every product.
 - [300-component language surface](docs/LANGUAGE_SURFACE_300_V1.md)
 - [Compiler pipeline](docs/COMPILER_PIPELINE_V1.md)
 - [Architecture](docs/ARCHITECTURE.md)
@@ -207,10 +241,22 @@ Preserve syntax, semantic, IR, runtime and backend contracts when changing the l
 
 ## Shared visual system
 
-This repository follows the [IVHS Triad 22 color system](design-system/IVHS_COLOR_SYSTEM_V1.md). Validate the canonical 22-color token contract with `python design-system/validate_palette.py`.
+This repository follows the [IVHS Unified Visual System 2027](design-system/IVHS_UNIFIED_DESIGN_SYSTEM_2027.md): Neo-Industrial component grammar, Total Noir and Editorial Minimal presentation modes, and product-specific brand skins. The [machine-readable token map](design-system/ivhs-unified-design-tokens-2027.json) is the versioned semantic source for new adoption work.
+
+The [IVHS Triad 22 palette](design-system/IVHS_COLOR_SYSTEM_V1.md) remains the source color inventory. The [2027 CSS concept](design-system/ivhs-concept-2027.css) is retained as a dark-mode prototype; scope its selectors before production use. Validate the existing 22-color contract with `python design-system/validate_palette.py`.
 
 
 ## New contributor resources
 
 - [Getting started](GETTING_STARTED.md) — build, run, and verify the first supported workflow.
 - [FAQ](FAQ.md) — answers to common beginner questions and project boundaries.
+
+
+## Product core audit
+
+The selected main-application modules, observed implementation status, source paths and productization gates are recorded in [PRODUCT_CORE_AUDIT_V1.json](product-core/PRODUCT_CORE_AUDIT_V1.json). The manifest is an audited selection and integration contract; its status labels do not claim runtime or release verification.
+
+
+## Product Core Portfolio Audit
+
+[Cross-repository Product Core Audit](docs/IVAN_VHS_PRODUCT_CORE_AUDIT_V1.md) — selection of 12–14 main-application modules in each of the ten accessible Ivan-VHS repositories, with observed implementation states and productization gates.
