@@ -32,7 +32,7 @@
 2. Reaper game core пока не подключён к native renderer и физическому input.
 3. Полноразмерные боевые фигуры native-прототипа — stylized vector placeholders; 14 imported portraits are wired into select/gallery/match HUD, but they are not final frame-by-frame sprite sheets.
 4. Portrait atlas imported and visually checked (14 × 64×64). Vera’s five-pose select-screen strip is preserved as concept reference only. Full-body pixel sprite atlases for every fighter, production frame-by-frame animations, camera rig, arena hazards and automated visual-regression capture pipeline are still outstanding.
-5. Реальной audio asset integration нет. Никакой audio production/generator/plugin subsystem в Potreby не добавляется.
+5. В native host реализовано theme music playback через FFplay: шесть пользовательских MP3 назначены контекстам арен, планирование/бой/результат сохраняют одну тему, пауза останавливает декодирование, F10 включает/выключает музыку. Audio-production/DSP modules не добавляются; официальная CI-сборка пока не распространяет пользовательские MP3.
 6. Сохранение кампании/прогресса Reaper, replay, spectator, online PvP и rollback не заявлены как реализованные.
 7. Баланс-параметры всех 14 бойцов — initial test baselines, not final tournament values. Reaper action data and tests have been extended to all 14, but the Reaper runtime remains unavailable for execution.
 
@@ -54,3 +54,13 @@
 - Reaper content tables and acceptance checks extended to 14; runtime acceptance remains authored-not-run until the Reaper runtime is available.
 - Battle-stage full-body animated sprites remain a separate art-completion gate; current vectors are stylized placeholders. Six newly added portraits use the high-resolution labeled expansion strip.
 
+
+
+## Music playback integration — 2026-12-25
+
+- Added one-process FFplay playback with clean track replacement, loop-on-end, pause/resume and F10 mute toggle.
+- Theme routing is deterministic across the title, select, planning, fight, result, training and gallery screens; arena themes are retained from planning through the result screen.
+- Added a focused soundtrack-routing CTest target.
+- Six user-selected original MP3 files are supplied through the Potreby audio overlay and verified against the existing SHA-256 source manifest. The identical duplicate is stored once.
+- Local CMake installs include user-selected themes by default. Official CI package builds explicitly exclude these MP3 payloads pending separate redistribution-rights clearance.
+- Runtime playback uses the system FFplay executable from FFmpeg; missing audio files/player do not block the game.
