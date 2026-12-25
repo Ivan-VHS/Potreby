@@ -122,6 +122,21 @@ std::filesystem::path MusicPlayer::resolve_track(std::string_view filename) cons
     }
 #endif
 
+    if (const char* xdg_data_home = environment_value("XDG_DATA_HOME")) {
+        const auto candidate = std::filesystem::path(xdg_data_home) /
+                               "potreby" / "audio" / relative;
+        if (is_regular_file(candidate)) {
+            return candidate;
+        }
+    }
+    if (const char* home = environment_value("HOME")) {
+        const auto candidate = std::filesystem::path(home) /
+                               ".local" / "share" / "potreby" / "audio" / relative;
+        if (is_regular_file(candidate)) {
+            return candidate;
+        }
+    }
+
     const std::filesystem::path candidates[] = {
         std::filesystem::path("Audio") / "MP3" / relative,
         std::filesystem::path("share") / "potreby" / "audio" / relative,
