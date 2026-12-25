@@ -1,42 +1,38 @@
-# Potreby release-quality calibration integration
+# Apply Potreby 0.4.0 to Ivan-VHS/DAK
 
-Base repository: `Ivan-VHS/Potreby`  
-Base commit: `ba95ff70437e05be2639970550b89cc53a30b841a770283575ece01f85e95ba4`  
-Target branch: `codex/release-quality-calibration-20261225`
+This package is a project-scoped replacement for `DAK/projects/potreby/`.
+It is **not** a replacement for the whole DAK repository.
 
-This package contains complete repository-relative replacement/new files and a guarded installer. It is designed to be applied to the exact inspected branch, not copied into an arbitrary newer checkout.
+## Safe application
 
-## Safe installation
-
-1. Extract this archive outside the Potreby checkout.
-2. In a terminal, run a dry run:
-
-   ```sh
-   python apply_overlay.py --repo /path/to/Potreby
-   ```
-
-3. Apply after the base commit, remote, branch and original-file hashes pass validation:
-
-   ```sh
-   python apply_overlay.py --repo /path/to/Potreby --apply
-   ```
-
-4. To stage the changed paths for review as part of the same operation:
-
-   ```sh
-   python apply_overlay.py --repo /path/to/Potreby --apply --stage
-   ```
-
-The installer fails closed if the checkout is not at the inspected commit, is not on the dedicated branch, has a different origin, or any replaced file differs from the inspected version. It writes backups under the checkout's `.git` directory; it never commits or pushes automatically.
-
-## Local verification
+1. Make a backup or commit the current `projects/potreby/` directory.
+2. Extract this archive at the root of the DAK checkout. It contains the path `projects/potreby/`.
+3. Review the diff before committing. Do not overwrite unrelated DAK paths.
+4. Build and run the checks from the DAK root:
 
 ```sh
-python tools/validate_ecosystem_calibration.py
-python -m unittest discover -s tools -p 'test_*.py' -v
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DPOTREBY_ENABLE_HARDENING=ON -DPOTREBY_ENABLE_IPO=ON
-cmake --build build --parallel
-ctest --test-dir build --output-on-failure --repeat until-fail:3
+cmake -S projects/potreby -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build/potreby --parallel
+ctest --test-dir build/potreby --output-on-failure
+projects/potreby/release/bin/potreby --self-test
+projects/potreby/release/bin/potreby --version
 ```
 
-A real build, X11 runtime smoke test, GitHub Actions run and release publication are still required before publishing a stable release.
+Requires CMake 3.20+, a C++20 compiler, and X11 development headers.
+
+## Offline contract
+
+The game does not require a network connection, account, cloud save, matchmaking, or remote service. Profiles, campaign progress, and the last local replay are stored locally. See `projects/potreby/docs/offline-architecture.md`.
+
+## Important maturity boundary
+
+The native C++20/X11 executable remains the existing tactical ten-input/eight-cell host. The separate Reaper `.rpr` source defines the intended deterministic real-time 60 Hz combat core, but its native host scheduler/input/renderer bridge is not complete. The Reaper runtime acceptance suite was not run in the packaging environment. Do not mark that bridge or final sprite pipeline as complete based on the native CTest results.
+
+## Package contents
+
+- `projects/potreby/source/`: native host and offline persistence implementation.
+- `projects/potreby/reaper/`: deterministic Reaper combat source and acceptance tests.
+- `projects/potreby/data/`: canonical Ivan/Mora roster and nine arenas.
+- `projects/potreby/tests/`: native persistence regression tests.
+- `projects/potreby/docs/`: offline architecture, controls, visual standard, status, roadmap and replay verification capture.
+- `projects/potreby/release/bin/potreby`: built native executable for the packaging environment; rebuild on the target platform before release.

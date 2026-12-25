@@ -1,52 +1,95 @@
-# Potreby — набор анимационного runtime и контракта спрайтов
+# Potreby + VentuSample — пакет калибровки и release-hardening
 
-Это переносимый пакет для 2D-файтинга: проигрыватель кадров, валидатор спрайт-атласа, распознавание комбо по буферу ввода, адаптер отрисовки Canvas 2D, реестр персонажей и упаковщик прозрачных PNG-кадров в единый atlas.
+Дата подготовки: 25 декабря 2026 г.
 
-## Что уже есть в коде
+Это **пакет изменений поверх существующих репозиториев**, а не полный исходный checkout. Он содержит новые исходники, тесты, схемы, документацию и два установщика, которые применяют изменения к уже склонированным репозиториям.
 
-- 15 слотов бойцов: `fighter-01` … `fighter-15`.
-- 42 обязательных анимационных состояния на бойца: idle, ходьба/бег/рывки, прыжки, атаки рукой и ногой трёх уровней, защита/parry, три комбо-клипа, ultimate, падение/нокдаун/подъём/проигрыш, реакции на попадания и комбо, taunt/mock/greet и шесть случайных поз.
-- По 3 комбо на каждого бойца; длина тестовых последовательностей — 3–5 кнопок. Распознаватель поддерживает цепочки длиной 3–10 входов.
-- `SpriteAtlas`, `AnimationPlayer`, `ComboRecognizer`, `FighterRuntime`.
-- Тесты Node.js и валидаторы реестра/атласа.
-- `tools/pack_atlas.py` собирает готовый atlas 8192×8192 RGBA из отдельных прозрачных кадров.
+## Состав
 
-## Честный статус графики
+### Potreby
 
-Изображение `assets/concept/potreby-sprite-sheet-concept.png` имеет размер **1254×1254**, а второй файл — концепт-постер 1536×1024. Это визуальные референсы, не готовые игровые спрайты: их нельзя безопасно нарезать на production-кадры. У них нет гарантированной покадровой анатомической консистентности и точного тайминга. Поэтому production-манифест намеренно оставлен шаблоном без выдуманных координат.
+- `Potreby/apply_potreby_updates.py` — безопасно копирует новые файлы и обновляет существующие Reaper-модули, AI, CI, release workflow, Reaper contract workflow и валидатор данных.
+- `Potreby/02-Current-Source/v0.4.0/reaper/source/potreby_combat_calibration.rpr` — 60 Hz combat timing, adaptive recovery tuning, hit-frame timeline, dynamic hurtbox/legacy hitbox hook, body-segment metadata, micro-cancel, transient hitstop, integer style/hype multiplier, launch/apex metadata, waveform profile metadata, deterministic procedural-pattern step and combo director.
+- `Potreby/02-Current-Source/v0.4.0/reaper/source/potreby_replay_dump_v1.rpr` — bounded build/commit provenance envelope around existing replay-v1 data; host retains file IO.
+- `Potreby/02-Current-Source/v0.4.0/reaper/tests/test_combat_calibration.rpr` — calibration acceptance tests.
+- `Potreby/tools/create_release_manifest.py`, `Potreby/schemas/potreby.release.v1.schema.json`, `Potreby/tests/test_release_manifest.py` — source-bound release inventory, per-file SHA-256 and mutation detection.
+- `Potreby/docs/` — integration map and release checklist addendum.
 
-Имена `Fighter 01` … `Fighter 15` — технические заглушки, не утверждённый ростер.
+### VentuSample
 
-## Проверки
+- `VentuSample/apply_ventusample_updates.py` — installs the new source files, integrates the bus into the deterministic game-audio pack generator and registers CTest.
+- `VentuSample/src/impact_signal_bus.{hpp,cpp}` — deterministic offline float-PCM impact synthesis for Light/Heavy/Special/Guard/WallSplat profiles, 32 Hz sub mass, transient/body, DC removal, linked stereo, deterministic seed and peak/headroom diagnostics.
+- `VentuSample/tests/test_impact_signal_bus.cpp` — determinism, stereo coherence, profile differentiation, boundedness and strength tests.
+- `VentuSample/docs/IMPACT_SIGNAL_BUS_V1.md` — signal contract and limitations.
+- `VentuSample/*.patch` — reviewable standalone patch hunks for the integration points.
 
-```bash
-npm test
-npm run check
-```
+## Применение
 
-## Сборка настоящего 8K-атласа
+Сначала склонируйте оба актуальных репозитория и проверьте, что рабочие деревья чистые.
 
-Сложи утверждённые PNG-кадры так:
-
-```text
-assets/frames/
-  fighter-01/
-    idle/0001.png
-    idle/0002.png
-    attack_hand_light/0001.png
-  fighter-02/
-    ...
-```
-
-Затем установи Pillow и собери atlas:
+Из корня распакованного пакета:
 
 ```bash
-python -m pip install -r requirements.txt
-python tools/pack_atlas.py --require-all
+python Potreby/apply_potreby_updates.py /path/to/Potreby
+python VentuSample/apply_ventusample_updates.py /path/to/VentuSample
 ```
 
-Скрипт проверит наличие всех 15×42 клипов, прозрачность и размеры кадров, соберёт `assets/sprites/potreby-atlas-8k.png` и создаст `content/potreby.atlas.json` с точными прямоугольниками кадров. Он не пытается автоматически исправлять лишние конечности или неверную анатомию: эти ошибки должны быть отсеяны визуальной проверкой до упаковки.
+Установщики намеренно отказываются перезаписывать уже существующий файл с отличающимся содержимым и требуют точного совпадения ключевых исходных блоков. При отказе сначала сверьте upstream diff, затем разрешите конфликт вручную; не используйте принудительное перезаписывание.
 
-## Встраивание в Potreby
+## Проверка Potreby
 
-Пока нет исходного репозитория Potreby и данных о его движке/рендерере. Поэтому пакет содержит работающий Canvas 2D runtime, но не изменяет игровой цикл, систему боя или физику неизвестного проекта. Схема подключения описана в `docs/INTEGRATION.md`.
+Из корня Potreby:
+
+```bash
+python -m py_compile tools/create_release_manifest.py tools/validate_data.py
+python -m unittest discover -s tests -p 'test_release_manifest.py' -v
+cmake -S . -B build -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
+ctest --test-dir build -C Release --output-on-failure
+python tools/validate_data.py
+```
+
+Reaper acceptance checks выполняются workflow `reaper-contracts.yml` на закреплённой версии Reaper. CI расширен так, чтобы проверять движок, AI, calibration, replay dump и acceptance tests, а не только два старых сценария. Release workflow проверяет совпадение tag/version, ищет реальное имя CPack-архива, проверяет его содержимое, SHA-256 и provenance manifest.
+
+## Проверка VentuSample
+
+Из корня VentuSample:
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DVENTU_BUILD_TESTS=ON
+cmake --build build --parallel 2
+ctest --test-dir build --output-on-failure
+```
+
+Новая подсистема отдельно собирается обычным C++20 компилятором:
+
+```bash
+g++ -std=c++20 -O2 -Wall -Wextra -Wpedantic -Wconversion -Wshadow \
+  -Isrc src/impact_signal_bus.cpp tests/test_impact_signal_bus.cpp \
+  -o impact_signal_bus_tests
+./impact_signal_bus_tests
+```
+
+## Архитектурные границы
+
+- Potreby сохраняет авторитетный целочисленный 60 Hz simulation clock и не содержит PCM, audio device или callback-код.
+- DAK-host может преобразовать logical impact event в собственный зарегистрированный asset ID и enqueue через `dak_game_audio_emit`; ID не придумываются в Potreby.
+- VentuSample отвечает за PCM/DSP/offline synthesis. `MaxPuritySignalBus` — offline генератор, не realtime callback.
+- Body segments и launch/apex в этой версии являются детерминированными host-facing данными; они не объявляются готовой сегментной collision physics или воздушной физикой.
+- True-peak значение impact bus — 4× windowed-sinc engineering estimate, а не сертификат ITU-R BS.1770.
+- Остальные репозитории использованы как scoped contracts: Reaper runtime/compiler boundary, DAK fixed-point/event queue, SAM frame-budget evidence, Kaskad signal determinism, Kungen observable movement/recovery metrics, Pytyliki release/package guarantees и OPlague fail-closed evidence discipline. Их нерелевантный код не скопирован в Potreby.
+
+## Статус проверки
+
+В среде подготовки успешно прошли:
+
+- 4 unit tests для release manifest;
+- проверка manifest schema и пересчёт file hashes на тестовом пакете;
+- C++20 compile + impact signal bus tests;
+- отдельный synthetic application test каждого установщика на чистом фиктивном checkout.
+
+В среде подготовки не запускались полный CMake build Potreby/VentuSample, X11 smoke test, настоящий Reaper parser/runtime acceptance и platform release builds. Их проверяют CI после применения пакета.
+
+## Статус загрузки в GitHub
+
+Созданы ветки `codex/combat-calibration-release-quality` в Potreby и `codex/impact-purity-signal-bus` в VentuSample. Однако GitHub API вернул `403 API rate limit exceeded` на операции создания файлов/коммитов. Поэтому в эти ветки **пока не записаны изменения и PR не создан**. Пакет ниже — проверенный локальный patch delivery, а не опубликованный GitHub commit.

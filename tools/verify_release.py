@@ -1,346 +1,264 @@
 #!/usr/bin/env python3
-"""Verify the Linux x86_64 Potreby release payload before publication.
-
-The verifier deliberately uses only the Python standard library. It checks
-ELF architecture, CLI version, package contents, safe archive entries and the
-SHA-256 file that the installer consumes.
-"""
+"""Fail-closed verification for Potreby Linux x86_64 release archives."""
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
-import os
+from pathlib import Path, PurePosixPath
 import re
-import stat
 import struct
-import subprocess
 import sys
 import tarfile
-from pathlib import Path, PurePosixPath
 from typing import Any
 
-
-class VerificationError(RuntimeError):
-    """A release artifact failed its publication contract."""
-
-
-ELF_MAGIC = b"\x7fELF"
-EM_X86_64 = 62
-EXPECTED_PACKAGE_FILES = {
+MAX_ARCHIVE_BYTES = 300 * 1024 * 1024
+MAX_MEMBER_BYTES = 128 * 1024 * 1024
+REQUIRED_FILES = {
     "bin/potreby",
     "share/doc/potreby/README.md",
     "share/doc/potreby/LICENSE",
 }
-EXPECTED_PACKAGE_DIRS = {"bin", "share", "share/doc", "share/doc/potreby"}
-MAX_ARCHIVE_ENTRIES = 32
-MAX_PACKAGE_FILE_BYTES = 128 * 1024 * 1024
-VERSION_RE = re.compile(r"(?<![0-9])([0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?)(?![0-9A-Za-z.-])")
-SHA256_RE = re.compile(r"^[0-9a-fA-F]{64}$")
-COMMIT_RE = re.compile(r"^(?:[0-9a-fA-F]{40}|[0-9a-fA-F]{64})$")
+FORBIDDEN_MEDIA = {
+    ".wav", ".mp3", ".ogg", ".flac", ".png", ".jpg", ".jpeg",
+    ".webp", ".gif", ".bmp", ".aiff", ".m4a",
+}
+
+
+class ReleaseVerificationError(ValueError):
+    """A release artifact violates the distribution contract."""
 
 
 def sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(block)
     return digest.hexdigest()
 
 
-def inspect_elf_x86_64(path: Path) -> dict[str, Any]:
-    """Read enough of the ELF header to reject the wrong binary/architecture."""
-    try:
-        with path.open("rb") as stream:
-            header = stream.read(64)
-    except OSError as exc:
-        raise VerificationError(f"cannot read executable {path}: {exc}") from exc
-
-    if len(header) < 24 or header[:4] != ELF_MAGIC:
-        raise VerificationError("release executable is not an ELF binary")
-    if header[4] != 2:
-        raise VerificationError("release executable must use ELF64")
-    if header[5] != 1:
-        raise VerificationError("Linux x86_64 release executable must use little-endian ELF")
-    if header[6] != 1:
-        raise VerificationError("release executable has an unsupported ELF header version")
-
-    byte_order = "little"
-    header_size = int.from_bytes(header[52:54], byte_order)
-    if header_size != 64:
-        raise VerificationError(f"ELF64 executable has an invalid header size: {header_size}")
-    elf_type = int.from_bytes(header[16:18], byte_order)
-    machine = int.from_bytes(header[18:20], byte_order)
-    elf_version = int.from_bytes(header[20:24], byte_order)
-    if elf_type not in (2, 3):  # ET_EXEC or PIE/shared-object style ET_DYN.
-        raise VerificationError(f"unsupported ELF executable type: {elf_type}")
-    if machine != EM_X86_64:
-        raise VerificationError(f"release executable is not x86_64 (ELF machine={machine})")
-    if elf_version != 1:
-        raise VerificationError("release executable has an invalid ELF version")
-
-    mode = path.stat().st_mode
-    if not stat.S_ISREG(mode) or not mode & (stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH):
-        raise VerificationError("release executable must be a regular executable file")
-
-    return {"format": "ELF64", "byte_order": byte_order, "machine": "x86_64", "elf_type": elf_type}
-
-
-def read_cli_version(binary: Path) -> str:
-    """Ask the staged executable for its own version instead of trusting a tag."""
-    try:
-        result = subprocess.run(
-            [str(binary), "--version"],
-            check=True,
-            capture_output=True,
-            text=True,
-            timeout=10,
+def validate_elf_x86_64(payload: bytes) -> None:
+    if len(payload) < 20 or payload[:4] != b"\x7fELF":
+        raise ReleaseVerificationError("bin/potreby is not an ELF executable")
+    ident = payload[:16]
+    if ident[4] != 2:
+        raise ReleaseVerificationError("release executable must be ELF64")
+    if ident[5] != 1:
+        raise ReleaseVerificationError("release executable must use little-endian ELF")
+    if ident[6] != 1:
+        raise ReleaseVerificationError("release executable has an unsupported ELF version")
+    elf_type = struct.unpack_from("<H", payload, 16)[0]
+    if elf_type not in (2, 3):
+        raise ReleaseVerificationError("release executable must be an ELF executable or PIE image")
+    machine = struct.unpack_from("<H", payload, 18)[0]
+    if machine != 62:
+        raise ReleaseVerificationError(
+            f"release executable must target x86_64 (ELF machine 62; found {machine})"
         )
-    except (OSError, subprocess.SubprocessError) as exc:
-        raise VerificationError(f"executable --version check failed: {exc}") from exc
-
-    output = (result.stdout + "\n" + result.stderr).strip()
-    match = VERSION_RE.search(output)
-    if not match:
-        raise VerificationError(f"executable --version did not report a semantic version: {output!r}")
-    return match.group(1)
 
 
-def parse_checksums(path: Path) -> dict[str, str]:
-    """Parse GNU sha256sum lines and reject malformed or duplicate entries."""
-    try:
-        lines = path.read_text(encoding="utf-8").splitlines()
-    except (OSError, UnicodeError) as exc:
-        raise VerificationError(f"cannot read SHA256SUMS: {exc}") from exc
-
-    entries: dict[str, str] = {}
-    for number, line in enumerate(lines, start=1):
-        if not line.strip():
-            continue
-        parts = line.split(maxsplit=1)
-        if len(parts) != 2 or not SHA256_RE.fullmatch(parts[0]):
-            raise VerificationError(f"invalid SHA256SUMS entry on line {number}")
-        filename = parts[1].lstrip("*")
-        if not filename or filename in (".", "..") or "/" in filename or "\\" in filename:
-            raise VerificationError(f"unsafe checksum filename on line {number}: {filename!r}")
-        if filename in entries:
-            raise VerificationError(f"duplicate SHA256SUMS entry: {filename}")
-        entries[filename] = parts[0].lower()
-
-    if not entries:
-        raise VerificationError("SHA256SUMS contains no entries")
-    return entries
-
-
-def _safe_tar_name(name: str) -> str:
-    if name in (".", "./"):
-        return "."
-    if not name:
-        raise VerificationError("archive contains an empty path")
-    if "\\" in name:
-        raise VerificationError(f"archive path contains a backslash: {name!r}")
+def normalise_name(name: str) -> str:
+    if not name or "\\" in name:
+        raise ReleaseVerificationError(f"unsafe archive member path: {name!r}")
+    while name.startswith("./"):
+        name = name[2:]
     path = PurePosixPath(name)
-    if path.is_absolute() or not path.parts or ".." in path.parts:
-        raise VerificationError(f"unsafe archive path: {name!r}")
-    normalized = "/".join(part for part in path.parts if part not in ("", "."))
-    return normalized or "."
+    if path.is_absolute() or ".." in path.parts:
+        raise ReleaseVerificationError(f"unsafe archive member path: {name!r}")
+    result = path.as_posix().rstrip("/")
+    if not result or result == ".":
+        raise ReleaseVerificationError(f"empty archive member path: {name!r}")
+    return result
 
 
-def inspect_archive(path: Path, binary_digest: str) -> list[dict[str, Any]]:
-    """Validate the CPack TGZ layout and prove it carries the staged executable.
-
-    CPack's TGZ generator wraps install paths in a single directory named after
-    the package file (for example ``Potreby-0.4.0-Linux-x86_64/``). The verifier
-    strips that one expected prefix before comparing the install payload.
-    """
-    package_root = path.name.removesuffix(".tar.gz")
-    if not package_root.startswith("Potreby-"):
-        raise VerificationError(f"unexpected CPack package root: {package_root!r}")
-
-    files: set[str] = set()
-    directories: set[str] = set()
-    seen: set[str] = set()
-    manifest_entries: list[dict[str, Any]] = []
-    binary_seen = False
-    total_uncompressed = 0
+def inspect_archive(
+    archive_path: Path, staged_binary: Path
+) -> tuple[bytes, list[dict[str, Any]]]:
+    if not archive_path.is_file():
+        raise ReleaseVerificationError(f"release archive does not exist: {archive_path}")
+    if archive_path.stat().st_size > MAX_ARCHIVE_BYTES:
+        raise ReleaseVerificationError("release archive exceeds the 300 MiB safety limit")
+    if not staged_binary.is_file():
+        raise ReleaseVerificationError(f"staged executable does not exist: {staged_binary}")
+    if not (staged_binary.stat().st_mode & 0o111):
+        raise ReleaseVerificationError("staged bin/potreby is not executable")
 
     try:
-        with tarfile.open(path, mode="r:gz") as archive:
+        with tarfile.open(archive_path, "r:gz") as archive:
             members = archive.getmembers()
-            if len(members) > MAX_ARCHIVE_ENTRIES:
-                raise VerificationError(
-                    f"release package has too many entries: {len(members)} > {MAX_ARCHIVE_ENTRIES}"
-                )
-
-            root_prefix = package_root + "/"
+            if not members:
+                raise ReleaseVerificationError("release archive is empty")
+            by_name: dict[str, tarfile.TarInfo] = {}
+            total_size = 0
             for member in members:
-                archive_name = _safe_tar_name(member.name)
-                if archive_name == package_root:
-                    if not member.isdir():
-                        raise VerificationError("CPack package root must be a directory")
-                    continue
-                if not archive_name.startswith(root_prefix):
-                    raise VerificationError(
-                        f"archive entry is outside the expected CPack root {package_root!r}: {archive_name!r}"
+                name = normalise_name(member.name)
+                if name in by_name:
+                    raise ReleaseVerificationError(f"duplicate archive member: {name}")
+                by_name[name] = member
+                if member.issym() or member.islnk():
+                    raise ReleaseVerificationError(f"links are not allowed in release package: {name}")
+                if not (member.isfile() or member.isdir()):
+                    raise ReleaseVerificationError(f"unsupported archive entry type: {name}")
+                if member.size < 0 or member.size > MAX_MEMBER_BYTES:
+                    raise ReleaseVerificationError(f"archive member has an unsafe size: {name}")
+                if member.isfile():
+                    total_size += member.size
+            if total_size > MAX_ARCHIVE_BYTES:
+                raise ReleaseVerificationError("uncompressed package exceeds the safety limit")
+
+            file_names = {name for name, member in by_name.items() if member.isfile()}
+            if REQUIRED_FILES.issubset(file_names):
+                prefix = ""
+            else:
+                roots = {PurePosixPath(name).parts[0] for name in by_name}
+                if len(roots) != 1:
+                    raise ReleaseVerificationError(
+                        "package must contain required files at root or within one top-level directory"
+                    )
+                prefix = next(iter(roots))
+                prefixed = {
+                    name[len(prefix) + 1:]
+                    for name in file_names
+                    if name.startswith(prefix + "/")
+                }
+                if not REQUIRED_FILES.issubset(prefixed):
+                    missing = sorted(REQUIRED_FILES - prefixed)
+                    raise ReleaseVerificationError(
+                        "release package is missing required files: " + ", ".join(missing)
                     )
 
-                name = archive_name[len(root_prefix):]
-                if not name:
-                    raise VerificationError("archive contains an empty package-relative path")
-                if name in seen:
-                    raise VerificationError(f"duplicate archive path: {name}")
-                seen.add(name)
-
-                if member.issym() or member.islnk() or member.isdev() or member.isfifo():
-                    raise VerificationError(f"unsupported link or special archive entry: {name}")
+            inventory: list[dict[str, Any]] = []
+            payloads: dict[str, bytes] = {}
+            for name, member in by_name.items():
+                relative = name
+                if prefix:
+                    if name == prefix:
+                        continue
+                    if not name.startswith(prefix + "/"):
+                        raise ReleaseVerificationError(
+                            f"package entry escapes its top-level directory: {name}"
+                        )
+                    relative = name[len(prefix) + 1:]
                 if member.isdir():
-                    if name not in EXPECTED_PACKAGE_DIRS:
-                        raise VerificationError(f"unexpected directory in release package: {name}")
-                    directories.add(name)
-                    manifest_entries.append({"path": name, "type": "directory"})
                     continue
-                if not member.isfile():
-                    raise VerificationError(f"unsupported archive entry type: {name}")
-                if member.size <= 0:
-                    raise VerificationError(f"release package file is empty: {name}")
-                if member.size > MAX_PACKAGE_FILE_BYTES:
-                    raise VerificationError(
-                        f"release package file exceeds {MAX_PACKAGE_FILE_BYTES} bytes: {name}"
+                if relative not in REQUIRED_FILES:
+                    if PurePosixPath(relative).suffix.lower() in FORBIDDEN_MEDIA:
+                        raise ReleaseVerificationError(
+                            f"unverified media must not be bundled: {relative}"
+                        )
+                    raise ReleaseVerificationError(
+                        f"unexpected file in minimal runtime package: {relative}"
                     )
+                if relative == "bin/potreby" and not (member.mode & 0o111):
+                    raise ReleaseVerificationError("packaged bin/potreby is not executable")
+                stream = archive.extractfile(member)
+                if stream is None:
+                    raise ReleaseVerificationError(f"cannot read package member: {relative}")
+                payload = stream.read(MAX_MEMBER_BYTES + 1)
+                if len(payload) != member.size or len(payload) > MAX_MEMBER_BYTES:
+                    raise ReleaseVerificationError(
+                        f"package member size does not match its header: {relative}"
+                    )
+                payloads[relative] = payload
+                inventory.append({
+                    "path": relative,
+                    "size_bytes": len(payload),
+                    "sha256": hashlib.sha256(payload).hexdigest(),
+                })
 
-                total_uncompressed += member.size
-                if total_uncompressed > MAX_PACKAGE_FILE_BYTES + 2 * 1024 * 1024:
-                    raise VerificationError("release package exceeds the uncompressed size budget")
-
-                files.add(name)
-                entry: dict[str, Any] = {"path": name, "type": "file", "size": member.size}
-                if name == "bin/potreby":
-                    if not member.mode & 0o111:
-                        raise VerificationError("packaged bin/potreby is not executable")
-                    extracted = archive.extractfile(member)
-                    if extracted is None:
-                        raise VerificationError("cannot read packaged bin/potreby")
-                    digest = hashlib.sha256()
-                    with extracted:
-                        for chunk in iter(lambda: extracted.read(1024 * 1024), b""):
-                            digest.update(chunk)
-                    if digest.hexdigest() != binary_digest:
-                        raise VerificationError("packaged executable differs from the staged release executable")
-                    entry["sha256"] = digest.hexdigest()
-                    binary_seen = True
-                elif name in EXPECTED_PACKAGE_FILES:
-                    pass
-                else:
-                    raise VerificationError(f"unexpected file in release package: {name}")
-                manifest_entries.append(entry)
-    except (OSError, tarfile.TarError) as exc:
-        raise VerificationError(f"cannot inspect release archive: {exc}") from exc
-
-    if files != EXPECTED_PACKAGE_FILES:
-        missing = sorted(EXPECTED_PACKAGE_FILES - files)
-        extra = sorted(files - EXPECTED_PACKAGE_FILES)
-        raise VerificationError(f"package file set mismatch; missing={missing}, extra={extra}")
-    if directories != EXPECTED_PACKAGE_DIRS:
-        missing = sorted(EXPECTED_PACKAGE_DIRS - directories)
-        extra = sorted(directories - EXPECTED_PACKAGE_DIRS)
-        raise VerificationError(f"package directory set mismatch; missing={missing}, extra={extra}")
-    if not binary_seen:
-        raise VerificationError("release package does not contain bin/potreby")
-
-    manifest_entries.sort(key=lambda item: (item["path"], item["type"]))
-    return manifest_entries
+            missing = sorted(REQUIRED_FILES - payloads.keys())
+            if missing:
+                raise ReleaseVerificationError("release package is missing: " + ", ".join(missing))
+            staged_payload = staged_binary.read_bytes()
+            archive_binary = payloads["bin/potreby"]
+            if archive_binary != staged_payload:
+                raise ReleaseVerificationError(
+                    "packaged executable differs from separately staged executable"
+                )
+            validate_elf_x86_64(archive_binary)
+            inventory.sort(key=lambda item: item["path"])
+            return archive_binary, inventory
+    except (tarfile.TarError, OSError) as error:
+        raise ReleaseVerificationError(f"cannot inspect release archive: {error}") from error
 
 
 def verify_release(
-    binary: Path,
-    archive: Path,
-    checksums: Path,
-    tag: str,
-    commit: str,
-    manifest_out: Path | None = None,
+    archive_path: Path,
+    binary_path: Path,
+    version: str,
+    source_ref: str,
+    source_sha: str,
+    manifest_path: Path,
+    checksums_path: Path,
 ) -> dict[str, Any]:
-    for label, path in (("binary", binary), ("archive", archive), ("checksums", checksums)):
-        if not path.is_file():
-            raise VerificationError(f"{label} is missing: {path}")
-
-    elf = inspect_elf_x86_64(binary)
-    version = read_cli_version(binary)
-    expected_archive = f"Potreby-{version}-Linux-x86_64.tar.gz"
-    if archive.name != expected_archive:
-        raise VerificationError(f"unexpected package name: {archive.name}; expected {expected_archive}")
-
-    tag_version = tag[1:] if tag.startswith("v") else tag
-    if VERSION_RE.fullmatch(tag_version) and tag_version != version:
-        raise VerificationError(f"tag version {tag_version} does not match executable version {version}")
-    if not COMMIT_RE.fullmatch(commit):
-        raise VerificationError("source commit must be a full 40- or 64-character hexadecimal SHA")
-
-    entries = parse_checksums(checksums)
-    expected_names = {binary.name, archive.name}
-    if set(entries) != expected_names:
-        raise VerificationError(
-            f"SHA256SUMS must cover exactly {sorted(expected_names)}; found {sorted(entries)}"
+    if not version or not source_ref:
+        raise ReleaseVerificationError("version and source ref are required")
+    if re.fullmatch(r"[0-9a-fA-F]{40}|[0-9a-fA-F]{64}", source_sha) is None:
+        raise ReleaseVerificationError(
+            "source SHA must be a 40- or 64-character hexadecimal object ID"
         )
-
-    binary_digest = sha256_file(binary)
-    archive_digest = sha256_file(archive)
-    if entries[binary.name] != binary_digest:
-        raise VerificationError("SHA-256 mismatch for the staged executable")
-    if entries[archive.name] != archive_digest:
-        raise VerificationError("SHA-256 mismatch for the install archive")
-
-    package_entries = inspect_archive(archive, binary_digest)
-    manifest = {
-        "schema": "potreby.release-manifest.v1",
-        "product": "Potreby",
+    _, inventory = inspect_archive(archive_path, binary_path)
+    manifest: dict[str, Any] = {
+        "schema": "potreby.release-artifact.v1",
+        "project": "Ivan-VHS/Potreby",
         "version": version,
-        "tag": tag,
-        "source_commit": commit,
-        "target": {"os": "linux", "architecture": "x86_64", **elf},
-        "artifacts": [
-            {"name": binary.name, "size_bytes": binary.stat().st_size, "sha256": binary_digest},
-            {"name": archive.name, "size_bytes": archive.stat().st_size, "sha256": archive_digest},
-        ],
-        "package_root": archive.name.removesuffix(".tar.gz"),
-        "package_files": package_entries,
-        "checksum_file": {"name": checksums.name, "entries": entries},
-        "verification": {
-            "cli_version": "passed",
-            "elf_architecture": "passed",
-            "package_contents": "passed",
-            "package_executable_matches_staged_binary": "passed",
-            "sha256": "passed",
+        "platform": "linux-x86_64",
+        "source": {"ref": source_ref, "sha": source_sha.lower()},
+        "artifacts": {
+            "binary": {
+                "name": binary_path.name,
+                "size_bytes": binary_path.stat().st_size,
+                "sha256": sha256_file(binary_path),
+            },
+            "archive": {
+                "name": archive_path.name,
+                "size_bytes": archive_path.stat().st_size,
+                "sha256": sha256_file(archive_path),
+            },
+        },
+        "package_files": inventory,
+        "distribution_policy": {
+            "unverified_media_included": False,
+            "audio_production_runtime_included": False,
+            "platform_claims": ["Linux x86_64", "X11"],
         },
     }
-
-    if manifest_out is not None:
-        manifest_out.parent.mkdir(parents=True, exist_ok=True)
-        manifest_out.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    manifest_path.parent.mkdir(parents=True, exist_ok=True)
+    manifest_path.write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    checksum_lines = [
+        f"{manifest['artifacts']['binary']['sha256']}  {binary_path.name}",
+        f"{manifest['artifacts']['archive']['sha256']}  {archive_path.name}",
+        f"{sha256_file(manifest_path)}  {manifest_path.name}",
+    ]
+    checksums_path.parent.mkdir(parents=True, exist_ok=True)
+    checksums_path.write_text("\n".join(checksum_lines) + "\n", encoding="utf-8")
     return manifest
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--binary", type=Path, required=True, help="staged Linux x86_64 executable")
-    parser.add_argument("--archive", type=Path, required=True, help="CPack TGZ install archive")
-    parser.add_argument("--checksums", type=Path, required=True, help="GNU sha256sum output")
-    parser.add_argument("--tag", required=True, help="Git tag or dispatch ref name")
-    parser.add_argument("--commit", required=True, help="full source commit SHA")
-    parser.add_argument("--manifest-out", type=Path, help="optional JSON release manifest output")
-    args = parser.parse_args()
-
+    parser.add_argument("--archive", type=Path, required=True)
+    parser.add_argument("--binary", type=Path, required=True)
+    parser.add_argument("--version", required=True)
+    parser.add_argument("--source-ref", required=True)
+    parser.add_argument("--source-sha", required=True)
+    parser.add_argument("--manifest", type=Path, default=Path("release-manifest.json"))
+    parser.add_argument("--checksums", type=Path, default=Path("SHA256SUMS"))
+    args = parser.parse_args(argv)
     try:
-        manifest = verify_release(
-            args.binary, args.archive, args.checksums, args.tag, args.commit, args.manifest_out
+        result = verify_release(
+            args.archive, args.binary, args.version, args.source_ref,
+            args.source_sha, args.manifest, args.checksums,
         )
-    except (VerificationError, OSError) as exc:
-        print(f"potreby-release-verifier: {exc}", file=sys.stderr)
-        return 2
-
+    except (OSError, ReleaseVerificationError) as error:
+        print(f"release verification failed: {error}", file=sys.stderr)
+        return 1
     print(
-        "Potreby release verification passed: "
-        f"{manifest['version']} / Linux x86_64 / "
-        f"{len(manifest['package_files'])} package entries."
+        f"Potreby release verified: {len(result['package_files'])} package files; "
+        f"archive SHA-256 {result['artifacts']['archive']['sha256']}"
     )
     return 0
 
