@@ -1,0 +1,47 @@
+# Reaper-native product page scene for Potreby.
+# Combat state, animation and scoring remain in the native Reaper/C++ runtime.
+import "../frameworks/native_ui_scene_v1.rpr" as ui
+
+export craft scene() {
+    yield [
+        "reaper.native-ui.scene.v1",
+        "web.potreby.product-site-index",
+        "POTREBY — Tactical Fighting · Product Site",
+        "web", 360, 560, "imperial-noir", "document",
+        [
+            ["pot.product.root", "", "window", "root", "Potreby tactical fighting product site", "", "visible", 0, "pot.product.session"],
+            ["pot.product.header", "pot.product.root", "header", "topbar", "Potreby tactical fighting header", "", "visible", 0, ""],
+            ["pot.product.brand", "pot.product.header", "brand", "topbar", "POTREBY Tactical Fighting", "", "visible", 0, "brand.potreby"],
+            ["pot.product.nav", "pot.product.header", "navigation", "navigation", "Game, build and download sections", "", "visible", 0, ""],
+            ["pot.product.nav.game", "pot.product.nav", "nav_item", "navigation", "Игра", "pot.product.game", "visible", 1, "route.game"],
+            ["pot.product.nav.build", "pot.product.nav", "nav_item", "navigation", "Сборка", "pot.product.build", "visible", 2, "route.build"],
+            ["pot.product.nav.downloads", "pot.product.nav", "nav_item", "navigation", "Загрузка", "pot.product.downloads", "visible", 3, "route.downloads"],
+            ["pot.product.main", "pot.product.root", "workspace_grid", "content", "Potreby game overview and release information", "", "visible", 0, ""],
+            ["pot.product.hero", "pot.product.main", "article", "primary", "Бой — это ритм и решение. Нативный tactical fighting prototype", "", "visible", 0, "pot.product.hero"],
+            ["pot.product.open_build", "pot.product.main", "link", "toolbar", "Открыть сведения о сборке", "pot.product.build", "visible", 4, "route.build"],
+            ["pot.product.combat", "pot.product.main", "article", "secondary", "Читаемый бой, временная структура и окна действий", "", "visible", 0, "pot.product.combat"],
+            ["pot.product.timing", "pot.product.main", "stat_card", "primary", "Timing — временные окна и ритм боя", "", "visible", 0, "pot.product.timing"],
+            ["pot.product.readability", "pot.product.main", "stat_card", "primary", "Readability — понятные состояния и обратная связь", "", "visible", 0, "pot.product.readability"],
+            ["pot.product.runtime", "pot.product.main", "stat_card", "primary", "Native runtime — отдельный игровой runtime", "", "visible", 0, "pot.product.runtime"],
+            ["pot.product.build", "pot.product.main", "quality_report", "secondary", "Статус проверяемой сборки Linux x86-64", "", "visible", 0, "pot.product.build_status"],
+            ["pot.product.downloads", "pot.product.main", "article", "secondary", "Опубликованные релизы и требования установки", "", "visible", 0, "pot.product.releases"],
+            ["pot.product.source", "pot.product.main", "link", "toolbar", "Открыть исходный проект Potreby", "pot.product.source", "visible", 5, "repo.potreby"],
+            ["pot.product.notice", "pot.product.main", "article", "secondary", "Сетевой PvP, rollback и кроссплатформенный релиз не заявляются без доказательств", "", "visible", 0, "pot.product.qualification"],
+            ["pot.product.footer", "pot.product.root", "status_bar", "status", "Potreby product and release provenance", "", "visible", 0, "pot.product.provenance"]
+        ],
+        [
+            ["pot.product.game", "navigate", "ui.navigate", false, "", "route.game"],
+            ["pot.product.build", "navigate", "ui.navigate", false, "", "route.build"],
+            ["pot.product.downloads", "navigate", "ui.navigate", false, "", "route.downloads"],
+            ["pot.product.source", "open", "network.read", false, "", "repo.potreby"]
+        ]
+    ]
+}
+
+export craft provenance() {
+    yield ["reaper.web-source.v1", "Ivan-VHS/Potreby", "product-site/index.html", "42e8ea52793f875d97c750f52fabccfa9245c64f46db969798a539d36ccc7ddf", "POTREBY — Tactical Fighting · Product Site"]
+}
+
+export craft validate() { yield ui["ui_scene_valid"](scene()) }
+export craft component_count() { yield size(scene()[8]) }
+export craft action_count() { yield size(scene()[9]) }
