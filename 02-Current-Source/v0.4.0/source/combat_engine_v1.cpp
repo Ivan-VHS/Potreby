@@ -5,6 +5,7 @@
 #include <cstdlib>
 #include <stdexcept>
 #include <string>
+#include <type_traits>
 #include <utility>
 
 namespace potreby {
@@ -425,7 +426,9 @@ void CombatEngineV1::update_fighter(std::size_t fighter_index,
     const bool guard_started = guard_pressed && !has_button(state.previous_buttons, ButtonGuard);
     if (guard_started) state.guard_age = 0;
     else if (state.guard_age < 1000) ++state.guard_age;
-    if (parry_pressed) state.parry_ticks = std::max<std::int32_t>(
+    const bool parry_started = parry_pressed &&
+        !has_button(state.previous_buttons, ButtonParry);
+    if (parry_started) state.parry_ticks = std::max<std::int32_t>(
         state.parry_ticks, config_.parry_window);
     else if (state.parry_ticks > 0) --state.parry_ticks;
 
@@ -507,7 +510,7 @@ void CombatEngineV1::update_fighter(std::size_t fighter_index,
         return;
     }
 
-    if (parry_pressed && !state.guarding) {
+    if (parry_started && !state.guarding) {
         state.state = CombatState::Parrying;
     } else if (guard_pressed) {
         state.guarding = true;
@@ -624,8 +627,13 @@ void CombatEngineV1::apply_contact(std::size_t attacker_index,
     const auto& frame = move.frames;
     if (attacker.has_hit_this_move || defender.health <= 0) return;
 
+    const bool has_invulnerability_window = defender.current_move >= 0 &&
+        (definitions_[defender_index].moves[static_cast<std::size_t>(defender.current_move)]
+             .frames.invulnerable_first != 0 ||
+         definitions_[defender_index].moves[static_cast<std::size_t>(defender.current_move)]
+             .frames.invulnerable_last != 0);
     const bool defender_invulnerable = defender.invulnerability_ticks > 0 ||
-        (defender.current_move >= 0 &&
+        (has_invulnerability_window &&
          in_frame_window(static_cast<std::uint32_t>(defender.move_frame),
              definitions_[defender_index].moves[static_cast<std::size_t>(defender.current_move)]
                  .frames.invulnerable_first,
@@ -642,6 +650,10 @@ void CombatEngineV1::apply_contact(std::size_t attacker_index,
         defender.guard_age <= config_.perfect_defend_window;
     const bool armor_active = defender.current_move >= 0 &&
         defender.armor_hits > 0 &&
+        (definitions_[defender_index].moves[static_cast<std::size_t>(defender.current_move)]
+             .frames.armor_first != 0 ||
+         definitions_[defender_index].moves[static_cast<std::size_t>(defender.current_move)]
+             .frames.armor_last != 0) &&
         in_frame_window(static_cast<std::uint32_t>(defender.move_frame),
             definitions_[defender_index].moves[static_cast<std::size_t>(defender.current_move)]
                 .frames.armor_first,
@@ -650,6 +662,7 @@ void CombatEngineV1::apply_contact(std::size_t attacker_index,
         !frame.armor_break;
 
     attacker.has_hit_this_move = true;
+    attacker.hitlag_ticks = std::max(attacker.hitlag_ticks, static_cast<int>(frame.hitlag));
     attacker.meter = std::min(1000, attacker.meter + 30);
 
     if (parry) {
@@ -658,6 +671,7 @@ void CombatEngineV1::apply_contact(std::size_t attacker_index,
         defender.state = CombatState::Neutral;
         defender.guarding = false;
         attacker.current_move = -1;
+        attacker.move_frame = 0;
         attacker.state = CombatState::Hitstun;
         attacker.hitstun_ticks = std::max(6, static_cast<int>(frame.blockstun));
         attacker.velocity_x = -attacker.facing * std::max(3, frame.pushback / 2);
@@ -690,6 +704,7 @@ void CombatEngineV1::apply_contact(std::size_t attacker_index,
             1, frame.blockstun + std::max(0, frame.on_block_advantage));
         defender.state = CombatState::Blockstun;
         defender.current_move = -1;
+        defender.move_frame = 0;
         defender.guarding = true;
         defender.velocity_x = attacker.facing * std::max(1, frame.pushback / 2);
         hitstop_ticks_ = std::max(hitstop_ticks_, static_cast<int>(
@@ -712,8 +727,7 @@ void CombatEngineV1::apply_contact(std::size_t attacker_index,
     const bool counter = defender.state == CombatState::Startup ||
                          defender.state == CombatState::Recovery ||
                          defender.current_move >= 0;
-    const bool punish = defender.state == CombatState::Recovery &&
-                        defender.state_ticks >= 2;
+    const bool punish = defender.state == CombatState::Recovery;
     std::int32_t damage = combo_scaled_damage(frame.damage,
         static_cast<std::uint32_t>(std::max(0, attacker.combo_hits)), config_);
     if (counter) damage = damage * 125 / 100;
@@ -739,6 +753,7 @@ void CombatEngineV1::apply_contact(std::size_t attacker_index,
     defender.velocity_y = std::max(0, frame.launch_y);
     defender.health = std::max(0, defender.health - damage);
     defender.current_move = -1;
+    defender.move_frame = 0;
     defender.guarding = false;
     defender.parry_ticks = 0;
     defender.hitstun_ticks = frame.hitstun;
@@ -873,6 +888,7 @@ void CombatEngineV1::step(const CombatInputFrame& player_one,
             round_state_ = RoundState::Active;
             emit(CombatEventType::RoundStarted, 0, 1, 0, {});
         }
+        for (auto& fighter : fighters_) fighter.previous_buttons = fighter.current_buttons;
         return;
     }
 
@@ -883,6 +899,7 @@ void CombatEngineV1::step(const CombatInputFrame& player_one,
             if (fighter.hitlag_ticks > 0) --fighter.hitlag_ticks;
         }
         if (timer_ticks_ == 0) finish_round();
+        for (auto& fighter : fighters_) fighter.previous_buttons = fighter.current_buttons;
         return;
     }
 
@@ -911,6 +928,7 @@ void CombatEngineV1::step(const CombatInputFrame& player_one,
 
     resolve_pushboxes();
     update_facing();
+    for (auto& fighter : fighters_) fighter.previous_buttons = fighter.current_buttons;
 
     if (fighters_[0].health == 0 || fighters_[1].health == 0 || timer_ticks_ == 0)
         finish_round();
@@ -1058,7 +1076,11 @@ std::uint64_t CombatEngineV1::state_hash() const noexcept
         hash = hash_integer(hash, fighter.previous_move_repeat);
         hash = hash_integer(hash, fighter.facing);
         hash = hash_integer(hash, fighter.state_ticks);
+        hash = hash_integer(hash, static_cast<std::uint8_t>(fighter.state));
+        hash = hash_integer(hash, fighter.state);
         hash = hash_integer(hash, fighter.previous_buttons);
+        hash = hash_integer(hash, fighter.current_buttons);
+        hash = hash_integer(hash, fighter.current_buttons);
         hash = hash_integer(hash, fighter.history_cursor);
         hash = hash_integer(hash, fighter.history_count);
         hash = hash_integer(hash, fighter.tech_lockout);
