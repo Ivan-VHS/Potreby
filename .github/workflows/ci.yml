@@ -58,7 +58,12 @@ jobs:
       - name: Validate authoritative project data and assets
         run: |
           python tools/validate_data.py
-          python tools/validate_assets.py
+          python tools/validate_assets.py \
+            --sprite-manifest Manifests/sprite-atlas-manifest.v1.json \
+            --audio-manifest Manifests/audio-source-library.v1.json \
+            --layer-manifest Manifests/presentation-layers.v1.json \
+            --moveset Manifests/default-moveset.v1.json \
+            --asset-root .
 
       - name: Test repository audit helpers
         run: python -m unittest discover -s tools -p "test_repository_audit.py" -v
