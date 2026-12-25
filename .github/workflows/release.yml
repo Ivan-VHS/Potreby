@@ -8,32 +8,95 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: potreby-release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   release-package:
+    name: Build, test and verify Linux x86_64 release
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     permissions:
       contents: read
     steps:
-      - name: Check out tagged source
+      - name: Check out the exact tagged source revision
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.ref_name }}
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
 
-      - name: Install native dependencies
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install native host dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential cmake libx11-dev libpng-dev xvfb
 
-      - name: Configure
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+      - name: Validate release tag and canonical project version
+        id: release
+        env:
+          RELEASE_REF_TYPE: ${{ github.ref_type }}
+          RELEASE_TAG: ${{ github.ref_name }}
+          SOURCE_COMMIT: ${{ github.sha }}
+        run: |
+          python - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          if os.environ["RELEASE_REF_TYPE"] != "tag":
+              raise SystemExit("A release build must run from a Git tag, not a branch.")
+          tag = os.environ["RELEASE_TAG"]
+          if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag):
+              raise SystemExit(f"Unsupported release tag: {tag!r}")
+
+          text = Path("CMakeLists.txt").read_text(encoding="utf-8")
+          match = re.search(r"^project\(Potreby VERSION ([0-9]+\.[0-9]+\.[0-9]+) LANGUAGES CXX\)$", text, re.MULTILINE)
+          if not match:
+              raise SystemExit("Could not find the canonical Potreby CMake project version.")
+          version = match.group(1)
+          if tag != f"v{version}":
+              raise SystemExit(f"Tag {tag} does not match project version v{version}.")
+          if not re.fullmatch(r"[0-9a-f]{64}", os.environ["SOURCE_COMMIT"]):
+              raise SystemExit("Expected a full SHA-256 Git commit ID.")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"version={version}\n")
+          print(f"Verified Potreby release tag {tag} at {os.environ['SOURCE_COMMIT']}.")
+          PY
+
+      - name: Capture reproducible source and toolchain metadata
+        shell: bash
+        env:
+          SOURCE_COMMIT: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          export TZ=UTC
+          export LC_ALL=C
+          epoch="$(git log -1 --format=%ct "${SOURCE_COMMIT}")"
+          printf 'SOURCE_DATE_EPOCH=%s\n' "$epoch" >> "$GITHUB_ENV"
+          printf 'CMAKE_VERSION=%s\n' "$(cmake --version | head -n 1)" >> "$GITHUB_ENV"
+          printf 'CXX_VERSION=%s\n' "$(c++ --version | head -n 1)" >> "$GITHUB_ENV"
+
+      - name: Configure canonical release build
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DCMAKE_INSTALL_PREFIX=/usr
 
       - name: Build
-        run: cmake --build build --parallel
+        run: cmake --build build --config Release --parallel
 
-      - name: Test
-        run: ctest --test-dir build --output-on-failure
+      - name: Run native tests
+        run: |
+          python tools/validate_data.py
+          python tools/install_transaction.py --self-test
+          python -m unittest discover -s tests -p 'test_release_verifier.py' -v
+          ctest --test-dir build -C Release --output-on-failure
 
       - name: Smoke-test the X11 game window
+        shell: bash
         run: |
           set +e
           timeout 3s xvfb-run -a build/bin/potreby > /tmp/potreby-window.log 2>&1
@@ -44,17 +107,39 @@ jobs:
           fi
           echo "Potreby opened and kept its X11 window alive for three seconds."
 
-      - name: Package
+      - name: Create the portable TGZ package
         run: cmake --build build --target package
 
-      - name: Stage outputs and checksums
+      - name: Stage and verify the exact release payload
+        shell: bash
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+          SOURCE_REF: ${{ github.ref }}
+          SOURCE_COMMIT: ${{ github.sha }}
         run: |
+          set -euo pipefail
           mkdir -p dist
+          archive="build/Potreby-${VERSION}-Linux-x86_64.tar.gz"
+          test -s "$archive"
           install -m 0755 build/bin/potreby dist/potreby-linux-x86_64
-          cp build/Potreby-0.4.0-Linux-x86_64.tar.gz dist/
-          (cd dist && sha256sum potreby-linux-x86_64 Potreby-0.4.0-Linux-x86_64.tar.gz > SHA256SUMS)
+          install -m 0644 "$archive" "dist/$(basename "$archive")"
 
-      - name: Upload release candidate
+          python tools/verify_release.py \
+            --binary dist/potreby-linux-x86_64 \
+            --archive "dist/$(basename "$archive")" \
+            --output-dir dist \
+            --version "$VERSION" \
+            --source-ref "$SOURCE_REF" \
+            --source-commit "$SOURCE_COMMIT" \
+            --cmake-version "$CMAKE_VERSION" \
+            --compiler "$CXX_VERSION" \
+            --source-date-epoch "$SOURCE_DATE_EPOCH"
+
+          (cd dist && sha256sum --check SHA256SUMS)
+          test -s dist/RELEASE-MANIFEST.json
+          test -s dist/SHA256SUMS
+
+      - name: Upload verified release candidate
         uses: actions/upload-artifact@v4
         with:
           name: Potreby-release-linux-x86_64-${{ github.ref_name }}
@@ -63,7 +148,7 @@ jobs:
           retention-days: 90
 
   publish-release:
-    name: Publish GitHub Release
+    name: Publish verified GitHub Release
     if: startsWith(github.ref, 'refs/tags/')
     needs: release-package
     runs-on: ubuntu-24.04
@@ -71,12 +156,19 @@ jobs:
       contents: write
     steps:
       - name: Download verified release assets
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@v4
         with:
           name: Potreby-release-linux-x86_64-${{ github.ref_name }}
           path: release-assets
 
-      - name: Publish release and attach binaries
+      - name: Re-check checksums before publication
+        run: |
+          set -euo pipefail
+          cd release-assets
+          sha256sum --check SHA256SUMS
+          test -s RELEASE-MANIFEST.json
+
+      - name: Publish release and attach verified files
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
