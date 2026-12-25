@@ -102,7 +102,7 @@ def main() -> int:
             metadata.write_text(json.dumps({"fighter": args.fighter, "prompt": args.prompt,
                 "model": args.model, "seed": result.get("seed"), "images": copied,
                 "source_result": result}, ensure_ascii=False, indent=2), encoding="utf-8")
-            print("\\n".join(copied))
+            print("\n".join(copied))
             return 0
         if status == "failed":
             raise RuntimeError(job.get("error", "Image generation failed"))
