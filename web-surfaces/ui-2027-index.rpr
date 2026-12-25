@@ -1,0 +1,65 @@
+# Reaper-native semantic scene for the Potreby 2027 tactical desktop UI.
+# This replaces the HTML/CSS/JS-authored showcase at the semantic-source level.
+# Actual pixels and input are supplied by the selected native/browser host.
+import "../frameworks/native_ui_scene_v1.rpr" as ui
+
+export craft scene() {
+    yield [
+        "reaper.native-ui.scene.v1",
+        "web.potreby.ui-2027-index",
+        "POTREBY / TACTICAL FIGHTING — UI Shell 2027",
+        "desktop", 960, 540, "potreby-graphite-gold", "tabs",
+        [
+            ["pot.ui27.root", "", "window", "root", "Potreby tactical fighting 2027 shell", "", "visible", 0, "pot.ui27.session"],
+            ["pot.ui27.topbar", "pot.ui27.root", "header", "topbar", "Potreby application identity and round status", "", "visible", 0, ""],
+            ["pot.ui27.brand", "pot.ui27.topbar", "brand", "topbar", "POTREBY Tactical Fighting", "", "visible", 0, "brand.potreby"],
+            ["pot.ui27.round", "pot.ui27.topbar", "evidence_badge", "topbar", "Prototype session ready", "", "visible", 0, "combat.status"],
+            ["pot.ui27.body", "pot.ui27.root", "workspace_grid", "content", "Tactical fighting workspace", "", "visible", 0, ""],
+            ["pot.ui27.sidebar", "pot.ui27.body", "navigation", "sidebar", "Combat workspace navigation", "", "visible", 0, ""],
+            ["pot.ui27.nav.fight", "pot.ui27.sidebar", "nav_item", "navigation", "Fight desk", "pot.ui27.nav.fight", "selected", 1, "route.fight"],
+            ["pot.ui27.nav.fighters", "pot.ui27.sidebar", "nav_item", "navigation", "Fighter select", "pot.ui27.nav.fighters", "visible", 2, "route.fighters"],
+            ["pot.ui27.nav.plan", "pot.ui27.sidebar", "nav_item", "navigation", "Planning", "pot.ui27.nav.plan", "visible", 3, "route.plan"],
+            ["pot.ui27.nav.arena", "pot.ui27.sidebar", "nav_item", "navigation", "Arena", "pot.ui27.nav.arena", "visible", 4, "route.arena"],
+            ["pot.ui27.work", "pot.ui27.body", "workspace_grid", "primary", "Tactical planning and combat board", "", "visible", 0, ""],
+            ["pot.ui27.heading", "pot.ui27.work", "header", "primary", "TACTICAL BOARD — eight cells", "", "visible", 0, ""],
+            ["pot.ui27.metrics", "pot.ui27.work", "metric_grid", "primary", "Round readiness, fighter integrity and combo state", "", "visible", 0, "combat.metrics"],
+            ["pot.ui27.board", "pot.ui27.work", "canvas", "primary", "Eight-cell tactical sequence board", "", "visible", 0, "combat.board"],
+            ["pot.ui27.cell1", "pot.ui27.board", "tile", "primary", "Cell 01 — hand action", "", "visible", 0, "combat.cells.0"],
+            ["pot.ui27.cell2", "pot.ui27.board", "tile", "primary", "Cell 02 — guard action", "", "visible", 0, "combat.cells.1"],
+            ["pot.ui27.cell3", "pot.ui27.board", "tile", "primary", "Cell 03 — foot action", "", "visible", 0, "combat.cells.2"],
+            ["pot.ui27.cell4", "pot.ui27.board", "tile", "primary", "Cell 04 — hand action", "", "visible", 0, "combat.cells.3"],
+            ["pot.ui27.cell5", "pot.ui27.board", "tile", "primary", "Cell 05 — guard action", "", "visible", 0, "combat.cells.4"],
+            ["pot.ui27.cell6", "pot.ui27.board", "tile", "primary", "Cell 06 — foot action", "", "visible", 0, "combat.cells.5"],
+            ["pot.ui27.cell7", "pot.ui27.board", "tile", "primary", "Cell 07 — hand action", "", "visible", 0, "combat.cells.6"],
+            ["pot.ui27.cell8", "pot.ui27.board", "tile", "primary", "Cell 08 — guard action", "", "visible", 0, "combat.cells.7"],
+            ["pot.ui27.attack", "pot.ui27.work", "button", "toolbar", "Добавить удар", "pot.ui27.attack", "visible", 5, "combat.input"],
+            ["pot.ui27.feint", "pot.ui27.work", "button", "toolbar", "Добавить финт", "pot.ui27.feint", "visible", 6, "combat.input"],
+            ["pot.ui27.block", "pot.ui27.work", "button", "toolbar", "Добавить блок", "pot.ui27.block", "visible", 7, "combat.input"],
+            ["pot.ui27.undo", "pot.ui27.work", "button", "toolbar", "Отменить последний шаг", "pot.ui27.undo", "visible", 8, "combat.input"],
+            ["pot.ui27.clear", "pot.ui27.work", "button", "toolbar", "Очистить последовательность", "pot.ui27.clear", "visible", 9, "combat.input"],
+            ["pot.ui27.start", "pot.ui27.work", "button", "toolbar", "Начать раунд", "pot.ui27.start", "visible", 10, "combat.input"],
+            ["pot.ui27.inspector", "pot.ui27.body", "inspector", "inspector", "Fighter state, combo inspection and match log", "", "visible", 0, "combat.inspector"],
+            ["pot.ui27.footer", "pot.ui27.root", "status_bar", "status", "Native host status, input feedback and session state", "", "visible", 0, "combat.status"]
+        ],
+        [
+            ["pot.ui27.nav.fight", "navigate", "ui.navigate", false, "Alt+1", "route.fight"],
+            ["pot.ui27.nav.fighters", "navigate", "ui.navigate", false, "Alt+2", "route.fighters"],
+            ["pot.ui27.nav.plan", "navigate", "ui.navigate", false, "Alt+3", "route.plan"],
+            ["pot.ui27.nav.arena", "navigate", "ui.navigate", false, "Alt+4", "route.arena"],
+            ["pot.ui27.attack", "command", "ui.write", false, "A", "combat.input.attack"],
+            ["pot.ui27.feint", "command", "ui.write", false, "F", "combat.input.feint"],
+            ["pot.ui27.block", "command", "ui.write", false, "B", "combat.input.block"],
+            ["pot.ui27.undo", "reset", "ui.write", false, "Ctrl+Z", "combat.input.undo"],
+            ["pot.ui27.clear", "reset", "ui.write", true, "", "combat.input.clear"],
+            ["pot.ui27.start", "submit", "ui.write", false, "Enter", "combat.round.start"]
+        ]
+    ]
+}
+
+export craft provenance() {
+    yield ["reaper.web-source.v1", "Ivan-VHS/Potreby", "ui/2027/index.html", "cc96f2e86d0816abc2349db4cd14a8473f5a65e56e846a3bdbbf35dc8b7415f3", "POTREBY / TACTICAL FIGHTING — UI Shell 2027"]
+}
+
+export craft validate() { yield ui["ui_scene_valid"](scene()) }
+export craft component_count() { yield size(scene()[8]) }
+export craft action_count() { yield size(scene()[9]) }
