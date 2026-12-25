@@ -28,6 +28,12 @@ except ImportError:  # direct execution: python tools/install_potreby.py
     from install_transaction import activate_payload
 
 API = "https://api.github.com/repos/Ivan-VHS/Potreby"
+MAX_ARCHIVE_BYTES = 300 * 1024 * 1024
+MAX_MEMBER_BYTES = 128 * 1024 * 1024
+MAX_ARCHIVE_MEMBERS = 256
+MAX_UNCOMPRESSED_BYTES = 300 * 1024 * 1024
+REQUIRED_PACKAGE_FILES = {"bin/potreby", "share/doc/potreby/README.md", "share/doc/potreby/LICENSE"}
+ALLOWED_PACKAGE_DIRECTORIES = {"bin", "share", "share/doc", "share/doc/potreby"}
 ASSET_PATTERN = re.compile(r"^Potreby-[0-9][A-Za-z0-9.+-]*-Linux-x86_64\.tar\.gz$")
 
 
@@ -108,34 +114,75 @@ def expected_digest(checksum_file: Path, asset_name: str) -> str:
 
 
 def safe_extract(archive_path: Path, destination: Path) -> None:
+    if archive_path.stat().st_size > MAX_ARCHIVE_BYTES:
+        raise InstallError("Release archive exceeds the 300 MiB safety limit.")
     root = destination.resolve()
     try:
         with tarfile.open(archive_path, "r:gz") as archive:
-            for member in archive.getmembers():
+            members = archive.getmembers()
+            if not members or len(members) > MAX_ARCHIVE_MEMBERS:
+                raise InstallError("Release archive is empty or has too many entries.")
+            seen: set[str] = set()
+            files: set[str] = set()
+            total_size = 0
+            for member in members:
                 relative = PurePosixPath(member.name)
                 parts = tuple(part for part in relative.parts if part not in ("", "."))
                 if relative.is_absolute() or not parts or ".." in parts:
                     raise InstallError(f"Unsafe archive path rejected: {member.name}")
+                if re.match(r"^[A-Za-z]:", member.name) or "\\" in member.name:
+                    raise InstallError(f"Non-portable archive path rejected: {member.name}")
+                name = "/".join(parts)
+                if name in seen:
+                    raise InstallError(f"Duplicate archive path rejected: {name}")
+                seen.add(name)
                 if member.issym() or member.islnk() or member.isdev() or member.isfifo():
                     raise InstallError(f"Unsupported archive entry rejected: {member.name}")
                 if not (member.isdir() or member.isfile()):
                     raise InstallError(f"Unsupported archive entry type: {member.name}")
+                if member.size < 0 or member.size > MAX_MEMBER_BYTES:
+                    raise InstallError(f"Archive member exceeds the size limit: {name}")
+                if member.isfile():
+                    files.add(name)
+                    total_size += member.size
+                    if name not in REQUIRED_PACKAGE_FILES:
+                        raise InstallError(f"Unexpected file in minimal runtime package: {name}")
+                elif name not in ALLOWED_PACKAGE_DIRECTORIES:
+                    raise InstallError(f"Unexpected directory in runtime package: {name}")
 
-                target = (destination.joinpath(*parts)).resolve()
+                target = destination.joinpath(*parts).resolve()
                 if target != root and root not in target.parents:
                     raise InstallError(f"Archive path escapes installation staging directory: {member.name}")
 
+            if total_size > MAX_UNCOMPRESSED_BYTES:
+                raise InstallError("Uncompressed package exceeds the 300 MiB safety limit.")
+            missing = REQUIRED_PACKAGE_FILES - files
+            if missing:
+                raise InstallError("Release package is missing: " + ", ".join(sorted(missing)))
+
+            binary_name = "bin/potreby"
+            binary_member = next(
+                member for member in members
+                if "/".join(part for part in PurePosixPath(member.name).parts if part not in ("", ".")) == binary_name
+            )
+            if not (binary_member.mode & 0o111):
+                raise InstallError("The packaged bin/potreby file is not executable.")
+
+            for member in members:
+                parts = tuple(part for part in PurePosixPath(member.name).parts if part not in ("", "."))
+                target = destination.joinpath(*parts)
                 if member.isdir():
                     target.mkdir(parents=True, exist_ok=True)
                     continue
-
                 target.parent.mkdir(parents=True, exist_ok=True)
                 source = archive.extractfile(member)
                 if source is None:
                     raise InstallError(f"Could not read archive entry: {member.name}")
-                with source, target.open("wb") as output:
+                with source, target.open("xb") as output:
                     shutil.copyfileobj(source, output)
-                target.chmod(member.mode & 0o777)
+                target.chmod(member.mode & 0o755)
+    except InstallError:
+        raise
     except (tarfile.TarError, OSError) as exc:
         raise InstallError(f"Could not safely extract the release archive: {exc}") from exc
 
@@ -172,11 +219,9 @@ def install(args: argparse.Namespace) -> Path:
         payload = stage / "payload"
         payload.mkdir()
         safe_extract(archive_path, payload)
-        binaries = [path for path in payload.rglob("potreby") if path.is_file()]
-        if not binaries:
-            raise InstallError("The verified archive does not contain the Potreby executable.")
-        binary = binaries[0]
-        binary.chmod(binary.stat().st_mode | 0o111)
+        binary = payload / "bin" / "potreby"
+        if not binary.is_file() or binary.is_symlink():
+            raise InstallError("The verified archive does not contain the required bin/potreby executable.")
 
         local_bin = Path.home() / ".local" / "bin"
         launcher = local_bin / "potreby"
