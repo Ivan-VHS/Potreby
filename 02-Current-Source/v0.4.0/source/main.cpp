@@ -271,11 +271,18 @@ class Game{
   switch(motion){
    case CombatMotion::Idle:return "IDLE";
    case CombatMotion::Advancing:return "ADVANCING";
-   case CombatMotion::Retreating:return "RETREATING";
+   case CombatMotion::Retreating:return "BACKSTEP";
+   case CombatMotion::JumpStarting:return "JUMP START";
    case CombatMotion::Jumping:return "JUMPING";
+   case CombatMotion::JumpLanding:return "LANDING";
+   case CombatMotion::Dashing:return "DASHING";
+   case CombatMotion::Crouching:return "CROUCHING";
    case CombatMotion::Attacking:return "ATTACKING";
    case CombatMotion::Guarding:return "GUARDING";
+   case CombatMotion::Parrying:return "PARRYING";
+   case CombatMotion::Falling:return "FALLING";
    case CombatMotion::Hitstun:return "HITSTUN";
+   case CombatMotion::Recovering:return "GET UP";
    case CombatMotion::Knockout:return "KNOCKOUT";
   }
   return "UNKNOWN";
