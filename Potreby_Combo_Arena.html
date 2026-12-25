@@ -210,6 +210,61 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   .shell { width: auto; height: auto; max-width: 1240px; aspect-ratio: auto; overflow: visible; }
 }
 </style>
+
+<style>
+/* Wide 16:9 composition: arena left, action board right, all secondary data reachable. */
+@media (min-width: 1100px) and (min-height: 700px) {
+  .shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1.16fr) minmax(360px, .84fr);
+    grid-template-rows: auto auto minmax(240px, 1fr) auto minmax(96px, auto);
+    align-content: stretch;
+    gap: 12px;
+  }
+  .top { grid-column: 1 / -1; grid-row: 1; margin: 0; }
+  .scorebar { grid-column: 1 / -1; grid-row: 2; margin: 0; }
+  .arena {
+    grid-column: 1;
+    grid-row: 3;
+    min-height: 250px;
+    height: 100%;
+    border-radius: 18px;
+  }
+  .fighters { height: 250px; min-height: 0; padding-top: 10px; padding-bottom: 20px; }
+  .healthrow {
+    grid-column: 1;
+    grid-row: 4;
+    align-self: center;
+    margin: 0 2px;
+  }
+  .shell > section.panel:nth-of-type(3) {
+    grid-column: 2;
+    grid-row: 3 / span 2;
+    min-height: 0;
+    margin: 0;
+    overflow: auto;
+    scrollbar-gutter: stable;
+  }
+  .shell > section.panel:nth-of-type(3) .cells { gap: 6px; }
+  .shell > section.panel:nth-of-type(3) .cell { aspect-ratio: auto; min-height: 48px; }
+  .shell > section.panel:nth-of-type(3) .actions { gap: 8px; margin-top: 10px; }
+  .shell > section.panel:nth-of-type(3) .action { min-height: 66px; }
+  .shell > section.panel:nth-of-type(3) .controls { margin-top: 10px; }
+  .shell > section.panel:nth-of-type(4) {
+    grid-column: 1;
+    grid-row: 5;
+    min-width: 0;
+    margin: 0;
+  }
+  .shell > section.panel:nth-of-type(5) {
+    grid-column: 2;
+    grid-row: 5;
+    min-width: 0;
+    margin: 0;
+  }
+  .shell > section.panel:nth-of-type(4) .log { height: 90px; }
+}
+</style>
 </head>
 <body>
 <div class="shell">
