@@ -197,7 +197,7 @@ def history_summary(root: Path, report: dict[str, Any]) -> None:
                 current_sha = line[2:]
                 current_count = 0
                 continue
-            parts = line.split("\\t", 2)
+            parts = line.split("\t", 2)
             if len(parts) == 3 and parts[2]:
                 current_count += 1
                 file_counts[parts[2]] += 1
