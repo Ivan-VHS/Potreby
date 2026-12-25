@@ -642,15 +642,15 @@ class Game{
   const Fighter&f=FIGHTERS[idx];
   const int dir=faceRight?1:-1;
   auto S=[&](int value){return std::max(1,static_cast<int>(static_cast<float>(value)*scale));};
-  x+=S(static_cast<int>(std::lround(motionPose.body_lean)));
-  y+=S(static_cast<int>(std::lround(motionPose.body_bob)));
+  const Color outline={8,10,14};
+  x+=static_cast<int>(std::lround(motionPose.body_lean*scale));
+  y+=static_cast<int>(std::lround(motionPose.body_bob*scale));
   const auto pointX=[&](MotionPoint point){return x+static_cast<int>(std::lround(point.x*scale));};
   const auto pointY=[&](MotionPoint point){return y+static_cast<int>(std::lround(point.y*scale));};
   const auto bone=[&](MotionPoint a,MotionPoint b,Color fill,int outerWidth,int innerWidth){
    line(pointX(a),pointY(a),pointX(b),pointY(b),outline,S(outerWidth));
    line(pointX(a),pointY(a),pointX(b),pointY(b),fill,S(innerWidth));
   };
-  const Color outline={8,10,14};
   const Color skin=(f.sketch==4||f.sketch==18)?Color{115,125,135}:
                    (f.sketch==6||f.sketch==20||f.sketch==21||f.sketch==28)?Color{54,49,57}:
                    f.sketch==19?Color{126,82,58}:Color{218,180,150};
