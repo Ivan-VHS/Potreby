@@ -12,7 +12,7 @@ A passing CI run proves only the targets and commands that CI actually executes.
 
 | Checklist area | Change |
 |---|---|
-| 115–117 | Added an optional staged-file guard through pre-commit configuration. The hook does not rewrite Git history or mutate a developer's local Git config. |
+| 115–117 | Added an optional staged-file guard through pre-commit configuration. It blocks compiled/archive artifacts, build-output paths, conflict markers and credential-shaped values while allowing normal image assets. The hook does not rewrite Git history or mutate a developer's local Git config. |
 | 120 | Added a curated repository map for the active product, reference core, validation tools and preserved archives. |
 | 121–140 | Connected the already-separated reference simulation/presentation/replay sources as a static library. The active X11 game remains the only game executable. |
 | 141–146 | Built the fixed-point simulation and replay code in CI; added replay contract tests and end-to-end record/verify/diff/JSON checks. |
@@ -21,7 +21,7 @@ A passing CI run proves only the targets and commands that CI actually executes.
 | 205–209 | Added a deterministic headless tournament runner with configurable match count, seed and tick cap. CI executes a small smoke tournament; the 10,000-match batch is an available command, not a performance claim. |
 | 212–215 | Added mirrored-player symmetry, snapshot validation, rollback and replay-format regression tests. |
 | 261–266 | Expanded CI acceptance to both Debug and Release configurations, plus AddressSanitizer/UndefinedBehaviorSanitizer runs. |
-| 269 | Added a read-only audit for conflict markers, suspicious credential shapes, OS debris, text encoding/line endings, oversized files, duplicate content and highly similar source files. It reports local Git history/hotspots, stash and reflog counts when available. |
+| 269 | Added a read-only audit for conflict markers, suspicious credential shapes in the current tracked worktree, OS debris, text encoding/line endings, oversized files, duplicate content and highly similar source files. It reports visible Git history/hotspots, stash and reflog counts when available. |
 | 281–285 | Added this evidence-based audit report and repository map; existing README, architecture, roadmap, controls and release checklist remain the project documentation baseline. |
 
 ## Existing evidence retained
@@ -38,7 +38,7 @@ A passing CI run proves only the targets and commands that CI actually executes.
 
 | Checklist numbers | Status and reason |
 |---|---|
-| 101, 103, 108–110, 118 | The audit can inspect the visible local Git history after CI checks out the branch. Remote GitHub views cannot expose a developer's local reflog, stash entries, unpushed commits or backup-folder timestamps. The audit does not rewrite history or create a last-known-good tag without a verified green build. |
+| 101, 103, 105, 108–110, 118 | The audit summarizes visible local Git history and hotspots, but does not yet scan every historical blob for credentials; that needs a dedicated history scanner such as Gitleaks on the full object database. Remote GitHub views cannot expose a developer's local reflog, stash entries, unpushed commits or backup-folder timestamps. The audit does not rewrite history or create a last-known-good tag without a verified green build. |
 | 102, 103, 109 | Stash extraction, reflog recovery and filesystem timestamp comparison require the original developer machine and its local backup directories. |
 | 106–107 | The repository contains historical ZIP archives larger than 5 MiB. Moving them to Git LFS or rewriting history is deliberately not automatic because it changes clone history and can break existing checkouts; each archive needs an explicit custody decision. |
 | 111, 114 | Duplicate removal and nested-license consolidation require provenance and legal review; the audit reports candidates rather than deleting evidence. |

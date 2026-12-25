@@ -21,6 +21,14 @@ TEXT_SUFFIXES = {
 }
 SOURCE_SUFFIXES = {".c", ".cc", ".cpp", ".h", ".hpp", ".py", ".rpr"}
 OS_DEBRIS = {"Thumbs.db", ".DS_Store", "desktop.ini"}
+BUILD_DIR_NAMES = {
+    "build", "build-debug", "build-release", "build-asan",
+    "cmake-build-debug", "cmake-build-release", "dist", "out",
+}
+FORBIDDEN_BINARY_SUFFIXES = {
+    ".exe", ".dll", ".so", ".dylib", ".a", ".lib", ".o", ".obj",
+    ".pdb", ".zip", ".7z", ".tar", ".gz", ".pyc", ".class",
+}
 SECRET_PATTERNS = (
     re.compile(r"ghp_[A-Za-z0-9]{30,}"),
     re.compile(r"github_pat_[A-Za-z0-9_]{30,}"),
@@ -58,8 +66,17 @@ def is_text_file(path: str, data: bytes) -> bool:
     return Path(path).suffix.lower() in TEXT_SUFFIXES and b"\0" not in data
 
 
-def inspect_blob(path: str, data: bytes, report: dict[str, Any]) -> None:
+def inspect_blob(path: str, data: bytes, report: dict[str, Any],
+                 staged: bool = False) -> None:
     name = Path(path).name
+    if staged:
+        path_parts = {part.lower() for part in Path(path).parts}
+        if path_parts.intersection(BUILD_DIR_NAMES):
+            finding(report, "error", "BUILD_OUTPUT_STAGED", path,
+                    "Build output directories must not be committed.")
+        if Path(path).suffix.lower() in FORBIDDEN_BINARY_SUFFIXES:
+            finding(report, "error", "BINARY_ARTIFACT_STAGED", path,
+                    "Compiled binaries and archive artifacts must not be committed.")
     if name in OS_DEBRIS:
         finding(report, "error", "OS_DEBRIS", path, "Tracked operating-system metadata file.")
     if len(data) > 50 * 1024 * 1024:
@@ -237,7 +254,7 @@ def run_audit(root: Path, staged: bool = False) -> dict[str, Any]:
             if candidate.is_file() and not candidate.is_symlink():
                 data = candidate.read_bytes()
                 blobs[relative] = data
-                inspect_blob(relative, data, report)
+                inspect_blob(relative, data, report, staged=staged)
         except OSError as error:
             finding(report, "error", "FILE_READ", relative, f"Could not inspect tracked file: {error}")
 

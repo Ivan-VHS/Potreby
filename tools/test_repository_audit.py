@@ -51,6 +51,14 @@ class RepositoryAuditTests(unittest.TestCase):
         repository_audit.inspect_blob("assets/art.png", b"\x89PNG\x00<<<<<<<", self.report)
         self.assertEqual(self.report["findings"], [])
 
+
+    def test_staged_guard_blocks_build_outputs_and_compiled_artifacts(self):
+        repository_audit.inspect_blob(
+            "build-release/bin/potreby.exe", b"binary", self.report, staged=True
+        )
+        self.assertIn("BUILD_OUTPUT_STAGED", self.codes())
+        self.assertIn("BINARY_ARTIFACT_STAGED", self.codes())
+
     def test_flags_tracked_os_debris(self):
         repository_audit.inspect_blob("assets/Thumbs.db", b"metadata", self.report)
         self.assertIn("OS_DEBRIS", self.codes())
