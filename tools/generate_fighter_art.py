@@ -8,17 +8,25 @@ import re
 import shutil
 import sys
 import time
+import uuid
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
 
-def request_json(url: str, payload: dict | None = None, timeout: float = 20.0) -> dict:
+def request_json(
+    url: str,
+    payload: dict | None = None,
+    timeout: float = 20.0,
+    extra_headers: dict[str, str] | None = None,
+) -> dict:
     body = None if payload is None else json.dumps(payload).encode("utf-8")
     headers = {"Accept": "application/json"}
     if body is not None:
         headers["Content-Type"] = "application/json"
+    if extra_headers:
+        headers.update(extra_headers)
     req = Request(url, data=body, headers=headers, method="POST" if body is not None else "GET")
     try:
         with urlopen(req, timeout=timeout) as response:
@@ -51,6 +59,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--api", default="http://127.0.0.1:8765")
     parser.add_argument("--output-dir", default="build/generated/fighters")
     parser.add_argument("--timeout", type=int, default=3600)
+    parser.add_argument(
+        "--idempotency-key",
+        help="Stable key for safe retries; generated automatically when omitted",
+    )
     return parser.parse_args()
 
 
@@ -77,7 +89,12 @@ def main() -> int:
         payload["control_image"] = str(Path(args.control_image).resolve())
 
     base = args.api.rstrip("/")
-    created = request_json(base + "/v1/generations", payload)
+    idempotency_key = args.idempotency_key or f"potreby:{fighter}:{uuid.uuid4().hex}"
+    created = request_json(
+        base + "/v1/generations",
+        payload,
+        extra_headers={"Idempotency-Key": idempotency_key},
+    )
     job_id = created.get("id")
     if not job_id:
         raise RuntimeError("ImageForge did not return a generation id")
@@ -100,7 +117,8 @@ def main() -> int:
                 copied.append(str(target))
             metadata = output / f"{fighter}_{result.get('seed', args.seed)}_{str(job_id)[:8]}.imageforge.json"
             metadata.write_text(json.dumps({"fighter": args.fighter, "prompt": args.prompt,
-                "model": args.model, "seed": result.get("seed"), "images": copied,
+                "model": args.model, "seed": result.get("seed"),
+                "idempotency_key": idempotency_key, "images": copied,
                 "source_result": result}, ensure_ascii=False, indent=2), encoding="utf-8")
             print("\n".join(copied))
             return 0
