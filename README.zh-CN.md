@@ -64,3 +64,15 @@ cmake --build build --target package
 架构、证据边界和固定版本的同级仓库审计见 `docs/REPOSITORY_PROFILE.md`、`docs/REPO_MAP.md`、`docs/RELEASE_ENGINEERING_V1.md` 和 `docs/ECOSYSTEM_CALIBRATION_V1.md`。
 
 历史 `Potreby/` 0.1.0 核心仍是独立的 CMake 工程。CI 会单独构建和测试它；它没有链接到当前 0.4.0 游戏，也不包含在根目录 CPack 包中。根目录的 `include/`、`src/` 和 `tests/` 保留为研究材料，不属于默认根构建图。
+
+## 安装已发布的版本
+
+在 Linux x86_64 上，从仓库根目录运行用户态 release installer：
+
+```sh
+python tools/install_potreby.py
+```
+
+安装器会选择同时包含 Linux x86_64 TGZ 和 `SHA256SUMS` 的最新稳定版本，验证归档摘要和精确的最小包目录结构，并将版本激活到 `~/.local/opt/potreby/`。当 launcher 路径可用时，会创建 `~/.local/bin/potreby`。用户数据保留在版本化应用目录之外。
+
+包含 preview release：`python tools/install_potreby.py --include-prereleases`。选择精确 tag：`python tools/install_potreby.py --release v0.4.0`。安装器不会编译源码；如果没有兼容的已发布资产，会给出明确提示并指向 Releases 页面。
