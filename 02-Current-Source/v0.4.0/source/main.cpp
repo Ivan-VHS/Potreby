@@ -271,6 +271,7 @@ class Game{
   switch(motion){
    case CombatMotion::Idle:return "IDLE";
    case CombatMotion::Advancing:return "ADVANCING";
+   case CombatMotion::Running:return "RUNNING";
    case CombatMotion::Retreating:return "BACKSTEP";
    case CombatMotion::JumpStarting:return "JUMP START";
    case CombatMotion::Jumping:return "JUMPING";
