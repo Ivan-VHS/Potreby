@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numeric>
 #include <stdexcept>
 #include <utility>
 
@@ -289,7 +290,39 @@ void ProceduralCombat::begin_procedure(int procedure)
     ++procedure_counts_[current_cell_];
     for (int player = 0; player < 2; ++player) {
         auto& fighter = fighters_[static_cast<std::size_t>(player)];
-        fighter.tactical_variant = static_cast<int>(random_u32() % 5u);
+        const auto& opponent = fighters_[static_cast<std::size_t>(1 - player)];
+        const CombatAction action = plans_[static_cast<std::size_t>(player)][current_cell_];
+        const int gap = distance(fighter.state, opponent.state);
+        const bool incoming_threat = opponent.state.attacking &&
+            opponent.state.attack_elapsed_ticks >= opponent.attack_startup_ticks - 2;
+        std::array<int, 5> variant_weights{8, 8, 8, 8, 8};
+        if (gap > 330) variant_weights[1] += 28;           // Prefer chase/jump choices at range.
+        if (gap < 155) variant_weights[2] += 14;           // Favor close-range angle changes.
+        if (incoming_threat) {
+            variant_weights[0] += 34;
+            variant_weights[3] += 12;
+        }
+        if (fighter.state.health * 100 < fighter.definition.max_health * 35) {
+            variant_weights[0] += 12;
+            variant_weights[3] += 20;
+        }
+        if (action == CombatAction::Guard) {
+            variant_weights[0] += 12;
+            if (gap > 390) variant_weights[1] += 22;
+        } else if (action == CombatAction::Foot && gap < 130) {
+            variant_weights[2] += 12;
+        } else if (action == CombatAction::Hand && gap < 55) {
+            variant_weights[4] += 24;
+        }
+        const int total_weight = std::accumulate(
+            variant_weights.begin(), variant_weights.end(), 0);
+        int selection = random_between(0, total_weight - 1);
+        fighter.tactical_variant = 0;
+        while (fighter.tactical_variant + 1 < static_cast<int>(variant_weights.size()) &&
+               selection >= variant_weights[static_cast<std::size_t>(fighter.tactical_variant)]) {
+            selection -= variant_weights[static_cast<std::size_t>(fighter.tactical_variant)];
+            ++fighter.tactical_variant;
+        }
         if (procedure == 0) {
             const ComboInfo combo = combo_for_cell(player, current_cell_);
             if (combo.name != nullptr) {
