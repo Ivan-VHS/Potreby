@@ -396,11 +396,15 @@ class Game{
             " BLOCKED / CHIP -"+std::to_string(event.damage));
      break;
     }
-    case combat::Event::CounterConnected:
+    case combat::Event::CounterConnected:{
+     const auto state=combatEngine.snapshot();
+     const std::size_t player=event.attacker<2u?event.attacker:0u;
+     makeParticles(static_cast<float>(state.players[player].x),390.0f,20,player==0?0:1);
      shake=std::max(shake,10.0f);hitFlash=0.55f;
      slowMoUntil=Clock::now()+std::chrono::milliseconds(320);
      addLog("COUNTER / "+std::string(event.attacker==0?FIGHTERS[p1].name:FIGHTERS[p2].name)+
             " +"+std::to_string(event.counter_damage));break;
+    }
     case combat::Event::CellFinished:
      addLog("CELL "+std::to_string(event.cell+1)+" COMPLETE");break;
     case combat::Event::RoundFinished:{
