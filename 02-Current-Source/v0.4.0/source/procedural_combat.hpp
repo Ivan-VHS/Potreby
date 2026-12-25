@@ -21,7 +21,7 @@ inline LimbSide nextLimbSide(bool& next_right) noexcept
     return side;
 }
 enum class CombatMotion : std::uint8_t {
-    Idle, Advancing, Retreating, JumpStarting, Jumping, JumpLanding, Dashing,
+    Idle, Advancing, Running, Retreating, JumpStarting, Jumping, JumpLanding, Dashing,
     Crouching, Attacking, Guarding, Parrying, Falling, Hitstun, Recovering, Knockout
 };
 enum class CombatEventType : std::uint8_t {
