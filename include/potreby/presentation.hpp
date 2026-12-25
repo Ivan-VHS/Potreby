@@ -19,7 +19,7 @@ public:
 
 private:
     std::uint32_t width_;
-    std::int32_t height_;
+    std::uint32_t height_;
     std::vector<std::uint32_t> pixels_;
 };
 
@@ -38,7 +38,7 @@ struct OpticalPassConfig {
 };
 
 [[nodiscard]] CameraLayer helios_44m_layer() noexcept;
-[[nodiscard]] cameraLayer industar_50_layer() noexcept;
+[[nodiscard]] CameraLayer industar_50_layer() noexcept;
 void apply_optical_pass(PixelCanvas& canvas, const OpticalPassConfig& config) noexcept;
 
 struct HudFighter {

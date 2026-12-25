@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, "feat/**", "fix/**"]
+    branches: [main, "feat/**", "fix/**", "audit/**"]
   pull_request:
   workflow_dispatch:
 
@@ -10,8 +10,9 @@ permissions:
   contents: read
 
 jobs:
-  build-and-test:
-    runs-on: ubuntu-latest
+  build-test:
+    name: Linux Debug and Release acceptance
+    runs-on: ubuntu-24.04
     steps:
       - name: Check out the SHA-256 Git repository
         shell: bash
@@ -26,20 +27,87 @@ jobs:
           git fetch --no-tags origin "${EVENT_REF}"
           git checkout --detach "${EVENT_SHA}"
           test "$(git rev-parse --show-object-format)" = "sha256"
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"
+
       - name: Install native host dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y libx11-dev libpng-dev
-      - name: Configure
-        run: cmake -S . -B build -DPOTREBY_BUILD_TESTS=ON -DPOTREBY_BUILD_TOOLS=ON -DCMAKE_BUILD_TYPE=Release
-      - name: Build
-        run: cmake --build build --config Release --parallel
-      - name: Test
-        run: ctest --test-dir build -C Release --output-on-failure
-      - name: Validate authoritative game data
-        run: python tools/validate_data.py
-      - name: Package smoke-tested runtime
-        run: cpack --config build/CPackConfig.cmake -G ZIP
+          sudo apt-get install -y build-essential cmake libx11-dev libpng-dev
+
+      - name: Configure Debug
+        run: cmake -S . -B build-debug -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DPOTREBY_BUILD_REFERENCE_CORE=ON -DPOTREBY_BUILD_TOOLS=ON
+
+      - name: Build Debug
+        run: cmake --build build-debug --config Debug --parallel
+
+      - name: Test Debug
+        run: ctest --test-dir build-debug --build-config Debug --output-on-failure
+
+      - name: Configure Release
+        run: cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DPOTREBY_BUILD_REFERENCE_CORE=ON -DPOTREBY_BUILD_TOOLS=ON
+
+      - name: Build Release
+        run: cmake --build build-release --config Release --parallel
+
+      - name: Test Release
+        run: ctest --test-dir build-release --build-config Release --output-on-failure
+
+      - name: Validate authoritative project data and assets
+        run: |
+          python tools/validate_data.py
+          python tools/validate_assets.py
+
+      - name: Test repository audit helpers
+        run: python -m unittest discover -s tools -p "test_repository_audit.py" -v
+
+      - name: Audit tracked repository content and visible Git history
+        run: python tools/repository_audit.py --check --json-out build-release/repository-audit.json
+
+      - name: Package smoke-tested native game
+        run: cpack --config build-release/CPackConfig.cmake -G ZIP
+
+      - name: Upload repository audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: potreby-repository-audit
+          path: build-release/repository-audit.json
+          if-no-files-found: error
+          retention-days: 30
+
+  sanitizer:
+    name: Linux AddressSanitizer and UndefinedBehaviorSanitizer
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the SHA-256 Git repository
+        shell: bash
+        env:
+          REPOSITORY: ${{ github.repository }}
+          EVENT_REF: ${{ github.ref }}
+          EVENT_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          git init --object-format=sha256 .
+          git remote add origin "https://github.com/${REPOSITORY}.git"
+          git fetch --no-tags origin "${EVENT_REF}"
+          git checkout --detach "${EVENT_SHA}"
+          test "$(git rev-parse --show-object-format)" = "sha256"
+
+      - name: Install native host dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake libx11-dev libpng-dev
+
+      - name: Configure instrumented Debug build
+        run: cmake -S . -B build-asan -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DPOTREBY_BUILD_REFERENCE_CORE=ON -DPOTREBY_BUILD_TOOLS=ON -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer" -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
+
+      - name: Build instrumented targets
+        run: cmake --build build-asan --parallel
+
+      - name: Run instrumented tests
+        env:
+          ASAN_OPTIONS: detect_leaks=1:strict_string_checks=1
+          UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+        run: ctest --test-dir build-asan --output-on-failure

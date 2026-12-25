@@ -109,6 +109,96 @@ void test_moveset_validator_reports_duplicate_ids_and_invalid_data() {
     require(errors.size() >= 2, "Moveset validator should report duplicate IDs and invalid timing");
 }
 
+
+void test_mirrored_players_resolve_symmetrically() {
+    using namespace potreby;
+    CombatSimulation normal({"P1", 400, 1000}, {"P2", 540, 1000});
+    CombatSimulation mirrored({"P2", 460, 1000}, {"P1", 600, 1000});
+    InputFrame attack{};
+    attack.attack = true;
+
+    for (int frame = 0; frame < 18; ++frame) {
+        normal.step(frame == 0 ? attack : InputFrame{}, {});
+        mirrored.step({}, frame == 0 ? attack : InputFrame{});
+    }
+
+    const auto normal_target = normal.player_two();
+    const auto mirrored_target = mirrored.player_one();
+    require(normal_target.health == mirrored_target.health,
+            "Mirrored target health must match after exchanging player roles");
+    require(normal_target.state == mirrored_target.state,
+            "Mirrored target state must match after exchanging player roles");
+    require(Position{1000} - normal_target.position == mirrored_target.position,
+            "Mirrored target position must reflect across the arena");
+}
+
+void test_snapshot_round_trip_and_validation() {
+    using namespace potreby;
+    CombatSimulation match({"A", 400, 1000}, {"B", 540, 1000});
+    InputFrame attack{};
+    attack.attack = true;
+    match.step(attack, {});
+    for (int frame = 0; frame < 4; ++frame) match.step({}, {});
+
+    const FrameSnapshot saved = match.save_state();
+    const std::uint64_t saved_hash = match.state_hash();
+    match.step({}, {});
+    match.load_state(saved);
+    require(match.state_hash() == saved_hash,
+            "Restoring a frame snapshot must restore the exact authoritative hash");
+
+    FrameSnapshot invalid = saved;
+    invalid.player_one.health = -1;
+    bool rejected = false;
+    try {
+        match.load_state(invalid);
+    } catch (const std::invalid_argument&) {
+        rejected = true;
+    }
+    require(rejected, "An invalid frame snapshot must be rejected");
+    require(match.state_hash() == saved_hash,
+            "Rejecting an invalid snapshot must leave state unchanged");
+}
+
+void test_rollback_resimulation_matches_clean_run() {
+    using namespace potreby;
+    CombatSimulation clean({"P1", 400, 1000}, {"P2", 540, 1000});
+    CombatSimulation predicted({"P1", 400, 1000}, {"P2", 540, 1000});
+    FrameSnapshot rollback_point{};
+
+    const auto input_for = [](int tick) {
+        InputFrame one{};
+        InputFrame two{};
+        one.attack = (tick == 1 || tick == 27 || tick == 58);
+        one.move_right = tick >= 12 && tick < 20;
+        two.block = tick >= 30 && tick < 37;
+        two.move_left = tick >= 45 && tick < 52;
+        return std::pair{one, two};
+    };
+
+    for (int tick = 1; tick <= 24; ++tick) {
+        const auto [one, two] = input_for(tick);
+        clean.step(one, two);
+        predicted.step(one, two);
+    }
+    rollback_point = predicted.save_state();
+
+    for (int tick = 25; tick <= 31; ++tick) {
+        InputFrame wrong{};
+        wrong.attack = true;
+        predicted.step(wrong, {});
+    }
+    predicted.load_state(rollback_point);
+
+    for (int tick = 25; tick <= 70; ++tick) {
+        const auto [one, two] = input_for(tick);
+        clean.step(one, two);
+        predicted.step(one, two);
+    }
+    require(predicted.state_hash() == clean.state_hash(),
+            "Rollback and deterministic re-simulation must match the clean input timeline");
+}
+
 } // namespace
 
 int main() {
@@ -121,6 +211,9 @@ int main() {
         test_simultaneous_attacks_can_trade();
         test_round_stops_after_knockout();
         test_moveset_validator_reports_duplicate_ids_and_invalid_data();
+        test_mirrored_players_resolve_symmetrically();
+        test_snapshot_round_trip_and_validation();
+        test_rollback_resimulation_matches_clean_run();
     } catch (const std::exception& error) {
         std::cerr << "[FAIL] " << error.what() << '\n';
         return 1;

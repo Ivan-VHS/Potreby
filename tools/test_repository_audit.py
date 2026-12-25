@@ -1,0 +1,51 @@
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import repository_audit
+
+
+class RepositoryAuditTests(unittest.TestCase):
+    def setUp(self):
+        self.report = {"findings": []}
+
+    def codes(self):
+        return {item["code"] for item in self.report["findings"]}
+
+    def test_detects_conflict_markers(self):
+        repository_audit.inspect_blob(
+            "src/example.cpp", b"int main() {\n<<<<<<< HEAD\n}\n", self.report
+        )
+        self.assertIn("CONFLICT_MARKER", self.codes())
+
+    def test_detects_invalid_utf8(self):
+        repository_audit.inspect_blob("src/bad.cpp", b"\xff\xfe", self.report)
+        self.assertIn("INVALID_UTF8", self.codes())
+
+    def test_detects_bom_and_crlf_as_warnings(self):
+        repository_audit.inspect_blob(
+            "docs/example.md", b"\xef\xbb\xbf# Title\r\n", self.report
+        )
+        self.assertIn("UTF8_BOM", self.codes())
+        self.assertIn("LINE_ENDINGS", self.codes())
+        self.assertFalse(any(x["severity"] == "error" for x in self.report["findings"]))
+
+    def test_detects_credential_shape_without_exposing_value(self):
+        sample = b'const char* token = "ghp_' + b"A" * 36 + b'";\n'
+        repository_audit.inspect_blob("src/config.cpp", sample, self.report)
+        hits = [x for x in self.report["findings"] if x["code"] == "POTENTIAL_SECRET"]
+        self.assertEqual(len(hits), 1)
+        self.assertNotIn("ghp_", hits[0]["message"])
+
+    def test_ignores_binary_assets_for_text_checks(self):
+        repository_audit.inspect_blob("assets/art.png", b"\x89PNG\x00<<<<<<<", self.report)
+        self.assertEqual(self.report["findings"], [])
+
+    def test_flags_tracked_os_debris(self):
+        repository_audit.inspect_blob("assets/Thumbs.db", b"metadata", self.report)
+        self.assertIn("OS_DEBRIS", self.codes())
+
+
+if __name__ == "__main__":
+    unittest.main()
