@@ -785,7 +785,18 @@ class Game{
   else if(player2Local&&(k==XK_m||k==XK_M))addInput(2,'K');
   else if(player2Local&&(k==XK_comma||k==XK_less))addInput(2,'G');
  }
- void handle(KeySym k){switch(screen){case Screen::Title:if(k==XK_1||k==XK_Return){mode=Mode::Arcade;storyStage=0;arena=0;p2=(p1+1)%(int)FIGHTERS.size();screen=Screen::Select;}else if(k==XK_2){mode=Mode::Versus;storyStage=0;screen=Screen::Select;}else if(k==XK_3)screen=Screen::Training;else if(k==XK_4)screen=Screen::Gallery;else if(k==XK_Escape)running=false;break;case Screen::Select:selectKey(k);break;case Screen::Plan:planKey(k);break;case Screen::Fight:if(k==XK_Escape)paused=!paused;else if(paused&&k==XK_Return)paused=false;break;case Screen::Result:if(k==XK_Return){if(mode==Mode::Arcade&&p1Won){if(storyStage<8){storyStage++;arena=storyStage;p2=(p1+1+storyStage)%(int)FIGHTERS.size();initFight();}else{screen=Screen::Title;titleMessage="STORY CLEARED — ENTER TO PLAY AGAIN";}}else initFight();}else if(k==XK_Escape)screen=Screen::Title;break;case Screen::Training:if(k==XK_Return){mode=Mode::Training;player2Local=false;screen=Screen::Select;}else if(k==XK_Escape)screen=Screen::Title;break;case Screen::Gallery:if(k==XK_Escape)screen=Screen::Title;break;}}
+ void handle(KeySym k){switch(screen){case Screen::Title:if(k==XK_1||k==XK_Return){mode=Mode::Arcade;storyStage=0;arena=0;p2=(p1+1)%(int)FIGHTERS.size();screen=Screen::Select;}else if(k==XK_2){mode=Mode::Versus;storyStage=0;screen=Screen::Select;}else if(k==XK_3)screen=Screen::Training;else if(k==XK_4)screen=Screen::Gallery;else if(k==XK_Escape)running=false;break;case Screen::Select:selectKey(k);break;case Screen::Plan:planKey(k);break;case Screen::Fight:
+  if(k==XK_Escape)paused=!paused;
+  else if(paused&&k==XK_Return)paused=false;
+  else if(!paused){
+   if(k==XK_z||k==XK_Z)(void)proceduralCombat.queue_input(0,CombatAction::Hand);
+   else if(k==XK_x||k==XK_X)(void)proceduralCombat.queue_input(0,CombatAction::Foot);
+   else if(k==XK_c||k==XK_C)(void)proceduralCombat.queue_input(0,CombatAction::Guard);
+   else if(player2Local&&(k==XK_n||k==XK_N))(void)proceduralCombat.queue_input(1,CombatAction::Hand);
+   else if(player2Local&&(k==XK_m||k==XK_M))(void)proceduralCombat.queue_input(1,CombatAction::Foot);
+   else if(player2Local&&(k==XK_comma||k==XK_less))(void)proceduralCombat.queue_input(1,CombatAction::Guard);
+  }
+  break;case Screen::Result:if(k==XK_Return){if(mode==Mode::Arcade&&p1Won){if(storyStage<8){storyStage++;arena=storyStage;p2=(p1+1+storyStage)%(int)FIGHTERS.size();initFight();}else{screen=Screen::Title;titleMessage="STORY CLEARED — ENTER TO PLAY AGAIN";}}else initFight();}else if(k==XK_Escape)screen=Screen::Title;break;case Screen::Training:if(k==XK_Return){mode=Mode::Training;player2Local=false;screen=Screen::Select;}else if(k==XK_Escape)screen=Screen::Title;break;case Screen::Gallery:if(k==XK_Escape)screen=Screen::Title;break;}}
  bool running=true;
  void tick(){
   const auto now=Clock::now();
