@@ -74,6 +74,8 @@ export craft potreby_fighter_valid(fighter) {
          kind(fighter[6]) != "number" or kind(fighter[7]) != "boolean" {
         yield false
     }
+    when fighter[1] % 1 != 0 or fighter[2] % 1 != 0 or
+         fighter[3] % 1 != 0 or fighter[4] % 1 != 0 { yield false }
     when fighter[2] <= 0 or fighter[2] > POTREBY_MAX_I32 or
          fighter[1] < 0 or fighter[1] > fighter[2] { yield false }
     when fighter[3] < 0 or fighter[3] > POTREBY_ARENA_WIDTH or
