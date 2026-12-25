@@ -109,13 +109,14 @@ The optional eight-cell combat runtime is documented in [Russian — Eight-Cell 
 Build the native target and run the focused contract suite from the repository root:
 
 ```sh
-cmake -S 02-Current-Source/v0.4.0 -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+sudo apt-get install -y cmake g++ libx11-dev libpng-dev pkg-config libsdl2-dev
+cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 cmake --build build/potreby --parallel
 ctest --test-dir build/potreby --output-on-failure
 ./build/potreby/bin/potreby --self-test
 ```
 
-The new resolver is a separate runtime surface. Existing match modes remain unchanged; wiring the eight-slot planning screen and its animations into the shipped UI is tracked as a further integration step.
+The native host now edits eight-cell plans directly in Arcade, Versus and Training, advances the procedural combat runtime at fixed 60 Hz, renders combat state and submits actual combat events to the SDL2 live SFX engine. The CPU builds its counter-plan at lock-in. Full cinematic combo-specific animation variants and gamepad/touch input remain future presentation work.
 
 The native combat runtime exposes its event journal through `write_audio_request_json`; the resulting request can be passed directly to the standalone VentuSample renderer.
 
