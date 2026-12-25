@@ -223,8 +223,13 @@ export craft potreby_validate_sprite_manifest(data, payload_evidence, strict_fil
                     yield [false, size(atlases), size(fighter_ids), "POTREBY-ASSET-E039: sprite atlas SHA-256 mismatch"]
                 }
             }
-            when upper(get(evidence, "format", "")) != "PNG" {
+            make evidence_format := get(evidence, "format", "")
+            when kind(evidence_format) != "text" or upper(evidence_format) != "PNG" {
                 yield [false, size(atlases), size(fighter_ids), "POTREBY-ASSET-E040: sprite atlas payload is not PNG"]
+            }
+            make evidence_hash := get(evidence, "sha256", "")
+            when kind(evidence_hash) != "text" {
+                yield [false, size(atlases), size(fighter_ids), "POTREBY-ASSET-E039: sprite atlas SHA-256 evidence is invalid"]
             }
             when get(evidence, "width") != dimensions[0] or
                  get(evidence, "height") != dimensions[1] {
@@ -282,6 +287,17 @@ export craft potreby_validate_audio_manifest(data, payload_evidence, strict_file
             yield [false, size(records), missing, "POTREBY-ASSET-E057: audio channel/sample-rate metadata is invalid"]
         }
 
+        make format := upper(text(get(record, "format", "")))
+        make duration := get(record, "duration_seconds")
+        when not potreby_asset_number_valid(duration) or duration < 0 {
+            yield [false, size(records), missing, "POTREBY-ASSET-E057: duration_seconds must be finite and non-negative"]
+        }
+        when starts_with(format, "WAV") {
+            make bits := get(record, "bits_per_sample")
+            when not potreby_asset_whole_number(bits) or bits <= 0 {
+                yield [false, size(records), missing, "POTREBY-ASSET-E057: bits_per_sample must be a positive whole number"]
+            }
+        }
         make evidence := get(payload_evidence, relative_path)
         when kind(evidence) != "map" or get(evidence, "exists") != true {
             change missing := missing + 1
@@ -289,16 +305,21 @@ export craft potreby_validate_audio_manifest(data, payload_evidence, strict_file
                 yield [false, size(records), missing, "POTREBY-ASSET-E058: audio payload is missing"]
             }
         } otherwise {
-            when lower(get(evidence, "sha256", "")) != lower(digest) {
+            make evidence_hash := get(evidence, "sha256", "")
+            when kind(evidence_hash) != "text" or lower(evidence_hash) != lower(digest) {
                 yield [false, size(records), missing, "POTREBY-ASSET-E059: audio SHA-256 mismatch"]
             }
             when ends_with(lower(relative_path), ".wav") {
+                make evidence_duration := get(evidence, "duration_seconds")
+                when not potreby_asset_number_valid(evidence_duration) {
+                    yield [false, size(records), missing, "POTREBY-ASSET-E060: WAV duration evidence is invalid"]
+                }
                 when get(evidence, "channels") != channels or
                      get(evidence, "sample_rate_hz") != sample_rate or
                      get(evidence, "bits_per_sample") != get(record, "bits_per_sample") {
                     yield [false, size(records), missing, "POTREBY-ASSET-E060: WAV channel, rate or bit-depth mismatch"]
                 }
-                make duration_delta := get(evidence, "duration_seconds") - get(record, "duration_seconds")
+                make duration_delta := evidence_duration - duration
                 when duration_delta < 0 {
                     change duration_delta := 0 - duration_delta
                 }
