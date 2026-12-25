@@ -33,6 +33,21 @@ void ProceduralCombat::start(const ProceduralCombatConfig& config,
                              const Plan& player_one_plan,
                              const Plan& player_two_plan)
 {
+    const std::uint32_t seed = config.seed == 0 ? kDefaultCombatSeed : config.seed;
+    const PlannedRound first = CombatPlanDirector::from_actions(player_one_plan, seed ^ 0x9e3779b9u);
+    const PlannedRound second = CombatPlanDirector::from_actions(player_two_plan, seed ^ 0x85ebca6bu);
+    start(config, first, second);
+}
+
+void ProceduralCombat::start(const ProceduralCombatConfig& config,
+                             const PlannedRound& player_one_round,
+                             const PlannedRound& player_two_round)
+{
+    if (!CombatPlanDirector::valid_round(player_one_round) ||
+        !CombatPlanDirector::valid_round(player_two_round))
+        throw std::invalid_argument("Invalid detailed combat plan or round bridge");
+    const Plan player_one_plan = CombatPlanDirector::actions(player_one_round.plan);
+    const Plan player_two_plan = CombatPlanDirector::actions(player_two_round.plan);
     const auto valid_fighter = [](const FighterCombatDefinition& fighter) {
         return !fighter.name.empty() &&
                fighter.max_health > 0 && fighter.max_health <= 100000 &&
@@ -57,6 +72,9 @@ void ProceduralCombat::start(const ProceduralCombatConfig& config,
     config_ = config;
     plans_[0] = player_one_plan;
     plans_[1] = player_two_plan;
+    detailed_plans_[0] = player_one_round;
+    detailed_plans_[1] = player_two_round;
+    telemetry_ = {};
     random_state_ = config.seed == 0 ? 0x50545242u : config.seed;
     event_sequence_ = 0;
     current_cell_ = 0;
@@ -119,6 +137,27 @@ void ProceduralCombat::step_ticks(std::size_t ticks)
     for (std::size_t tick = 0; tick < ticks && active_ && !finished_; ++tick) step_fixed();
 }
 
+bool ProceduralCombat::try_cancel_recovery(int fighter_index, CombatAction next_action)
+{
+    if (!active() || fighter_index < 0 || fighter_index >= static_cast<int>(fighters_.size()) ||
+        !valid_action(next_action)) return false;
+    auto& fighter = fighters_[static_cast<std::size_t>(fighter_index)];
+    if (fighter.state.attack_elapsed_ticks < 0 || fighter.state.health <= 0 ||
+        fighter.cancel_window_ticks == 0) return false;
+    const FrameData frame{static_cast<std::uint8_t>(fighter.attack_startup_ticks),
+        static_cast<std::uint8_t>(fighter.attack_active_ticks),
+        static_cast<std::uint8_t>(fighter.attack_recovery_ticks), fighter.cancel_window_ticks};
+    const auto elapsed = static_cast<std::uint32_t>(fighter.state.attack_elapsed_ticks);
+    if (frame_phase_at(frame, elapsed) != FramePhase::Recovery ||
+        !cancel_window_open(frame, elapsed, true, next_action != fighter.attack_action)) return false;
+    fighter.state.attack_elapsed_ticks = -1;
+    fighter.state.attacking = false;
+    fighter.state.hit_applied = false;
+    fighter.cooldown_ticks = 0;
+    start_attack(fighter, next_action);
+    return true;
+}
+
 bool ProceduralCombat::active() const noexcept { return active_ && !finished_; }
 bool ProceduralCombat::finished() const noexcept { return finished_; }
 bool ProceduralCombat::draw() const noexcept { return finished_ && winner_ < 0; }
@@ -152,6 +191,7 @@ const CombatEvent* ProceduralCombat::latest_event() const noexcept
 {
     return events_.empty() ? nullptr : &events_.back();
 }
+const CombatTelemetry& ProceduralCombat::telemetry() const noexcept { return telemetry_; }
 
 const char* ProceduralCombat::action_name(CombatAction action) noexcept
 {
@@ -198,8 +238,9 @@ int ProceduralCombat::distance(const FighterCombatState& first,
 }
 bool ProceduralCombat::overlaps(const Rect& first, const Rect& second) noexcept
 {
-    return first.left < second.right && first.right > second.left &&
-           first.bottom < second.top && first.top > second.bottom;
+    const CollisionBox a{first.left, first.bottom, first.right, first.top};
+    const CollisionBox b{second.left, second.bottom, second.right, second.top};
+    return detect_collision(a, b).has_value();
 }
 ProceduralCombat::Rect ProceduralCombat::make_hurtbox(const FighterRuntime& fighter) const noexcept
 {
@@ -258,11 +299,23 @@ void ProceduralCombat::begin_cell()
     }
     cell_elapsed_ticks_ = 0;
     current_procedure_ = -1;
-    for (auto& fighter : fighters_) {
+    for (std::size_t player = 0; player < fighters_.size(); ++player) {
+        auto& fighter = fighters_[player];
         fighter.combo_active = false;
         fighter.combo_damage_percent = 100;
         fighter.combo_counter_damage = 0;
         fighter.state.guarding = false;
+        const CellSlot& slot = detailed_plans_[player].plan.cells[current_cell_];
+        fighter.cancel_window_ticks = slot.cancel_window_ticks;
+        fighter.forced_reversal = slot.forced_reversal;
+        if (slot.forced_reversal) fighter.combo_counter_damage = 44;
+        telemetry_.record_choice(slot.action);
+        RoundBridge& bridge = detailed_plans_[player].bridge;
+        bridge.next_slot = static_cast<std::uint8_t>(current_cell_ + 1);
+        if (current_cell_ == 0 || slot.action != detailed_plans_[player].plan.cells[current_cell_ - 1].action)
+            bridge.repeated_action_count = 0;
+        else bridge.repeated_action_count = static_cast<std::uint8_t>(
+            std::min<unsigned>(8u, static_cast<unsigned>(bridge.repeated_action_count) + 1u));
     }
     emit(CombatEventType::CellStarted, -1, 0,
          "CELL " + std::to_string(current_cell_ + 1) + "/8 — P1 " +
@@ -364,6 +417,7 @@ void ProceduralCombat::update_fighter(int index)
                                  fighter.attack_active_ticks +
                                  fighter.attack_recovery_ticks;
         if (state.attack_elapsed_ticks >= attack_total) {
+            if (!state.hit_applied) telemetry_.record_whiff(fighter.attack_action);
             state.attack_elapsed_ticks = -1;
             state.attacking = false;
             state.hit_applied = false;
@@ -472,6 +526,11 @@ void ProceduralCombat::start_attack(FighterRuntime& fighter, CombatAction action
         fighter.attack_damage = fighter.attack_damage * fighter.combo_damage_percent / 100;
         fighter.attack_startup_ticks = std::max(3, fighter.attack_startup_ticks - 2);
     }
+    const auto player_index = static_cast<std::size_t>(&fighter - fighters_.data());
+    if (player_index < detailed_plans_.size()) {
+        fighter.attack_damage = std::max(1, fighter.attack_damage *
+            static_cast<int>(detailed_plans_[player_index].bridge.damage_scaling_permille) / 1000);
+    }
     fighter.knockback = action == CombatAction::Hand ? 20 : 34;
     fighter.state.attack_elapsed_ticks = 0;
     fighter.state.attacking = true;
@@ -517,6 +576,7 @@ void ProceduralCombat::apply_contact(const Contact& contact)
     const std::string defender_name = defender.definition.name;
 
     if (contact.blocked) {
+        telemetry_.record_block();
         hitstop_ticks_ = std::max(hitstop_ticks_, 2);
         defender.state.stun_ticks = std::max(1, kBlockStun - defender.definition.guard_strength / 80);
         defender.state.motion = CombatMotion::Guarding;
@@ -527,6 +587,7 @@ void ProceduralCombat::apply_contact(const Contact& contact)
              defender_name + " BLOCKS " + attacker_name + " — 0 DAMAGE");
         if (contact.counter) {
             const int counter_damage = std::max(1, defender.combo_counter_damage);
+            telemetry_.record_hit(CombatAction::Guard, static_cast<std::uint32_t>(counter_damage));
             hitstop_ticks_ = std::max(hitstop_ticks_, 6);
             attacker.state.health = std::max(0, attacker.state.health - counter_damage);
             attacker.state.stun_ticks = kHitStun / 2;
@@ -542,6 +603,7 @@ void ProceduralCombat::apply_contact(const Contact& contact)
     }
 
     int damage = std::max(1, contact.damage);
+    telemetry_.record_hit(attacker.attack_action, static_cast<std::uint32_t>(damage));
     hitstop_ticks_ = std::max(hitstop_ticks_, damage >= 120 ? 6 : 4);
     const bool wall_splat = defender.state.x <= 92 ||
                             defender.state.x >= config_.arena_width - 92;

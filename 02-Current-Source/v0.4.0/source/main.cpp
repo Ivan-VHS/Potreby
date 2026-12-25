@@ -23,6 +23,7 @@
 #include <unistd.h>
 #include "presentation_theme.hpp"
 #include "procedural_combat.hpp"
+#include "combat_director.hpp"
 #include "fighter_animation.hpp"
 #include "fighter_sprite_atlas_x11.hpp"
 
@@ -90,6 +91,9 @@ class Game{
  int hp1=1000,hp2=1000; bool p1Won=false,paused=false,player2Local=false;
  std::array<char,10> seq1{},seq2{}; int n1=0,n2=0;
  std::array<CombatAction,8> combatPlanOne{},combatPlanTwo{};
+ PlannedRound plannedRoundOne{},plannedRoundTwo{};
+ LensProfile activeLensProfile=make_lens_profile(LensProfileKind::Helios);
+ ImpactOpticsCue lastOpticsCue{};
  ProceduralCombat proceduralCombat;
  std::uint64_t lastCombatEventSequence=0;
  int lastPlanner=1;
@@ -255,7 +259,7 @@ class Game{
  void resetRoundMechanics(){
   burnNextP1=burnNextP2=false;
  }
- void initFight(){hp1=maxHp(p1);hp2=maxHp(p2);round=1;cell=0;n1=n2=0;seq1.fill(0);seq2.fill(0);moves1.clear();moves2.clear();particles.clear();log.clear();arenaDamageStage=0;p1X=360;p2X=920;slowMoUntil=Clock::time_point{};resetRoundMechanics();combatPlanOne.fill(CombatAction::Guard);combatPlanTwo.fill(CombatAction::Guard);lastCombatEventSequence=0;bindCombatSpritePlayers();addLog(FIGHTERS[p1].name+std::string(" VS ")+FIGHTERS[p2].name+" — EIGHT CELLS. THREE ACTIONS.");screen=Screen::Plan;fightClock=Clock::now();}
+ void initFight(){hp1=maxHp(p1);hp2=maxHp(p2);round=1;cell=0;n1=n2=0;seq1.fill(0);seq2.fill(0);moves1.clear();moves2.clear();particles.clear();log.clear();arenaDamageStage=0;p1X=360;p2X=920;slowMoUntil=Clock::time_point{};resetRoundMechanics();combatPlanOne.fill(CombatAction::Guard);combatPlanTwo.fill(CombatAction::Guard);plannedRoundOne={};plannedRoundTwo={};lastOpticsCue={};lastCombatEventSequence=0;bindCombatSpritePlayers();addLog(FIGHTERS[p1].name+std::string(" VS ")+FIGHTERS[p2].name+" — EIGHT CELLS. THREE ACTIONS.");screen=Screen::Plan;fightClock=Clock::now();}
  static bool isAttack(const Move&m){return m.kind!=0&&m.kind!=6&&m.kind!=7;}
  static bool isJustGuard(const Move&defender,const Move&attacker){return defender.kind==0&&isAttack(attacker)&&!attacker.unblockable&&attacker.inputCount==4;}
  std::vector<Move> resolve(const std::array<char,10>&s,int who,int currentHp){
@@ -300,25 +304,24 @@ class Game{
   return out;
  }
  void cpuPlan(){
-  std::array<char,10>s{};s.fill('G');
-  for(int i=0;i<8;i++){int r=static_cast<int>(rng()%100);s[i]=(r<42?'P':r<76?'K':'G');}
-  if(cpuDifficulty>=1){
-   int counts[3]={0,0,0};
-   for(int i=0;i<std::min(n1,8);i++){if(seq1[i]=='P')counts[0]++;else if(seq1[i]=='K')counts[1]++;else counts[2]++;}
-   int dominant=static_cast<int>(std::max_element(counts,counts+3)-counts);
-   const char most=dominant==0?'P':dominant==1?'K':'G';
-   const char answer=most=='P'?'G':most=='K'?'P':'K';
-   for(int i=0;i<8;i++)if(s[i]==most)s[i]=answer;
-  }
-  if(cpuDifficulty>=2){
-   for(int i=0;i<6;i++){
-    if(seq1[i]=='P'&&seq1[i+1]=='P'&&seq1[i+2]=='K')s[i+1]='G';
-    if(seq1[i]=='G'&&seq1[i+1]=='K')s[i]='P';
-   }
-  }
-  if((rng()%3)==0){s[0]='P';s[1]='K';s[2]='P';}
-  if((rng()%4)==0){s[5]='G';s[6]='K';}
-  seq2=s;n2=8;
+  PlanContext context{};
+  for(std::size_t i=0;i<kCombatCellCount;i++)
+   context.opponent_plan[i]=decodeCombatAction(seq1[i]);
+  context.difficulty=static_cast<std::uint8_t>(std::clamp(cpuDifficulty+1,1,3));
+  context.distance_units=std::abs(p1X-p2X);
+  context.meter=1000;context.stamina=100;context.opponent_attacking=false;
+  RoundBridge bridge{};
+  bridge.seed=static_cast<std::uint32_t>(seed)^
+      (static_cast<std::uint32_t>(p1+1)*0x9e3779b9u)^
+      (static_cast<std::uint32_t>(p2+1)*0x85ebca6bu)^
+      static_cast<std::uint32_t>(round)^0x43505531u;
+  if(bridge.seed==0)bridge.seed=kDefaultCombatSeed;
+  bridge.random_state=bridge.seed;
+  plannedRoundTwo=CombatPlanDirector::make_cpu_plan(context,bridge);
+  const auto selected=CombatPlanDirector::actions(plannedRoundTwo.plan);
+  for(std::size_t i=0;i<kCombatCellCount;i++)
+   seq2[i]=ProceduralCombat::action_code(selected[i]);
+  n2=8;
  }
  void startResolution(){
   if(n1!=8||(player2Local&&n2!=8))return;
@@ -336,7 +339,14 @@ class Game{
       (static_cast<std::uint32_t>(p1+1)*0x9e3779b9u)^
       (static_cast<std::uint32_t>(p2+1)*0x85ebca6bu)^
       static_cast<std::uint32_t>(round);
-  proceduralCombat.start(config,combatPlanOne,combatPlanTwo);
+  plannedRoundOne=CombatPlanDirector::from_actions(
+      combatPlanOne,config.seed^0x50314c4eu,maxHp(p1));
+  if(player2Local)plannedRoundTwo=CombatPlanDirector::from_actions(
+      combatPlanTwo,config.seed^0x50324c4eu,maxHp(p2));
+  activeLensProfile=make_lens_profile(
+      (arena==0||arena==3||arena==8)?LensProfileKind::Industar:LensProfileKind::Helios);
+  lastOpticsCue={};
+  proceduralCombat.start(config,plannedRoundOne,plannedRoundTwo);
   cell=0;screen=Screen::Fight;fightClock=Clock::now();log.clear();lastCombatEventSequence=0;
   addLog("ROUND "+std::to_string(round)+" — PROCEDURAL FIGHT!");
   syncProceduralCombat();
@@ -352,8 +362,11 @@ class Game{
    lastCombatEventSequence=event.sequence;
    addLog(event.message);
    if(event.type==CombatEventType::HitConnected||event.type==CombatEventType::CounterConnected){
-    shake=std::max(shake,event.damage>=150?20.0f:12.0f);
-    hitFlash=std::max(hitFlash,.72f);
+    const auto severity=static_cast<std::uint16_t>(std::clamp(event.damage*5,0,1000));
+    lastOpticsCue=make_impact_optics_cue(activeLensProfile,severity,event.damage>=150);
+    shake=std::max(shake,(event.damage>=150||lastOpticsCue.enable_bokeh)?20.0f:12.0f);
+    hitFlash=std::max(hitFlash,lastOpticsCue.enable_bokeh?.86f:.72f);
+    if(lastOpticsCue.enable_bokeh)slowMoUntil=Clock::now()+std::chrono::milliseconds(70);
     const int targetX=event.actor==0?p2X:event.actor==1?p1X:(p1X+p2X)/2;
     makeParticles(static_cast<float>(targetX),430.0f,16,0);
    }else if(event.type==CombatEventType::AttackBlocked){
@@ -376,6 +389,14 @@ class Game{
   f<<"potreby.match.v4\n"<<FIGHTERS[p1].name<<" vs "<<FIGHTERS[p2].name<<"\n"<<ARENAS[arena].name<<"\n";
   for(int i=0;i<8;i++)f<<i+1<<": "<<ProceduralCombat::action_code(combatPlanOne[static_cast<std::size_t>(i)])
      <<" / "<<ProceduralCombat::action_code(combatPlanTwo[static_cast<std::size_t>(i)])<<"\n";
+  const auto balance=proceduralCombat.telemetry().report();
+  f<<"lens="<<(activeLensProfile.kind==LensProfileKind::Helios?"helios":"industar")<<"\n";
+  f<<"telemetry.cells="<<balance.selected_cells<<" hits="<<balance.hit_count
+   <<" blocks="<<balance.block_count<<" whiffs="<<balance.whiff_count
+   <<" damage="<<balance.total_damage<<"\n";
+  f<<"telemetry.action_share_permille="<<balance.action_share_permille[0]<<"," 
+   <<balance.action_share_permille[1]<<","<<balance.action_share_permille[2]
+   <<" review="<<(balance.needs_review?"true":"false")<<"\n";
   f<<"winner="<<(p1Won?FIGHTERS[p1].name:FIGHTERS[p2].name)<<"\n";
  }
  void finish(bool playerWin){p1Won=playerWin;screen=Screen::Result;if(playerWin)wins++;else losses++;saveProfile();recordMatch();}
@@ -479,7 +500,7 @@ class Game{
   if(hp1<=0||hp2<=0){if(hp1<=0&&hp2<=0)finish(false);else finish(hp1>0);return;}
   cell++;if(cell>=8){if(hp1==hp2){if(round%3==0&&arenaDamageStage<3)++arenaDamageStage;round++;addLog("DRAW — NEXT ROUND");initNextRound();}else finish(hp1>hp2);}
  }
- void initNextRound(){n1=n2=0;seq1.fill(0);seq2.fill(0);combatPlanOne.fill(CombatAction::Guard);combatPlanTwo.fill(CombatAction::Guard);lastCombatEventSequence=0;moves1.clear();moves2.clear();resetRoundMechanics();cell=0;screen=Screen::Plan;fightClock=Clock::now();}
+ void initNextRound(){n1=n2=0;seq1.fill(0);seq2.fill(0);combatPlanOne.fill(CombatAction::Guard);combatPlanTwo.fill(CombatAction::Guard);plannedRoundOne={};plannedRoundTwo={};lastOpticsCue={};lastCombatEventSequence=0;moves1.clear();moves2.clear();resetRoundMechanics();cell=0;screen=Screen::Plan;fightClock=Clock::now();}
 
  void drawPaper(){
   const Color top={13,16,19},bottom={6,8,11};

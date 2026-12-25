@@ -1,5 +1,7 @@
 #pragma once
 
+#include "combat_director.hpp"
+
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -8,11 +10,7 @@
 
 namespace potreby {
 
-inline constexpr std::size_t kCombatCellCount = 8;
 inline constexpr int kProceduresPerCell = 15;
-inline constexpr int kCombatTicksPerSecond = 60;
-
-enum class CombatAction : std::uint8_t { Hand = 0, Foot = 1, Guard = 2 };
 enum class CombatMotion : std::uint8_t {
     Idle, Advancing, Retreating, Jumping, Attacking, Guarding, Hitstun, Knockout
 };
@@ -72,6 +70,10 @@ public:
     void start(const ProceduralCombatConfig& config,
                const Plan& player_one_plan,
                const Plan& player_two_plan);
+    void start(const ProceduralCombatConfig& config,
+               const PlannedRound& player_one_round,
+               const PlannedRound& player_two_round);
+    [[nodiscard]] bool try_cancel_recovery(int fighter_index, CombatAction next_action);
     void advance(double elapsed_seconds);
     void step_ticks(std::size_t ticks);
 
@@ -91,6 +93,7 @@ public:
     [[nodiscard]] const FighterCombatState& player_two() const noexcept;
     [[nodiscard]] const std::vector<CombatEvent>& events() const noexcept;
     [[nodiscard]] const CombatEvent* latest_event() const noexcept;
+    [[nodiscard]] const CombatTelemetry& telemetry() const noexcept;
     [[nodiscard]] static const char* action_name(CombatAction action) noexcept;
     [[nodiscard]] static char action_code(CombatAction action) noexcept;
 
@@ -112,6 +115,8 @@ private:
         int combo_counter_damage = 0;
         CombatAction attack_action = CombatAction::Hand;
         bool combo_active = false;
+        std::uint8_t cancel_window_ticks = 0;
+        bool forced_reversal = false;
     };
     struct ComboInfo {
         const char* name = nullptr;
@@ -129,6 +134,8 @@ private:
 
     ProceduralCombatConfig config_;
     std::array<Plan, 2> plans_{};
+    std::array<PlannedRound, 2> detailed_plans_{};
+    CombatTelemetry telemetry_{};
     std::array<FighterRuntime, 2> fighters_{};
     std::array<int, kCombatCellCount> cell_duration_ticks_{};
     std::array<int, kCombatCellCount> procedure_counts_{};
