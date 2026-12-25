@@ -198,6 +198,19 @@ void test_advance_caps_catch_up_and_ignores_invalid_time()
             "Non-finite and negative elapsed time must be ignored");
 }
 
+void test_block_contact_freezes_fighter_state_for_hitstop()
+{
+    ProceduralCombat combat;
+    combat.start(config(400, 470), all(CombatAction::Hand), all(CombatAction::Guard));
+    combat.step_ticks(7);
+    require(combat.hitstop_ticks() > 0,
+            "A confirmed block contact must enter a short hit-stop window");
+    const int attack_frame = combat.player_one().attack_elapsed_ticks;
+    combat.step_ticks(1);
+    require(combat.player_one().attack_elapsed_ticks == attack_frame,
+            "Fighter attack frames must freeze while hit-stop is active");
+}
+
 void test_one_hundred_headless_rounds_complete_all_cells()
 {
     for (std::uint32_t seed = 1; seed <= 100u; ++seed) {
@@ -243,6 +256,7 @@ int main()
         test_eight_cells_end_the_round();
         test_seed_replays_the_same_outcome();
         test_advance_caps_catch_up_and_ignores_invalid_time();
+        test_block_contact_freezes_fighter_state_for_hitstop();
         test_one_hundred_headless_rounds_complete_all_cells();
     } catch (const std::exception& error) {
         std::cerr << "[FAIL] " << error.what() << '\n';
