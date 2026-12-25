@@ -60,6 +60,12 @@ const char* environment_value(const char* name) noexcept
     return value != nullptr && value[0] != '\0' ? value : nullptr;
 }
 
+bool is_regular_file(const std::filesystem::path& path) noexcept
+{
+    std::error_code error;
+    return std::filesystem::is_regular_file(path, error) && !error;
+}
+
 } // namespace
 
 MusicTrack choose_music_track(MusicScreen screen, MusicMode mode,
@@ -93,7 +99,7 @@ std::filesystem::path MusicPlayer::resolve_track(std::string_view filename) cons
     const std::filesystem::path relative{std::string(filename)};
     if (const char* override_directory = environment_value("POTREBY_MUSIC_DIR")) {
         const auto candidate = std::filesystem::path(override_directory) / relative;
-        if (std::filesystem::is_regular_file(candidate)) {
+        if (is_regular_file(candidate)) {
             return candidate;
         }
     }
@@ -101,7 +107,7 @@ std::filesystem::path MusicPlayer::resolve_track(std::string_view filename) cons
 #ifdef POTREBY_AUDIO_ASSET_DIR
     {
         const auto candidate = std::filesystem::path(POTREBY_AUDIO_ASSET_DIR) / relative;
-        if (std::filesystem::is_regular_file(candidate)) {
+        if (is_regular_file(candidate)) {
             return candidate;
         }
     }
@@ -110,7 +116,7 @@ std::filesystem::path MusicPlayer::resolve_track(std::string_view filename) cons
 #ifdef POTREBY_INSTALL_AUDIO_DIR
     {
         const auto candidate = std::filesystem::path(POTREBY_INSTALL_AUDIO_DIR) / relative;
-        if (std::filesystem::is_regular_file(candidate)) {
+        if (is_regular_file(candidate)) {
             return candidate;
         }
     }
@@ -123,7 +129,7 @@ std::filesystem::path MusicPlayer::resolve_track(std::string_view filename) cons
         std::filesystem::path("/usr/share/potreby/audio") / relative,
     };
     for (const auto& candidate : candidates) {
-        if (std::filesystem::is_regular_file(candidate)) {
+        if (is_regular_file(candidate)) {
             return candidate;
         }
     }
@@ -272,7 +278,7 @@ void MusicPlayer::launch()
         }
         ::execlp(executable, executable,
                  "-nodisp", "-autoexit", "-loglevel", "error",
-                 "-nostats", "-volume", volume_argument.c_str(),
+                 "-volume", volume_argument.c_str(),
                  current_path_.c_str(), static_cast<char*>(nullptr));
         ::_exit(errno == ENOENT ? 127 : 126);
     }
