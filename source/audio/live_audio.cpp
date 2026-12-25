@@ -37,20 +37,22 @@ bool LiveAudio::open() noexcept {
     desired.freq = static_cast<int>(kSampleRate);
     desired.format = AUDIO_F32SYS;
     desired.channels = 2;
-    desired.samples = 512;
+    desired.samples = 256;
     desired.callback = &LiveAudio::audio_callback;
     desired.userdata = this;
 
     SDL_AudioSpec obtained{};
-    const SDL_AudioDeviceID opened = SDL_OpenAudioDevice(nullptr, 0, &desired, &obtained, 0);
+    const SDL_AudioDeviceID opened = SDL_OpenAudioDevice(
+        nullptr, 0, &desired, &obtained, SDL_AUDIO_ALLOW_FREQUENCY_CHANGE);
     if (opened == 0 || obtained.format != AUDIO_F32SYS || obtained.channels != 2 ||
-        obtained.freq != static_cast<int>(kSampleRate)) {
+        obtained.freq < 8000 || obtained.freq > 192000) {
         if (opened != 0) SDL_CloseAudioDevice(opened);
         SDL_QuitSubSystem(SDL_INIT_AUDIO);
         audio_initialized_ = false;
         return false;
     }
     device_ = opened;
+    sample_rate_ = static_cast<std::uint32_t>(obtained.freq);
     SDL_PauseAudioDevice(device_, 0);
     return true;
 }
@@ -109,7 +111,7 @@ void LiveAudio::start_voice(const Command& command) noexcept {
     selected->active = true;
     selected->type = command.type;
     selected->position = 0;
-    selected->length = kSampleRate * duration_ms[type] / 1000u;
+    selected->length = sample_rate_ * duration_ms[type] / 1000u;
     selected->noise_state = 0x9e3779b9u ^ (voice_id * 0x85ebca6bu) ^
                             (static_cast<std::uint32_t>(command.player) << 24u);
     if (selected->noise_state == 0u) selected->noise_state = 0x6d2b79f5u;
@@ -144,7 +146,7 @@ void LiveAudio::render(float* output, std::size_t frame_count) noexcept {
             const double frequency = static_cast<double>(voice.frequency) +
                 (static_cast<double>(voice.frequency_end - voice.frequency) * progress);
             const float tonal = static_cast<float>(std::sin(voice.phase));
-            voice.phase += kTau * frequency / static_cast<double>(kSampleRate);
+            voice.phase += kTau * frequency / static_cast<double>(sample_rate_);
             const float noise_mix = voice.type == static_cast<std::uint8_t>(combat::Event::AttackBlocked) ? 0.42f : 0.30f;
             const float sample = (tonal * (1.0f - noise_mix) + noise * noise_mix) *
                                  envelope * voice.gain;
