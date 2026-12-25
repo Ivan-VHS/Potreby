@@ -4,9 +4,9 @@ import "../presentation_contracts.rpr" as presentation
 make default_profile := presentation["potreby_default_visual_profile"]()
 assert(presentation["potreby_validate_visual_profile"](default_profile)[0],
     "default visual profile is valid")
-assert(not presentation["potreby_validate_visual_profile"](
+assert(presentation["potreby_validate_visual_profile"](
     merge(default_profile, {"SourceTextureMaxEdge": 8192})
-)[0] == false, "8K source texture ceiling remains valid")
+)[0], "8K source texture ceiling remains valid")
 assert(not presentation["potreby_validate_visual_profile"](
     merge(default_profile, {"SourceTextureMaxEdge": 8193})
 )[0], "texture dimensions above the profile ceiling are rejected")
