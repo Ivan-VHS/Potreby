@@ -14,6 +14,7 @@ if(BUILD_TESTING)
             "release-artifact-verifier|tools|test_verify_release.py"
             "ecosystem-calibration|tools|test_ecosystem_calibration.py"
             "repository-audit|tools|test_repository_audit.py"
+            "installer|tests|test_install_potreby.py"
         )
         foreach(test_spec IN LISTS POTREBY_PYTHON_TESTS)
             string(REPLACE "|" ";" test_parts "${test_spec}")
