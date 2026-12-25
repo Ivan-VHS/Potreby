@@ -105,6 +105,19 @@ if(BUILD_TESTING)
     add_test(NAME potreby.fighter-animation
         COMMAND potreby.fighter-animation-tests)
 
+    add_executable(potreby.fighter-motion-tests
+        tests/fighter_motion_tests.cpp
+        source/fighter_motion.cpp)
+    target_include_directories(potreby.fighter-motion-tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/source)
+    target_compile_features(potreby.fighter-motion-tests PRIVATE cxx_std_20)
+    if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(potreby.fighter-motion-tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wno-sign-conversion)
+    endif()
+    add_test(NAME potreby.fighter-motion
+        COMMAND potreby.fighter-motion-tests)
+
     add_executable(potreby.sprite-atlas-x11-tests
         tests/sprite_atlas_x11_smoke.cpp
         source/fighter_animation.cpp
