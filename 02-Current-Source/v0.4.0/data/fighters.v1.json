@@ -8,7 +8,7 @@
       "id": "ivan",
       "fighter_id": 1,
       "name": "Иван",
-      "display_name_en": "Ivan",
+      "display_name_en": "VAYN",
       "alias": "THE YELLOW STANDARD",
       "archetype": "counter-boxer / rhythm pressure",
       "identity_accent": "#FFE600",
@@ -41,13 +41,15 @@
         "special_name": "Yellow Line",
         "special_input": 3,
         "passive_id": "Ivan"
-      }
+      },
+      "legacy_name": "Иван",
+      "legacy_name_en": "Ivan"
     },
     {
       "id": "mora",
       "fighter_id": 2,
       "name": "Мора",
-      "display_name_en": "Mora",
+      "display_name_en": "MORVA",
       "alias": "THE VIOLET SHIFT",
       "archetype": "trickster / phase-shift control",
       "identity_accent": "#B191FF",
@@ -80,13 +82,15 @@
         "special_name": "Violet Shift",
         "special_input": 3,
         "passive_id": "Mora"
-      }
+      },
+      "legacy_name": "Мора",
+      "legacy_name_en": "Mora"
     },
     {
       "id": "kurt",
       "fighter_id": 3,
       "name": "Курт",
-      "display_name_en": "Kurt",
+      "display_name_en": "KAIRO",
       "alias": "THE GLASS CANNON",
       "archetype": "technical / feint specialist",
       "identity_accent": "#5EA5E6",
@@ -119,13 +123,15 @@
         "special_name": "Glass Break",
         "special_input": 3,
         "passive_id": "None"
-      }
+      },
+      "legacy_name": "Курт",
+      "legacy_name_en": "Kurt"
     },
     {
       "id": "vita",
       "fighter_id": 4,
       "name": "Вита",
-      "display_name_en": "Vita",
+      "display_name_en": "VYRA",
       "alias": "THE BLUE GUARD",
       "archetype": "armored / counter defender",
       "identity_accent": "#50AAFF",
@@ -158,13 +164,15 @@
         "special_name": "Blue Sentinel",
         "special_input": 3,
         "passive_id": "None"
-      }
+      },
+      "legacy_name": "Вита",
+      "legacy_name_en": "Vita"
     },
     {
       "id": "r01",
       "fighter_id": 5,
       "name": "Р-01",
-      "display_name_en": "R-01",
+      "display_name_en": "RUNE",
       "alias": "THE IRON PROTOCOL",
       "archetype": "heavy / mechanical zoner",
       "identity_accent": "#FFE04A",
@@ -197,13 +205,15 @@
         "special_name": "Iron Pulse",
         "special_input": 3,
         "passive_id": "None"
-      }
+      },
+      "legacy_name": "Р-01",
+      "legacy_name_en": "R-01"
     },
     {
       "id": "blop",
       "fighter_id": 6,
       "name": "Блоп",
-      "display_name_en": "Blop",
+      "display_name_en": "BRIX",
       "alias": "THE GOLDEN GRIN",
       "archetype": "power / brawler grappler",
       "identity_accent": "#FFB540",
@@ -236,13 +246,15 @@
         "special_name": "Gold Rush",
         "special_input": 3,
         "passive_id": "None"
-      }
+      },
+      "legacy_name": "Блоп",
+      "legacy_name_en": "Blop"
     },
     {
       "id": "shadow",
       "fighter_id": 7,
       "name": "Тень",
-      "display_name_en": "Shadow",
+      "display_name_en": "SHADE",
       "alias": "THE BLACK VEIL",
       "archetype": "evasive / ambush specialist",
       "identity_accent": "#B191FF",
@@ -275,13 +287,15 @@
         "special_name": "Void Step",
         "special_input": 3,
         "passive_id": "None"
-      }
+      },
+      "legacy_name": "Тень",
+      "legacy_name_en": "Shadow"
     },
     {
       "id": "skech",
       "fighter_id": 8,
       "name": "Скеч",
-      "display_name_en": "Skech",
+      "display_name_en": "KREO",
       "alias": "THE NIGHT SKETCH",
       "archetype": "trick / range disruption",
       "identity_accent": "#D2DCF8",
@@ -314,13 +328,15 @@
         "special_name": "Ink Trap",
         "special_input": 3,
         "passive_id": "None"
-      }
+      },
+      "legacy_name": "Скеч",
+      "legacy_name_en": "Skech"
     },
     {
       "id": "vera",
       "fighter_id": 9,
       "name": "Вера",
-      "display_name_en": "Vera",
+      "display_name_en": "VEXA",
       "alias": "THE CLEAN ANSWER",
       "archetype": "counter / just-guard expert",
       "identity_accent": "#FFD34B",
@@ -353,13 +369,15 @@
         "special_name": "Clean Answer",
         "special_input": 3,
         "passive_id": "None"
-      }
+      },
+      "legacy_name": "Вера",
+      "legacy_name_en": "Vera"
     },
     {
       "id": "leya",
       "fighter_id": 10,
       "name": "Лея",
-      "display_name_en": "Leia",
+      "display_name_en": "LYRA",
       "alias": "THE SIDEWIND",
       "archetype": "agile / angle-breaker",
       "identity_accent": "#DCC288",
@@ -392,13 +410,15 @@
         "special_name": "Sidewind",
         "special_input": 3,
         "passive_id": "None"
-      }
+      },
+      "legacy_name": "Лея",
+      "legacy_name_en": "Leia"
     },
     {
       "id": "marta",
       "fighter_id": 11,
       "name": "Марта",
-      "display_name_en": "Marta",
+      "display_name_en": "MARZ",
       "alias": "THE RED CIRCUIT",
       "archetype": "pressure / combo technician",
       "identity_accent": "#F5814F",
@@ -431,13 +451,15 @@
         "special_name": "Red Circuit",
         "special_input": 3,
         "passive_id": "None"
-      }
+      },
+      "legacy_name": "Марта",
+      "legacy_name_en": "Marta"
     },
     {
       "id": "nika",
       "fighter_id": 12,
       "name": "Ника",
-      "display_name_en": "Nika",
+      "display_name_en": "NYX",
       "alias": "THE SILENT EDGE",
       "archetype": "mid-range / whiff punisher",
       "identity_accent": "#BBB4CD",
@@ -470,13 +492,15 @@
         "special_name": "Silent Edge",
         "special_input": 3,
         "passive_id": "None"
-      }
+      },
+      "legacy_name": "Ника",
+      "legacy_name_en": "Nika"
     },
     {
       "id": "boris",
       "fighter_id": 13,
       "name": "Борис",
-      "display_name_en": "Boris",
+      "display_name_en": "BORO",
       "alias": "THE LAST SIP",
       "archetype": "heavy / endurance bruiser",
       "identity_accent": "#FFE600",
@@ -509,13 +533,15 @@
         "special_name": "Last Sip",
         "special_input": 3,
         "passive_id": "None"
-      }
+      },
+      "legacy_name": "Борис",
+      "legacy_name_en": "Boris"
     },
     {
       "id": "max",
       "fighter_id": 14,
       "name": "Макс",
-      "display_name_en": "Max",
+      "display_name_en": "MAKO",
       "alias": "THE PINK MIRAGE",
       "archetype": "rushdown / stylish mix-up",
       "identity_accent": "#F450BC",
@@ -548,7 +574,9 @@
         "special_name": "Pink Mirage",
         "special_input": 3,
         "passive_id": "None"
-      }
+      },
+      "legacy_name": "Макс",
+      "legacy_name_en": "Max"
     }
   ]
 }
