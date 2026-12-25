@@ -192,6 +192,7 @@ struct CombatFighterSnapshot {
     bool guarding = false;
     bool crouching = false;
     bool has_hit_this_move = false;
+    bool ground_bounce_pending = false;
 };
 
 struct CombatEngineSnapshot {
@@ -202,6 +203,7 @@ struct CombatEngineSnapshot {
     std::uint32_t intro_remaining = 0;
     std::int32_t hitstop_ticks = 0;
     std::int32_t winner = -1;
+    std::uint64_t event_sequence = 0;
     RoundState round_state = RoundState::Intro;
     std::array<CombatFighterSnapshot, 2> fighters{};
 };
@@ -276,8 +278,9 @@ private:
     void resolve_contacts();
     void apply_contact(std::size_t attacker_index, std::size_t defender_index,
                        const MoveDefinition& move, const HitboxFrame& hitbox);
-    void advance_physics(CombatFighterSnapshot& fighter,
-                         const FighterDefinition& definition) noexcept;
+    void advance_physics(std::size_t fighter_index,
+                         CombatFighterSnapshot& fighter,
+                         const FighterDefinition& definition);
     void resolve_pushboxes() noexcept;
     void update_facing() noexcept;
     void finish_round() noexcept;
