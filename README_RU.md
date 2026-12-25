@@ -1,50 +1,95 @@
-# Potreby
+# Potreby + VentuSample — пакет калибровки и release-hardening
 
-Детерминированная инженерная основа файтинга для DAK: фиксированный шаг симуляции, явные таблицы боевых данных, воспроизводимые входные последовательности и многослойные контракты арен.
+Дата подготовки: 25 декабря 2026 г.
 
-<p align="center">
-  <img src="POTREBY_8K_Impact_ContactSheet.jpg" alt="Контактный лист визуальных материалов Potreby" width="32%" />
-  <img src="POTREBY_Impact_03_Illidia_vs_Blob.gif" alt="Исследование боевого эффекта Potreby" width="32%" />
-  <img src="selected-character-atlas.webp" alt="Референс атласа бойцов Potreby" width="32%" />
-</p>
-<p align="center"><sub>Архивный контактный лист · исследование impact-анимации · референс атласа. Это материалы для ориентира, а не заявление о готовности финальных игровых анимаций.</sub></p>
+Это **пакет изменений поверх существующих репозиториев**, а не полный исходный checkout. Он содержит новые исходники, тесты, схемы, документацию и два установщика, которые применяют изменения к уже склонированным репозиториям.
 
-| Система | Контракт | Состояние |
-|---|---|---|
-| Время симуляции | Целые микросекунды и накопитель 60 тиков/с | Добавлен модуль часов Reaper |
-| Боевой решатель | Reaper .rpr, startup / active / recovery, hitstop и guard | Прототип 0.4.0; native host ещё не подключён |
-| Композиция сцены | Упорядоченные слои, Q16-параллакс, U16-непрозрачность; профили Helios и Industar | Добавлен контракт данных; рендерер и ассеты отдельно |
+## Состав
 
-## Сборка и проверка
+### Potreby
 
-Требуются CMake 3.20+, компилятор C++20, X11 development files и libpng для native host.
+- `Potreby/apply_potreby_updates.py` — безопасно копирует новые файлы и обновляет существующие Reaper-модули, AI, CI, release workflow, Reaper contract workflow и валидатор данных.
+- `Potreby/02-Current-Source/v0.4.0/reaper/source/potreby_combat_calibration.rpr` — 60 Hz combat timing, adaptive recovery tuning, hit-frame timeline, dynamic hurtbox/legacy hitbox hook, body-segment metadata, micro-cancel, transient hitstop, integer style/hype multiplier, launch/apex metadata, waveform profile metadata, deterministic procedural-pattern step and combo director.
+- `Potreby/02-Current-Source/v0.4.0/reaper/source/potreby_replay_dump_v1.rpr` — bounded build/commit provenance envelope around existing replay-v1 data; host retains file IO.
+- `Potreby/02-Current-Source/v0.4.0/reaper/tests/test_combat_calibration.rpr` — calibration acceptance tests.
+- `Potreby/tools/create_release_manifest.py`, `Potreby/schemas/potreby.release.v1.schema.json`, `Potreby/tests/test_release_manifest.py` — source-bound release inventory, per-file SHA-256 and mutation detection.
+- `Potreby/docs/` — integration map and release checklist addendum.
 
-~~~sh
-git clone https://github.com/Ivan-VHS/Potreby.git
-cd Potreby
+### VentuSample
 
-cmake -S 02-Current-Source/v0.4.0 -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build build/potreby --parallel
-ctest --test-dir build/potreby --output-on-failure
+- `VentuSample/apply_ventusample_updates.py` — installs the new source files, integrates the bus into the deterministic game-audio pack generator and registers CTest.
+- `VentuSample/src/impact_signal_bus.{hpp,cpp}` — deterministic offline float-PCM impact synthesis for Light/Heavy/Special/Guard/WallSplat profiles, 32 Hz sub mass, transient/body, DC removal, linked stereo, deterministic seed and peak/headroom diagnostics.
+- `VentuSample/tests/test_impact_signal_bus.cpp` — determinism, stereo coherence, profile differentiation, boundedness and strength tests.
+- `VentuSample/docs/IMPACT_SIGNAL_BUS_V1.md` — signal contract and limitations.
+- `VentuSample/*.patch` — reviewable standalone patch hunks for the integration points.
 
-# Справка и версия native host
-./02-Current-Source/v0.4.0/release/bin/potreby --help
-./02-Current-Source/v0.4.0/release/bin/potreby --version
-~~~
+## Применение
 
-В многоконфигурационных генераторах бинарник может находиться в подкаталоге конфигурации, например Release. Native host пока является интеграционным прототипом, а не подключённым Reaper real-time host с рендерером и физическим вводом.
+Сначала склонируйте оба актуальных репозитория и проверьте, что рабочие деревья чистые.
 
-## Исходники Reaper
+Из корня распакованного пакета:
 
-Публичная точка входа: 02-Current-Source/v0.4.0/reaper/source/potreby.rpr. Импортируемые модули разделяют таблицы контента, симуляцию, CPU-политику, аркадный маршрут, целочисленное время, записи реплея и данные слоёв сцены. Запись реплея хранит нормализованные входы обоих игроков и контрольную сумму мира после шага; постоянное хранение файлов реплеев остаётся отдельной задачей.
+```bash
+python Potreby/apply_potreby_updates.py /path/to/Potreby
+python VentuSample/apply_ventusample_updates.py /path/to/VentuSample
+```
 
-Acceptance-программы Reaper находятся в 02-Current-Source/v0.4.0/reaper/tests и рассчитаны на reference runtime Reaper v1. Во время этого обновления runtime был недоступен, поэтому Reaper-тесты **подготовлены, но не объявляются запущенными**. Native CMake/CTest не исполняет программы .rpr.
+Установщики намеренно отказываются перезаписывать уже существующий файл с отличающимся содержимым и требуют точного совпадения ключевых исходных блоков. При отказе сначала сверьте upstream diff, затем разрешите конфликт вручную; не используйте принудительное перезаписывание.
 
-## Архитектурные решения
+## Проверка Potreby
 
-- [Индекс ADR](ADR/README.md)
-- [Архитектура и статус реализации](02-Current-Source/v0.4.0/docs/status-2026-12-24.md)
-- [Известные противоречия и открытые решения продукта](01-Product-Canon/CONFLICTS_AND_OPEN_DECISIONS.md)
-- [Архив и происхождение материалов](ARCHIVE_OVERVIEW.md)
+Из корня Potreby:
 
-Существующее противоречие между тактическим продуктовым дизайном и real-time прототипом Reaper остаётся открытым. Это обновление добавляет воспроизводимые инженерные контракты, но не выдаёт за готовые native presentation, финальные анимации, интеграцию с рабочим столом DAK, сетевую игру или промышленное хранение реплеев.
+```bash
+python -m py_compile tools/create_release_manifest.py tools/validate_data.py
+python -m unittest discover -s tests -p 'test_release_manifest.py' -v
+cmake -S . -B build -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
+ctest --test-dir build -C Release --output-on-failure
+python tools/validate_data.py
+```
+
+Reaper acceptance checks выполняются workflow `reaper-contracts.yml` на закреплённой версии Reaper. CI расширен так, чтобы проверять движок, AI, calibration, replay dump и acceptance tests, а не только два старых сценария. Release workflow проверяет совпадение tag/version, ищет реальное имя CPack-архива, проверяет его содержимое, SHA-256 и provenance manifest.
+
+## Проверка VentuSample
+
+Из корня VentuSample:
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DVENTU_BUILD_TESTS=ON
+cmake --build build --parallel 2
+ctest --test-dir build --output-on-failure
+```
+
+Новая подсистема отдельно собирается обычным C++20 компилятором:
+
+```bash
+g++ -std=c++20 -O2 -Wall -Wextra -Wpedantic -Wconversion -Wshadow \
+  -Isrc src/impact_signal_bus.cpp tests/test_impact_signal_bus.cpp \
+  -o impact_signal_bus_tests
+./impact_signal_bus_tests
+```
+
+## Архитектурные границы
+
+- Potreby сохраняет авторитетный целочисленный 60 Hz simulation clock и не содержит PCM, audio device или callback-код.
+- DAK-host может преобразовать logical impact event в собственный зарегистрированный asset ID и enqueue через `dak_game_audio_emit`; ID не придумываются в Potreby.
+- VentuSample отвечает за PCM/DSP/offline synthesis. `MaxPuritySignalBus` — offline генератор, не realtime callback.
+- Body segments и launch/apex в этой версии являются детерминированными host-facing данными; они не объявляются готовой сегментной collision physics или воздушной физикой.
+- True-peak значение impact bus — 4× windowed-sinc engineering estimate, а не сертификат ITU-R BS.1770.
+- Остальные репозитории использованы как scoped contracts: Reaper runtime/compiler boundary, DAK fixed-point/event queue, SAM frame-budget evidence, Kaskad signal determinism, Kungen observable movement/recovery metrics, Pytyliki release/package guarantees и OPlague fail-closed evidence discipline. Их нерелевантный код не скопирован в Potreby.
+
+## Статус проверки
+
+В среде подготовки успешно прошли:
+
+- 4 unit tests для release manifest;
+- проверка manifest schema и пересчёт file hashes на тестовом пакете;
+- C++20 compile + impact signal bus tests;
+- отдельный synthetic application test каждого установщика на чистом фиктивном checkout.
+
+В среде подготовки не запускались полный CMake build Potreby/VentuSample, X11 smoke test, настоящий Reaper parser/runtime acceptance и platform release builds. Их проверяют CI после применения пакета.
+
+## Статус загрузки в GitHub
+
+Созданы ветки `codex/combat-calibration-release-quality` в Potreby и `codex/impact-purity-signal-bus` в VentuSample. Однако GitHub API вернул `403 API rate limit exceeded` на операции создания файлов/коммитов. Поэтому в эти ветки **пока не записаны изменения и PR не создан**. Пакет ниже — проверенный локальный patch delivery, а не опубликованный GitHub commit.
