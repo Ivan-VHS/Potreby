@@ -286,6 +286,7 @@ void ProceduralCombat::step_fixed()
     update_facing();
     update_fighter(0);
     update_fighter(1);
+    resolve_pushboxes();
     update_facing();
     resolve_contacts();
 
@@ -545,6 +546,25 @@ void ProceduralCombat::finish_round()
          winner_ < 0 ? "ROUND COMPLETE — DRAW" :
          "ROUND COMPLETE — PLAYER " + std::to_string(winner_ + 1) + " WINS");
 }
+void ProceduralCombat::resolve_pushboxes() noexcept
+{
+    const int required_distance = kFighterHalfWidth * 2;
+    const int delta = fighters_[1].state.x - fighters_[0].state.x;
+    const int current_distance = std::abs(delta);
+    if (current_distance >= required_distance) return;
+
+    const int overlap = required_distance - current_distance;
+    const int first_share = overlap / 2;
+    const int second_share = overlap - first_share;
+    const int direction = delta >= 0 ? 1 : -1;
+    fighters_[0].state.x = clamp(
+        fighters_[0].state.x - direction * first_share,
+        kFighterHalfWidth, config_.arena_width - kFighterHalfWidth);
+    fighters_[1].state.x = clamp(
+        fighters_[1].state.x + direction * second_share,
+        kFighterHalfWidth, config_.arena_width - kFighterHalfWidth);
+}
+
 void ProceduralCombat::update_facing() noexcept
 {
     if (fighters_[0].state.x <= fighters_[1].state.x) {
