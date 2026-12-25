@@ -127,6 +127,26 @@ void test_neighbor_cells_unlock_a_combo()
     require(combo, "Hand-Hand-Foot neighbours should activate the route at the middle cell");
 }
 
+void test_guard_combo_triggers_interrupting_counter()
+{
+    auto first = all(CombatAction::Hand);
+    first[1] = CombatAction::Guard;
+    first[2] = CombatAction::Hand;
+    ProceduralCombat combat;
+    combat.start(config(400, 470), first, all(CombatAction::Hand));
+    combat.step_ticks(650);
+
+    bool combo = false;
+    bool counter = false;
+    for (const auto& event : combat.events()) {
+        if (event.type == CombatEventType::ComboActivated &&
+            event.message.find("GUARD COUNTER") != std::string::npos) combo = true;
+        if (event.type == CombatEventType::CounterConnected) counter = true;
+    }
+    require(combo, "Hand-Guard-Hand neighbours should arm a guard counter");
+    require(counter, "A blocked attack must trigger the neighbour-cell counter");
+}
+
 void test_pushboxes_prevent_fighter_body_overlap()
 {
     ProceduralCombat combat;
@@ -175,6 +195,7 @@ int main()
         test_out_of_range_attacks_do_not_invent_damage();
         test_connected_hit_reduces_health();
         test_neighbor_cells_unlock_a_combo();
+        test_guard_combo_triggers_interrupting_counter();
         test_pushboxes_prevent_fighter_body_overlap();
         test_eight_cells_end_the_round();
         test_seed_replays_the_same_outcome();
