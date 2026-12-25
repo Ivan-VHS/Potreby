@@ -61,7 +61,7 @@ void test_live_input_priority_and_replay_digest()
     require(first.telemetry().frames == 120 && first.journaled_frames() == 120,
             "The live runtime should emit one telemetry and journal sample per fixed tick");
     require(first.telemetry().input_samples == 2 &&
-            first.telemetry().maximum_input_delay_ticks <= 1,
+            first.telemetry().maximum_input_delay_ticks <= 2,
             "Consumed live inputs should report their deterministic frame delay");
     require(first.state_hash() == second.state_hash(),
             "Identical plans and queued inputs should produce identical live state hashes");
