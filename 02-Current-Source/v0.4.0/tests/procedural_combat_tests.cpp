@@ -1,6 +1,7 @@
 #include "procedural_combat.hpp"
 
 #include <iostream>
+#include <cstdlib>
 #include <stdexcept>
 #include <string>
 
@@ -107,6 +108,15 @@ void test_neighbor_cells_unlock_a_combo()
     require(combo, "Hand-Hand-Foot neighbours should activate the route at the middle cell");
 }
 
+void test_pushboxes_prevent_fighter_body_overlap()
+{
+    ProceduralCombat combat;
+    combat.start(config(400, 400), all(CombatAction::Hand), all(CombatAction::Hand));
+    combat.step_ticks(1);
+    const int gap = std::abs(combat.player_two().x - combat.player_one().x);
+    require(gap >= 48, "Fighter body pushboxes must keep the two bodies from overlapping");
+}
+
 void test_eight_cells_end_the_round()
 {
     ProceduralCombat combat;
@@ -145,6 +155,7 @@ int main()
         test_out_of_range_attacks_do_not_invent_damage();
         test_connected_hit_reduces_health();
         test_neighbor_cells_unlock_a_combo();
+        test_pushboxes_prevent_fighter_body_overlap();
         test_eight_cells_end_the_round();
         test_seed_replays_the_same_outcome();
     } catch (const std::exception& error) {
