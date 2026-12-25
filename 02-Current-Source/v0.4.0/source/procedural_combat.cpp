@@ -349,9 +349,13 @@ void ProceduralCombat::update_fighter(int index)
     if (state.stun_ticks > 0) {
         --state.stun_ticks;
         state.guarding = state.guarding && action == CombatAction::Guard;
-        if (state.guarding) state.motion = CombatMotion::Guarding;
-        else state.motion = state.stun_ticks > kHitStun / 2
-            ? CombatMotion::Falling : CombatMotion::Hitstun;
+        if (state.guarding) {
+            if (state.motion != CombatMotion::Parrying)
+                state.motion = CombatMotion::Guarding;
+        } else {
+            state.motion = state.stun_ticks > kHitStun / 2
+                ? CombatMotion::Falling : CombatMotion::Hitstun;
+        }
         update_jump(fighter);
         return;
     }
