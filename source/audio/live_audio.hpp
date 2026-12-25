@@ -3,6 +3,7 @@
 #include "procedural_combat.hpp"
 
 #include <array>
+#include <cstddef>
 #include <atomic>
 #include <cstdint>
 
