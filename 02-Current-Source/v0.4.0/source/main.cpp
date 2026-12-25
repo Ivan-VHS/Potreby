@@ -24,6 +24,7 @@
 #include "presentation_theme.hpp"
 #include "procedural_combat.hpp"
 #include "fighter_animation.hpp"
+#include "fighter_motion.hpp"
 #include "fighter_sprite_atlas_x11.hpp"
 #include "music_player.hpp"
 
@@ -629,9 +630,26 @@ class Game{
   if(id==8){for(int i=0;i<7;i++)line(x+i*ww/6,y+hh/3,x+ww/2,y+hh,{240,95,145},1);}
  }
  void drawFighterArt(int x,int y,int idx,bool faceRight,float scale){
+  const auto idleCount=motionFrameCount(MotionClip::Idle);
+  const auto idleFrame=static_cast<std::size_t>(std::fmod(std::max(0.0F,anim)*12.0F,
+      static_cast<float>(std::max<std::size_t>(1U,idleCount))));
+  const auto pose=sampleFighterMotion(static_cast<std::size_t>(idx),MotionClip::Idle,
+                                      idleFrame,faceRight?1:-1);
+  drawFighterArt(x,y,idx,faceRight,scale,pose);
+ }
+ void drawFighterArt(int x,int y,int idx,bool faceRight,float scale,
+                     const FighterMotionPose& motionPose){
   const Fighter&f=FIGHTERS[idx];
   const int dir=faceRight?1:-1;
   auto S=[&](int value){return std::max(1,static_cast<int>(static_cast<float>(value)*scale));};
+  x+=S(static_cast<int>(std::lround(motionPose.body_lean)));
+  y+=S(static_cast<int>(std::lround(motionPose.body_bob)));
+  const auto pointX=[&](MotionPoint point){return x+static_cast<int>(std::lround(point.x*scale));};
+  const auto pointY=[&](MotionPoint point){return y+static_cast<int>(std::lround(point.y*scale));};
+  const auto bone=[&](MotionPoint a,MotionPoint b,Color fill,int outerWidth,int innerWidth){
+   line(pointX(a),pointY(a),pointX(b),pointY(b),outline,S(outerWidth));
+   line(pointX(a),pointY(a),pointX(b),pointY(b),fill,S(innerWidth));
+  };
   const Color outline={8,10,14};
   const Color skin=(f.sketch==4||f.sketch==18)?Color{115,125,135}:
                    (f.sketch==6||f.sketch==20||f.sketch==21||f.sketch==28)?Color{54,49,57}:
@@ -639,20 +657,33 @@ class Game{
   const Color cloth=f.ink;
   const Color accent=f.accent;
   circle(x,y-S(7),S(34),{0,0,0});
-  // Legs and boots use fixed landmarks so both fighters stay on one pixel grid.
-  poly({{static_cast<short>(x-S(21)),static_cast<short>(y-S(28))},{static_cast<short>(x-S(2)),static_cast<short>(y-S(28))},{static_cast<short>(x-S(9)),static_cast<short>(y+S(28))},{static_cast<short>(x-S(31)),static_cast<short>(y+S(28))}},cloth,true);
-  poly({{static_cast<short>(x+S(3)),static_cast<short>(y-S(28))},{static_cast<short>(x+S(23)),static_cast<short>(y-S(28))},{static_cast<short>(x+S(31)),static_cast<short>(y+S(28))},{static_cast<short>(x+S(8)),static_cast<short>(y+S(28))}},cloth,true);
-  rect(x-S(36),y+S(22),S(34),S(10),outline);rect(x+S(6),y+S(22),S(34),S(10),outline);
-  rect(x-S(38),y+S(29),S(38),S(5),accent);rect(x+S(4),y+S(29),S(38),S(5),accent);
+  // Frame-driven legs: each limb has its own knee and foot trajectory.
+  const MotionPoint leftHip{-13.0F,-29.0F},rightHip{13.0F,-29.0F};
+  bone(leftHip,motionPose.left_knee,cloth,22,16);
+  bone(motionPose.left_knee,motionPose.left_foot,cloth,17,12);
+  bone(rightHip,motionPose.right_knee,cloth,22,16);
+  bone(motionPose.right_knee,motionPose.right_foot,cloth,17,12);
+  const MotionPoint leftToe{motionPose.left_foot.x+10.0F*static_cast<float>(dir),motionPose.left_foot.y};
+  const MotionPoint rightToe{motionPose.right_foot.x+10.0F*static_cast<float>(dir),motionPose.right_foot.y};
+  bone(motionPose.left_foot,leftToe,outline,13,9);
+  bone(motionPose.right_foot,rightToe,outline,13,9);
+  line(pointX(leftToe)-S(3),pointY(leftToe)+S(4),pointX(leftToe)+S(8),pointY(leftToe)+S(4),accent,S(3));
+  line(pointX(rightToe)-S(3),pointY(rightToe)+S(4),pointX(rightToe)+S(8),pointY(rightToe)+S(4),accent,S(3));
   // Torso and shoulders.
   poly({{static_cast<short>(x-S(31)),static_cast<short>(y-S(79))},{static_cast<short>(x+S(30)),static_cast<short>(y-S(79))},{static_cast<short>(x+S(37)),static_cast<short>(y-S(28))},{static_cast<short>(x-S(34)),static_cast<short>(y-S(28))}},cloth,true);
   poly({{static_cast<short>(x-S(31)),static_cast<short>(y-S(79))},{static_cast<short>(x-S(51)),static_cast<short>(y-S(59))},{static_cast<short>(x-S(38)),static_cast<short>(y-S(37))},{static_cast<short>(x-S(18)),static_cast<short>(y-S(50))}},outline,true);
   poly({{static_cast<short>(x+S(30)),static_cast<short>(y-S(79))},{static_cast<short>(x+S(50)),static_cast<short>(y-S(59))},{static_cast<short>(x+S(37)),static_cast<short>(y-S(37))},{static_cast<short>(x+S(17)),static_cast<short>(y-S(50))}},outline,true);
   rect(x-S(33),y-S(33),S(67),S(8),accent);
-  // Arms and gloves.
-  line(x-S(36),y-S(66),x-S(51),y-S(26),skin,S(12));
-  line(x+S(35),y-S(66),x+S(48),y-S(26),skin,S(12));
-  circle(x-S(52),y-S(24),S(10),accent);circle(x+S(49),y-S(24),S(10),accent);
+  // Frame-driven arm chains: left and right hand clips are independent.
+  const MotionPoint leftShoulder{-28.0F,-66.0F},rightShoulder{28.0F,-66.0F};
+  bone(leftShoulder,motionPose.left_elbow,cloth,20,14);
+  bone(motionPose.left_elbow,motionPose.left_hand,skin,15,10);
+  bone(rightShoulder,motionPose.right_elbow,cloth,20,14);
+  bone(motionPose.right_elbow,motionPose.right_hand,skin,15,10);
+  circle(pointX(motionPose.left_hand),pointY(motionPose.left_hand),S(10),outline);
+  circle(pointX(motionPose.left_hand),pointY(motionPose.left_hand),S(7),accent);
+  circle(pointX(motionPose.right_hand),pointY(motionPose.right_hand),S(10),outline);
+  circle(pointX(motionPose.right_hand),pointY(motionPose.right_hand),S(7),accent);
   // Head, hair and graphic identity.
   circle(x,y-S(99),S(23),skin);
   rect(x-S(23),y-S(119),S(46),S(12),outline);
@@ -746,16 +777,31 @@ class Game{
                         const FighterCombatState& state,CombatAction action,
                         std::uint8_t comboLength,AnimationPlayer& animation,float fallbackScale){
   (void)animation.play(clipForCombatMotion(state.motion,action,comboLength));
-  const SpriteFrame* frame=animation.currentFrame();
-  const bool readyPoseFallback=state.motion==CombatMotion::Idle&&animation.usingFallback()&&
-                               animation.activeClip()==AnimationClip::ReadyPose;
-  if(combatSpriteAtlas.loaded()&&frame&&(animation.productionReady()||readyPoseFallback)){
-   if(combatSpriteAtlas.drawScaled(w,gc,*frame,x,baseline,240,240,!faceRight))return;
+  const MotionClip clip=motionClipForCombat(
+      state.motion,state.attack_action,state.attack_side,comboLength);
+  const std::size_t count=std::max<std::size_t>(1U,motionFrameCount(clip));
+  std::size_t frameIndex=0U;
+  if(state.motion==CombatMotion::Attacking&&state.attack_total_ticks>0){
+   const int elapsed=std::clamp(state.attack_elapsed_ticks,0,state.attack_total_ticks-1);
+   frameIndex=std::min(count-1U,
+      static_cast<std::size_t>(elapsed)*count/static_cast<std::size_t>(state.attack_total_ticks));
+  }else if(state.motion==CombatMotion::Hitstun){
+   const int recovery=std::max(0,state.stun_ticks);
+   frameIndex=std::min(count-1U,count-1U-
+      std::min(count-1U,static_cast<std::size_t>(recovery/3)));
+  }else if(state.motion==CombatMotion::Knockout){
+   frameIndex=count-1U;
+  }else{
+   const float rate=motionProfileForFighter(static_cast<std::size_t>(fighterIndex)).cadence;
+   const float frameClock=std::max(0.0F,anim)*12.0F*rate;
+   frameIndex=static_cast<std::size_t>(frameClock)%count;
   }
-  drawFighterArt(x,baseline,fighterIndex,faceRight,fallbackScale);
+  const FighterMotionPose pose=sampleFighterMotion(
+      static_cast<std::size_t>(fighterIndex),clip,frameIndex,faceRight?1:-1);
+  drawFighterArt(x,baseline,fighterIndex,faceRight,fallbackScale,pose);
  }
 
- void drawFight(){
+void drawFight(){
   drawArenaBackground();
   if(shake>0){shake*=.84f;if(shake<.6f)shake=0;}
   const auto& one=proceduralCombat.player_one();
@@ -1011,6 +1057,12 @@ class Game{
  public:
   int selfTest(){
    if(FIGHTERS.size()!=29||ARENAS.size()!=9||kRosterCapacity!=30)return 1;
+   if(!validateMotionLibrary())return 36;
+   for(std::size_t fighter=0;fighter<kPotrebyFighterCount;++fighter){
+    for(std::size_t clip=0;clip<static_cast<std::size_t>(MotionClip::Count);++clip){
+     if(motionFrameCount(static_cast<MotionClip>(clip))<4U)return 37;
+    }
+   }
    Game atlasNavigationTest(true);
    atlasNavigationTest.handle(XK_5);
    if(atlasNavigationTest.screen!=Screen::Atlas)return 32;
@@ -1067,10 +1119,10 @@ class Game{
    if(!isJustGuard(guard,barrage)||isJustGuard(guard,Move{"PKK","THREE BEAT",230,7,3,3}))return 11;
    Move vaynRhythm{"PP","BOXER RHYTHM",145,5,2,2};
    Game passiveTest(true);
-   passiveTest.applyPassive(ivanRhythm,0,true,FIGHTERS[0].hp);
-   if(ivanRhythm.priority!=6)return 17;
+   passiveTest.applyPassive(vaynRhythm,0,true,FIGHTERS[0].hp);
+   if(vaynRhythm.priority!=6)return 17;
    std::array<char,10>morvaSequence={'K','P','G','K','G','G','G','G','G','G'};
-   auto morvaMoves=passiveTest.resolve(moraSequence,1,FIGHTERS[1].hp);
+   auto morvaMoves=passiveTest.resolve(morvaSequence,1,FIGHTERS[1].hp);
    if(moraMoves.empty())return 18;
    passiveTest.applyPassive(moraMoves[0],1,false,FIGHTERS[1].hp);
    if(!moraMoves[0].evade)return 19;
