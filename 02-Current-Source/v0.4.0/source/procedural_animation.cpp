@@ -393,7 +393,7 @@ ProceduralSprite ProceduralSpriteGenerator::render(const SkeletonPose& pose,
                                                     const SpritePalette& palette,
                                                     int width, int height)
 {
-    if (width < 16 || height < 16 || width > 2048 || height > 2048)
+    if (width < 16 || height < 16 || width > 512 || height > 512)
         return {};
 
     ProceduralSprite sprite{};
