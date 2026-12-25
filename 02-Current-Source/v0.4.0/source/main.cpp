@@ -847,7 +847,7 @@ class Game{
 int main(int argc,char**argv){using namespace potreby;if(argc>1&&std::string(argv[1])=="--version"){std::cout<<"Potreby "<<POTREBY_VERSION<<"\n";return 0;}if(argc>1&&std::string(argv[1])=="--help"){std::cout<<"Potreby "<<POTREBY_VERSION<<"\n  --self-test  run deterministic gameplay tests\n  --version    print version\n  --help       print this help\n";return 0;}if(argc>1&&std::string(argv[1])=="--self-test"){
   Game dummy(true);auto check=dummy.selfTest();auto count=FIGHTERS.size();int totalHp=0;for(auto&f:FIGHTERS)totalHp+=f.hp;if(check){std::cerr<<"POTREBY SELF-TEST FAIL (case "<<check<<")\n";return 1;}
   std::cout<<"POTREBY SELF-TEST PASS\n"<<"fighters="<<count<<" arenas="<<ARENAS.size()<<" hp_checksum="<<totalHp<<"\n";
-  std::cout<<"active_runtime: 8 cells x 15 procedures @ 60 Hz; deterministic replay smoke test PASS\\n";
+  std::cout<<"active_runtime: 8 cells x 15 procedures @ 60 Hz; deterministic replay smoke test PASS\n";
   std::cout<<"legacy_rule_regressions: fighter signatures, comeback routes, anti-spam, passives, Fake-Out, Just Guard and Wall-Splat PASS\\n";return 0;
  }
  try{Game game;return game.run();}catch(const std::exception&e){std::cerr<<"POTREBY: "<<e.what()<<"\n";return 2;}}
