@@ -51,6 +51,7 @@ private:
     [[nodiscard]] bool enqueue(const Command& command) noexcept;
 
     std::uint32_t device_{};
+    bool audio_initialized_{};
     std::array<Command, kQueueCapacity> queue_{};
     std::atomic<std::uint32_t> write_index_{0};
     std::atomic<std::uint32_t> read_index_{0};
