@@ -136,13 +136,20 @@ MotionClip motionClipForCombat(CombatMotion motion, CombatAction action, LimbSid
     case CombatMotion::Idle: return MotionClip::Idle;
     case CombatMotion::Advancing: return MotionClip::Walk;
     case CombatMotion::Retreating: return MotionClip::Backstep;
+    case CombatMotion::JumpStarting: return MotionClip::JumpStart;
     case CombatMotion::Jumping: return MotionClip::JumpFlight;
+    case CombatMotion::JumpLanding: return MotionClip::JumpLand;
+    case CombatMotion::Dashing: return MotionClip::Dash;
+    case CombatMotion::Crouching: return MotionClip::Crouch;
     case CombatMotion::Attacking:
         if (action == CombatAction::Foot)
             return side == LimbSide::Right ? MotionClip::KickRightLeg : MotionClip::KickLeftLeg;
         return side == LimbSide::Right ? MotionClip::PunchRightHand : MotionClip::PunchLeftHand;
     case CombatMotion::Guarding: return MotionClip::Guard;
+    case CombatMotion::Parrying: return MotionClip::Parry;
+    case CombatMotion::Falling: return MotionClip::Fall;
     case CombatMotion::Hitstun: return MotionClip::HitReact;
+    case CombatMotion::Recovering: return MotionClip::GetUp;
     case CombatMotion::Knockout: return MotionClip::Defeat;
     }
     return MotionClip::Idle;
