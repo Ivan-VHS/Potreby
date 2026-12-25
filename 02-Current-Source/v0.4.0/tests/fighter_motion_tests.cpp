@@ -62,6 +62,8 @@ int main()
                 == MotionClip::JumpStart, "jump start state must bind to its own clip");
         require(motionClipForCombat(CombatMotion::JumpLanding, CombatAction::Guard, LimbSide::Right)
                 == MotionClip::JumpLand, "jump landing state must bind to its own clip");
+        require(motionClipForCombat(CombatMotion::Running, CombatAction::Guard, LimbSide::Right)
+                == MotionClip::Run, "running state must bind to run clip");
         require(motionClipForCombat(CombatMotion::Dashing, CombatAction::Guard, LimbSide::Right)
                 == MotionClip::Dash, "dash state must bind to dash clip");
         require(motionClipForCombat(CombatMotion::Crouching, CombatAction::Guard, LimbSide::Right)
