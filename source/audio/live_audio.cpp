@@ -22,12 +22,16 @@ LiveAudio::~LiveAudio() {
         SDL_CloseAudioDevice(device_);
         device_ = 0;
     }
-    SDL_QuitSubSystem(SDL_INIT_AUDIO);
+    if (audio_initialized_) {
+        SDL_QuitSubSystem(SDL_INIT_AUDIO);
+        audio_initialized_ = false;
+    }
 }
 
 bool LiveAudio::open() noexcept {
     if (device_ != 0) return true;
     if (SDL_InitSubSystem(SDL_INIT_AUDIO) != 0) return false;
+    audio_initialized_ = true;
 
     SDL_AudioSpec desired{};
     desired.freq = static_cast<int>(kSampleRate);
@@ -43,6 +47,7 @@ bool LiveAudio::open() noexcept {
         obtained.freq != static_cast<int>(kSampleRate)) {
         if (opened != 0) SDL_CloseAudioDevice(opened);
         SDL_QuitSubSystem(SDL_INIT_AUDIO);
+        audio_initialized_ = false;
         return false;
     }
     device_ = opened;
