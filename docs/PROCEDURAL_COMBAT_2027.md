@@ -98,6 +98,7 @@ At match end, Potreby atomically writes the complete event journal to `~/.local/
 From the Potreby repository root:
 
 ~~~sh
+sudo apt-get install -y cmake g++ libx11-dev libpng-dev pkg-config libsdl2-dev
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 cmake --build build --parallel
 ctest --test-dir build --output-on-failure
