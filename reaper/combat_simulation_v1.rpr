@@ -172,38 +172,39 @@ export craft potreby_process_input(fighter, input) {
 }
 
 export craft potreby_advance_state(fighter, move) {
+    make original_state := fighter[5]
     vary state := fighter[5]
     vary state_frame := fighter[6]
 
-    when state == "Startup" {
+    when original_state == "Startup" {
         change state_frame := state_frame + 1
         when state_frame >= move[0] {
             change state := "Active"
             change state_frame := 0
         }
     }
-    when state == "Active" {
+    when original_state == "Active" {
         change state_frame := state_frame + 1
         when state_frame >= move[1] {
             change state := "Recovery"
             change state_frame := 0
         }
     }
-    when state == "Recovery" {
+    when original_state == "Recovery" {
         change state_frame := state_frame + 1
         when state_frame >= move[2] {
             change state := "Neutral"
             change state_frame := 0
         }
     }
-    when state == "Hitstun" {
+    when original_state == "Hitstun" {
         change state_frame := state_frame + 1
         when state_frame >= move[4] {
             change state := "Neutral"
             change state_frame := 0
         }
     }
-    when state == "Blockstun" {
+    when original_state == "Blockstun" {
         change state_frame := state_frame + 1
         when state_frame >= move[5] {
             change state := "Neutral"
@@ -268,23 +269,25 @@ export craft potreby_resolve_attacks(player_one, player_two, move) {
     make one_hits_two := potreby_contact_ready(player_one, player_two, move)
     make two_hits_one := potreby_contact_ready(player_two, player_one, move)
 
+    vary result_one := player_one
+    vary result_two := player_two
     when one_hits_two {
-        change player_one := potreby_set_fighter(
-            player_one, player_one[1], player_one[3], player_one[4],
-            player_one[5], player_one[6], true)
+        change result_one := potreby_set_fighter(
+            result_one, result_one[1], result_one[3], result_one[4],
+            result_one[5], result_one[6], true)
     }
     when two_hits_one {
-        change player_two := potreby_set_fighter(
-            player_two, player_two[1], player_two[3], player_two[4],
-            player_two[5], player_two[6], true)
+        change result_two := potreby_set_fighter(
+            result_two, result_two[1], result_two[3], result_two[4],
+            result_two[5], result_two[6], true)
     }
     when one_hits_two {
-        change player_two := potreby_apply_contact(player_one, player_two, move)
+        change result_two := potreby_apply_contact(result_one, result_two, move)
     }
     when two_hits_one {
-        change player_one := potreby_apply_contact(player_two, player_one, move)
+        change result_one := potreby_apply_contact(result_two, result_one, move)
     }
-    yield [player_one, player_two]
+    yield [result_one, result_two]
 }
 
 export craft potreby_round_over(world) {
