@@ -348,12 +348,29 @@ void ProceduralCombat::update_fighter(int index)
     if (fighter.cooldown_ticks > 0) --fighter.cooldown_ticks;
     if (state.stun_ticks > 0) {
         --state.stun_ticks;
-        state.guarding = state.motion == CombatMotion::Guarding && action == CombatAction::Guard;
-        state.motion = state.guarding ? CombatMotion::Guarding : CombatMotion::Hitstun;
+        state.guarding = state.guarding && action == CombatAction::Guard;
+        if (state.guarding) state.motion = CombatMotion::Guarding;
+        else state.motion = state.stun_ticks > kHitStun / 2
+            ? CombatMotion::Falling : CombatMotion::Hitstun;
+        update_jump(fighter);
+        return;
+    }
+    if (state.recovery_ticks > 0) {
+        --state.recovery_ticks;
+        state.guarding = false;
+        state.motion = CombatMotion::Recovering;
         update_jump(fighter);
         return;
     }
     update_jump(fighter);
+
+    const auto current_jump_motion = [&]() noexcept {
+        if (fighter.jump_remaining_ticks <= 0) return CombatMotion::Idle;
+        const int elapsed = fighter.jump_total_ticks - fighter.jump_remaining_ticks;
+        if (elapsed < 5) return CombatMotion::JumpStarting;
+        if (fighter.jump_remaining_ticks <= 4) return CombatMotion::JumpLanding;
+        return CombatMotion::Jumping;
+    };
 
     if (state.attack_elapsed_ticks >= 0) {
         ++state.attack_elapsed_ticks;
@@ -368,7 +385,8 @@ void ProceduralCombat::update_fighter(int index)
             state.attacking = false;
             state.hit_applied = false;
             fighter.cooldown_ticks = 8;
-            state.motion = state.jump_height > 0 ? CombatMotion::Jumping : CombatMotion::Idle;
+            state.motion = fighter.jump_remaining_ticks > 0
+                ? current_jump_motion() : CombatMotion::Idle;
         }
         return;
     }
@@ -387,11 +405,21 @@ void ProceduralCombat::update_fighter(int index)
         } else if (gap > 270) {
             if (gap > 390 && fighter.tactical_variant == 1 &&
                 fighter.jump_remaining_ticks == 0) start_jump(fighter, direction, false);
-            move_toward(fighter, direction);
+            const bool dash = gap > 390 && fighter.tactical_variant >= 3 &&
+                              fighter.jump_remaining_ticks == 0;
+            move_toward(fighter, direction, dash ? 3 : 0);
+            if (dash) state.motion = CombatMotion::Dashing;
         } else if (gap < 142) {
+            if (fighter.tactical_variant == 4) {
+                state.motion = CombatMotion::Crouching;
+                return;
+            }
             move_away(fighter, direction);
         }
-        state.motion = state.jump_height > 0 ? CombatMotion::Jumping : CombatMotion::Guarding;
+        if (fighter.jump_remaining_ticks > 0) state.motion = current_jump_motion();
+        else if (state.motion != CombatMotion::Dashing &&
+                 state.motion != CombatMotion::Crouching)
+            state.motion = CombatMotion::Guarding;
         return;
     }
 
@@ -400,9 +428,11 @@ void ProceduralCombat::update_fighter(int index)
     if (gap > reach) {
         if (gap > 360 && fighter.tactical_variant <= 1 &&
             fighter.jump_remaining_ticks == 0) start_jump(fighter, direction, false);
-        move_toward(fighter, direction, fighter.jump_remaining_ticks > 0 ? 2 : 0);
-        state.motion = fighter.jump_remaining_ticks > 0
-            ? CombatMotion::Jumping : CombatMotion::Advancing;
+        const bool dash = gap > 330 && fighter.tactical_variant >= 2 &&
+                          fighter.jump_remaining_ticks == 0;
+        move_toward(fighter, direction, fighter.jump_remaining_ticks > 0 ? 2 : (dash ? 3 : 0));
+        state.motion = fighter.jump_remaining_ticks > 0 ? current_jump_motion()
+            : (dash ? CombatMotion::Dashing : CombatMotion::Advancing);
         return;
     }
     if (action == CombatAction::Foot && gap < 92) {
@@ -416,7 +446,8 @@ void ProceduralCombat::update_fighter(int index)
         return;
     }
     if (fighter.cooldown_ticks == 0) start_attack(fighter, action);
-    else state.motion = state.jump_height > 0 ? CombatMotion::Jumping : CombatMotion::Idle;
+    else state.motion = fighter.jump_remaining_ticks > 0
+        ? current_jump_motion() : CombatMotion::Idle;
 }
 
 void ProceduralCombat::update_jump(FighterRuntime& fighter) noexcept
@@ -457,7 +488,7 @@ void ProceduralCombat::start_jump(FighterRuntime& fighter, int direction,
     const int horizontal_burst = std::max(4, fighter.definition.movement_speed / 2);
     fighter.state.x = clamp(fighter.state.x + direction * horizontal_burst,
                             kFighterHalfWidth, config_.arena_width - kFighterHalfWidth);
-    fighter.state.motion = CombatMotion::Jumping;
+    fighter.state.motion = CombatMotion::JumpStarting;
 }
 
 void ProceduralCombat::start_attack(FighterRuntime& fighter, CombatAction action)
@@ -527,7 +558,7 @@ void ProceduralCombat::apply_contact(const Contact& contact)
     if (contact.blocked) {
         hitstop_ticks_ = std::max(hitstop_ticks_, 2);
         defender.state.stun_ticks = std::max(1, kBlockStun - defender.definition.guard_strength / 80);
-        defender.state.motion = CombatMotion::Guarding;
+        defender.state.motion = contact.counter ? CombatMotion::Parrying : CombatMotion::Guarding;
         defender.state.guarding = true;
         defender.state.x = clamp(defender.state.x + attacker.state.facing * 4,
                                  kFighterHalfWidth, config_.arena_width - kFighterHalfWidth);
@@ -541,7 +572,8 @@ void ProceduralCombat::apply_contact(const Contact& contact)
             attacker.state.attack_elapsed_ticks = -1;
             attacker.state.attacking = false;
             attacker.state.hit_applied = false;
-            attacker.state.motion = CombatMotion::Hitstun;
+            attacker.state.motion = CombatMotion::Falling;
+            attacker.state.recovery_ticks = 5;
             attacker.cooldown_ticks = 8;
             emit(CombatEventType::CounterConnected, contact.defender, counter_damage,
                  defender_name + " COUNTER — " + std::to_string(counter_damage));
@@ -561,7 +593,8 @@ void ProceduralCombat::apply_contact(const Contact& contact)
     defender.state.hit_applied = false;
     defender.cooldown_ticks = 8;
     defender.state.motion = defender.state.health == 0
-        ? CombatMotion::Knockout : CombatMotion::Hitstun;
+        ? CombatMotion::Knockout : CombatMotion::Falling;
+    defender.state.recovery_ticks = defender.state.health == 0 ? 0 : 7;
     defender.state.guarding = false;
     defender.state.x = clamp(defender.state.x + attacker.state.facing * attacker.knockback,
                              kFighterHalfWidth, config_.arena_width - kFighterHalfWidth);
