@@ -474,14 +474,14 @@ void ProceduralCombat::start_attack(FighterRuntime& fighter, CombatAction action
     fighter.attack_startup_ticks = action == CombatAction::Hand ? kHandStartup : kFootStartup;
     fighter.attack_active_ticks = action == CombatAction::Hand ? kHandActive : kFootActive;
     fighter.attack_recovery_ticks = action == CombatAction::Hand ? kHandRecovery : kFootRecovery;
-    fighter.state.attack_total_ticks = fighter.attack_startup_ticks +
-        fighter.attack_active_ticks + fighter.attack_recovery_ticks;
     fighter.attack_damage = action == CombatAction::Hand
         ? fighter.definition.hand_damage : fighter.definition.foot_damage;
     if (fighter.combo_active) {
         fighter.attack_damage = fighter.attack_damage * fighter.combo_damage_percent / 100;
         fighter.attack_startup_ticks = std::max(3, fighter.attack_startup_ticks - 2);
     }
+    fighter.state.attack_total_ticks = fighter.attack_startup_ticks +
+        fighter.attack_active_ticks + fighter.attack_recovery_ticks;
     fighter.knockback = action == CombatAction::Hand ? 20 : 34;
     fighter.state.attack_elapsed_ticks = 0;
     fighter.state.attacking = true;
