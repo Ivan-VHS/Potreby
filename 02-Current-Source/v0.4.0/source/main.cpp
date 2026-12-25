@@ -23,6 +23,7 @@
 #include <unistd.h>
 #include "presentation_theme.hpp"
 #include "procedural_combat.hpp"
+#include "live_audio.hpp"
 
 #ifndef POTREBY_VERSION
 #define POTREBY_VERSION "0.4.0"
@@ -85,6 +86,17 @@ class Game{
  int hp1=1000,hp2=1000; bool p1Won=false,paused=false,player2Local=false;
  std::array<char,10> seq1{},seq2{}; int n1=0,n2=0;
  std::vector<Move> moves1,moves2; std::vector<Particle> particles; std::vector<std::string> log;
+ combat::CombatEngine combatEngine{};
+ combat::Snapshot combatView{};
+ combat::FighterPlan planOne{},planTwo{};
+ audio::LiveAudio liveAudio{};
+ std::size_t combatEventCursor=0;
+ int selectedSlotOne=0,selectedSlotTwo=0;
+ bool combatReady=false;
+ double combatAccumulator=0.0;
+ std::uint64_t cellStartFrame=0;
+ std::array<float,2> poseTimer{};
+ std::array<combat::Action,2> poseAction={combat::Action::Guard,combat::Action::Guard};
  bool burnNextP1=false,burnNextP2=false;
  int arenaDamageStage=0,p1X=360,p2X=920,cpuDifficulty=1;
  bool nightPreset=false;
@@ -182,7 +194,22 @@ class Game{
  void resetRoundMechanics(){
   burnNextP1=burnNextP2=false;
  }
- void initFight(){hp1=maxHp(p1);hp2=maxHp(p2);round=1;cell=0;n1=n2=0;seq1.fill(0);seq2.fill(0);moves1.clear();moves2.clear();particles.clear();log.clear();arenaDamageStage=0;p1X=360;p2X=920;slowMoUntil=Clock::time_point{};resetRoundMechanics();addLog(FIGHTERS[p1].name+std::string(" VS ")+FIGHTERS[p2].name+" — TEN INPUTS. EIGHT CELLS.");screen=Screen::Plan;fightClock=Clock::now();}
+  void resetCombatPlans(){
+  planOne.cells.fill(combat::Action::Guard);
+  planTwo.cells.fill(combat::Action::Guard);
+  selectedSlotOne=selectedSlotTwo=0;
+  combatEventCursor=0;combatAccumulator=0.0;cellStartFrame=0;
+  poseTimer={0.0f,0.0f};poseAction={combat::Action::Guard,combat::Action::Guard};
+  combatReady=false;
+ }
+ void initFight(){
+  hp1=maxHp(p1);hp2=maxHp(p2);round=1;cell=0;n1=n2=0;
+  seq1.fill(0);seq2.fill(0);moves1.clear();moves2.clear();particles.clear();log.clear();
+  arenaDamageStage=0;p1X=360;p2X=920;slowMoUntil=Clock::time_point{};
+  resetRoundMechanics();resetCombatPlans();
+  addLog(FIGHTERS[p1].name+std::string(" VS ")+FIGHTERS[p2].name+" — BUILD EIGHT CELLS.");
+  screen=Screen::Plan;fightClock=Clock::now();
+ }
  static bool isAttack(const Move&m){return m.kind!=0&&m.kind!=6&&m.kind!=7;}
  static bool isJustGuard(const Move&defender,const Move&attacker){return defender.kind==0&&isAttack(attacker)&&!attacker.unblockable&&attacker.inputCount==4;}
  std::vector<Move> resolve(const std::array<char,10>&s,int who,int currentHp){
@@ -237,8 +264,151 @@ class Game{
   bool fakeUsed=false;for(char&action:s){if(action=='F'){if(fakeUsed)action='G';else fakeUsed=true;}}
   seq2=s;n2=10;moves2=resolve(seq2,p2,hp2);
  }
- void startResolution(){if(n1<10){while(n1<10)seq1[n1++]='G';}if(player2Local){if(n2<10)while(n2<10)seq2[n2++]='G';moves2=resolve(seq2,p2,hp2);}else cpuPlan();moves1=resolve(seq1,p1,hp1);cell=0;screen=Screen::Fight;fightClock=Clock::now();log.clear();addLog("ROUND " + std::to_string(round) + " — FIGHT!");}
- void recordMatch(){std::filesystem::create_directories(savePath.parent_path());std::ofstream f(savePath.parent_path()/"last_match.log");f<<"potreby.match.v3\n"<<FIGHTERS[p1].name<<" vs "<<FIGHTERS[p2].name<<"\n"<<ARENAS[arena].name<<"\n";for(int i=0;i<8;i++)f<<i+1<<": "<<moves1[i].code<<" / "<<moves2[i].code<<"\n";f<<"winner="<<(p1Won?FIGHTERS[p1].name:FIGHTERS[p2].name)<<"\n";}
+ static const char* actionTag(combat::Action action){
+  switch(action){case combat::Action::Hand:return "HAND";case combat::Action::Foot:return "FOOT";case combat::Action::Guard:return "GUARD";}
+  return "GUARD";
+ }
+ static const char* actionCode(combat::Action action){
+  switch(action){case combat::Action::Hand:return "H";case combat::Action::Foot:return "F";case combat::Action::Guard:return "G";}
+  return "G";
+ }
+ static const char* comboTag(combat::Combo combo){
+  switch(combo){
+   case combat::Combo::None:return "—";
+   case combat::Combo::CrushRift:return "CRUSH RIFT";
+   case combat::Combo::SweepShift:return "SWEEP SHIFT";
+   case combat::Combo::IronCounter:return "IRON COUNTER";
+   case combat::Combo::ChainStorm:return "CHAIN STORM";
+   case combat::Combo::HighWall:return "HIGH WALL";
+   case combat::Combo::SnapParry:return "SNAP PARRY";
+  }
+  return "—";
+ }
+ void buildCpuPlan(){
+  int handCount=0,footCount=0,guardCount=0;
+  for(const auto action:planOne.cells){
+   if(action==combat::Action::Hand)++handCount;
+   else if(action==combat::Action::Foot)++footCount;
+   else ++guardCount;
+  }
+  for(std::size_t i=0;i<combat::kCellCount;++i){
+   const auto playerAction=planOne.cells[i];
+   const combat::Action answer=playerAction==combat::Action::Hand?combat::Action::Guard:
+                               playerAction==combat::Action::Foot?combat::Action::Hand:combat::Action::Foot;
+   const unsigned roll=static_cast<unsigned>(rng()%100u);
+   if(roll<45u)planTwo.cells[i]=answer;
+   else if(roll<72u)planTwo.cells[i]=combat::Action::Hand;
+   else if(roll<88u)planTwo.cells[i]=combat::Action::Foot;
+   else planTwo.cells[i]=combat::Action::Guard;
+   if(cpuDifficulty>=1&&playerAction==combat::Action::Guard&&i%3u==0u)
+    planTwo.cells[i]=combat::Action::Foot;
+  }
+  if(cpuDifficulty>=1){
+   if(handCount>=footCount&&handCount>=guardCount){
+    planTwo.cells[0]=combat::Action::Guard;planTwo.cells[1]=combat::Action::Guard;
+    planTwo.cells[2]=combat::Action::Foot;
+   }else if(footCount>=guardCount){
+    planTwo.cells[0]=combat::Action::Hand;planTwo.cells[1]=combat::Action::Hand;
+    planTwo.cells[2]=combat::Action::Hand;
+   }else{
+    planTwo.cells[0]=combat::Action::Foot;planTwo.cells[1]=combat::Action::Hand;
+    planTwo.cells[2]=combat::Action::Hand;
+   }
+  }
+  if(cpuDifficulty>=2){
+   planTwo.cells[5]=combat::Action::Hand;planTwo.cells[6]=combat::Action::Guard;
+   planTwo.cells[7]=combat::Action::Hand;
+  }
+ }
+ void buildMatchMoveLabels(){
+  moves1.clear();moves2.clear();
+  for(std::size_t i=0;i<combat::kCellCount;++i){
+   const auto comboOne=combat::detect_combo(planOne,i);
+   const auto comboTwo=combat::detect_combo(planTwo,i);
+   const auto one=planOne.cells[i],two=planTwo.cells[i];
+   const int damageOne=one==combat::Action::Hand?8:one==combat::Action::Foot?11:0;
+   const int damageTwo=two==combat::Action::Hand?8:two==combat::Action::Foot?11:0;
+   moves1.push_back({actionCode(one),comboTag(comboOne),damageOne,5,one==combat::Action::Guard?0:1});
+   moves2.push_back({actionCode(two),comboTag(comboTwo),damageTwo,5,two==combat::Action::Guard?0:1});
+  }
+ }
+ void processCombatEvents(){
+  if(!combatReady)return;
+  const auto&events=combatEngine.events();
+  while(combatEventCursor<events.size()){
+   const auto&event=events[combatEventCursor++];
+   liveAudio.submit(event);
+   switch(event.type){
+    case combat::Event::RoundStarted:
+     addLog("ROUND "+std::to_string(round)+" / EIGHT-CELL PROTOCOL");break;
+    case combat::Event::CellStarted:
+     cell=event.cell;cellStartFrame=event.frame;
+     addLog("CELL "+std::to_string(cell+1)+" / "+actionTag(planOne.cells[cell])+
+            " vs "+actionTag(planTwo.cells[cell]));break;
+    case combat::Event::MicroMoveStarted:{
+     const auto state=combatEngine.snapshot();
+     for(std::size_t player=0;player<2;++player){
+      poseAction[player]=state.players[player].action;poseTimer[player]=0.24f;
+      if(poseAction[player]!=combat::Action::Guard)
+       makeParticles(static_cast<float>(state.players[player].x),430.0f,4,player==0?0:1);
+     }
+     break;
+    }
+    case combat::Event::AttackConnected:{
+     const auto state=combatEngine.snapshot();const std::size_t target=1u-event.attacker;
+     makeParticles(static_cast<float>(state.players[target].x),430.0f,16,event.attacker==0?0:1);
+     shake=std::max(shake,12.0f);hitFlash=0.65f;
+     addLog(std::string(event.attacker==0?FIGHTERS[p1].name:FIGHTERS[p2].name)+
+            " CONNECT / -"+std::to_string(event.damage)+
+            (event.combo==combat::Combo::None?"":std::string(" / ")+comboTag(event.combo)));
+     break;
+    }
+    case combat::Event::AttackBlocked:{
+     const auto state=combatEngine.snapshot();const std::size_t target=1u-event.attacker;
+     makeParticles(static_cast<float>(state.players[target].x),430.0f,10,1);
+     hitFlash=0.22f;
+     addLog(std::string(event.attacker==0?FIGHTERS[p1].name:FIGHTERS[p2].name)+
+            " BLOCKED / CHIP -"+std::to_string(event.damage));
+     break;
+    }
+    case combat::Event::CounterConnected:
+     shake=std::max(shake,10.0f);hitFlash=0.55f;
+     slowMoUntil=Clock::now()+std::chrono::milliseconds(320);
+     addLog("COUNTER / "+std::string(event.attacker==0?FIGHTERS[p1].name:FIGHTERS[p2].name)+
+            " +"+std::to_string(event.counter_damage));break;
+    case combat::Event::CellFinished:
+     addLog("CELL "+std::to_string(event.cell+1)+" COMPLETE");break;
+    case combat::Event::RoundFinished:{
+     const auto state=combatEngine.snapshot();
+     hp1=state.players[0].hp;hp2=state.players[1].hp;combatView=state;
+     finish(hp1>hp2);return;
+    }
+   }
+  }
+ }
+ void startResolution(){
+  if(!player2Local)buildCpuPlan();
+  combat::Config config{};
+  config.seed=seed^(static_cast<std::uint32_t>(round)*0x9e3779b9u)^
+              (static_cast<std::uint32_t>(storyStage+1)*0x85ebca6bu);
+  config.starting_hp=100;
+  config.starting_hp_player_one=static_cast<std::uint16_t>(maxHp(p1));
+  config.starting_hp_player_two=static_cast<std::uint16_t>(maxHp(p2));
+  config.arena_width=static_cast<std::uint16_t>(W);
+  config.steps_per_cell=15;config.min_cell_seconds=5;config.max_cell_seconds=15;
+  combatEngine=combat::CombatEngine(config);
+  if(!combatEngine.begin_round(planOne,planTwo)){
+   addLog("PLAN VALIDATION FAILED — ROUND NOT STARTED");return;
+  }
+  buildMatchMoveLabels();
+  combatEventCursor=0;combatAccumulator=0.0;cellStartFrame=0;
+  combatView=combatEngine.snapshot();
+  hp1=combatView.players[0].hp;hp2=combatView.players[1].hp;
+  p1X=static_cast<int>(combatView.players[0].x);p2X=static_cast<int>(combatView.players[1].x);
+  cell=0;combatReady=true;paused=false;screen=Screen::Fight;fightClock=Clock::now();
+  log.clear();processCombatEvents();
+ }
+void recordMatch(){std::filesystem::create_directories(savePath.parent_path());std::ofstream f(savePath.parent_path()/"last_match.log");f<<"potreby.match.v3\n"<<FIGHTERS[p1].name<<" vs "<<FIGHTERS[p2].name<<"\n"<<ARENAS[arena].name<<"\n";for(int i=0;i<8;i++)f<<i+1<<": "<<moves1[i].code<<" / "<<moves2[i].code<<"\n";f<<"winner="<<(p1Won?FIGHTERS[p1].name:FIGHTERS[p2].name)<<"\n";}
  void finish(bool playerWin){p1Won=playerWin;screen=Screen::Result;if(playerWin)wins++;else losses++;saveProfile();recordMatch();}
  void successfulBlock(bool defenderLeft,const Move&incoming){
   int defender=defenderLeft?p1:p2;
@@ -628,7 +798,7 @@ class Game{
    if(proceduralSmoke.snapshot().checksum==0)return 31;
    return 0;
   }
-  explicit Game(bool self=false){if(!self)loadProfile();if(!self){d=XOpenDisplay(nullptr);if(!d)throw std::runtime_error("Cannot open X display. Run from a graphical Linux desktop.");int sn=DefaultScreen(d);w=XCreateSimpleWindow(d,RootWindow(d,sn),30,30,SW,SH,2,BlackPixel(d,sn),WhitePixel(d,sn));XStoreName(d,w,"Potreby — 14 fighters");XSelectInput(d,w,ExposureMask|KeyPressMask|StructureNotifyMask);wmDelete=XInternAtom(d,"WM_DELETE_WINDOW",False);XSetWMProtocols(d,w,&wmDelete,1);gc=XCreateGC(d,w,0,nullptr);titleFont=XLoadQueryFont(d,"12x24");if(!titleFont)titleFont=XLoadQueryFont(d,"10x20");font=XLoadQueryFont(d,"9x15bold");if(!font)font=XLoadQueryFont(d,"fixed");if(!titleFont)titleFont=font;loadPortraitAtlas();XMapWindow(d,w);XFlush(d);}}
+  explicit Game(bool self=false){if(!self)loadProfile();if(!self){d=XOpenDisplay(nullptr);if(!d)throw std::runtime_error("Cannot open X display. Run from a graphical Linux desktop.");int sn=DefaultScreen(d);w=XCreateSimpleWindow(d,RootWindow(d,sn),30,30,SW,SH,2,BlackPixel(d,sn),WhitePixel(d,sn));XStoreName(d,w,"Potreby — 14 fighters");XSelectInput(d,w,ExposureMask|KeyPressMask|StructureNotifyMask);wmDelete=XInternAtom(d,"WM_DELETE_WINDOW",False);XSetWMProtocols(d,w,&wmDelete,1);gc=XCreateGC(d,w,0,nullptr);titleFont=XLoadQueryFont(d,"12x24");if(!titleFont)titleFont=XLoadQueryFont(d,"10x20");font=XLoadQueryFont(d,"9x15bold");if(!font)font=XLoadQueryFont(d,"fixed");if(!titleFont)titleFont=font;loadPortraitAtlas();liveAudio.open();XMapWindow(d,w);XFlush(d);}}
   ~Game(){if(d){if(portraitAtlas)XDestroyImage(portraitAtlas);if(titleFont&&titleFont!=font)XFreeFont(d,titleFont);if(font)XFreeFont(d,font);XFreeGC(d,gc);XDestroyWindow(d,w);XCloseDisplay(d);}}
   int run(){while(running){while(XPending(d)){XEvent e;XNextEvent(d,&e);if(e.type==ClientMessage&&(Atom)e.xclient.data.l[0]==wmDelete)running=false;else if(e.type==KeyPress){KeySym k=XLookupKeysym(&e.xkey,0);handle(k);}}tick();render();usleep(16000);}return 0;}
 };
