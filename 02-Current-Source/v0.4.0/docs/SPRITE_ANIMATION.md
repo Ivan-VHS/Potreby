@@ -1,19 +1,38 @@
 # Potreby combat sprite integration
 
-## Connected to the native game
-- The 15-slot transparent atlas is assembled from checked-in text parts during CMake build and verified by SHA-256.
-- The native C++20/X11 host loads the generated PNG through libpng.
-- The fighter Gallery displays full-body character art instead of portrait-only cards when the atlas is available.
-- The live fight renderer uses the supplied neutral pose, with horizontal mirroring for the opponent.
-- The animation catalog maps combat states and planned input routes to future clips: walk, backstep, jump, hand attack, foot attack, guard, combos 3–10, special, ultimate, hit reaction, fall and defeat.
-- Scaled images and alpha masks are cached by the X11 renderer.
-- When a real clip is missing or incomplete, the existing procedural fighter renderer remains active. This prevents duplicate static frames from being presented as animation.
+## Roster and atlas binding
+The game contains 29 named fighters: the original fourteen plus these fifteen additions:
+15. SAMBO
+16. UTKA
+17. KLOZ
+18. ILLIDIA
+19. HELLDUCK
+20. BLOB
+21. REAPER
+22. NUN
+23. SAINTSI
+24. FRAGILE
+25. LUCI
+26. KLIPOT
+27. TOOLNG
+28. REAPERCRIPPLE
+29. OPLAGUE
 
-## Roster binding
-Slots 1–14 follow the existing FIGHTERS array order: Ivan, Mora, Kurt, Vita, R-01, Blop, Shadow, Skech, Vera, Leia, Marta, Nika, Boris and Max. Slot 15 remains unassigned; no fighter identity or stats are introduced.
+Atlas cells 1–15 map to game roster slots 15–29 (zero-based fighter indexes 14–28). The original fourteen retain their existing portrait atlas and procedural full-body renderer. Capacity slot 30 is visible but reserved and not selectable.
+
+## Connected to the native game
+- The transparent 640×384 5×3 pose atlas is assembled from checked-in text parts during CMake build and SHA-256 verified.
+- Fighter selection and Character Archive display all 29 named fighters; the new fighters use their own atlas cells.
+- The live renderer uses each added fighter's reference pose while idle and mirrors it for Player 2.
+- When an action-specific frame sequence is missing, the existing procedural fighter renderer remains active.
 
 ## Animation status
-The supplied sheet contains one reference pose per character. It does not contain frame sequences for movement, attacks, blocking, jumping, combos, ultimate moves, reactions, knockdowns, victory or taunts. Those clip slots are defined in the animation catalog with required frame counts, but the game deliberately uses its procedural renderer until genuine frames are provided.
+The committed pose atlas supplies one reference pose per new fighter. It does not label movement, attacks, guard, jumps, combos, ultimate moves, reactions, knockdowns, victory or taunts. Those clips remain procedural until genuine action-labelled frame sequences are imported.
+
+The thread also contains a 26-pose-per-character reference sheet. Those individual poses are not action-labelled, so they are not silently assigned to punch, kick, guard, fall or other production clips.
+
+## Gameplay profiles
+`assets/fighters/fighter_roster_30.json` records IDs, initial stats, roles and signature routes. The artwork establishes names and visual direction; numeric values and signature routes are first-pass implementation choices and require playtesting.
 
 ## Build and test
-CMake requires a Python 3 interpreter to assemble and SHA-256-validate the atlas. CTest includes animation-catalog coverage and an Xvfb smoke test for PNG loading, alpha masking, scaling and all fifteen atlas cells when xvfb-run is installed. The runtime PNG is installed under share/potreby/assets/fighters.
+CTest covers offset mapping (original fourteen remain unbound; added fifteen map to cells 1–15), fallback behavior, PNG loading, alpha masking and scaling under Xvfb.

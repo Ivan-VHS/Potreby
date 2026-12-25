@@ -92,6 +92,8 @@ private:
                                                  std::uint8_t combo_length = 0,
                                                  bool special_move = false,
                                                  bool ultimate_move = false) noexcept;
-[[nodiscard]] AnimationCatalog makePoseOnlyCatalog();
+[[nodiscard]] AnimationCatalog makePoseOnlyCatalog(
+    std::size_t fighter_count = kFighterSpriteSlots,
+    std::size_t atlas_roster_offset = 0);
 
 } // namespace potreby

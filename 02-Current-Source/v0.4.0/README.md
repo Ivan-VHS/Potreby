@@ -11,7 +11,7 @@ This source snapshot is the active native game target included by the repository
 
 ## Roster and arenas
 
-This branch contains fourteen named fighter entries: Ivan, Mora, Kurt, Vita, R-01, Blop, Shadow, Skech, Vera, Leia, Marta, Nika, Boris and Max. It also contains nine named arenas. This is the roster of source branch 0.4.0, not a claim that every identity or balance value is the final canon for all future versions.
+This source contains 29 named fighters: the original fourteen (Ivan, Mora, Kurt, Vita, R-01, Blop, Shadow, Skech, Vera, Leia, Marta, Nika, Boris and Max) plus fifteen atlas fighters (SAMBO, UTKA, KLOZ, ILLIDIA, HELDDUCK, BLOB, REAPER, NUN, SAINTSI, FRAGILE, LUCI, KLIPOT, TOOLNG, REAPERCRIPPLE and OPLAGUE). Roster capacity is 30; slot 30 is reserved and not selectable. Nine arenas remain. Added fighter stats are first-pass tuning defaults.
 
 ## Native mechanics
 
@@ -51,7 +51,7 @@ For local installs, `POTREBY_INSTALL_USER_MUSIC` defaults to `ON`, installing th
 
 ## Art and package boundary
 
-A source checkout can load `assets/fighters/fighters_atlas.png` and its provenance index. Portable build artifacts deliberately do not redistribute the atlas until per-asset rights are verified; the binary uses its built-in monogram fallback when no local atlas is present. Portrait art is not represented as frame-by-frame combat animation.
+The original fourteen use `assets/fighters/fighters_atlas.png`; the fifteen additions use the separate SHA-256-verified `assets/fighters/combat_pose_atlas.png`. That combat atlas contains one reference pose per added fighter, not action-labelled animation sequences. Missing action clips remain procedural.
 
 ## Reaper and DAK status
 
