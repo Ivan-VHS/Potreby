@@ -1,13 +1,13 @@
 from __future__ import annotations
 
+import hashlib
 import io
-import os
 import tarfile
 import tempfile
 import unittest
 from pathlib import Path
 
-from install_potreby import InstallError, install_archive
+from tools.install_potreby import InstallError, expected_digest, safe_extract, select_release
 
 
 class PotrebyInstallerTests(unittest.TestCase):
@@ -26,17 +26,19 @@ class PotrebyInstallerTests(unittest.TestCase):
                 archive.addfile(info, io.BytesIO(payload))
         return archive_path
 
-    def test_install_extracts_only_the_minimal_runtime_files(self) -> None:
+    def test_safe_extract_keeps_the_expected_runtime_layout(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             archive = self.make_archive(root)
-            target = root / "Applications" / "Potreby"
-            executable = install_archive(archive, target)
+            destination = root / "stage"
+            destination.mkdir()
+            safe_extract(archive, destination)
+            executable = destination / "bin/potreby"
             self.assertEqual(executable.read_bytes(), b"native-binary-placeholder")
-            self.assertTrue(os.access(executable, os.X_OK))
-            self.assertTrue((target / "share/doc/potreby/LICENSE").is_file())
+            self.assertTrue(executable.stat().st_mode & 0o111)
+            self.assertTrue((destination / "share/doc/potreby/LICENSE").is_file())
 
-    def test_install_rejects_path_traversal(self) -> None:
+    def test_safe_extract_rejects_path_traversal(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             archive = self.make_archive(root, {
@@ -45,11 +47,13 @@ class PotrebyInstallerTests(unittest.TestCase):
                 "share/doc/potreby/README.md": (b"readme", 0o644),
                 "share/doc/potreby/LICENSE": (b"license", 0o644),
             })
-            with self.assertRaisesRegex(InstallError, "unsafe archive path"):
-                install_archive(archive, root / "install")
+            destination = root / "stage"
+            destination.mkdir()
+            with self.assertRaisesRegex(InstallError, "Unsafe archive path"):
+                safe_extract(archive, destination)
             self.assertFalse((root.parent / "outside").exists())
 
-    def test_install_rejects_symbolic_links(self) -> None:
+    def test_safe_extract_rejects_symbolic_links(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             archive_path = root / "Potreby-0.4.0-Linux-x86_64.tar.gz"
@@ -58,30 +62,62 @@ class PotrebyInstallerTests(unittest.TestCase):
                 link.type = tarfile.SYMTYPE
                 link.linkname = "/etc/passwd"
                 archive.addfile(link)
-            with self.assertRaisesRegex(InstallError, "links and special"):
-                install_archive(archive_path, root / "install")
+            destination = root / "stage"
+            destination.mkdir()
+            with self.assertRaisesRegex(InstallError, "Unsupported archive entry"):
+                safe_extract(archive_path, destination)
 
-    def test_existing_installation_requires_explicit_force(self) -> None:
+    def test_safe_extract_requires_the_exact_runtime_payload(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            archive = self.make_archive(root)
-            target = root / "Applications" / "Potreby"
-            target.mkdir(parents=True)
-            (target / "keep.txt").write_text("existing", encoding="utf-8")
-            with self.assertRaisesRegex(InstallError, "pass --force"):
-                install_archive(archive, target)
-            self.assertEqual((target / "keep.txt").read_text(encoding="utf-8"), "existing")
+            archive = self.make_archive(root, {
+                "bin/potreby": (b"binary", 0o755),
+                "share/doc/potreby/README.md": (b"readme", 0o644),
+            })
+            destination = root / "stage"
+            destination.mkdir()
+            with self.assertRaisesRegex(InstallError, "missing"):
+                safe_extract(archive, destination)
 
-    def test_force_replaces_existing_installation_atomically(self) -> None:
+    def test_safe_extract_rejects_extra_files(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            archive = self.make_archive(root)
-            target = root / "Applications" / "Potreby"
-            target.mkdir(parents=True)
-            (target / "old.txt").write_text("old", encoding="utf-8")
-            install_archive(archive, target, force=True)
-            self.assertTrue((target / "bin/potreby").is_file())
-            self.assertFalse((target / "old.txt").exists())
+            archive = self.make_archive(root, {
+                "bin/potreby": (b"binary", 0o755),
+                "share/doc/potreby/README.md": (b"readme", 0o644),
+                "share/doc/potreby/LICENSE": (b"license", 0o644),
+                "tmp/extra": (b"extra", 0o644),
+            })
+            destination = root / "stage"
+            destination.mkdir()
+            with self.assertRaisesRegex(InstallError, "Unexpected file"):
+                safe_extract(archive, destination)
+
+    def test_expected_digest_reads_the_named_asset(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            checksum = Path(tmp) / "SHA256SUMS"
+            digest = hashlib.sha256(b"package").hexdigest()
+            checksum.write_text(f"{digest}  Potreby-0.4.0-Linux-x86_64.tar.gz\n", encoding="utf-8")
+            self.assertEqual(expected_digest(checksum, "Potreby-0.4.0-Linux-x86_64.tar.gz"), digest)
+
+    def test_release_selection_skips_preview_by_default(self) -> None:
+        releases = [
+            {"tag_name":"preview-0.4.0","published_at":"2026-12-24","prerelease":True,"draft":False,
+             "assets":[{"name":"Potreby-0.4.0-Linux-x86_64.tar.gz"},{"name":"SHA256SUMS"}]},
+            {"tag_name":"v0.4.0","published_at":"2026-12-20","prerelease":False,"draft":False,
+             "assets":[{"name":"Potreby-0.4.0-Linux-x86_64.tar.gz"},{"name":"SHA256SUMS"}]},
+        ]
+        release, archive, _ = select_release(releases, None, False)
+        self.assertEqual(release["tag_name"], "v0.4.0")
+        self.assertEqual(archive["name"], "Potreby-0.4.0-Linux-x86_64.tar.gz")
+
+    def test_exact_release_tag_can_select_a_preview(self) -> None:
+        releases = [
+            {"tag_name":"preview-0.4.0","published_at":"2026-12-24","prerelease":True,"draft":False,
+             "assets":[{"name":"Potreby-0.4.0-Linux-x86_64.tar.gz"},{"name":"SHA256SUMS"}]},
+        ]
+        release, _, _ = select_release(releases, "preview-0.4.0", False)
+        self.assertEqual(release["tag_name"], "preview-0.4.0")
 
 
 if __name__ == "__main__":
