@@ -121,6 +121,7 @@ public:
     // Blends locomotion, attack/guard overlays and impact reactions in
     // simulation time. The host may call this with more than one tick.
     void update(const ProceduralPoseInput& input, std::uint32_t ticks = 1) noexcept;
+    void reset() noexcept;
     [[nodiscard]] const ProceduralPose& pose() const noexcept;
 
 private:
