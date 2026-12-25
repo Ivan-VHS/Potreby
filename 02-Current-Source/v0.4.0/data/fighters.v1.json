@@ -7,7 +7,7 @@
     {
       "id": "ivan",
       "fighter_id": 1,
-      "name": "Иван",
+      "name": "VAYN",
       "display_name_en": "VAYN",
       "alias": "THE YELLOW STANDARD",
       "archetype": "counter-boxer / rhythm pressure",
@@ -48,7 +48,7 @@
     {
       "id": "mora",
       "fighter_id": 2,
-      "name": "Мора",
+      "name": "MORVA",
       "display_name_en": "MORVA",
       "alias": "THE VIOLET SHIFT",
       "archetype": "trickster / phase-shift control",
@@ -89,7 +89,7 @@
     {
       "id": "kurt",
       "fighter_id": 3,
-      "name": "Курт",
+      "name": "KAIRO",
       "display_name_en": "KAIRO",
       "alias": "THE GLASS CANNON",
       "archetype": "technical / feint specialist",
@@ -130,7 +130,7 @@
     {
       "id": "vita",
       "fighter_id": 4,
-      "name": "Вита",
+      "name": "VYRA",
       "display_name_en": "VYRA",
       "alias": "THE BLUE GUARD",
       "archetype": "armored / counter defender",
@@ -171,7 +171,7 @@
     {
       "id": "r01",
       "fighter_id": 5,
-      "name": "Р-01",
+      "name": "RUNE",
       "display_name_en": "RUNE",
       "alias": "THE IRON PROTOCOL",
       "archetype": "heavy / mechanical zoner",
@@ -212,7 +212,7 @@
     {
       "id": "blop",
       "fighter_id": 6,
-      "name": "Блоп",
+      "name": "BRIX",
       "display_name_en": "BRIX",
       "alias": "THE GOLDEN GRIN",
       "archetype": "power / brawler grappler",
@@ -253,7 +253,7 @@
     {
       "id": "shadow",
       "fighter_id": 7,
-      "name": "Тень",
+      "name": "SHADE",
       "display_name_en": "SHADE",
       "alias": "THE BLACK VEIL",
       "archetype": "evasive / ambush specialist",
@@ -294,7 +294,7 @@
     {
       "id": "skech",
       "fighter_id": 8,
-      "name": "Скеч",
+      "name": "KREO",
       "display_name_en": "KREO",
       "alias": "THE NIGHT SKETCH",
       "archetype": "trick / range disruption",
@@ -335,7 +335,7 @@
     {
       "id": "vera",
       "fighter_id": 9,
-      "name": "Вера",
+      "name": "VEXA",
       "display_name_en": "VEXA",
       "alias": "THE CLEAN ANSWER",
       "archetype": "counter / just-guard expert",
@@ -376,7 +376,7 @@
     {
       "id": "leya",
       "fighter_id": 10,
-      "name": "Лея",
+      "name": "LYRA",
       "display_name_en": "LYRA",
       "alias": "THE SIDEWIND",
       "archetype": "agile / angle-breaker",
@@ -417,7 +417,7 @@
     {
       "id": "marta",
       "fighter_id": 11,
-      "name": "Марта",
+      "name": "MARZ",
       "display_name_en": "MARZ",
       "alias": "THE RED CIRCUIT",
       "archetype": "pressure / combo technician",
@@ -458,7 +458,7 @@
     {
       "id": "nika",
       "fighter_id": 12,
-      "name": "Ника",
+      "name": "NYX",
       "display_name_en": "NYX",
       "alias": "THE SILENT EDGE",
       "archetype": "mid-range / whiff punisher",
@@ -499,7 +499,7 @@
     {
       "id": "boris",
       "fighter_id": 13,
-      "name": "Борис",
+      "name": "BORO",
       "display_name_en": "BORO",
       "alias": "THE LAST SIP",
       "archetype": "heavy / endurance bruiser",
@@ -540,7 +540,7 @@
     {
       "id": "max",
       "fighter_id": 14,
-      "name": "Макс",
+      "name": "MAKO",
       "display_name_en": "MAKO",
       "alias": "THE PINK MIRAGE",
       "archetype": "rushdown / stylish mix-up",
