@@ -26,7 +26,6 @@
 #include "fighter_animation.hpp"
 #include "fighter_motion.hpp"
 #include "fighter_sprite_atlas_x11.hpp"
-#include "music_player.hpp"
 
 #ifndef POTREBY_VERSION
 #define POTREBY_VERSION "0.4.0"
@@ -113,7 +112,6 @@ class Game{
  std::array<char,10> seq1{},seq2{}; int n1=0,n2=0;
  std::array<CombatAction,8> combatPlanOne{},combatPlanTwo{};
  ProceduralCombat proceduralCombat;
- MusicPlayer musicPlayer;
  std::uint64_t lastCombatEventSequence=0;
  int lastPlanner=1;
  std::vector<Move> moves1,moves2; std::vector<Particle> particles; std::vector<std::string> log;
@@ -970,7 +968,7 @@ void drawFight(){
    center(690,"FACING MIRRORS THE LOCAL RIG; LEFT/RIGHT LIMB IDENTITY IS PRESERVED.",
           {245,246,248},10);
   }
-  void render(){switch(screen){case Screen::Title:drawTitle();break;case Screen::Select:drawSelect();break;case Screen::Plan:drawPlan();break;case Screen::Fight:drawFight();break;case Screen::Result:drawResult();break;case Screen::Training:drawTraining();break;case Screen::Gallery:drawGallery();break;case Screen::Atlas:drawAtlasLibrary();break;}drawMusicStatus();XFlush(d);}
+  void render(){switch(screen){case Screen::Title:drawTitle();break;case Screen::Select:drawSelect();break;case Screen::Plan:drawPlan();break;case Screen::Fight:drawFight();break;case Screen::Result:drawResult();break;case Screen::Training:drawTraining();break;case Screen::Gallery:drawGallery();break;case Screen::Atlas:drawAtlasLibrary();break;}XFlush(d);}
  void selectKey(KeySym k){
   auto step=[&](int&index,int delta){index=(index+delta+(int)FIGHTERS.size())%(int)FIGHTERS.size();};
   if(k==XK_Left||k==XK_a||k==XK_A)step(p1,-1);
@@ -1012,7 +1010,6 @@ void drawFight(){
   else if(player2Local&&(k==XK_comma||k==XK_less))addInput(2,'G');
  }
  void handle(KeySym k){
-   if(k==XK_F10){musicPlayer.set_enabled(!musicPlayer.enabled());return;}
    switch(screen){
     case Screen::Title:
      if(k==XK_1||k==XK_Return){mode=Mode::Arcade;storyStage=0;arena=0;p2=(p1+1)%(int)FIGHTERS.size();screen=Screen::Select;}
@@ -1059,24 +1056,6 @@ void drawFight(){
    }
   }
   bool running=true;
- void updateMusic(){
-  MusicScreen musicScreen=MusicScreen::Title;
-  switch(screen){
-   case Screen::Title:musicScreen=MusicScreen::Title;break;
-   case Screen::Select:musicScreen=MusicScreen::Select;break;
-   case Screen::Plan:musicScreen=MusicScreen::Plan;break;
-   case Screen::Fight:musicScreen=MusicScreen::Fight;break;
-   case Screen::Result:musicScreen=MusicScreen::Result;break;
-   case Screen::Training:musicScreen=MusicScreen::Training;break;
-   case Screen::Gallery:musicScreen=MusicScreen::Gallery;break;case Screen::Atlas:musicScreen=MusicScreen::Gallery;break;
-  }
-  MusicMode musicMode=MusicMode::Arcade;
-  if(mode==Mode::Versus)musicMode=MusicMode::Versus;
-  else if(mode==Mode::Training)musicMode=MusicMode::Training;
-  musicPlayer.set_track(choose_music_track(musicScreen,musicMode,arena,storyStage));
-  musicPlayer.set_paused(screen==Screen::Fight&&paused);
-  musicPlayer.update();
- }
  void tick(){
   const auto now=Clock::now();
   const double rawDt=std::chrono::duration<double>(now-last).count();
@@ -1084,7 +1063,6 @@ void drawFight(){
   // Never let a window stall turn into an unbounded simulation catch-up.
   const double frameDt=std::clamp(rawDt,0.0,0.25);
   anim+=static_cast<float>(frameDt);
-  updateMusic();
   if(screen==Screen::Fight&&!paused){
    proceduralCombat.advance(frameDt);
    syncProceduralCombat();
@@ -1165,9 +1143,9 @@ void drawFight(){
    if(vaynRhythm.priority!=6)return 17;
    std::array<char,10>morvaSequence={'K','P','G','K','G','G','G','G','G','G'};
    auto morvaMoves=passiveTest.resolve(morvaSequence,1,FIGHTERS[1].hp);
-   if(moraMoves.empty())return 18;
-   passiveTest.applyPassive(moraMoves[0],1,false,FIGHTERS[1].hp);
-   if(!moraMoves[0].evade)return 19;
+   if(morvaMoves.empty())return 18;
+   passiveTest.applyPassive(morvaMoves[0],1,false,FIGHTERS[1].hp);
+   if(!morvaMoves[0].evade)return 19;
    Game phaseTest(true);phaseTest.p1=0;phaseTest.p2=1;phaseTest.hp1=FIGHTERS[0].hp;phaseTest.hp2=FIGHTERS[1].hp;phaseTest.cell=1;
    phaseTest.moves1.assign(8,Move{"K","LOW PRESSURE",75,4,1,1,0,false,false,true});
    phaseTest.moves2.assign(8,Move{"—","WAIT",0,0,7,0});
@@ -1229,7 +1207,7 @@ void drawFight(){
   windowHints.max_width=SW;windowHints.max_height=SH;
   XSetWMNormalHints(d,w,&windowHints);
   XStoreName(d,w,"Potreby — 29 fighters / 30 slots");XSelectInput(d,w,ExposureMask|KeyPressMask|StructureNotifyMask);wmDelete=XInternAtom(d,"WM_DELETE_WINDOW",False);XSetWMProtocols(d,w,&wmDelete,1);gc=XCreateGC(d,w,0,nullptr);titleFont=XLoadQueryFont(d,"12x24");if(!titleFont)titleFont=XLoadQueryFont(d,"10x20");font=XLoadQueryFont(d,"9x15bold");if(!font)font=XLoadQueryFont(d,"fixed");if(!titleFont)titleFont=font;loadPortraitAtlas();loadCombatSpriteAtlas();XMapWindow(d,w);XFlush(d);}}
-  ~Game(){musicPlayer.stop();if(d){combatSpriteAtlas.reset();if(portraitAtlas)XDestroyImage(portraitAtlas);if(titleFont&&titleFont!=font)XFreeFont(d,titleFont);if(font)XFreeFont(d,font);XFreeGC(d,gc);XDestroyWindow(d,w);XCloseDisplay(d);}}
+  ~Game(){if(d){combatSpriteAtlas.reset();if(portraitAtlas)XDestroyImage(portraitAtlas);if(titleFont&&titleFont!=font)XFreeFont(d,titleFont);if(font)XFreeFont(d,font);XFreeGC(d,gc);XDestroyWindow(d,w);XCloseDisplay(d);}}
   int run(){while(running){while(XPending(d)){XEvent e;XNextEvent(d,&e);if(e.type==ClientMessage&&(Atom)e.xclient.data.l[0]==wmDelete)running=false;else if(e.type==KeyPress){KeySym k=XLookupKeysym(&e.xkey,0);handle(k);}}tick();render();usleep(16000);}return 0;}
 };
 }

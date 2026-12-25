@@ -53,7 +53,7 @@ jobs:
         run: ctest --test-dir build-debug --build-config Debug --output-on-failure --no-tests=error
 
       - name: Configure Release
-        run: cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DPOTREBY_INSTALL_USER_MUSIC=OFF
+        run: cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
 
       - name: Build Release
         run: cmake --build build-release --config Release --parallel

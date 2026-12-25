@@ -6,12 +6,10 @@ include(GNUInstallDirs)
 find_package(X11 REQUIRED)
 find_package(PNG REQUIRED)
 find_package(Python3 COMPONENTS Interpreter REQUIRED)
-find_program(POTREBY_FFPLAY_EXECUTABLE NAMES ffplay)
-option(POTREBY_INSTALL_USER_MUSIC "Install the selected user-supplied Potreby soundtrack for local installs" ON)
 
 add_executable(potreby source/main.cpp source/procedural_combat.cpp
     source/fighter_animation.cpp source/fighter_motion.cpp
-    source/fighter_sprite_atlas_x11.cpp source/music_player.cpp)
+    source/fighter_sprite_atlas_x11.cpp)
 target_compile_features(potreby PRIVATE cxx_std_20)
 target_include_directories(potreby PRIVATE ${X11_INCLUDE_DIR})
 target_link_libraries(potreby PRIVATE ${X11_LIBRARIES} PNG::PNG)
@@ -34,14 +32,7 @@ target_compile_definitions(potreby PRIVATE
     POTREBY_VERSION="${PROJECT_VERSION}"
     POTREBY_ASSET_DIR="${CMAKE_CURRENT_SOURCE_DIR}/assets/fighters"
     POTREBY_COMBAT_SPRITE_ATLAS_DEFAULT="${POTREBY_SPRITE_ATLAS_OUTPUT}"
-    POTREBY_INSTALL_ASSET_DIR="${CMAKE_INSTALL_FULL_DATADIR}/potreby/assets/fighters"
-    POTREBY_AUDIO_ASSET_DIR="${CMAKE_SOURCE_DIR}/Audio/MP3"
-    POTREBY_INSTALL_AUDIO_DIR="${CMAKE_INSTALL_FULL_DATADIR}/potreby/audio")
-if(POTREBY_FFPLAY_EXECUTABLE)
-    target_compile_definitions(potreby PRIVATE
-        POTREBY_FFPLAY_DEFAULT="${POTREBY_FFPLAY_EXECUTABLE}")
-endif()
-
+    POTREBY_INSTALL_ASSET_DIR="${CMAKE_INSTALL_FULL_DATADIR}/potreby/assets/fighters")
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(potreby PRIVATE
         -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wno-sign-conversion)
@@ -53,28 +44,6 @@ set_target_properties(potreby PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${POTREBY_RUNTIME_DIR}")
 
 if(BUILD_TESTING)
-    add_executable(potreby.music-director-tests
-        tests/music_director_tests.cpp source/music_player.cpp)
-    target_include_directories(potreby.music-director-tests PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/source)
-    target_compile_features(potreby.music-director-tests PRIVATE cxx_std_20)
-    if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(potreby.music-director-tests PRIVATE
-            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wno-sign-conversion)
-    endif()
-    add_test(NAME potreby.music-director COMMAND potreby.music-director-tests)
-
-    add_executable(potreby.fake-ffplay tests/fake_ffplay.cpp)
-    add_executable(potreby.music-player-tests
-        tests/music_player_process_tests.cpp source/music_player.cpp)
-    target_include_directories(potreby.music-player-tests PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/source)
-    target_compile_features(potreby.music-player-tests PRIVATE cxx_std_20)
-    add_dependencies(potreby.music-player-tests potreby.fake-ffplay)
-    add_test(NAME potreby.music-player
-        COMMAND potreby.music-player-tests $<TARGET_FILE:potreby.fake-ffplay>)
-    set_tests_properties(potreby.music-player PROPERTIES TIMEOUT 10)
-
     add_executable(potreby.presentation-theme-tests tests/test_presentation_theme.cpp)
     target_include_directories(potreby.presentation-theme-tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/source)
     add_test(NAME potreby.presentation-theme COMMAND potreby.presentation-theme-tests)
@@ -145,14 +114,6 @@ endif()
 install(TARGETS potreby RUNTIME DESTINATION bin)
 install(FILES "${POTREBY_SPRITE_ATLAS_OUTPUT}"
     DESTINATION "${CMAKE_INSTALL_DATADIR}/potreby/assets/fighters")
-# The six explicitly selected user-supplied tracks are installed for local
-# builds. Official CI release packaging disables this option until each
-# track's redistribution rights are separately cleared.
-if(POTREBY_INSTALL_USER_MUSIC AND EXISTS "${CMAKE_SOURCE_DIR}/Audio/MP3")
-    install(DIRECTORY "${CMAKE_SOURCE_DIR}/Audio/MP3/"
-        DESTINATION "${CMAKE_INSTALL_DATADIR}/potreby/audio"
-        FILES_MATCHING PATTERN "*.mp3")
-endif()
 install(FILES "${CMAKE_SOURCE_DIR}/README.md"
               "${CMAKE_SOURCE_DIR}/LICENSE"
         DESTINATION share/doc/potreby)
