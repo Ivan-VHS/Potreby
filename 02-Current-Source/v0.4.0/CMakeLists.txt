@@ -70,6 +70,8 @@ if(BUILD_TESTING)
     add_executable(potreby.combat-systems-tests
         tests/combat_systems_tests.cpp
         source/combat_systems.cpp)
+    target_include_directories(potreby.combat-systems-tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/source)
     target_compile_features(potreby.combat-systems-tests PRIVATE cxx_std_20)
     if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
         target_compile_options(potreby.combat-systems-tests PRIVATE
@@ -82,6 +84,8 @@ if(BUILD_TESTING)
         tests/combat_runtime_integration_tests.cpp
         source/procedural_combat.cpp
         source/combat_systems.cpp)
+    target_include_directories(potreby.combat-runtime-integration-tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/source)
     target_compile_features(potreby.combat-runtime-integration-tests PRIVATE cxx_std_20)
     if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
         target_compile_options(potreby.combat-runtime-integration-tests PRIVATE
