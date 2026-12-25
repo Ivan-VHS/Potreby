@@ -36,7 +36,7 @@ jobs:
       - name: Install native build and X11 test dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential cmake libx11-dev libpng-dev xvfb
+          sudo apt-get install -y build-essential cmake libx11-dev libpng-dev xvfb ffmpeg
 
       - name: Configure Debug
         run: cmake -S . -B build-debug -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
@@ -48,7 +48,7 @@ jobs:
         run: ctest --test-dir build-debug --build-config Debug --output-on-failure --no-tests=error
 
       - name: Configure Release
-        run: cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+        run: cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DPOTREBY_INSTALL_USER_MUSIC=OFF
 
       - name: Build Release
         run: cmake --build build-release --config Release --parallel
