@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <vector>
+#include <iosfwd>
 
 namespace potreby::combat {
 inline constexpr std::size_t kCellCount = 8;
@@ -90,4 +91,8 @@ private:
     std::uint64_t frame_{}; std::uint16_t frame_in_cell_{};
     std::uint8_t cell_{}, micro_step_{}; bool active_{}, finished_{};
 };
+
+// Writes the exact JSON event contract consumed by Ventu.PotrebyAudio.
+[[nodiscard]] bool write_audio_request_json(const CombatEngine& engine, std::ostream& output,
+    std::uint32_t sample_rate = 48000, std::uint16_t tail_milliseconds = 180);
 } // namespace potreby::combat
