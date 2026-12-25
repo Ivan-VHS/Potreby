@@ -5,13 +5,13 @@ include(CTest)
 find_package(X11 REQUIRED)
 find_package(PNG REQUIRED)
 
-add_library(potreby_combat STATIC source/combat/procedural_combat.cpp)
-target_include_directories(potreby_combat PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/source/combat)
+add_library(potreby_combat STATIC ${CMAKE_CURRENT_SOURCE_DIR}/../../source/combat/procedural_combat.cpp)
+target_include_directories(potreby_combat PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/../../source/combat)
 target_compile_features(potreby_combat PUBLIC cxx_std_20)
 
 add_executable(potreby source/main.cpp)
 target_compile_features(potreby PRIVATE cxx_std_20)
-target_include_directories(potreby PRIVATE ${X11_INCLUDE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/source/combat)
+target_include_directories(potreby PRIVATE ${X11_INCLUDE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/../../source/combat)
 target_link_libraries(potreby PRIVATE ${X11_LIBRARIES} PNG::PNG potreby_combat)
 target_compile_definitions(potreby PRIVATE
     POTREBY_VERSION="${PROJECT_VERSION}"
@@ -30,7 +30,7 @@ set_target_properties(potreby PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${POTREBY_RUNTIME_DIR}")
 
 if(BUILD_TESTING)
-    add_executable(potreby_procedural_combat_tests tests/test_procedural_combat.cpp)
+    add_executable(potreby_procedural_combat_tests ${CMAKE_CURRENT_SOURCE_DIR}/../../tests/test_procedural_combat.cpp)
     target_link_libraries(potreby_procedural_combat_tests PRIVATE potreby_combat)
     add_test(NAME potreby.procedural-combat COMMAND potreby_procedural_combat_tests)
 
