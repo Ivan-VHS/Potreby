@@ -33,9 +33,17 @@ void ProceduralCombat::start(const ProceduralCombatConfig& config,
                              const Plan& player_one_plan,
                              const Plan& player_two_plan)
 {
-    if (config.player_one.max_health <= 0 || config.player_two.max_health <= 0 ||
-        config.arena_width < 400 || config.min_cell_seconds < 5 ||
-        config.max_cell_seconds > 15 ||
+    const auto valid_fighter = [](const FighterCombatDefinition& fighter) {
+        return !fighter.name.empty() &&
+               fighter.max_health > 0 && fighter.max_health <= 100000 &&
+               fighter.hand_damage >= 0 && fighter.hand_damage <= 10000 &&
+               fighter.foot_damage >= 0 && fighter.foot_damage <= 10000 &&
+               fighter.movement_speed >= 0 && fighter.movement_speed <= 100 &&
+               fighter.guard_strength >= 0 && fighter.guard_strength <= 200;
+    };
+    if (!valid_fighter(config.player_one) || !valid_fighter(config.player_two) ||
+        config.arena_width < 400 || config.arena_width > 100000 ||
+        config.min_cell_seconds < 5 || config.max_cell_seconds > 15 ||
         config.min_cell_seconds > config.max_cell_seconds) {
         throw std::invalid_argument("Invalid procedural combat configuration");
     }
