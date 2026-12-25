@@ -79,7 +79,7 @@ struct MoveFrameData {
     std::uint16_t hitlag = 2;
     std::uint16_t hitstun = 18;
     std::uint16_t blockstun = 11;
-    std::uint16_t knockdown_ticks = 28;
+    std::uint16_t knockdown_ticks = 0;
     std::uint16_t wakeup_ticks = 12;
     std::uint16_t invulnerable_first = 0;
     std::uint16_t invulnerable_last = 0;
@@ -158,6 +158,7 @@ struct CombatEvent {
 struct CombatFighterSnapshot {
     std::int32_t health = 1000;
     std::int32_t guard = 100;
+    CombatState state = CombatState::Neutral;
     std::int32_t recoverable_health = 0;
     std::int32_t x = 0;
     std::int32_t y = 0;
@@ -182,6 +183,7 @@ struct CombatFighterSnapshot {
     std::int32_t facing = 1;
     std::int32_t state_ticks = 0;
     std::uint16_t previous_buttons = ButtonNone;
+    std::uint16_t current_buttons = ButtonNone;
     std::array<std::uint16_t, kInputHistorySize> input_history{};
     std::array<std::uint8_t, kMaxAiMoves> move_cooldowns{};
     std::uint8_t history_cursor = 0;
