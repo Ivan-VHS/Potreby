@@ -1,0 +1,435 @@
+{
+  "schema": "potreby.sprite-atlas-production.v1",
+  "project": "Potreby",
+  "roster_capacity": 30,
+  "active_named_fighters": 29,
+  "reserved_slot": 30,
+  "image_format": "PNG RGBA",
+  "frame_geometry": {
+    "width": 128,
+    "height": 128,
+    "pivot_x": 64,
+    "pivot_y": 120,
+    "units": "pixels"
+  },
+  "atlas_policy": {
+    "one_character_per_atlas": true,
+    "transparent_background_required": true,
+    "separate_facing_sequences": [
+      "right",
+      "left"
+    ],
+    "attack_mirroring_allowed": false,
+    "limb_specific_attacks": true,
+    "stable_character_scale": true,
+    "shared_camera_and_light_rig": true,
+    "frame_order_must_be_explicit": true
+  },
+  "clip_contract": [
+    {
+      "id": "idle",
+      "frames": 8,
+      "loop": true,
+      "facing": [
+        "right",
+        "left"
+      ]
+    },
+    {
+      "id": "walk",
+      "frames": 8,
+      "loop": true,
+      "facing": [
+        "right",
+        "left"
+      ]
+    },
+    {
+      "id": "run",
+      "frames": 8,
+      "loop": true,
+      "facing": [
+        "right",
+        "left"
+      ]
+    },
+    {
+      "id": "crouch",
+      "frames": 4,
+      "loop": true,
+      "facing": [
+        "right",
+        "left"
+      ]
+    },
+    {
+      "id": "jump",
+      "frames": 8,
+      "loop": false,
+      "facing": [
+        "right",
+        "left"
+      ]
+    },
+    {
+      "id": "dash",
+      "frames": 6,
+      "loop": false,
+      "facing": [
+        "right",
+        "left"
+      ]
+    },
+    {
+      "id": "backstep",
+      "frames": 6,
+      "loop": false,
+      "facing": [
+        "right",
+        "left"
+      ]
+    },
+    {
+      "id": "punch_right_hand",
+      "frames": 6,
+      "loop": false,
+      "facing": [
+        "right",
+        "left"
+      ],
+      "striking_limb": "right_hand"
+    },
+    {
+      "id": "punch_left_hand",
+      "frames": 6,
+      "loop": false,
+      "facing": [
+        "right",
+        "left"
+      ],
+      "striking_limb": "left_hand"
+    },
+    {
+      "id": "kick_right_leg",
+      "frames": 8,
+      "loop": false,
+      "facing": [
+        "right",
+        "left"
+      ],
+      "striking_limb": "right_leg"
+    },
+    {
+      "id": "kick_left_leg",
+      "frames": 8,
+      "loop": false,
+      "facing": [
+        "right",
+        "left"
+      ],
+      "striking_limb": "left_leg"
+    },
+    {
+      "id": "guard",
+      "frames": 4,
+      "loop": true,
+      "facing": [
+        "right",
+        "left"
+      ]
+    },
+    {
+      "id": "hit_react",
+      "frames": 4,
+      "loop": false,
+      "facing": [
+        "right",
+        "left"
+      ]
+    },
+    {
+      "id": "fall",
+      "frames": 6,
+      "loop": false,
+      "facing": [
+        "right",
+        "left"
+      ]
+    },
+    {
+      "id": "get_up",
+      "frames": 6,
+      "loop": false,
+      "facing": [
+        "right",
+        "left"
+      ]
+    },
+    {
+      "id": "combo",
+      "frames": 12,
+      "loop": false,
+      "facing": [
+        "right",
+        "left"
+      ]
+    },
+    {
+      "id": "special",
+      "frames": 12,
+      "loop": false,
+      "facing": [
+        "right",
+        "left"
+      ]
+    },
+    {
+      "id": "ultimate",
+      "frames": 12,
+      "loop": false,
+      "facing": [
+        "right",
+        "left"
+      ]
+    },
+    {
+      "id": "taunt",
+      "frames": 6,
+      "loop": false,
+      "facing": [
+        "right",
+        "left"
+      ]
+    },
+    {
+      "id": "victory",
+      "frames": 6,
+      "loop": false,
+      "facing": [
+        "right",
+        "left"
+      ]
+    }
+  ],
+  "characters": [
+    {
+      "slot": 1,
+      "id": "ivan",
+      "name": "VAYN",
+      "art_status": "portrait_and_procedural_fallback",
+      "production_ready": false
+    },
+    {
+      "slot": 2,
+      "id": "mora",
+      "name": "MORVA",
+      "art_status": "portrait_and_procedural_fallback",
+      "production_ready": false
+    },
+    {
+      "slot": 3,
+      "id": "kurt",
+      "name": "KAIRO",
+      "art_status": "portrait_and_procedural_fallback",
+      "production_ready": false
+    },
+    {
+      "slot": 4,
+      "id": "vita",
+      "name": "VYRA",
+      "art_status": "portrait_and_procedural_fallback",
+      "production_ready": false
+    },
+    {
+      "slot": 5,
+      "id": "r01",
+      "name": "RUNE",
+      "art_status": "portrait_and_procedural_fallback",
+      "production_ready": false
+    },
+    {
+      "slot": 6,
+      "id": "blop",
+      "name": "BRIX",
+      "art_status": "portrait_and_procedural_fallback",
+      "production_ready": false
+    },
+    {
+      "slot": 7,
+      "id": "shadow",
+      "name": "SHADE",
+      "art_status": "portrait_and_procedural_fallback",
+      "production_ready": false
+    },
+    {
+      "slot": 8,
+      "id": "skech",
+      "name": "KREO",
+      "art_status": "portrait_and_procedural_fallback",
+      "production_ready": false
+    },
+    {
+      "slot": 9,
+      "id": "vera",
+      "name": "VEXA",
+      "art_status": "portrait_and_procedural_fallback",
+      "production_ready": false
+    },
+    {
+      "slot": 10,
+      "id": "leia",
+      "name": "LYRA",
+      "art_status": "portrait_and_procedural_fallback",
+      "production_ready": false
+    },
+    {
+      "slot": 11,
+      "id": "marta",
+      "name": "MARZ",
+      "art_status": "portrait_and_procedural_fallback",
+      "production_ready": false
+    },
+    {
+      "slot": 12,
+      "id": "nika",
+      "name": "NYX",
+      "art_status": "portrait_and_procedural_fallback",
+      "production_ready": false
+    },
+    {
+      "slot": 13,
+      "id": "boris",
+      "name": "BORO",
+      "art_status": "portrait_and_procedural_fallback",
+      "production_ready": false
+    },
+    {
+      "slot": 14,
+      "id": "max",
+      "name": "MAKO",
+      "art_status": "portrait_and_procedural_fallback",
+      "production_ready": false
+    },
+    {
+      "slot": 15,
+      "id": "sambo",
+      "name": "GRIP",
+      "art_status": "single_reference_pose_procedural_fallback",
+      "production_ready": false
+    },
+    {
+      "slot": 16,
+      "id": "utka",
+      "name": "DUKA",
+      "art_status": "single_reference_pose_procedural_fallback",
+      "production_ready": false
+    },
+    {
+      "slot": 17,
+      "id": "kloz",
+      "name": "KLO",
+      "art_status": "single_reference_pose_procedural_fallback",
+      "production_ready": false
+    },
+    {
+      "slot": 18,
+      "id": "illidia",
+      "name": "ILIX",
+      "art_status": "single_reference_pose_procedural_fallback",
+      "production_ready": false
+    },
+    {
+      "slot": 19,
+      "id": "hellduck",
+      "name": "HELIX",
+      "art_status": "single_reference_pose_procedural_fallback",
+      "production_ready": false
+    },
+    {
+      "slot": 20,
+      "id": "blob",
+      "name": "BRUT",
+      "art_status": "single_reference_pose_procedural_fallback",
+      "production_ready": false
+    },
+    {
+      "slot": 21,
+      "id": "reaper",
+      "name": "VANTA",
+      "art_status": "single_reference_pose_procedural_fallback",
+      "production_ready": false
+    },
+    {
+      "slot": 22,
+      "id": "nun",
+      "name": "NULL",
+      "art_status": "single_reference_pose_procedural_fallback",
+      "production_ready": false
+    },
+    {
+      "slot": 23,
+      "id": "saintsi",
+      "name": "SAINT",
+      "art_status": "single_reference_pose_procedural_fallback",
+      "production_ready": false
+    },
+    {
+      "slot": 24,
+      "id": "fragile",
+      "name": "FRAY",
+      "art_status": "single_reference_pose_procedural_fallback",
+      "production_ready": false
+    },
+    {
+      "slot": 25,
+      "id": "luci",
+      "name": "LUX",
+      "art_status": "single_reference_pose_procedural_fallback",
+      "production_ready": false
+    },
+    {
+      "slot": 26,
+      "id": "klipot",
+      "name": "KLYRA",
+      "art_status": "single_reference_pose_procedural_fallback",
+      "production_ready": false
+    },
+    {
+      "slot": 27,
+      "id": "toolng",
+      "name": "TORQ",
+      "art_status": "single_reference_pose_procedural_fallback",
+      "production_ready": false
+    },
+    {
+      "slot": 28,
+      "id": "reapercripple",
+      "name": "RIOT",
+      "art_status": "single_reference_pose_procedural_fallback",
+      "production_ready": false
+    },
+    {
+      "slot": 29,
+      "id": "oplague",
+      "name": "OXIDE",
+      "art_status": "single_reference_pose_procedural_fallback",
+      "production_ready": false
+    }
+  ],
+  "coverage": {
+    "production_ready_fighters": 0,
+    "total_fighters": 29,
+    "note": "Current C++ host keeps the procedural full-body renderer and the existing one-pose atlas fallback. No poster or unvalidated generated sheet is considered production art."
+  },
+  "runtime_integration_target": {
+    "atlas_path": "assets/sprites/characters/{id}/atlas.png",
+    "metadata_path": "assets/sprites/characters/{id}/atlas.json",
+    "fallback": "Keep procedural rendering whenever a complete validated clip is absent.",
+    "required_runtime_work": [
+      "Load per-character atlases instead of assuming one shared pose atlas.",
+      "Add distinct right-hand, left-hand, right-leg and left-leg clip identifiers.",
+      "Resolve left-facing clips from authored frames; do not mirror attacks.",
+      "Use the same clip metadata in Gallery, Atlas Library and live combat rendering."
+    ]
+  }
+}
