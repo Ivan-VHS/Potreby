@@ -98,6 +98,27 @@ class MusicAssetImportTests(unittest.TestCase):
         self.assertIn("refusing to overwrite", result.stderr)
         self.assertEqual(destination.read_bytes(), b"keep the existing file")
 
+    def test_manifest_path_traversal_is_rejected(self) -> None:
+        manifest_path = self.root / "Manifests/audio-source-library.v1.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest["records"][0]["path"] = "Audio/MP3/../../outside.mp3"
+        manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+        result = self.run_importer()
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("unsafe runtime music path", result.stderr)
+        self.assertFalse((self.root.parent / "outside.mp3").exists())
+
+    def test_symlinked_audio_parent_is_rejected(self) -> None:
+        outside = self.root.parent / "outside-audio"
+        outside.mkdir()
+        (self.root / "Audio").symlink_to(outside, target_is_directory=True)
+
+        result = self.run_importer()
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("parent is a symlink", result.stderr)
+        self.assertFalse((outside / "MP3").exists())
+
     def test_missing_source_is_rejected(self) -> None:
         (self.source / TRACK_NAMES[-1]).unlink()
         result = self.run_importer()
