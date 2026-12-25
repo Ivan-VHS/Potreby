@@ -41,7 +41,7 @@ On Ubuntu/Debian:
 
 ```sh
 sudo apt-get update
-sudo apt-get install -y build-essential cmake libx11-dev libpng-dev
+sudo apt-get install -y build-essential cmake libx11-dev libpng-dev pkg-config libsdl2-dev
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 cmake --build build --parallel
 ctest --test-dir build --output-on-failure
