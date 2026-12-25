@@ -213,10 +213,10 @@ class Game{
   if(slot<0||slot>=8)return 0;
   const CombatAction action=plan[static_cast<std::size_t>(slot)];
   if(action==CombatAction::Guard)return 0;
-  int first=slot,last=slot;
+  int first=slot,lastSlot=slot;
   while(first>0&&plan[static_cast<std::size_t>(first-1)]==action)--first;
-  while(last<7&&plan[static_cast<std::size_t>(last+1)]==action)++last;
-  const int length=last-first+1;
+  while(lastSlot<7&&plan[static_cast<std::size_t>(lastSlot+1)]==action)++lastSlot;
+  const int length=lastSlot-first+1;
   return length>=3&&length<=10?static_cast<std::uint8_t>(length):0;
  }
  void updateCombatSpritePlayers(double frameDt){
@@ -225,8 +225,8 @@ class Game{
   const auto& two=proceduralCombat.player_two();
   const int activeCell=std::clamp(proceduralCombat.current_cell(),0,7);
   const auto cellIndex=static_cast<std::size_t>(activeCell);
-  const auto comboOne=one.motion==CombatMotion::Attacking?plannedComboLength(combatPlanOne,activeCell):0;
-  const auto comboTwo=two.motion==CombatMotion::Attacking?plannedComboLength(combatPlanTwo,activeCell):0;
+  const std::uint8_t comboOne=one.motion==CombatMotion::Attacking?plannedComboLength(combatPlanOne,activeCell):std::uint8_t{0};
+  const std::uint8_t comboTwo=two.motion==CombatMotion::Attacking?plannedComboLength(combatPlanTwo,activeCell):std::uint8_t{0};
   (void)combatSpritePlayerOne.play(clipForCombatMotion(one.motion,combatPlanOne[cellIndex],comboOne));
   (void)combatSpritePlayerTwo.play(clipForCombatMotion(two.motion,combatPlanTwo[cellIndex],comboTwo));
   const auto ticks=static_cast<std::uint32_t>(std::max<long>(0L,std::lround(frameDt*kCombatTicksPerSecond)));
@@ -675,8 +675,8 @@ class Game{
   const auto& two=proceduralCombat.player_two();
   const int renderCell=std::clamp(proceduralCombat.current_cell(),0,7);
   const auto renderCellIndex=static_cast<std::size_t>(renderCell);
-  const auto comboOne=one.motion==CombatMotion::Attacking?plannedComboLength(combatPlanOne,renderCell):0;
-  const auto comboTwo=two.motion==CombatMotion::Attacking?plannedComboLength(combatPlanTwo,renderCell):0;
+  const std::uint8_t comboOne=one.motion==CombatMotion::Attacking?plannedComboLength(combatPlanOne,renderCell):std::uint8_t{0};
+  const std::uint8_t comboTwo=two.motion==CombatMotion::Attacking?plannedComboLength(combatPlanTwo,renderCell):std::uint8_t{0};
   drawCombatFighter(one.x+(int)(shake*((cell%2)?1:-1)),505-one.jump_height,p1,one.facing>0,one,combatPlanOne[renderCellIndex],comboOne,combatSpritePlayerOne,2.15f);
   drawCombatFighter(two.x+(int)(shake*((cell%2)?-1:1)),505-two.jump_height,p2,two.facing>0,two,combatPlanTwo[renderCellIndex],comboTwo,combatSpritePlayerTwo,2.15f);
   if(hitFlash>0){rect(0,0,W,H,{255,246,224},false);hitFlash*=.78f;}
