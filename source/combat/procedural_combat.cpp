@@ -96,7 +96,8 @@ bool CombatEngine::begin_round(const FighterPlan& one, const FighterPlan& two) {
     plans_[0] = one; plans_[1] = two;
     for (std::size_t p = 0; p < 2; ++p)
         for (std::size_t i = 0; i < kCellCount; ++i) combos_[p][i] = detect_combo(plans_[p], i);
-    fighters_ = {}; fighters_[0].hp = config_.starting_hp; fighters_[1].hp = config_.starting_hp;
+    fighters_ = {}; fighters_[0].hp = config_.starting_hp_player_one > 0 ? config_.starting_hp_player_one : config_.starting_hp;
+    fighters_[1].hp = config_.starting_hp_player_two > 0 ? config_.starting_hp_player_two : config_.starting_hp;
     fighters_[0].x = config_.arena_width * 0.28; fighters_[1].x = config_.arena_width * 0.72;
     events_.clear(); frame_ = 0; frame_in_cell_ = 0; cell_ = micro_step_ = 0;
     active_ = true; finished_ = false; checksum_ = 2166136261u;
