@@ -396,7 +396,7 @@ class Game{
      addLog("CELL "+std::to_string(event.cell+1)+" COMPLETE");break;
     case combat::Event::RoundFinished:{
      const auto state=combatEngine.snapshot();
-     hp1=state.players[0].hp;hp2=state.players[1].hp;combatView=state;
+     hp1=static_cast<int>(state.players[0].hp)*10;hp2=static_cast<int>(state.players[1].hp)*10;combatView=state;
      exportCombatAudioLog();finish(hp1>hp2);return;
     }
    }
@@ -408,8 +408,8 @@ class Game{
   config.seed=seed^(static_cast<std::uint32_t>(round)*0x9e3779b9u)^
               (static_cast<std::uint32_t>(storyStage+1)*0x85ebca6bu);
   config.starting_hp=100;
-  config.starting_hp_player_one=static_cast<std::uint16_t>(maxHp(p1));
-  config.starting_hp_player_two=static_cast<std::uint16_t>(maxHp(p2));
+  config.starting_hp_player_one=static_cast<std::uint16_t>(std::max(1,maxHp(p1)/10));
+  config.starting_hp_player_two=static_cast<std::uint16_t>(std::max(1,maxHp(p2)/10));
   config.arena_width=static_cast<std::uint16_t>(W);
   config.steps_per_cell=15;config.min_cell_seconds=5;config.max_cell_seconds=15;
   combatEngine=combat::CombatEngine(config);
@@ -419,7 +419,7 @@ class Game{
   buildMatchMoveLabels();
   combatEventCursor=0;combatAccumulator=0.0;cellStartFrame=0;
   combatView=combatEngine.snapshot();
-  hp1=combatView.players[0].hp;hp2=combatView.players[1].hp;
+  hp1=static_cast<int>(combatView.players[0].hp)*10;hp2=static_cast<int>(combatView.players[1].hp)*10;
   p1X=static_cast<int>(combatView.players[0].x);p2X=static_cast<int>(combatView.players[1].x);
   cell=0;combatReady=true;paused=false;screen=Screen::Fight;fightClock=Clock::now();
   log.clear();processCombatEvents();
@@ -765,8 +765,8 @@ void recordMatch(){std::filesystem::create_directories(savePath.parent_path());s
   drawPortrait(40,27,p1);drawPortrait(705,27,p2);
   text(116,48,FIGHTERS[p1].name,{255,255,246});
   text(780,48,FIGHTERS[p2].name,{255,255,246});
-  bar(116,58,436,state.players[0].hp,maxHp(p1),false);
-  bar(780,58,436,state.players[1].hp,maxHp(p2),true);
+  bar(116,58,436,hp1,maxHp(p1),false);
+  bar(780,58,436,hp2,maxHp(p2),true);
   text(590,48,"CELL",{245,246,248});
   text(590,76,std::to_string(state.cell_index+1u)+" / 8",{255,230,0});
   const auto&schedule=combatEngine.schedule()[state.cell_index];
@@ -993,6 +993,8 @@ void recordMatch(){std::filesystem::create_directories(savePath.parent_path());s
    liveRoundTest.startResolution();
    if(!liveRoundTest.combatReady||!liveRoundTest.combatEngine.active()||
       liveRoundTest.moves1.size()!=8||liveRoundTest.moves2.size()!=8)return 34;
+    if(liveRoundTest.hp1!=liveRoundTest.maxHp(liveRoundTest.p1)||
+       liveRoundTest.hp2!=liveRoundTest.maxHp(liveRoundTest.p2))return 36;
    const auto eventCountBefore=liveRoundTest.combatEngine.events().size();
    liveRoundTest.combatEngine.step_frame();liveRoundTest.processCombatEvents();
    if(liveRoundTest.combatEngine.events().size()<=eventCountBefore||
