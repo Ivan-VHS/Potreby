@@ -120,7 +120,8 @@ std::vector<std::string> validate_move(const MoveDefinition& move)
         errors.emplace_back("armor window is invalid");
     }
     if (frame.juggle_cost > 8 || frame.max_juggle > 16 ||
-        frame.resource_cost > 1000 || frame.priority < -100 || frame.priority > 100) {
+        frame.resource_cost > 1000 || frame.priority < -100 || frame.priority > 100 ||
+        std::abs(frame.launch_x) > 10000 || frame.launch_y < 0 || frame.launch_y > 10000) {
         errors.emplace_back("juggle, resource cost or priority is outside bounds");
     }
     if (frame.ground_bounce && frame.launch_y <= 0) errors.emplace_back("ground bounce requires positive launch_y");
@@ -748,11 +749,15 @@ void CombatEngineV1::apply_contact(std::size_t attacker_index,
 
     const bool at_wall = defender.x <= kMinimumSeparation ||
         defender.x >= config_.arena_width - kMinimumSeparation;
+    const std::int32_t authored_impulse = frame.launch_x != 0
+        ? std::abs(frame.launch_x) : std::max(1, frame.pushback);
+    const std::int32_t weighted_impulse = std::max(1,
+        authored_impulse * 100 / std::max(1, definitions_[defender_index].weight));
     if (at_wall && frame.wall_bounce) {
-        defender.velocity_x = -attacker.facing * std::max(5, frame.pushback);
+        defender.velocity_x = -attacker.facing * std::max(5, weighted_impulse);
         emit(CombatEventType::WallBounce, attacker_index, defender_index, 0, move.id);
     } else {
-        defender.velocity_x = attacker.facing * std::max(1, frame.pushback);
+        defender.velocity_x = attacker.facing * weighted_impulse;
     }
     defender.velocity_y = std::max(0, frame.launch_y);
     defender.ground_bounce_pending = frame.ground_bounce && frame.launch_y > 0;
@@ -1014,6 +1019,8 @@ void CombatEngineV1::load_state(const CombatEngineSnapshot& snapshot)
             (fighter.facing != -1 && fighter.facing != 1) ||
             fighter.current_move < -1 ||
             fighter.current_move >= static_cast<std::int32_t>(definition.moves.size()) ||
+            (fighter.current_buttons & ~kKnownButtons) != 0 ||
+            (fighter.previous_buttons & ~kKnownButtons) != 0 ||
             fighter.history_cursor >= kInputHistorySize ||
             fighter.history_count > kInputHistorySize ||
             fighter.combo_hits < 0 || fighter.combo_hits > 32 ||
