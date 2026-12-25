@@ -81,7 +81,19 @@ The concept defines reach, base damage, cell timing, movement triggers and hit-s
 
 The source describes 25% guard chip. The runtime rounds chip upward: an 8 HP HAND hit becomes 2 chip damage; an 11 HP FOOT hit becomes 3. These timing and rounding choices are implementation defaults, not extra facts claimed by the source document.
 
-## 08 — Build and verify
+## 08 — Player controls, presentation and audio
+
+**Player 1:** arrows or A/D select a cell; 1–8 jumps directly to a cell; Z = HAND, X = FOOT, C = GUARD; Backspace resets the selected cell to GUARD.
+
+**Player 2 in local Versus:** [ / ] or U/O select a cell; F1–F8 jump directly; N = HAND, M = FOOT, comma = GUARD; Delete resets the selected cell.
+
+Enter locks the plan and starts the round. Arcade/Training modes build an adaptive CPU counter-plan. Escape pauses the fixed-step fight loop.
+
+SDL2 opens the default low-latency audio device and consumes combat events through a bounded SPSC queue. Events produced during the same simulation frame are mixed in the same callback block. When no output device is available, the fight stays playable with SFX marked unavailable.
+
+At match end, Potreby atomically writes the complete event journal to `~/.local/share/potreby/last_combat_audio.json`. VentuSample reads that file directly and can render a frame-aligned PCM16 WAV with the original frame, event type, damage, counter and combo tags.
+
+## 09 — Build and verify
 
 From the Potreby repository root:
 
