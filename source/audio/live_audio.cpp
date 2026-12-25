@@ -88,12 +88,12 @@ void LiveAudio::audio_callback(void* userdata, unsigned char* stream, int length
 
 void LiveAudio::start_voice(const Command& command) noexcept {
     Voice* selected = nullptr;
+    const std::uint32_t voice_id = voice_sequence_++;
     for (auto& voice : voices_) {
         if (!voice.active) { selected = &voice; break; }
     }
     if (selected == nullptr) {
-        selected = &voices_[voice_sequence_ % kVoiceCount];
-        ++voice_sequence_;
+        selected = &voices_[voice_id % kVoiceCount];
     }
 
     static constexpr float base_frequency[] = {
@@ -110,7 +110,7 @@ void LiveAudio::start_voice(const Command& command) noexcept {
     selected->type = command.type;
     selected->position = 0;
     selected->length = kSampleRate * duration_ms[type] / 1000u;
-    selected->noise_state = 0x9e3779b9u ^ (voice_sequence_ * 0x85ebca6bu) ^
+    selected->noise_state = 0x9e3779b9u ^ (voice_id * 0x85ebca6bu) ^
                             (static_cast<std::uint32_t>(command.player) << 24u);
     if (selected->noise_state == 0u) selected->noise_state = 0x6d2b79f5u;
     selected->phase = 0.0;
