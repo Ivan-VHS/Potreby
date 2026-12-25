@@ -67,7 +67,7 @@ An attack resolves only when its axis-aligned hitbox overlaps the opponent's hur
 | VentuSample | C# 14 / .NET 10 | Frame-locked sound transient scheduling and PCM16 WAV rendering |
 | Pytyliki | C11 | Bounded frame telemetry and canonical FNV-1a digest |
 
-The adapters share the eight-cell vocabulary and 60 Hz clock. They do not replace Potreby's existing game loop, legacy Reaper contact/recovery API, or unrelated VentuSample production features. This is a separate procedural runtime surface until its UI/input presentation is explicitly wired into the shipped game screen.
+The adapters share the eight-cell vocabulary and 60 Hz clock. Potreby's shipped native host now routes Arcade, Versus and Training through the procedural runtime and its eight-cell planner. Reaper retains a planning/orchestration adapter; OPlague supplies reusable geometry; Pytyliki records telemetry; VentuSample renders exported event journals offline. Existing roster, profile, result and progression paths remain in the native host.
 
 ## 07 — Explicit defaults where the source is silent
 
@@ -116,4 +116,8 @@ The native adapter includes the six combo signatures and their core damage/block
 
 ### Frame-locked audio export
 
-The native runtime exports its actual event journal through `write_audio_request_json(engine, output, sample_rate, tail_ms)`. The resulting request contains the source seed and each event's frame/type/player/damage/counter/combo fields; Ventu.PotrebyAudio consumes that JSON directly and renders the corresponding WAV. This is an export API, not yet an automatic live audio-device hook in the shipped UI.
+The native runtime exports its actual event journal through `write_audio_request_json(engine, output, sample_rate, tail_ms)`. The resulting request contains the source seed and each event's frame/type/player/damage/counter/combo fields; Ventu.PotrebyAudio consumes that JSON directly and renders the corresponding WAV. The in-game low-latency SFX path is native SDL2. VentuSample is the offline WAV rendering path. From a VentuSample checkout, render the exported tape with:
+
+~~~sh
+dotnet run --project engines/Ventu.PotrebyAudio -- --request ~/.local/share/potreby/last_combat_audio.json --output ./potreby-round.wav
+~~~
