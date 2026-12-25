@@ -2,6 +2,20 @@ cmake_minimum_required(VERSION 3.20)
 project(Potreby VERSION 0.4.0 LANGUAGES CXX)
 
 include(CTest)
+
+option(POTREBY_ENABLE_SANITIZERS
+    "Enable AddressSanitizer and UndefinedBehaviorSanitizer for native targets"
+    OFF)
+
+if(POTREBY_ENABLE_SANITIZERS)
+    if(NOT CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        message(FATAL_ERROR
+            "POTREBY_ENABLE_SANITIZERS requires a GCC- or Clang-compatible compiler")
+    endif()
+    add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer)
+    add_link_options(-fsanitize=address,undefined)
+endif()
+
 find_package(X11 REQUIRED)
 find_package(PNG REQUIRED)
 
@@ -12,6 +26,8 @@ target_link_libraries(potreby PRIVATE ${X11_LIBRARIES} PNG::PNG)
 target_compile_definitions(potreby PRIVATE
     POTREBY_VERSION="${PROJECT_VERSION}"
     POTREBY_ASSET_DIR="${CMAKE_CURRENT_SOURCE_DIR}/assets/fighters")
+set_target_properties(potreby PROPERTIES
+    CXX_EXTENSIONS OFF)
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(potreby PRIVATE
@@ -26,6 +42,8 @@ set_target_properties(potreby PROPERTIES
 if(BUILD_TESTING)
     add_executable(potreby.presentation-theme-tests tests/test_presentation_theme.cpp)
     target_include_directories(potreby.presentation-theme-tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/source)
+    target_compile_features(potreby.presentation-theme-tests PRIVATE cxx_std_20)
+    set_target_properties(potreby.presentation-theme-tests PROPERTIES CXX_EXTENSIONS OFF)
     add_test(NAME potreby.presentation-theme COMMAND potreby.presentation-theme-tests)
 
     add_test(NAME potreby.self-test COMMAND potreby --self-test)
