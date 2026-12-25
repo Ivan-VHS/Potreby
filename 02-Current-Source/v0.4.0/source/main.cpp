@@ -87,6 +87,7 @@ class Game{
  AnimationCatalog combatAnimationCatalog=makePoseOnlyCatalog();
  AnimationPlayer combatSpritePlayerOne,combatSpritePlayerTwo;
  ProceduralAnimationMixer proceduralPosePlayerOne,proceduralPosePlayerTwo;
+ double combatAnimationTickAccumulator=0.0;
  std::unordered_map<unsigned,unsigned long> colorCache;
  Screen screen=Screen::Title; Mode mode=Mode::Arcade;
  int p1=0,p2=1,arena=0; int round=1,cell=0,wins=0,losses=0,storyStage=0;
@@ -229,7 +230,9 @@ class Game{
   const auto cellIndex=static_cast<std::size_t>(activeCell);
   const std::uint8_t comboOne=one.motion==CombatMotion::Attacking?plannedComboLength(combatPlanOne,activeCell):std::uint8_t{0};
   const std::uint8_t comboTwo=two.motion==CombatMotion::Attacking?plannedComboLength(combatPlanTwo,activeCell):std::uint8_t{0};
-  const auto ticks=static_cast<std::uint32_t>(std::max<long>(0L,std::lround(frameDt*kCombatTicksPerSecond)));
+  combatAnimationTickAccumulator+=std::max(0.0,frameDt)*kCombatTicksPerSecond;
+  const auto ticks=static_cast<std::uint32_t>(std::min(120.0,std::floor(combatAnimationTickAccumulator)));
+  combatAnimationTickAccumulator-=static_cast<double>(ticks);
   const std::uint64_t simulationTick=static_cast<std::uint64_t>(activeCell)*900U+
       static_cast<std::uint64_t>(std::max(0,proceduralCombat.current_cell_elapsed_ticks()));
   ProceduralPoseInput poseOne{};
@@ -278,7 +281,7 @@ class Game{
  void resetRoundMechanics(){
   burnNextP1=burnNextP2=false;
  }
- void initFight(){hp1=maxHp(p1);hp2=maxHp(p2);round=1;cell=0;n1=n2=0;seq1.fill(0);seq2.fill(0);moves1.clear();moves2.clear();particles.clear();log.clear();arenaDamageStage=0;p1X=360;p2X=920;slowMoUntil=Clock::time_point{};resetRoundMechanics();combatPlanOne.fill(CombatAction::Guard);combatPlanTwo.fill(CombatAction::Guard);lastCombatEventSequence=0;bindCombatSpritePlayers();addLog(FIGHTERS[p1].name+std::string(" VS ")+FIGHTERS[p2].name+" — EIGHT CELLS. THREE ACTIONS.");screen=Screen::Plan;fightClock=Clock::now();}
+ void initFight(){hp1=maxHp(p1);hp2=maxHp(p2);round=1;cell=0;n1=n2=0;seq1.fill(0);seq2.fill(0);moves1.clear();moves2.clear();particles.clear();log.clear();arenaDamageStage=0;p1X=360;p2X=920;slowMoUntil=Clock::time_point{};resetRoundMechanics();combatPlanOne.fill(CombatAction::Guard);combatPlanTwo.fill(CombatAction::Guard);lastCombatEventSequence=0;combatAnimationTickAccumulator=0.0;proceduralPosePlayerOne.reset();proceduralPosePlayerTwo.reset();bindCombatSpritePlayers();addLog(FIGHTERS[p1].name+std::string(" VS ")+FIGHTERS[p2].name+" — EIGHT CELLS. THREE ACTIONS.");screen=Screen::Plan;fightClock=Clock::now();}
  static bool isAttack(const Move&m){return m.kind!=0&&m.kind!=6&&m.kind!=7;}
  static bool isJustGuard(const Move&defender,const Move&attacker){return defender.kind==0&&isAttack(attacker)&&!attacker.unblockable&&attacker.inputCount==4;}
  std::vector<Move> resolve(const std::array<char,10>&s,int who,int currentHp){
