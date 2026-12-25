@@ -505,6 +505,12 @@ void ProceduralCombat::apply_contact(const Contact& contact)
         if (contact.counter) {
             const int counter_damage = std::max(1, defender.combo_counter_damage);
             attacker.state.health = std::max(0, attacker.state.health - counter_damage);
+            attacker.state.stun_ticks = kHitStun / 2;
+            attacker.state.attack_elapsed_ticks = -1;
+            attacker.state.attacking = false;
+            attacker.state.hit_applied = false;
+            attacker.state.motion = CombatMotion::Hitstun;
+            attacker.cooldown_ticks = 8;
             emit(CombatEventType::CounterConnected, contact.defender, counter_damage,
                  defender_name + " COUNTER — " + std::to_string(counter_damage));
         }
