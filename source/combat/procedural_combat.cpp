@@ -131,8 +131,8 @@ void CombatEngine::start_micro_move() {
             if (f.combo == Combo::CrushRift && f.action == Action::Hand)
                 f.startup = static_cast<std::uint16_t>(std::max<int>(1, f.startup - 2));
         }
+        emit(Event::MicroMoveStarted, static_cast<std::uint8_t>(p), 0, 0, f.combo);
     }
-    emit(Event::MicroMoveStarted);
 }
 void CombatEngine::move_fighters() {
     for (std::size_t p = 0; p < 2; ++p) {
