@@ -104,6 +104,10 @@ void test_audio_event_json_contract() {
            "audio request must include the round-start event");
     expect(json.find("\"Type\": \"MicroMoveStarted\"") != std::string::npos,
            "audio request must include frame-locked micro-move events");
+    std::size_t micro_move_events = 0;
+    for (const auto& event : engine.events())
+        if (event.type == Event::MicroMoveStarted) ++micro_move_events;
+    expect(micro_move_events == 2, "each micro-move must emit one event for each fighter");
     expect(!write_audio_request_json(engine, output, 1000u, 180u),
            "invalid audio sample rate must be rejected");
 }
