@@ -24,6 +24,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
+      - name: Configure SHA-256 Git object format
+        run: git config --global init.defaultObjectFormat sha256
+
       - name: Check out the proposed revision
         uses: actions/checkout@v4
         with:
@@ -44,7 +47,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: false
 
       - name: Install pinned browser-test dependencies
         run: npm install --prefix candidate --no-save --package-lock=false playwright@1.66.1 pixelmatch@8.0.0 pngjs@7.0.0 axe-core@4.14.1
