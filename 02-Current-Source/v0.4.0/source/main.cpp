@@ -743,10 +743,10 @@ void recordMatch(){std::filesystem::create_directories(savePath.parent_path());s
   for(std::size_t player=0;player<2;++player){
    const auto&fighter=state.players[player];
    const int x=static_cast<int>(std::lround(fighter.x));
-   const int y=505+static_cast<int>(std::lround(fighter.y));
+   const int y=479+static_cast<int>(std::lround(fighter.y));
    const int index=player==0?p1:p2;
    const int jitter=static_cast<int>(shake*((cell%2u)==0u?(player==0?1:-1):(player==0?-1:1)));
-   drawFighterArt(x+jitter,y,index,player==0,2.15f);
+   drawFighterArt(x+jitter,y,index,player==0,1.8f);
    if(fighter.guarding){
     circle(x,y-55,92,player==0?Color{255,230,0}:Color{177,145,255},false);
     line(x+(player==0?46:-46),y-112,x+(player==0?78:-78),y-45,
