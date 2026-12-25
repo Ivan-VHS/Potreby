@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <ostream>
 #include <stdexcept>
 #include <type_traits>
 
@@ -230,5 +231,59 @@ Snapshot CombatEngine::snapshot() const noexcept {
         row.guarding = f.guarding; row.airborne = f.airborne; row.hitstop_frames = f.hitstop; row.successful_hits = f.hits;
     }
     return out;
+}
+namespace {
+const char* audio_event_name(Event value) noexcept {
+    switch (value) {
+        case Event::RoundStarted: return "RoundStarted";
+        case Event::CellStarted: return "CellStarted";
+        case Event::MicroMoveStarted: return "MicroMoveStarted";
+        case Event::AttackConnected: return "AttackConnected";
+        case Event::AttackBlocked: return "AttackBlocked";
+        case Event::CounterConnected: return "CounterConnected";
+        case Event::CellFinished: return "CellFinished";
+        case Event::RoundFinished: return "RoundFinished";
+    }
+    return "Unknown";
+}
+const char* audio_combo_name(Combo value) noexcept {
+    switch (value) {
+        case Combo::None: return "COMBO_NONE";
+        case Combo::CrushRift: return "COMBO_CRUSH_RIFT";
+        case Combo::SweepShift: return "COMBO_SWEEP_SHIFT";
+        case Combo::IronCounter: return "COMBO_IRON_COUNTER";
+        case Combo::ChainStorm: return "COMBO_CHAIN_STORM";
+        case Combo::HighWall: return "COMBO_HIGH_WALL";
+        case Combo::SnapParry: return "COMBO_SNAP_PARRY";
+    }
+    return "COMBO_NONE";
+}
+}
+
+bool write_audio_request_json(const CombatEngine& engine, std::ostream& output,
+                              std::uint32_t sample_rate, std::uint16_t tail_milliseconds) {
+    if (sample_rate < 8000u || sample_rate > 192000u ||
+        tail_milliseconds < 20u || tail_milliseconds > 2000u) return false;
+    output << "{\n"
+           << "  \"Seed\": " << engine.config().seed << ",\n"
+           << "  \"SampleRate\": " << sample_rate << ",\n"
+           << "  \"TailMilliseconds\": " << tail_milliseconds << ",\n"
+           << "  \"Events\": [\n";
+    const auto& events = engine.events();
+    for (std::size_t index = 0; index < events.size(); ++index) {
+        const auto& item = events[index];
+        const char* event_name = audio_event_name(item.type);
+        if (event_name[0] == 'U') return false;
+        output << "    { \"Frame\": " << item.frame
+               << ", \"Type\": \"" << event_name
+               << "\", \"Player\": " << static_cast<unsigned>(item.attacker)
+               << ", \"Damage\": " << item.damage
+               << ", \"CounterDamage\": " << item.counter_damage
+               << ", \"Combo\": \"" << audio_combo_name(item.combo) << "\" }";
+        if (index + 1u != events.size()) output << ',';
+        output << '\n';
+    }
+    output << "  ]\n}\n";
+    return output.good();
 }
 } // namespace potreby::combat
