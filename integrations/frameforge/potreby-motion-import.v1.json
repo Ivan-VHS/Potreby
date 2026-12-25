@@ -1,0 +1,13 @@
+{
+  "schema": "potreby.frameforge.motion-import.v1",
+  "version": 1,
+  "source_owner": "Potreby",
+  "presentation_owner": "FrameForge Studio",
+  "source_tick_rate": 60,
+  "time_mapping": "one authoritative Potreby simulation tick maps to one FrameForge frame at 60 fps",
+  "preserve": ["fighter_id_and_roster_slot", "clip_id_and_motion_phase", "facing_direction", "right_left_limb_identity", "support_anchor", "authored_frame_index", "source_revision_and_manifest_digest"],
+  "presentation_only": true,
+  "must_not_change": ["combat_tick_rate", "hitboxes_or_hurtboxes", "damage_or_state_transitions", "fighter_identity_or_slot_order", "deterministic_replay_state"],
+  "rounding": "no resampling for the default 60 fps profile; alternate output FPS requires an explicit mapping",
+  "status": "contract-only-adapter; runtime conversion needs implementation and tests before automated-import claims"
+}
