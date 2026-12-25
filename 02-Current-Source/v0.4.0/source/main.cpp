@@ -23,6 +23,7 @@
 #include <unistd.h>
 #include "presentation_theme.hpp"
 #include "procedural_combat.hpp"
+#include "combat_planner.hpp"
 #include "fighter_animation.hpp"
 #include "fighter_sprite_atlas_x11.hpp"
 
@@ -300,25 +301,22 @@ class Game{
   return out;
  }
  void cpuPlan(){
-  std::array<char,10>s{};s.fill('G');
-  for(int i=0;i<8;i++){int r=static_cast<int>(rng()%100);s[i]=(r<42?'P':r<76?'K':'G');}
-  if(cpuDifficulty>=1){
-   int counts[3]={0,0,0};
-   for(int i=0;i<std::min(n1,8);i++){if(seq1[i]=='P')counts[0]++;else if(seq1[i]=='K')counts[1]++;else counts[2]++;}
-   int dominant=static_cast<int>(std::max_element(counts,counts+3)-counts);
-   const char most=dominant==0?'P':dominant==1?'K':'G';
-   const char answer=most=='P'?'G':most=='K'?'P':'K';
-   for(int i=0;i<8;i++)if(s[i]==most)s[i]=answer;
-  }
-  if(cpuDifficulty>=2){
-   for(int i=0;i<6;i++){
-    if(seq1[i]=='P'&&seq1[i+1]=='P'&&seq1[i+2]=='K')s[i+1]='G';
-    if(seq1[i]=='G'&&seq1[i+1]=='K')s[i]='P';
-   }
-  }
-  if((rng()%3)==0){s[0]='P';s[1]='K';s[2]='P';}
-  if((rng()%4)==0){s[5]='G';s[6]='K';}
-  seq2=s;n2=8;
+  CombatPlanningContext context{};
+  context.distance_units=std::abs(p2X-p1X);
+  context.own_health_permille=std::clamp(hp2*1000/maxHp(p2),0,1000);
+  context.opponent_health_permille=std::clamp(hp1*1000/maxHp(p1),0,1000);
+  context.difficulty=cpuDifficulty;
+  context.seed=static_cast<std::uint32_t>(seed)^
+      (static_cast<std::uint32_t>(p1+1)*0x9e3779b9u)^
+      (static_cast<std::uint32_t>(p2+1)*0x85ebca6bu)^
+      static_cast<std::uint32_t>(round*31+arena);
+  for(std::size_t i=0;i<kCombatCellCount;++i)
+   context.observed_opponent_plan[i]=decodeCombatAction(seq1[i]);
+  const auto plan=CombatPlanner::make_smart_plan(context);
+  seq2.fill(0);
+  for(std::size_t i=0;i<plan.size();++i)
+   seq2[i]=ProceduralCombat::action_code(plan[i]);
+  n2=8;
  }
  void startResolution(){
   if(n1!=8||(player2Local&&n2!=8))return;
