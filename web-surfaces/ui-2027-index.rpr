@@ -1,0 +1,62 @@
+# Potreby tactical planning shell — Reaper-native 2027 UI scene.
+# The game engine remains the authority for combat resolution; this scene only
+# declares the planning workspace and its bounded input actions.
+import "../frameworks/native_ui_scene_v1.rpr" as ui
+
+export craft scene() {
+    yield [
+        "reaper.native-ui.scene.v1", "web.potreby.ui-2027",
+        "POTREBY / Tactical Fighting · UI Shell 2027", "desktop", 960, 540,
+        "dak-noir-yellow", "sidebar",
+        [
+            ui["ui_node"]("pot.ui.root", "", "window", "root", "Potreby tactical fighting workspace", "", "visible", 0, "pot.ui.session"),
+            ui["ui_node"]("pot.ui.top", "pot.ui.root", "header", "topbar", "POTREBY / Tactical Fighting · Workspace 2027", "", "visible", 0, ""),
+            ui["ui_node"]("pot.ui.navigation", "pot.ui.root", "navigation", "navigation", "Fight workspace navigation", "", "visible", 0, ""),
+            ui["ui_node"]("pot.ui.nav.fight", "pot.ui.navigation", "nav_item", "navigation", "Fight desk", "pot.ui.open.fight", "selected", 1, ""),
+            ui["ui_node"]("pot.ui.nav.fighters", "pot.ui.navigation", "nav_item", "navigation", "Fighter select", "pot.ui.open.fighters", "visible", 2, ""),
+            ui["ui_node"]("pot.ui.nav.plan", "pot.ui.navigation", "nav_item", "navigation", "Planning", "pot.ui.open.plan", "visible", 3, ""),
+            ui["ui_node"]("pot.ui.nav.arena", "pot.ui.navigation", "nav_item", "navigation", "Arena", "pot.ui.open.arena", "visible", 4, ""),
+            ui["ui_node"]("pot.ui.nav.training", "pot.ui.navigation", "nav_item", "navigation", "Training", "pot.ui.open.training", "visible", 5, ""),
+            ui["ui_node"]("pot.ui.nav.gallery", "pot.ui.navigation", "nav_item", "navigation", "Gallery", "pot.ui.open.gallery", "visible", 6, ""),
+            ui["ui_node"]("pot.ui.nav.log", "pot.ui.navigation", "nav_item", "navigation", "Match log", "pot.ui.open.log", "visible", 7, ""),
+            ui["ui_node"]("pot.ui.nav.settings", "pot.ui.navigation", "nav_item", "navigation", "Settings", "pot.ui.open.settings", "visible", 8, ""),
+            ui["ui_node"]("pot.ui.main", "pot.ui.root", "workspace_grid", "content", "Tactical fight desk and eight-cell plan", "", "visible", 0, ""),
+            ui["ui_node"]("pot.ui.heading", "pot.ui.main", "header", "primary", "Plan the sequence. Read the board. Resolve.", "", "visible", 0, ""),
+            ui["ui_node"]("pot.ui.match", "pot.ui.main", "metric_grid", "primary", "Player, opponent, round and planning phase", "", "visible", 0, "pot.ui.match"),
+            ui["ui_node"]("pot.ui.board", "pot.ui.main", "workspace_grid", "content", "Tactical board · eight combat cells", "", "visible", 0, "pot.ui.board"),
+            ui["ui_node"]("pot.ui.cell.01", "pot.ui.board", "button", "content", "Cell 01 · Hand action", "pot.ui.cell.01.select", "visible", 9, "pot.ui.cell.01"),
+            ui["ui_node"]("pot.ui.cell.02", "pot.ui.board", "button", "content", "Cell 02 · Foot action", "pot.ui.cell.02.select", "visible", 10, "pot.ui.cell.02"),
+            ui["ui_node"]("pot.ui.cell.03", "pot.ui.board", "button", "content", "Cell 03 · Guard action", "pot.ui.cell.03.select", "visible", 11, "pot.ui.cell.03"),
+            ui["ui_node"]("pot.ui.cell.04", "pot.ui.board", "button", "content", "Cell 04 · Hand action", "pot.ui.cell.04.select", "visible", 12, "pot.ui.cell.04"),
+            ui["ui_node"]("pot.ui.cell.05", "pot.ui.board", "button", "content", "Cell 05 · Foot action", "pot.ui.cell.05.select", "visible", 13, "pot.ui.cell.05"),
+            ui["ui_node"]("pot.ui.cell.06", "pot.ui.board", "button", "content", "Cell 06 · Guard action", "pot.ui.cell.06.select", "visible", 14, "pot.ui.cell.06"),
+            ui["ui_node"]("pot.ui.cell.07", "pot.ui.board", "button", "content", "Cell 07 · Hand action", "pot.ui.cell.07.select", "visible", 15, "pot.ui.cell.07"),
+            ui["ui_node"]("pot.ui.cell.08", "pot.ui.board", "button", "content", "Cell 08 · Foot action", "pot.ui.cell.08.select", "visible", 16, "pot.ui.cell.08"),
+            ui["ui_node"]("pot.ui.analysis", "pot.ui.main", "chart", "secondary", "Combo analysis and adjacency review", "", "visible", 0, "pot.ui.analysis"),
+            ui["ui_node"]("pot.ui.sequence", "pot.ui.main", "timeline", "secondary", "Ten-slot input sequence preview", "", "visible", 0, "pot.ui.sequence"),
+            ui["ui_node"]("pot.ui.status", "pot.ui.root", "status_bar", "status", "Planning preview only · combat resolution remains in the native game engine", "", "visible", 0, "")
+        ],
+        [
+            ui["ui_action"]("pot.ui.open.fight", "navigate", "ui.navigate", false, "Alt+1", "potreby.fight"),
+            ui["ui_action"]("pot.ui.open.fighters", "navigate", "ui.navigate", false, "Alt+2", "potreby.fighters"),
+            ui["ui_action"]("pot.ui.open.plan", "navigate", "ui.navigate", false, "Alt+3", "potreby.plan"),
+            ui["ui_action"]("pot.ui.open.arena", "navigate", "ui.navigate", false, "Alt+4", "potreby.arena"),
+            ui["ui_action"]("pot.ui.open.training", "navigate", "ui.navigate", false, "Alt+5", "potreby.training"),
+            ui["ui_action"]("pot.ui.open.gallery", "navigate", "ui.navigate", false, "Alt+6", "potreby.gallery"),
+            ui["ui_action"]("pot.ui.open.log", "navigate", "ui.navigate", false, "Alt+7", "potreby.match-log"),
+            ui["ui_action"]("pot.ui.open.settings", "navigate", "ui.navigate", false, "Alt+8", "potreby.settings"),
+            ui["ui_action"]("pot.ui.cell.01.select", "select", "ui.write", false, "", "potreby.plan.cell.01"),
+            ui["ui_action"]("pot.ui.cell.02.select", "select", "ui.write", false, "", "potreby.plan.cell.02"),
+            ui["ui_action"]("pot.ui.cell.03.select", "select", "ui.write", false, "", "potreby.plan.cell.03"),
+            ui["ui_action"]("pot.ui.cell.04.select", "select", "ui.write", false, "", "potreby.plan.cell.04"),
+            ui["ui_action"]("pot.ui.cell.05.select", "select", "ui.write", false, "", "potreby.plan.cell.05"),
+            ui["ui_action"]("pot.ui.cell.06.select", "select", "ui.write", false, "", "potreby.plan.cell.06"),
+            ui["ui_action"]("pot.ui.cell.07.select", "select", "ui.write", false, "", "potreby.plan.cell.07"),
+            ui["ui_action"]("pot.ui.cell.08.select", "select", "ui.write", false, "", "potreby.plan.cell.08")
+        ]
+    ]
+}
+
+export craft validate() { yield ui["ui_scene_valid"](scene()) }
+export craft component_count() { yield ui["ui_scene_node_count"](scene()) }
+export craft action_count() { yield ui["ui_scene_action_count"](scene()) }
