@@ -131,7 +131,7 @@ Legend: **[x] verified or implemented in source**, **[~] partial / inspected but
 82. [~] Tests cover action validation, durations, collisions, guard, combos, contacts, pushboxes and determinism; exhaustive AABB boundary and balance matrices remain open.
 83. [ ] ASan/UBSan or equivalent sanitizer CI jobs are not configured yet.
 84. [ ] A 30-minute soak run has not been executed.
-85. [~] Several invalid inputs/configurations are rejected and elapsed time is validated; full overflow analysis and sanitizer/fuzz coverage remain open.
+85. [~] Invalid fighter stats, action enums, arena bounds and elapsed time are now rejected; full overflow analysis and sanitizer/fuzz coverage remain open.
 86. [~] Data manifests have repository validation tooling; runtime behavior for a missing/corrupt external combat config has not been independently verified.
 87. [ ] Worst-case frame-time profiling has not been performed.
 88. [ ] Structured crash logs with seed, state and call stack are not implemented.
