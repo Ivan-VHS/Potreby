@@ -53,6 +53,6 @@ Tagged publication is gated on the exact source version (`v<version>`) and a sec
 - **Art and media:** archival/candidate assets are not automatically shipped. Asset presence is not proof of redistribution rights or animation completeness.
 - **Online PvP, rollback, Windows/macOS builds and DAK-native launch:** not claimed by the current Linux/X11 release contract.
 
-See `docs/REPOSITORY_PROFILE.md`, `docs/REPO_MAP.md`, `docs/RELEASE_ENGINEERING_V1.md` and `docs/ECOSYSTEM_CALIBRATION_V1.md` for architecture, evidence boundaries and the pinned peer-repository audit.
+See `docs/COMBAT_RUNTIME_SYSTEMS_V1.md`, `docs/REPOSITORY_PROFILE.md`, `docs/REPO_MAP.md`, `docs/RELEASE_ENGINEERING_V1.md` and `docs/ECOSYSTEM_CALIBRATION_V1.md` for architecture, combat runtime contracts, evidence boundaries and the pinned peer-repository audit.
 
 The historical `Potreby/` 0.1.0 core remains a separate CMake project. CI builds and tests it independently; it is not linked into the active 0.4.0 game or included in the root CPack package. Root-level `include/`, `src/` and `tests/` are preserved research material and are not part of the default root build graph.
