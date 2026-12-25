@@ -11,17 +11,17 @@ set(POTREBY_IMAGEFORGE_IMAGES "1" CACHE STRING "Number of candidate images (1-8)
 
 if(POTREBY_IMAGEFORGE_MODEL AND POTREBY_IMAGEFORGE_FIGHTER AND POTREBY_IMAGEFORGE_PROMPT)
     add_custom_target(potreby-generate-fighter-art
-        COMMAND "\${Python3_EXECUTABLE}" "\${CMAKE_SOURCE_DIR}/tools/generate_fighter_art.py"
-            --api "\${POTREBY_IMAGEFORGE_API_URL}"
-            --model "\${POTREBY_IMAGEFORGE_MODEL}"
-            --fighter "\${POTREBY_IMAGEFORGE_FIGHTER}"
-            --prompt "\${POTREBY_IMAGEFORGE_PROMPT}"
-            --width "\${POTREBY_IMAGEFORGE_WIDTH}"
-            --height "\${POTREBY_IMAGEFORGE_HEIGHT}"
-            --steps "\${POTREBY_IMAGEFORGE_STEPS}"
-            --images "\${POTREBY_IMAGEFORGE_IMAGES}"
-            --output-dir "\${CMAKE_BINARY_DIR}/generated/fighters"
-        WORKING_DIRECTORY "\${CMAKE_SOURCE_DIR}"
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tools/generate_fighter_art.py"
+            --api "${POTREBY_IMAGEFORGE_API_URL}"
+            --model "${POTREBY_IMAGEFORGE_MODEL}"
+            --fighter "${POTREBY_IMAGEFORGE_FIGHTER}"
+            --prompt "${POTREBY_IMAGEFORGE_PROMPT}"
+            --width "${POTREBY_IMAGEFORGE_WIDTH}"
+            --height "${POTREBY_IMAGEFORGE_HEIGHT}"
+            --steps "${POTREBY_IMAGEFORGE_STEPS}"
+            --images "${POTREBY_IMAGEFORGE_IMAGES}"
+            --output-dir "${CMAKE_BINARY_DIR}/generated/fighters"
+        WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
         COMMENT "Generating fighter concept art through local Reaper ImageForge"
         VERBATIM)
 endif()
