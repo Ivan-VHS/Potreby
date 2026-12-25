@@ -4,6 +4,7 @@
 #include <cstdlib>
 #include <stdexcept>
 #include <string>
+#include <limits>
 
 namespace {
 using namespace potreby;
@@ -183,6 +184,48 @@ void test_seed_replays_the_same_outcome()
             first.current_procedure() == second.current_procedure(),
             "Identical seeds and plans must produce identical simulation states");
 }
+
+void test_advance_caps_catch_up_and_ignores_invalid_time()
+{
+    ProceduralCombat combat;
+    combat.start(config(400, 900), all(CombatAction::Guard), all(CombatAction::Guard));
+    combat.advance(5.0);
+    require(combat.current_cell_elapsed_ticks() == 15,
+            "A stalled frame must advance by at most fifteen fixed ticks");
+    combat.advance(std::numeric_limits<double>::quiet_NaN());
+    combat.advance(-1.0);
+    require(combat.current_cell_elapsed_ticks() == 15,
+            "Non-finite and negative elapsed time must be ignored");
+}
+
+void test_one_hundred_headless_rounds_complete_all_cells()
+{
+    for (std::uint32_t seed = 1; seed <= 100; ++seed) {
+        auto value = config(360, 920);
+        value.max_cell_seconds = 15;
+        value.seed = seed;
+        ProceduralCombat combat;
+        const auto guarded_plan = all(CombatAction::Guard);
+        combat.start(value, guarded_plan, guarded_plan);
+
+        while (combat.active()) {
+            const auto cell = static_cast<std::size_t>(combat.current_cell());
+            const int remaining = combat.current_cell_duration_ticks() -
+                                  combat.current_cell_elapsed_ticks();
+            require(remaining > 0, "An active cell must have remaining fixed ticks");
+            combat.step_ticks(static_cast<std::size_t>(remaining));
+            require(combat.procedures_started(cell) == kProceduresPerCell,
+                    "Every completed cell must execute fifteen procedures");
+        }
+
+        require(combat.finished() && combat.completed_cells() == 8,
+                "Each seeded headless round must finish all eight cells");
+        require(combat.player_one().health == value.player_one.max_health &&
+                combat.player_two().health == value.player_two.max_health,
+                "Guard-only headless rounds must not invent damage");
+    }
+}
+
 } // namespace
 
 int main()
@@ -199,6 +242,8 @@ int main()
         test_pushboxes_prevent_fighter_body_overlap();
         test_eight_cells_end_the_round();
         test_seed_replays_the_same_outcome();
+        test_advance_caps_catch_up_and_ignores_invalid_time();
+        test_one_hundred_headless_rounds_complete_all_cells();
     } catch (const std::exception& error) {
         std::cerr << "[FAIL] " << error.what() << '\n';
         return 1;
