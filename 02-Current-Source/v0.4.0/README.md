@@ -15,7 +15,7 @@ This branch contains fourteen named fighter entries: Ivan, Mora, Kurt, Vita, R-0
 
 ## Native mechanics
 
-The current host runs a deterministic procedural combat engine. Fighters continuously execute the selected Hand/Foot/Guard behavior, reposition, jump to close distance, retreat, and react to pressure. Damage is applied only when an attack hitbox overlaps the opponent hurtbox; blocks, simultaneous contacts, hitstun, knockback and wall-splat are resolved by simulation. Neighboring cells activate named combo routes. CPU opponents build an adaptive eight-cell plan.
+The current host runs a deterministic 60 Hz procedural combat engine. Each round is built from eight 5–15 second cells, each with fifteen decision phases. Fighters reposition, jump, retreat and attack according to Hand/Foot/Guard plans. CPU plans are produced by a seeded weighted planner that considers range, both health values, the observed player sequence, combo opportunities and anti-repeat pressure; equal inputs and seeds replay identically. Attack boxes are tested against separate head, torso and leg hurtboxes. Head and leg contacts use distinct damage scaling; blocks, simultaneous trades, hitstun, knockback, hit-stop and wall-splat are resolved in the simulation.
 
 ## Build and test
 
@@ -58,6 +58,6 @@ These are source contracts. The native host uses its own C++ procedural combat m
 
 The native X11 host assembles and loads the 15-slot transparent combat atlas during the CMake build. The compact 640 × 384 image uses a 5 × 3 layout of 128 × 128 cells. Slots 1–14 follow the existing fighter source order; slot 15 is an unassigned reserve. The Gallery displays full-body sprite art, and the match renderer uses the available neutral pose with horizontal mirroring for the opponent.
 
-The supplied artwork contains one pose per fighter, not animation sequences. The animation catalog maps combat states to future walk, backstep, jump, hand attack, foot attack, guard, combo (3–10), special, ultimate, hit-reaction and defeat clips. Until genuine frames satisfy the clip contract, the existing procedural fighter renderer remains active for those states. Combat simulation, hitboxes, fixed tick rate and replay logic are unchanged.
+The supplied artwork contains one pose per fighter, not animation sequences. The animation catalog maps combat states to walk, backstep, jump, hand attack, foot attack, guard, combo (3–10), special, ultimate, hit-reaction and defeat clips. When a clip is missing or incomplete, an articulated procedural pose mixer composes locomotion, attack/guard overlays and hit reactions, then smooths transitions in simulation ticks. The native renderer draws the resulting skeleton with fighter-specific colors and head details, rather than freezing on a single neutral pose. Real atlas clips still take precedence when they meet the frame contract.
 
 Override the texture path with POTREBY_COMBAT_SPRITE_ATLAS. The build assembles the checked-in base64 parts and verifies the PNG SHA-256 before compiling; the runtime atlas is installed under share/potreby/assets/fighters.

@@ -8,7 +8,8 @@ find_package(PNG REQUIRED)
 find_package(Python3 COMPONENTS Interpreter REQUIRED)
 
 add_executable(potreby source/main.cpp source/procedural_combat.cpp
-    source/fighter_animation.cpp source/fighter_sprite_atlas_x11.cpp)
+    source/combat_planner.cpp source/fighter_animation.cpp
+    source/fighter_sprite_atlas_x11.cpp)
 target_compile_features(potreby PRIVATE cxx_std_20)
 target_include_directories(potreby PRIVATE ${X11_INCLUDE_DIR})
 target_link_libraries(potreby PRIVATE ${X11_LIBRARIES} PNG::PNG)
@@ -64,6 +65,20 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME potreby.procedural-combat
         COMMAND potreby.procedural-combat-tests)
+
+    add_executable(potreby.combat-planner-tests
+        tests/combat_planner_tests.cpp
+        source/combat_planner.cpp
+        source/procedural_combat.cpp)
+    target_include_directories(potreby.combat-planner-tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/source)
+    target_compile_features(potreby.combat-planner-tests PRIVATE cxx_std_20)
+    if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(potreby.combat-planner-tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wno-sign-conversion)
+    endif()
+    add_test(NAME potreby.combat-planner
+        COMMAND potreby.combat-planner-tests)
 
     add_executable(potreby.fighter-animation-tests
         tests/fighter_animation_tests.cpp

@@ -3,6 +3,7 @@
 #include "procedural_combat.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <utility>
 
 namespace potreby {
@@ -239,6 +240,188 @@ AnimationCatalog makePoseOnlyCatalog()
             return AnimationCatalog{};
     }
     return catalog;
+}
+
+namespace {
+
+ProceduralPose buildProceduralPose(const ProceduralPoseInput& input) noexcept
+{
+    ProceduralPose pose{};
+    const float phase = static_cast<float>(input.simulation_tick % 120U) * 0.05235988F;
+    const float breath = std::sin(phase) * 1.5F;
+
+    pose.head.y += breath;
+    pose.shoulder.y += breath * 0.7F;
+    pose.hip.y += breath * 0.35F;
+
+    if (input.motion == CombatMotion::Advancing ||
+        input.motion == CombatMotion::Retreating) {
+        const float stride = std::sin(phase * 2.8F);
+        const float direction = input.motion == CombatMotion::Advancing ? 1.0F : -1.0F;
+        const float swing = stride * 14.0F;
+        pose.front_knee.x += swing * direction;
+        pose.front_knee.y -= std::max(0.0F, stride) * 7.0F;
+        pose.front_foot.x += swing * 1.25F * direction;
+        pose.front_foot.y -= std::max(0.0F, stride) * 10.0F;
+        pose.rear_knee.x -= swing * direction;
+        pose.rear_knee.y -= std::max(0.0F, -stride) * 7.0F;
+        pose.rear_foot.x -= swing * 1.25F * direction;
+        pose.rear_foot.y -= std::max(0.0F, -stride) * 10.0F;
+        pose.front_hand.y -= stride * 6.0F;
+        pose.rear_hand.y += stride * 6.0F;
+        pose.shoulder.x += direction * 3.0F;
+    }
+
+    if (input.motion == CombatMotion::Guarding) {
+        pose.front_elbow = {22.0F, -86.0F};
+        pose.front_hand = {30.0F, -109.0F};
+        pose.rear_elbow = {-19.0F, -82.0F};
+        pose.rear_hand = {-24.0F, -103.0F};
+        pose.shoulder.y -= 3.0F;
+    }
+
+    if (input.motion == CombatMotion::Jumping) {
+        pose.front_elbow = {31.0F, -84.0F};
+        pose.front_hand = {45.0F, -103.0F};
+        pose.rear_elbow = {-28.0F, -78.0F};
+        pose.rear_hand = {-42.0F, -94.0F};
+        pose.front_knee = {27.0F, -22.0F};
+        pose.front_foot = {38.0F, -42.0F};
+        pose.rear_knee = {-20.0F, -18.0F};
+        pose.rear_foot = {-31.0F, -34.0F};
+        pose.shoulder.y -= 2.0F;
+    }
+
+    if (input.motion == CombatMotion::Attacking && input.attack_elapsed_ticks >= 0) {
+        const int startup = std::max(1, input.attack_startup_ticks);
+        const int active_end = startup + std::max(1, input.attack_active_ticks);
+        const int total = active_end + std::max(1, input.attack_recovery_ticks);
+        const int elapsed = std::clamp(input.attack_elapsed_ticks, 0, total);
+        float extension = 0.0F;
+        if (elapsed < startup) {
+            const float windup = static_cast<float>(elapsed) / static_cast<float>(startup);
+            extension = -11.0F * windup;
+        } else if (elapsed < active_end) {
+            extension = 56.0F;
+        } else {
+            const float recovery = static_cast<float>(elapsed - active_end) /
+                                   static_cast<float>(std::max(1, total - active_end));
+            extension = 56.0F * (1.0F - recovery);
+        }
+        const float combo_boost = input.combo_length >= 3U ? 1.0F +
+            static_cast<float>(std::min<std::uint8_t>(input.combo_length, 10U) - 3U) * 0.018F
+            : 1.0F;
+        if (input.action == CombatAction::Foot) {
+            pose.front_knee = {27.0F + extension * 0.28F, -25.0F};
+            pose.front_foot = {37.0F + extension * combo_boost, -15.0F};
+            pose.front_elbow = {17.0F, -51.0F};
+            pose.front_hand = {25.0F, -31.0F};
+            pose.rear_hand = {-42.0F, -73.0F};
+            pose.shoulder.x -= 4.0F;
+        } else {
+            pose.front_elbow = {28.0F + extension * 0.34F, -72.0F};
+            pose.front_hand = {42.0F + extension * combo_boost, -64.0F};
+            pose.rear_elbow = {-28.0F, -83.0F};
+            pose.rear_hand = {-36.0F, -101.0F};
+            pose.shoulder.x += extension * 0.11F;
+            pose.head.x += extension * 0.045F;
+        }
+    }
+
+    if (input.motion == CombatMotion::Hitstun) {
+        pose.head.x -= 16.0F;
+        pose.head.y += 7.0F;
+        pose.shoulder.x -= 15.0F;
+        pose.shoulder.y += 5.0F;
+        pose.hip.x -= 5.0F;
+        pose.front_elbow = {35.0F, -44.0F};
+        pose.front_hand = {48.0F, -23.0F};
+        pose.rear_elbow = {-36.0F, -47.0F};
+        pose.rear_hand = {-50.0F, -29.0F};
+    }
+
+    if (input.motion == CombatMotion::Knockout) {
+        pose.head = {-17.0F, -80.0F};
+        pose.shoulder = {-12.0F, -57.0F};
+        pose.hip = {-5.0F, -28.0F};
+        pose.front_elbow = {28.0F, -29.0F};
+        pose.front_hand = {43.0F, -12.0F};
+        pose.rear_elbow = {-27.0F, -25.0F};
+        pose.rear_hand = {-43.0F, -10.0F};
+        pose.front_knee = {27.0F, -7.0F};
+        pose.front_foot = {39.0F, 1.0F};
+        pose.rear_knee = {-22.0F, -6.0F};
+        pose.rear_foot = {-35.0F, 1.0F};
+    }
+
+    if (input.stun_ticks > 0 && input.motion != CombatMotion::Knockout) {
+        const float recoil = std::min(1.0F, static_cast<float>(input.stun_ticks) / 18.0F);
+        pose.head.x -= recoil * 5.0F;
+        pose.shoulder.x -= recoil * 4.0F;
+    }
+
+    if (input.combo_length >= 3U && input.motion == CombatMotion::Attacking) {
+        pose.shoulder.y -= 2.0F;
+    }
+    return pose;
+}
+
+PosePoint blendPoint(PosePoint current, PosePoint target, float amount) noexcept
+{
+    return {
+        current.x + (target.x - current.x) * amount,
+        current.y + (target.y - current.y) * amount
+    };
+}
+
+ProceduralPose blendPose(const ProceduralPose& current,
+                         const ProceduralPose& target, float amount) noexcept
+{
+    ProceduralPose result{};
+    result.head = blendPoint(current.head, target.head, amount);
+    result.shoulder = blendPoint(current.shoulder, target.shoulder, amount);
+    result.hip = blendPoint(current.hip, target.hip, amount);
+    result.front_elbow = blendPoint(current.front_elbow, target.front_elbow, amount);
+    result.front_hand = blendPoint(current.front_hand, target.front_hand, amount);
+    result.rear_elbow = blendPoint(current.rear_elbow, target.rear_elbow, amount);
+    result.rear_hand = blendPoint(current.rear_hand, target.rear_hand, amount);
+    result.front_knee = blendPoint(current.front_knee, target.front_knee, amount);
+    result.front_foot = blendPoint(current.front_foot, target.front_foot, amount);
+    result.rear_knee = blendPoint(current.rear_knee, target.rear_knee, amount);
+    result.rear_foot = blendPoint(current.rear_foot, target.rear_foot, amount);
+    return result;
+}
+
+} // namespace
+
+void ProceduralAnimationMixer::update(const ProceduralPoseInput& input,
+                                      std::uint32_t ticks) noexcept
+{
+    if (ticks == 0U) return;
+    const ProceduralPose target = buildProceduralPose(input);
+    if (!initialized_) {
+        pose_ = target;
+        initialized_ = true;
+    } else {
+        const float time_constant = input.motion != last_motion_ ? 2.0F : 4.5F;
+        const float elapsed = static_cast<float>(std::min<std::uint32_t>(ticks, 120U));
+        const float amount = std::clamp(1.0F - std::exp(-elapsed / time_constant),
+                                        0.0F, 1.0F);
+        pose_ = blendPose(pose_, target, amount);
+    }
+    last_motion_ = input.motion;
+}
+
+void ProceduralAnimationMixer::reset() noexcept
+{
+    pose_ = ProceduralPose{};
+    initialized_ = false;
+    last_motion_ = CombatMotion::Idle;
+}
+
+const ProceduralPose& ProceduralAnimationMixer::pose() const noexcept
+{
+    return pose_;
 }
 
 } // namespace potreby

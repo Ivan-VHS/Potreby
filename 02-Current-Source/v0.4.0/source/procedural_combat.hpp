@@ -38,6 +38,9 @@ struct FighterCombatState {
     int facing = 1;
     int stun_ticks = 0;
     int attack_elapsed_ticks = -1;
+    int attack_startup_ticks = 0;
+    int attack_active_ticks = 0;
+    int attack_recovery_ticks = 0;
     bool guarding = false;
     bool attacking = false;
     bool hit_applied = false;
@@ -118,6 +121,7 @@ private:
         int damage_percent = 100;
         int counter_damage = 0;
     };
+    enum class BodyRegion : std::uint8_t { Head, Torso, Legs };
     struct Rect { int left = 0; int right = 0; int bottom = 0; int top = 0; };
     struct Contact {
         int attacker = 0;
@@ -125,6 +129,7 @@ private:
         int damage = 0;
         bool blocked = false;
         bool counter = false;
+        BodyRegion body_region = BodyRegion::Torso;
     };
 
     ProceduralCombatConfig config_;
@@ -152,7 +157,8 @@ private:
     [[nodiscard]] static int distance(const FighterCombatState& first,
                                       const FighterCombatState& second) noexcept;
     [[nodiscard]] static bool overlaps(const Rect& first, const Rect& second) noexcept;
-    [[nodiscard]] Rect make_hurtbox(const FighterRuntime& fighter) const noexcept;
+    [[nodiscard]] Rect make_hurtbox(const FighterRuntime& fighter,
+                                    BodyRegion region) const noexcept;
     [[nodiscard]] Rect make_hitbox(const FighterRuntime& fighter) const noexcept;
     [[nodiscard]] ComboInfo combo_for_cell(int player, std::size_t cell) const noexcept;
 

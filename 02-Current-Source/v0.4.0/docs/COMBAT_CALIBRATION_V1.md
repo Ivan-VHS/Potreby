@@ -33,3 +33,17 @@ Potreby emits logical impact profile metadata only. VentuSample owns waveform ge
 ## Acceptance
 
 Run `python -m reaper --check` for the engine, AI, calibration and replay-dump modules, then execute `test_combat_calibration.rpr`, `test_replay.rpr`, `test_match_bo3.rpr` and the existing round acceptance test. CMake/CTest separately validates the native host. Do not treat parser checks as a substitute for runtime acceptance.
+
+## Native C++20 combat runtime
+
+The active v0.4.0 host implements the same concepts directly in the fixed 60 Hz simulation:
+
+- The round contains eight seeded cell windows (5–15 seconds), each subdivided into fifteen procedural decision phases.
+- The CPU planner weights Hand, Foot and Guard from range, own/opponent health, the player's locked sequence, route opportunities and recent repetition. It uses a deterministic xorshift32 stream; the same seed and context reproduce the same eight actions.
+- The simulation's five tactical variants are also weighted from gap, incoming attack threat, fighter health and the locked action: guard can evade or chase, close entries can shorten startup, and threatened/low-health fighters can jump out.
+- Every attack has its own time window and hitbox. The defender exposes distinct head, torso and leg hurtboxes; hand and foot attacks prefer different regions. Head and leg contacts have explicit integer damage multipliers.
+- All contact candidates are collected before either fighter is mutated, preserving simultaneous trades. Guard, counter, hit-stop, stun, pushback and wall-splat remain simulation-owned.
+- FighterCombatState publishes attack startup/active/recovery ticks for presentation. These values do not feed back from rendering into combat.
+- ProceduralAnimationMixer composes and blends movement, attack, guard, jump and impact poses. It is presentation-only and consumes the simulation state; it cannot alter hit timing, collision or replay outcomes.
+
+Build and run the planner, hit-zone and pose-mixer coverage through the native CTest targets potreby.combat-planner, potreby.procedural-combat and potreby.fighter-animation.

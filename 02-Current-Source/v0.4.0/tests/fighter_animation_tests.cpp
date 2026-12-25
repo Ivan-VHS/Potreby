@@ -27,6 +27,27 @@ int main(){
                 ==potreby::AnimationClip::KickFoot,"foot attacks map to kick");
         require(potreby::clipForCombatMotion(potreby::CombatMotion::Attacking,potreby::CombatAction::Hand,7)
                 ==potreby::AnimationClip::Combo07,"seven-link combo maps correctly");
+        potreby::ProceduralAnimationMixer mixer;
+        potreby::ProceduralPoseInput poseInput{};
+        poseInput.motion=potreby::CombatMotion::Idle;
+        poseInput.action=potreby::CombatAction::Hand;
+        mixer.update(poseInput,1);
+        const float idleHand=mixer.pose().front_hand.x;
+        poseInput.motion=potreby::CombatMotion::Attacking;
+        poseInput.attack_elapsed_ticks=6;
+        poseInput.attack_startup_ticks=6;
+        poseInput.attack_active_ticks=4;
+        poseInput.attack_recovery_ticks=18;
+        poseInput.combo_length=4;
+        mixer.update(poseInput,1);
+        const float transitionHand=mixer.pose().front_hand.x;
+        mixer.update(poseInput,12);
+        const float attackHand=mixer.pose().front_hand.x;
+        require(transitionHand>idleHand,"attack overlay should begin blending on the first simulation tick");
+        require(attackHand>transitionHand,"attack pose should converge toward its authored extension");
+        poseInput.motion=potreby::CombatMotion::Guarding;
+        mixer.update(poseInput,30);
+        require(mixer.pose().front_hand.y<-90.0F,"guard pose should blend both hands into a high cover");
     }catch(const std::exception& error){
         std::cerr<<"[FAIL] "<<error.what()<<'\n';
         return EXIT_FAILURE;

@@ -111,6 +111,29 @@ void test_connected_hit_reduces_health()
             "An unblocked contact inside the hitbox should deal damage");
 }
 
+void test_head_and_leg_contacts_report_distinct_hit_zones()
+{
+    ProceduralCombat head_combat;
+    head_combat.start(config(400, 470), all(CombatAction::Hand), all(CombatAction::Hand));
+    head_combat.step_ticks(30);
+    bool head_hit = false;
+    for (const auto& event : head_combat.events()) {
+        if (event.type == CombatEventType::HitConnected &&
+            event.message.find("[HEAD]") != std::string::npos) head_hit = true;
+    }
+    require(head_hit, "A clean hand contact should identify the head hurtbox");
+
+    ProceduralCombat leg_combat;
+    leg_combat.start(config(400, 520), all(CombatAction::Foot), all(CombatAction::Hand));
+    leg_combat.step_ticks(40);
+    bool leg_hit = false;
+    for (const auto& event : leg_combat.events()) {
+        if (event.type == CombatEventType::HitConnected &&
+            event.message.find("[LEGS]") != std::string::npos) leg_hit = true;
+    }
+    require(leg_hit, "A clean foot contact should identify the leg hurtbox");
+}
+
 void test_neighbor_cells_unlock_a_combo()
 {
     auto first = all(CombatAction::Guard);
@@ -275,6 +298,7 @@ int main()
         test_guard_blocks_a_real_hitbox_without_health_damage();
         test_out_of_range_attacks_do_not_invent_damage();
         test_connected_hit_reduces_health();
+        test_head_and_leg_contacts_report_distinct_hit_zones();
         test_neighbor_cells_unlock_a_combo();
         test_guard_combo_triggers_interrupting_counter();
         test_pushboxes_prevent_fighter_body_overlap();

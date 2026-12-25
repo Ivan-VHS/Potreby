@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numeric>
 #include <stdexcept>
 #include <utility>
 
@@ -201,10 +202,21 @@ bool ProceduralCombat::overlaps(const Rect& first, const Rect& second) noexcept
     return first.left < second.right && first.right > second.left &&
            first.bottom < second.top && first.top > second.bottom;
 }
-ProceduralCombat::Rect ProceduralCombat::make_hurtbox(const FighterRuntime& fighter) const noexcept
+ProceduralCombat::Rect ProceduralCombat::make_hurtbox(
+    const FighterRuntime& fighter, BodyRegion region) const noexcept
 {
-    return {fighter.state.x - kFighterHalfWidth, fighter.state.x + kFighterHalfWidth,
-            fighter.state.jump_height, fighter.state.jump_height + kFighterBodyHeight};
+    const int x = fighter.state.x;
+    const int elevation = fighter.state.jump_height;
+    switch (region) {
+    case BodyRegion::Head:
+        return {x - 15, x + 15, elevation + 103, elevation + 134};
+    case BodyRegion::Torso:
+        return {x - 24, x + 24, elevation + 51, elevation + 111};
+    case BodyRegion::Legs:
+        return {x - 21, x + 21, elevation, elevation + 63};
+    }
+    return {x - kFighterHalfWidth, x + kFighterHalfWidth,
+            elevation, elevation + kFighterBodyHeight};
 }
 ProceduralCombat::Rect ProceduralCombat::make_hitbox(const FighterRuntime& fighter) const noexcept
 {
@@ -278,7 +290,39 @@ void ProceduralCombat::begin_procedure(int procedure)
     ++procedure_counts_[current_cell_];
     for (int player = 0; player < 2; ++player) {
         auto& fighter = fighters_[static_cast<std::size_t>(player)];
-        fighter.tactical_variant = static_cast<int>(random_u32() % 5u);
+        const auto& opponent = fighters_[static_cast<std::size_t>(1 - player)];
+        const CombatAction action = plans_[static_cast<std::size_t>(player)][current_cell_];
+        const int gap = distance(fighter.state, opponent.state);
+        const bool incoming_threat = opponent.state.attacking &&
+            opponent.state.attack_elapsed_ticks >= opponent.attack_startup_ticks - 2;
+        std::array<int, 5> variant_weights{8, 8, 8, 8, 8};
+        if (gap > 330) variant_weights[1] += 28;           // Prefer chase/jump choices at range.
+        if (gap < 155) variant_weights[2] += 14;           // Favor close-range angle changes.
+        if (incoming_threat) {
+            variant_weights[0] += 34;
+            variant_weights[3] += 12;
+        }
+        if (fighter.state.health * 100 < fighter.definition.max_health * 35) {
+            variant_weights[0] += 12;
+            variant_weights[3] += 20;
+        }
+        if (action == CombatAction::Guard) {
+            variant_weights[0] += 12;
+            if (gap > 390) variant_weights[1] += 22;
+        } else if (action == CombatAction::Foot && gap < 130) {
+            variant_weights[2] += 12;
+        } else if (action == CombatAction::Hand && gap < 55) {
+            variant_weights[4] += 24;
+        }
+        const int total_weight = std::accumulate(
+            variant_weights.begin(), variant_weights.end(), 0);
+        int selection = random_between(0, total_weight - 1);
+        fighter.tactical_variant = 0;
+        while (fighter.tactical_variant + 1 < static_cast<int>(variant_weights.size()) &&
+               selection >= variant_weights[static_cast<std::size_t>(fighter.tactical_variant)]) {
+            selection -= variant_weights[static_cast<std::size_t>(fighter.tactical_variant)];
+            ++fighter.tactical_variant;
+        }
         if (procedure == 0) {
             const ComboInfo combo = combo_for_cell(player, current_cell_);
             if (combo.name != nullptr) {
@@ -365,6 +409,9 @@ void ProceduralCombat::update_fighter(int index)
                                  fighter.attack_recovery_ticks;
         if (state.attack_elapsed_ticks >= attack_total) {
             state.attack_elapsed_ticks = -1;
+            state.attack_startup_ticks = 0;
+            state.attack_active_ticks = 0;
+            state.attack_recovery_ticks = 0;
             state.attacking = false;
             state.hit_applied = false;
             fighter.cooldown_ticks = 8;
@@ -392,6 +439,15 @@ void ProceduralCombat::update_fighter(int index)
             move_away(fighter, direction);
         }
         state.motion = state.jump_height > 0 ? CombatMotion::Jumping : CombatMotion::Guarding;
+        return;
+    }
+
+    if (fighter.tactical_variant == 3 && gap < 180 &&
+        fighter.jump_remaining_ticks == 0 &&
+        (opponent_threatening ||
+         fighter.state.health * 100 < fighter.definition.max_health * 35)) {
+        start_jump(fighter, -direction, true);
+        state.motion = CombatMotion::Jumping;
         return;
     }
 
@@ -472,8 +528,14 @@ void ProceduralCombat::start_attack(FighterRuntime& fighter, CombatAction action
         fighter.attack_damage = fighter.attack_damage * fighter.combo_damage_percent / 100;
         fighter.attack_startup_ticks = std::max(3, fighter.attack_startup_ticks - 2);
     }
+    // Close-range variant 2 commits to a quicker entry rather than another neutral roll.
+    if (fighter.tactical_variant == 2)
+        fighter.attack_startup_ticks = std::max(2, fighter.attack_startup_ticks - 1);
     fighter.knockback = action == CombatAction::Hand ? 20 : 34;
     fighter.state.attack_elapsed_ticks = 0;
+    fighter.state.attack_startup_ticks = fighter.attack_startup_ticks;
+    fighter.state.attack_active_ticks = fighter.attack_active_ticks;
+    fighter.state.attack_recovery_ticks = fighter.attack_recovery_ticks;
     fighter.state.attacking = true;
     fighter.state.hit_applied = false;
     fighter.state.guarding = false;
@@ -494,17 +556,36 @@ void ProceduralCombat::resolve_contacts()
         const bool active_window = elapsed >= attacker.attack_startup_ticks &&
             elapsed < attacker.attack_startup_ticks + attacker.attack_active_ticks;
         if (!attacker.state.attacking || attacker.state.hit_applied || !active_window) continue;
-        if (!overlaps(make_hitbox(attacker), make_hurtbox(defender))) continue;
+
+        const Rect hitbox = make_hitbox(attacker);
+        const std::array<BodyRegion, 2> preferred_regions =
+            attacker.attack_action == CombatAction::Foot
+                ? std::array<BodyRegion, 2>{BodyRegion::Legs, BodyRegion::Torso}
+                : std::array<BodyRegion, 2>{BodyRegion::Head, BodyRegion::Torso};
+        BodyRegion connected_region = BodyRegion::Torso;
+        bool connected = false;
+        for (const BodyRegion region : preferred_regions) {
+            if (overlaps(hitbox, make_hurtbox(defender, region))) {
+                connected_region = region;
+                connected = true;
+                break;
+            }
+        }
+        if (!connected) continue;
 
         const bool blocked = defender.state.guarding &&
             defender.state.facing == -attacker.state.facing;
-        const int damage = blocked ? 0 : attacker.attack_damage;
-        contacts[contact_count++] = {
-            attacker_index, 1 - attacker_index, damage, blocked,
-            blocked && defender.combo_counter_damage > 0
-        };
+        int damage = blocked ? 0 : attacker.attack_damage;
+        if (!blocked && connected_region == BodyRegion::Head) damage = damage * 115 / 100;
+        if (!blocked && connected_region == BodyRegion::Legs) damage = damage * 90 / 100;
+        if (contact_count < contacts.size()) {
+            contacts[contact_count++] = {
+                attacker_index, 1 - attacker_index, damage, blocked,
+                blocked && defender.combo_counter_damage > 0, connected_region
+            };
+        }
     }
-    // Contacts are collected before either fighter is changed so simultaneous hits trade.
+    // Gather both sides before mutating either fighter so simultaneous hits still trade.
     for (std::size_t index = 0; index < contact_count; ++index) apply_contact(contacts[index]);
 }
 
@@ -531,6 +612,9 @@ void ProceduralCombat::apply_contact(const Contact& contact)
             attacker.state.health = std::max(0, attacker.state.health - counter_damage);
             attacker.state.stun_ticks = kHitStun / 2;
             attacker.state.attack_elapsed_ticks = -1;
+            attacker.state.attack_startup_ticks = 0;
+            attacker.state.attack_active_ticks = 0;
+            attacker.state.attack_recovery_ticks = 0;
             attacker.state.attacking = false;
             attacker.state.hit_applied = false;
             attacker.state.motion = CombatMotion::Hitstun;
@@ -549,6 +633,9 @@ void ProceduralCombat::apply_contact(const Contact& contact)
     defender.state.health = std::max(0, defender.state.health - damage);
     defender.state.stun_ticks = kHitStun;
     defender.state.attack_elapsed_ticks = -1;
+    defender.state.attack_startup_ticks = 0;
+    defender.state.attack_active_ticks = 0;
+    defender.state.attack_recovery_ticks = 0;
     defender.state.attacking = false;
     defender.state.hit_applied = false;
     defender.cooldown_ticks = 8;
@@ -557,10 +644,13 @@ void ProceduralCombat::apply_contact(const Contact& contact)
     defender.state.guarding = false;
     defender.state.x = clamp(defender.state.x + attacker.state.facing * attacker.knockback,
                              kFighterHalfWidth, config_.arena_width - kFighterHalfWidth);
+    const char* region_name = "TORSO";
+    if (contact.body_region == BodyRegion::Head) region_name = "HEAD";
+    else if (contact.body_region == BodyRegion::Legs) region_name = "LEGS";
     emit(CombatEventType::HitConnected, contact.attacker, damage,
          attacker_name + " " + action_name(attacker.attack_action) +
-         " HITS " + defender_name + " — " + std::to_string(damage) +
-         (wall_splat ? " / WALL SPLAT" : ""));
+         " HITS " + defender_name + " [" + region_name + "] — " +
+         std::to_string(damage) + (wall_splat ? " / WALL SPLAT" : ""));
 }
 
 void ProceduralCombat::finish_round()

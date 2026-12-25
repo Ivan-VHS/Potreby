@@ -18,11 +18,13 @@
 #include <string>
 #include <vector>
 #include <unordered_map>
+#include <utility>
 #include <stdexcept>
 #include <sys/types.h>
 #include <unistd.h>
 #include "presentation_theme.hpp"
 #include "procedural_combat.hpp"
+#include "combat_planner.hpp"
 #include "fighter_animation.hpp"
 #include "fighter_sprite_atlas_x11.hpp"
 
@@ -84,6 +86,8 @@ class Game{
  FighterSpriteAtlasX11 combatSpriteAtlas;
  AnimationCatalog combatAnimationCatalog=makePoseOnlyCatalog();
  AnimationPlayer combatSpritePlayerOne,combatSpritePlayerTwo;
+ ProceduralAnimationMixer proceduralPosePlayerOne,proceduralPosePlayerTwo;
+ double combatAnimationTickAccumulator=0.0;
  std::unordered_map<unsigned,unsigned long> colorCache;
  Screen screen=Screen::Title; Mode mode=Mode::Arcade;
  int p1=0,p2=1,arena=0; int round=1,cell=0,wins=0,losses=0,storyStage=0;
@@ -220,16 +224,38 @@ class Game{
   return length>=3&&length<=10?static_cast<std::uint8_t>(length):0;
  }
  void updateCombatSpritePlayers(double frameDt){
-  if(!combatSpriteAtlas.loaded())return;
   const auto& one=proceduralCombat.player_one();
   const auto& two=proceduralCombat.player_two();
   const int activeCell=std::clamp(proceduralCombat.current_cell(),0,7);
   const auto cellIndex=static_cast<std::size_t>(activeCell);
   const std::uint8_t comboOne=one.motion==CombatMotion::Attacking?plannedComboLength(combatPlanOne,activeCell):std::uint8_t{0};
   const std::uint8_t comboTwo=two.motion==CombatMotion::Attacking?plannedComboLength(combatPlanTwo,activeCell):std::uint8_t{0};
+  combatAnimationTickAccumulator+=std::max(0.0,frameDt)*kCombatTicksPerSecond;
+  const auto ticks=static_cast<std::uint32_t>(std::min(120.0,std::floor(combatAnimationTickAccumulator)));
+  combatAnimationTickAccumulator-=static_cast<double>(ticks);
+  const std::uint64_t simulationTick=static_cast<std::uint64_t>(activeCell)*900U+
+      static_cast<std::uint64_t>(std::max(0,proceduralCombat.current_cell_elapsed_ticks()));
+  ProceduralPoseInput poseOne{};
+  poseOne.motion=one.motion;poseOne.action=combatPlanOne[cellIndex];
+  poseOne.attack_elapsed_ticks=one.attack_elapsed_ticks;
+  poseOne.attack_startup_ticks=one.attack_startup_ticks;
+  poseOne.attack_active_ticks=one.attack_active_ticks;
+  poseOne.attack_recovery_ticks=one.attack_recovery_ticks;
+  poseOne.jump_height=one.jump_height;poseOne.stun_ticks=one.stun_ticks;
+  poseOne.combo_length=comboOne;poseOne.simulation_tick=simulationTick;
+  ProceduralPoseInput poseTwo{};
+  poseTwo.motion=two.motion;poseTwo.action=combatPlanTwo[cellIndex];
+  poseTwo.attack_elapsed_ticks=two.attack_elapsed_ticks;
+  poseTwo.attack_startup_ticks=two.attack_startup_ticks;
+  poseTwo.attack_active_ticks=two.attack_active_ticks;
+  poseTwo.attack_recovery_ticks=two.attack_recovery_ticks;
+  poseTwo.jump_height=two.jump_height;poseTwo.stun_ticks=two.stun_ticks;
+  poseTwo.combo_length=comboTwo;poseTwo.simulation_tick=simulationTick;
+  proceduralPosePlayerOne.update(poseOne,ticks);
+  proceduralPosePlayerTwo.update(poseTwo,ticks);
+  if(!combatSpriteAtlas.loaded())return;
   (void)combatSpritePlayerOne.play(clipForCombatMotion(one.motion,combatPlanOne[cellIndex],comboOne));
   (void)combatSpritePlayerTwo.play(clipForCombatMotion(two.motion,combatPlanTwo[cellIndex],comboTwo));
-  const auto ticks=static_cast<std::uint32_t>(std::max<long>(0L,std::lround(frameDt*kCombatTicksPerSecond)));
   combatSpritePlayerOne.advance(ticks);
   combatSpritePlayerTwo.advance(ticks);
  }
@@ -255,7 +281,7 @@ class Game{
  void resetRoundMechanics(){
   burnNextP1=burnNextP2=false;
  }
- void initFight(){hp1=maxHp(p1);hp2=maxHp(p2);round=1;cell=0;n1=n2=0;seq1.fill(0);seq2.fill(0);moves1.clear();moves2.clear();particles.clear();log.clear();arenaDamageStage=0;p1X=360;p2X=920;slowMoUntil=Clock::time_point{};resetRoundMechanics();combatPlanOne.fill(CombatAction::Guard);combatPlanTwo.fill(CombatAction::Guard);lastCombatEventSequence=0;bindCombatSpritePlayers();addLog(FIGHTERS[p1].name+std::string(" VS ")+FIGHTERS[p2].name+" — EIGHT CELLS. THREE ACTIONS.");screen=Screen::Plan;fightClock=Clock::now();}
+ void initFight(){hp1=maxHp(p1);hp2=maxHp(p2);round=1;cell=0;n1=n2=0;seq1.fill(0);seq2.fill(0);moves1.clear();moves2.clear();particles.clear();log.clear();arenaDamageStage=0;p1X=360;p2X=920;slowMoUntil=Clock::time_point{};resetRoundMechanics();combatPlanOne.fill(CombatAction::Guard);combatPlanTwo.fill(CombatAction::Guard);lastCombatEventSequence=0;combatAnimationTickAccumulator=0.0;proceduralPosePlayerOne.reset();proceduralPosePlayerTwo.reset();bindCombatSpritePlayers();addLog(FIGHTERS[p1].name+std::string(" VS ")+FIGHTERS[p2].name+" — EIGHT CELLS. THREE ACTIONS.");screen=Screen::Plan;fightClock=Clock::now();}
  static bool isAttack(const Move&m){return m.kind!=0&&m.kind!=6&&m.kind!=7;}
  static bool isJustGuard(const Move&defender,const Move&attacker){return defender.kind==0&&isAttack(attacker)&&!attacker.unblockable&&attacker.inputCount==4;}
  std::vector<Move> resolve(const std::array<char,10>&s,int who,int currentHp){
@@ -300,25 +326,22 @@ class Game{
   return out;
  }
  void cpuPlan(){
-  std::array<char,10>s{};s.fill('G');
-  for(int i=0;i<8;i++){int r=static_cast<int>(rng()%100);s[i]=(r<42?'P':r<76?'K':'G');}
-  if(cpuDifficulty>=1){
-   int counts[3]={0,0,0};
-   for(int i=0;i<std::min(n1,8);i++){if(seq1[i]=='P')counts[0]++;else if(seq1[i]=='K')counts[1]++;else counts[2]++;}
-   int dominant=static_cast<int>(std::max_element(counts,counts+3)-counts);
-   const char most=dominant==0?'P':dominant==1?'K':'G';
-   const char answer=most=='P'?'G':most=='K'?'P':'K';
-   for(int i=0;i<8;i++)if(s[i]==most)s[i]=answer;
-  }
-  if(cpuDifficulty>=2){
-   for(int i=0;i<6;i++){
-    if(seq1[i]=='P'&&seq1[i+1]=='P'&&seq1[i+2]=='K')s[i+1]='G';
-    if(seq1[i]=='G'&&seq1[i+1]=='K')s[i]='P';
-   }
-  }
-  if((rng()%3)==0){s[0]='P';s[1]='K';s[2]='P';}
-  if((rng()%4)==0){s[5]='G';s[6]='K';}
-  seq2=s;n2=8;
+  CombatPlanningContext context{};
+  context.distance_units=std::abs(p2X-p1X);
+  context.own_health_permille=std::clamp(hp2*1000/maxHp(p2),0,1000);
+  context.opponent_health_permille=std::clamp(hp1*1000/maxHp(p1),0,1000);
+  context.difficulty=cpuDifficulty;
+  context.seed=static_cast<std::uint32_t>(seed)^
+      (static_cast<std::uint32_t>(p1+1)*0x9e3779b9u)^
+      (static_cast<std::uint32_t>(p2+1)*0x85ebca6bu)^
+      static_cast<std::uint32_t>(round*31+arena);
+  for(std::size_t i=0;i<kCombatCellCount;++i)
+   context.observed_opponent_plan[i]=decodeCombatAction(seq1[i]);
+  const auto plan=CombatPlanner::make_smart_plan(context);
+  seq2.fill(0);
+  for(std::size_t i=0;i<plan.size();++i)
+   seq2[i]=ProceduralCombat::action_code(plan[i]);
+  n2=8;
  }
  void startResolution(){
   if(n1!=8||(player2Local&&n2!=8))return;
@@ -479,7 +502,7 @@ class Game{
   if(hp1<=0||hp2<=0){if(hp1<=0&&hp2<=0)finish(false);else finish(hp1>0);return;}
   cell++;if(cell>=8){if(hp1==hp2){if(round%3==0&&arenaDamageStage<3)++arenaDamageStage;round++;addLog("DRAW — NEXT ROUND");initNextRound();}else finish(hp1>hp2);}
  }
- void initNextRound(){n1=n2=0;seq1.fill(0);seq2.fill(0);combatPlanOne.fill(CombatAction::Guard);combatPlanTwo.fill(CombatAction::Guard);lastCombatEventSequence=0;moves1.clear();moves2.clear();resetRoundMechanics();cell=0;screen=Screen::Plan;fightClock=Clock::now();}
+ void initNextRound(){n1=n2=0;seq1.fill(0);seq2.fill(0);combatPlanOne.fill(CombatAction::Guard);combatPlanTwo.fill(CombatAction::Guard);lastCombatEventSequence=0;moves1.clear();moves2.clear();p1X=360;p2X=920;resetRoundMechanics();cell=0;screen=Screen::Plan;fightClock=Clock::now();}
 
  void drawPaper(){
   const Color top={13,16,19},bottom={6,8,11};
@@ -655,9 +678,79 @@ class Game{
   rect(x-S(5),y-S(29),S(10),S(8),accent);
  }
 
+ void drawProceduralFighter(int centerX,int baseline,int fighterIndex,bool faceRight,
+                            const ProceduralPose& pose,float scale){
+  const Fighter& fighter=FIGHTERS[static_cast<std::size_t>(fighterIndex)];
+  const int direction=faceRight?1:-1;
+  const auto S=[&](float value){return std::max(1,static_cast<int>(std::lround(value*scale)));};
+  const auto point=[&](PosePoint value){
+   return std::pair<int,int>{centerX+static_cast<int>(std::lround(value.x*scale*direction)),
+                             baseline+static_cast<int>(std::lround(value.y*scale))};
+  };
+  const Color outline={7,9,13};
+  const Color skin=fighter.sketch==4?Color{116,128,139}:
+                   fighter.sketch==6?Color{31,27,42}:Color{218,180,150};
+  const Color cloth=fighter.ink;
+  const Color accent=fighter.accent;
+  XSetForeground(d,gc,color({0,0,0}));
+  XFillArc(d,w,gc,centerX-S(34),baseline-S(8),static_cast<unsigned int>(S(68)),
+           static_cast<unsigned int>(S(13)),0,360*64);
+  const auto bone=[&](PosePoint from,PosePoint to,Color fill,int width){
+   const auto a=point(from),b=point(to);
+   line(a.first,a.second,b.first,b.second,outline,width+S(5));
+   line(a.first,a.second,b.first,b.second,fill,width);
+  };
+  const auto joint=[&](PosePoint at,Color fill,int radius){
+   const auto p=point(at);
+   circle(p.first,p.second,S(radius+2),outline);
+   circle(p.first,p.second,S(radius),fill);
+  };
+  // Rear limbs are drawn first so the torso and forward limbs stay readable.
+  bone(pose.hip,pose.rear_knee,cloth,S(13));
+  bone(pose.rear_knee,pose.rear_foot,outline,S(11));
+  joint(pose.rear_knee,cloth,7);
+  bone(pose.shoulder,pose.rear_elbow,cloth,S(11));
+  bone(pose.rear_elbow,pose.rear_hand,skin,S(9));
+  joint(pose.rear_elbow,accent,6);
+  joint(pose.rear_hand,accent,8);
+  bone(pose.hip,pose.shoulder,cloth,S(29));
+  const auto shoulder=point(pose.shoulder);
+  const auto hip=point(pose.hip);
+  line(shoulder.first,shoulder.second,hip.first,hip.second,accent,S(3));
+  const auto beltA=point({-27.0F,-39.0F});
+  const auto beltB=point({27.0F,-39.0F});
+  line(beltA.first,beltA.second,beltB.first,beltB.second,accent,S(6));
+  bone(pose.shoulder,pose.front_elbow,cloth,S(13));
+  bone(pose.front_elbow,pose.front_hand,skin,S(10));
+  joint(pose.front_elbow,accent,7);
+  joint(pose.front_hand,accent,9);
+  bone(pose.hip,pose.front_knee,cloth,S(14));
+  bone(pose.front_knee,pose.front_foot,outline,S(12));
+  joint(pose.front_knee,cloth,7);
+  const auto head=point(pose.head);
+  circle(head.first,head.second,S(19),outline);
+  circle(head.first,head.second,S(16),skin);
+  if(fighter.sketch==4){
+   rect(head.first-S(18),head.second-S(16),S(36),S(34),{116,128,139});
+   rect(head.first-S(12),head.second-S(5),S(7),S(5),accent);
+   rect(head.first+S(5),head.second-S(5),S(7),S(5),accent);
+  }else if(fighter.sketch==1||fighter.sketch==3||fighter.sketch==6||fighter.sketch==8||fighter.sketch==10||fighter.sketch==11){
+   circle(head.first,head.second-S(10),S(18),fighter.sketch==10?Color{207,96,49}:outline);
+   if(fighter.sketch==1)rect(head.first-S(18),head.second-S(17),S(36),S(8),accent);
+   if(fighter.sketch==6)line(head.first-S(12),head.second,head.first+S(12),head.second,accent,S(4));
+   if(fighter.sketch==8||fighter.sketch==11)line(head.first-S(13),head.second-S(3),head.first-S(21),head.second+S(31),outline,S(6));
+  }else{
+   line(head.first-S(15),head.second-S(10),head.first+S(15),head.second-S(10),outline,S(7));
+   if(fighter.sketch==7)line(head.first-S(26),head.second-S(19),head.first+S(26),head.second-S(19),accent,S(5));
+   if(fighter.sketch==5)circle(head.first,head.second-S(10),S(22),outline);
+  }
+  line(head.first-S(7),head.second+S(2),head.first-S(2),head.second+S(2),outline,S(2));
+  line(head.first+S(3),head.second+S(2),head.first+S(8),head.second+S(2),outline,S(2));
+ }
  void drawCombatFighter(int x,int baseline,int fighterIndex,bool faceRight,
                         const FighterCombatState& state,CombatAction action,
-                        std::uint8_t comboLength,AnimationPlayer& animation,float fallbackScale){
+                        std::uint8_t comboLength,AnimationPlayer& animation,
+                        const ProceduralPose& proceduralPose,float fallbackScale){
   (void)animation.play(clipForCombatMotion(state.motion,action,comboLength));
   const SpriteFrame* frame=animation.currentFrame();
   const bool readyPoseFallback=state.motion==CombatMotion::Idle&&animation.usingFallback()&&
@@ -665,7 +758,7 @@ class Game{
   if(combatSpriteAtlas.loaded()&&frame&&(animation.productionReady()||readyPoseFallback)){
    if(combatSpriteAtlas.drawScaled(w,gc,*frame,x,baseline,240,240,!faceRight))return;
   }
-  drawFighterArt(x,baseline,fighterIndex,faceRight,fallbackScale);
+  drawProceduralFighter(x,baseline,fighterIndex,faceRight,proceduralPose,fallbackScale);
  }
 
  void drawFight(){
@@ -677,8 +770,8 @@ class Game{
   const auto renderCellIndex=static_cast<std::size_t>(renderCell);
   const std::uint8_t comboOne=one.motion==CombatMotion::Attacking?plannedComboLength(combatPlanOne,renderCell):std::uint8_t{0};
   const std::uint8_t comboTwo=two.motion==CombatMotion::Attacking?plannedComboLength(combatPlanTwo,renderCell):std::uint8_t{0};
-  drawCombatFighter(one.x+(int)(shake*((cell%2)?1:-1)),505-one.jump_height,p1,one.facing>0,one,combatPlanOne[renderCellIndex],comboOne,combatSpritePlayerOne,2.15f);
-  drawCombatFighter(two.x+(int)(shake*((cell%2)?-1:1)),505-two.jump_height,p2,two.facing>0,two,combatPlanTwo[renderCellIndex],comboTwo,combatSpritePlayerTwo,2.15f);
+  drawCombatFighter(one.x+(int)(shake*((cell%2)?1:-1)),505-one.jump_height,p1,one.facing>0,one,combatPlanOne[renderCellIndex],comboOne,combatSpritePlayerOne,proceduralPosePlayerOne.pose(),2.15f);
+  drawCombatFighter(two.x+(int)(shake*((cell%2)?-1:1)),505-two.jump_height,p2,two.facing>0,two,combatPlanTwo[renderCellIndex],comboTwo,combatSpritePlayerTwo,proceduralPosePlayerTwo.pose(),2.15f);
   if(hitFlash>0){rect(0,0,W,H,{255,246,224},false);hitFlash*=.78f;}
   float particleScale=Clock::now()<slowMoUntil?0.15f:1.0f;
   for(auto &particle:particles){
