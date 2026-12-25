@@ -24,7 +24,7 @@ The native game contains 29 named fighters in fixed slot order:
 | 16 | DUKA | UTKA |
 | 17 | KLO | KLOZ |
 | 18 | ILIX | ILLIDIA |
-| 19 | HELIX | HELDUCK |
+| 19 | HELIX | HELLDUCK |
 | 20 | BRUT | BLOB |
 | 21 | VANTA | REAPER |
 | 22 | NULL | NUN |
