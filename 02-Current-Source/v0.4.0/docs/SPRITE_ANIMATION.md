@@ -1,4 +1,4 @@
-# Potreby — fighter atlas and motion integration
+# Potreby — 29-fighter motion and sprite integration
 
 ## 2027 roster binding
 
@@ -37,70 +37,68 @@ The native game contains 29 named fighters in fixed slot order:
 | 29 | OXIDE | OPLAGUE |
 | 30 | RESERVED | — |
 
-Blop and BLOB are distinct identities (BRIX and BRUT). Fighter IDs, slots and atlas coordinates remain stable after the display-name update.
+Blop and BLOB are distinct identities (BRIX and BRUT). Fighter IDs, slots and atlas coordinates remain stable.
 
-## Atlas Library in the native game
+## Native frame-driven motion runtime
 
-The active C++20/X11 application contains an Atlas Library screen:
+The active C++20/X11 game now builds `source/fighter_motion.cpp` into the live executable. It generates deterministic per-frame skeletal poses for all 29 named fighters using an individual motion profile per fighter, then draws the animated limb chains through the native renderer.
 
-- Press **5** on the title screen to open it.
-- From Character Archive, select a fighter and press **Enter**.
-- Use **Left/Right** to browse fighters, **Tab** to mirror the preview, and **Esc** to return.
-- The screen shows the character's current art source, signature and motion-clip contract.
-- Right-hand punch, left-hand punch, right-leg kick and left-leg kick are listed separately so missing handedness-specific art cannot be hidden by a generic “attack” label.
+- 29 named fighter profiles, kept in slot order.
+- 33 motion clips per fighter, 957 declared clip tracks in total.
+- 4–16 sampled frames per clip at a nominal 12 pose samples per second.
+- Fixed-step combat remains 60 Hz; attacks sample their animation frame from the authoritative attack elapsed/total tick count.
+- Walk/run/dash, crouch, jump, backstep, guard/parry, combos, special/ultimate, hit reaction, fall, get-up, defeat and social poses are available as frame tracks.
+- Every frame is sampled deterministically from fighter ID, clip, frame index and facing direction; no random pose changes occur during replay.
 
-## Verified current art state
+The manifest at `assets/fighters/production-motion-library.v1.json` describes every fighter, profile and clip. `tools/validate_motion_library.py` checks its roster binding, clip completeness, frame counts and side-specific attack contract.
 
-| Slots | Available art | Runtime use |
+## Separate right/left attacks
+
+The combat state carries both the action and the anatomical attacking side:
+
+| Input class | First strike | Next strike |
 |---|---|---|
-| 1–14 | Existing 256×256 portrait atlas (64×64 tiles) | Character portraits plus native vector full-body renderer |
-| 15–29 | Transparent 640×384 combat pose atlas (5×3 cells, 128×128 each) | One reference pose per fighter; idle/preview source |
-| 30 | No fighter assigned | Reserved; not selectable |
+| Hand | Right hand | Left hand |
+| Foot | Right leg | Left leg |
 
-The combat pose atlas is built from checked-in base64 parts by CMake and checked against its expected SHA-256 digest. Each cell is bound to one fighter in slots 15–29.
+Hand and leg alternators are independent. A hand punch does not advance the kick-side state. The renderer selects one of four distinct clips: `punch_right_hand`, `punch_left_hand`, `kick_right_leg` or `kick_left_leg`. Combo clips remain multi-beat sequences and do not erase the side state from the underlying attack events.
 
-## Motion contract and honest status
+Facing is applied as a horizontal transform to the sampled local pose. The selected anatomical limb remains the same limb when the fighter turns to face the opposite side; it is not relabelled as the other arm or leg.
 
-The Atlas Library enumerates the target movement set:
+## Current visual asset status — do not conflate rig clips with raster sprite sheets
 
-- Idle / ready pose
-- Walk / backstep, run / dash, crouch and jump
-- Punch with right hand and punch with left hand
-- Kick with right leg and kick with left leg
-- Guard / parry
-- Combo 03–10, special and ultimate
-- Hit / counter reaction, fall / knockdown, get up / recover
-- Taunt / greet / mock
-- Left-facing and right-facing variants
+The current source still contains two raster reference resources:
 
-These labels are the required clip contract, not proof that the frame sequences already exist. Dedicated action-labelled sprite frames are still pending. The native combat loop currently resolves Hand, Foot and Guard as gameplay actions and uses the procedural/vector fighter renderer when action-specific sprite clips are unavailable. The left/right preview currently mirrors the available pose; independent direction-specific animation sequences are not yet present.
+| Slots | Available raster art | Runtime role |
+|---|---|---|
+| 1–14 | Existing 256×256 portrait atlas (64×64 tiles) | Character select / archive portrait |
+| 15–29 | Transparent 640×384 combat pose atlas (5×3 cells, 128×128 each) | One reference pose per added fighter |
+| 30 | No fighter | Reserved |
 
-## Production acceptance gate for future sprite sheets
+The 33 clips per fighter are currently **runtime-generated skeletal/vector frame tracks**, not 33 sets of artist-authored PNG frames. The live fight renderer uses those sampled poses for movement and limb motion. The atlas library shows the reference art, clip contract and mirror preview. This work does not create or claim final RGBA sprite sheets, hand-painted texture details, or frame-by-frame raster cleanup for every character.
 
-A candidate sprite sheet must not be connected to a live action until it passes all of the following:
+That distinction is deliberate: no duplicated placeholder cells, baked checkerboard transparency, or single mirrored punch relabelled as a different anatomical attack are used to inflate the raster asset count.
 
-1. One stable character identity, silhouette, costume, proportions and palette across every frame.
-2. Explicit frame labels, frame order, timing and loop boundaries for each action.
-3. Separate handedness and leg-side sequences where required; no relabelling a generic mirrored attack as a distinct authored action.
-4. Consistent baseline, frame canvas, pivot, hit/contact pose and collision reference.
-5. Genuine RGBA transparency with clean alpha edges; no opaque checkerboard, baked background, halos or clipped limbs.
-6. Plausible weight transfer, balance, joint ranges, foot placement and continuous motion between adjacent frames.
-7. Mirrored-side inspection for asymmetrical costume elements and mechanically important attack hands/legs.
-8. Automated atlas bounds, frame-count, duplicate-frame, empty-frame and alpha checks, followed by an in-game visual review.
+## Production RGBA sheet acceptance gate
 
-No placeholder frame duplication is used to satisfy frame counts. Missing clips remain procedural until authored, labelled and validated frames are checked in.
+When authored sprite sheets are supplied or generated, they must not replace the live rig clips until they pass all checks:
 
-## Gameplay profile data
+1. Stable identity, anatomy, body proportions, costume, palette and silhouette across the entire sequence.
+2. Explicit clip ID, frame order, frame timing and loop boundary.
+3. Four distinct attack sequences: right hand, left hand, right leg and left leg.
+4. Separate facing-left and facing-right validation, including asymmetrical costume elements.
+5. Shared baseline, pivot, canvas bounds, contact pose and collision reference.
+6. True RGBA transparency, clean anti-aliased alpha edges, no background pixels, halos or clipped limbs.
+7. Plausible weight transfer, balance, joint range, planted-foot behavior and smooth adjacent-frame motion.
+8. Automated bounds, empty-frame, duplicate-frame, alpha and timing checks plus in-game review.
 
-The fighter_roster_30.json manifest records roster IDs, first-pass stats, roles and signatures for all named fighters. These values require playtesting and are not inferred from the artwork.
+## Build and tests
 
-## Build and test
-
-The root CMake build assembles the transparent combat atlas. Run the native quality checks with:
+From the repository root:
 
     cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
     cmake --build build --parallel
     ctest --test-dir build --output-on-failure
     ./build/bin/potreby --self-test
 
-CTest covers the existing animation catalog, atlas cell offsets, PNG loading, alpha masking and scaling. The native self-test also covers Atlas Library navigation (title shortcut, fighter advance, mirrored preview toggle and return to Character Archive).
+The motion suite validates 29 profiles, all 33 frame tracks per fighter, deterministic sampling, safe joint bounds, facing mirroring, and the four independent anatomical attack clips. The procedural combat suite also checks independent left/right alternation for hands and legs. The manifest test confirms all 957 clip declarations remain bound to the 29-fighter roster.
