@@ -332,6 +332,22 @@ class Game{
    moves2.push_back({actionCode(two),comboTag(comboTwo),damageTwo,5,two==combat::Action::Guard?0:1});
   }
  }
+ void exportCombatAudioLog(){
+  if(savePath.empty())return;
+  const auto path=savePath.parent_path()/"last_combat_audio.json";
+  auto temporary=path;temporary+=".tmp";
+  std::ofstream output(temporary,std::ios::out|std::ios::trunc);
+  if(!output)return;
+  if(!combat::write_audio_request_json(combatEngine,output,48000u,180u)){
+   output.close();std::error_code removeError;std::filesystem::remove(temporary,removeError);return;
+  }
+  output.close();
+  if(!output)return;
+  std::error_code renameError;
+  std::filesystem::rename(temporary,path,renameError);
+  if(renameError){std::error_code removeError;std::filesystem::remove(temporary,removeError);return;}
+  addLog("VENTUSAMPLE EVENT TAPE EXPORTED");
+ }
  void processCombatEvents(){
   if(!combatReady)return;
   const auto&events=combatEngine.events();
@@ -381,7 +397,7 @@ class Game{
     case combat::Event::RoundFinished:{
      const auto state=combatEngine.snapshot();
      hp1=state.players[0].hp;hp2=state.players[1].hp;combatView=state;
-     finish(hp1>hp2);return;
+     exportCombatAudioLog();finish(hp1>hp2);return;
     }
    }
   }
@@ -529,7 +545,7 @@ void recordMatch(){std::filesystem::create_directories(savePath.parent_path());s
   text(115,240,"FOURTEEN FIGHTERS. NINE ARENAS.",{245,246,248},20);
   text(115,278,"CHOOSE YOUR FIGHTER. WRITE THE LAST PANEL.",{255,199,20},16);
   text(115,333,"A TACTICAL ARCADE FIGHTER BUILT AROUND THREE BUTTONS.",{176,182,191},14);
-  text(115,362,"PLAN TEN INPUTS. WATCH THEM COLLIDE IN EIGHT CELLS.",{176,182,191},14);
+  text(115,362,"BUILD EIGHT CELLS. WATCH THE ARENA DECIDE.",{176,182,191},14);
   panel(115,415,480,205);
   text(142,455,"01   ARCADE / STORY RUN",{245,246,248},16);
   text(142,493,"02   LOCAL VERSUS",{245,246,248},16);
