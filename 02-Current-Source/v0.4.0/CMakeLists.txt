@@ -156,3 +156,6 @@ endif()
 install(FILES "${CMAKE_SOURCE_DIR}/README.md"
               "${CMAKE_SOURCE_DIR}/LICENSE"
         DESTINATION share/doc/potreby)
+
+# Local AI concept-art generation remains an opt-in host tool, not a build dependency.
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/ImageForge.cmake")
