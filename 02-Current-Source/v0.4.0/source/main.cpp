@@ -502,7 +502,7 @@ class Game{
   if(hp1<=0||hp2<=0){if(hp1<=0&&hp2<=0)finish(false);else finish(hp1>0);return;}
   cell++;if(cell>=8){if(hp1==hp2){if(round%3==0&&arenaDamageStage<3)++arenaDamageStage;round++;addLog("DRAW — NEXT ROUND");initNextRound();}else finish(hp1>hp2);}
  }
- void initNextRound(){n1=n2=0;seq1.fill(0);seq2.fill(0);combatPlanOne.fill(CombatAction::Guard);combatPlanTwo.fill(CombatAction::Guard);lastCombatEventSequence=0;moves1.clear();moves2.clear();resetRoundMechanics();cell=0;screen=Screen::Plan;fightClock=Clock::now();}
+ void initNextRound(){n1=n2=0;seq1.fill(0);seq2.fill(0);combatPlanOne.fill(CombatAction::Guard);combatPlanTwo.fill(CombatAction::Guard);lastCombatEventSequence=0;moves1.clear();moves2.clear();p1X=360;p2X=920;resetRoundMechanics();cell=0;screen=Screen::Plan;fightClock=Clock::now();}
 
  void drawPaper(){
   const Color top={13,16,19},bottom={6,8,11};
