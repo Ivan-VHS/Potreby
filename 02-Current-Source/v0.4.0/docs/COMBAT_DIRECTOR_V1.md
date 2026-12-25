@@ -23,7 +23,7 @@ Hit, block, whiff, selected-action, and damage counters feed a balance report. T
 
 ## Collision and verification
 
-The director exposes deterministic integer AABB overlap detection with a stable minimum-penetration contact normal. The current combat resolver retains its existing hitbox/hurtbox and simultaneous-contact ordering; the new helper is an additive primitive for later segment-level collision work.
+The existing hitbox/hurtbox resolver now routes its integer AABB overlap checks through the director's deterministic collision helper, which also reports a stable minimum-penetration contact normal. Simultaneous-contact ordering is unchanged; consuming the normal for segment-specific push/impact response remains a later refinement.
 
 Run the native build and tests from the repository root:
 

@@ -238,8 +238,9 @@ int ProceduralCombat::distance(const FighterCombatState& first,
 }
 bool ProceduralCombat::overlaps(const Rect& first, const Rect& second) noexcept
 {
-    return first.left < second.right && first.right > second.left &&
-           first.bottom < second.top && first.top > second.bottom;
+    const CollisionBox a{first.left, first.bottom, first.right, first.top};
+    const CollisionBox b{second.left, second.bottom, second.right, second.top};
+    return detect_collision(a, b).has_value();
 }
 ProceduralCombat::Rect ProceduralCombat::make_hurtbox(const FighterRuntime& fighter) const noexcept
 {

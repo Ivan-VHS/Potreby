@@ -300,8 +300,8 @@ PlannedRound CombatPlanDirector::make_cpu_plan(const PlanContext& context,
         previous = action;
         result.bridge.repeated_action_count = repeat_count;
         result.bridge.next_slot = static_cast<std::uint8_t>(slot_index + 1);
-        const std::int32_t cost = action == CombatAction::Hand ? 25 :
-            action == CombatAction::Foot ? 40 : 0;
+        const std::int32_t cost = (action == CombatAction::Hand ? 25 :
+            action == CombatAction::Foot ? 40 : 0) + (forced_reversal ? 80 : 0);
         result.bridge.meter_remaining = std::max(0, result.bridge.meter_remaining - cost);
     }
     result.plan.locked = true;
