@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+<title id="title">Potreby — fighter sprite runtime</title>
+<desc id="desc">A single left-to-right architecture flow from approved sprite frames through atlas validation and animation/combo runtime to Canvas 2D rendering.</desc>
+<rect width="1200" height="360" fill="#101214"/>
+<path d="M0 0H1200" stroke="#F0C84B" stroke-width="8"/>
+<text x="64" y="78" fill="#F4F4F0" font-family="Arial,sans-serif" font-size="46" font-weight="700">POTREBY</text>
+<text x="66" y="114" fill="#B8BEC2" font-family="Arial,sans-serif" font-size="18" letter-spacing="2">FIGHTER SPRITE RUNTIME / DOCUMENTATION PREVIEW</text>
+<path d="M64 145H1136" stroke="#596168" stroke-width="1"/>
+<g transform="translate(64 186)">
+ <rect width="250" height="106" rx="12" fill="#202428" stroke="#687179" stroke-width="2"/>
+ <rect width="7" height="106" rx="3" fill="#F0C84B"/>
+ <text x="28" y="36" fill="#F0C84B" font-family="Arial,sans-serif" font-size="14" font-weight="700" letter-spacing="2">01 / CONTENT</text>
+ <text x="28" y="70" fill="#F4F4F0" font-family="Arial,sans-serif" font-size="21" font-weight="600">Sprite frames</text>
+</g>
+<path d="M332 239H390m-13 -10 13 10 -13 10" fill="none" stroke="#F0C84B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(410 186)">
+ <rect width="250" height="106" rx="12" fill="#202428" stroke="#687179" stroke-width="2"/>
+ <rect width="7" height="106" rx="3" fill="#F0C84B"/>
+ <text x="28" y="36" fill="#F0C84B" font-family="Arial,sans-serif" font-size="14" font-weight="700" letter-spacing="2">02 / RUNTIME</text>
+ <text x="28" y="70" fill="#F4F4F0" font-family="Arial,sans-serif" font-size="21" font-weight="600">Animation + combos</text>
+</g>
+<path d="M678 239H736m-13 -10 13 10 -13 10" fill="none" stroke="#F0C84B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(756 186)">
+ <rect width="380" height="106" rx="12" fill="#202428" stroke="#687179" stroke-width="2"/>
+ <rect width="7" height="106" rx="3" fill="#F0C84B"/>
+ <text x="28" y="36" fill="#F0C84B" font-family="Arial,sans-serif" font-size="14" font-weight="700" letter-spacing="2">03 / PRESENTATION</text>
+ <text x="28" y="70" fill="#F4F4F0" font-family="Arial,sans-serif" font-size="21" font-weight="600">Canvas 2D adapter</text>
+</g>
+<text x="64" y="332" fill="#B8BEC2" font-family="Arial,sans-serif" font-size="13">Architecture illustration only · concept references are not approved production frame art</text>
+</svg>
