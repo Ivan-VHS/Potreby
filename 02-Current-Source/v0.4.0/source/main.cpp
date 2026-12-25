@@ -812,20 +812,22 @@ void recordMatch(){std::filesystem::create_directories(savePath.parent_path());s
   void bar(int x,int y,int ww,int hp,int max,bool reverse){rect(x,y,ww,14,{60,54,49});int n=ww*std::max(0,hp)/max;if(reverse)rect(x+ww-n,y,n,14,{223,72,52});else rect(x,y,n,14,{223,72,52});}
  void drawResult(){drawPaper();center(100,"THE LAST PANEL",{33,32,32});center(150,p1Won?"PLAYER ONE WINS":"PLAYER TWO WINS",{181,47,39});center(205,FIGHTERS[p1Won?p1:p2].name,{30,30,30});panel(270,250,740,270);text(320,300,"FINAL SCORE",{32,32,32});text(320,355,FIGHTERS[p1].name+std::string("  ")+std::to_string(hp1),{35,35,35});text(320,400,FIGHTERS[p2].name+std::string("  ")+std::to_string(hp2),{35,35,35});text(320,465,"ARENA FINISHER: "+std::string(ARENAS[arena].finisher),{173,47,39});text(320,493,"WINS "+std::to_string(wins)+"    LOSSES "+std::to_string(losses),{75,68,59});text(320,520,mode==Mode::Arcade?"STORY STAGE "+std::to_string(storyStage+1)+" / 9":"LOCAL MATCH",{75,68,59});center(600,"[ENTER] CONTINUE / REMATCH     [ESC] MAIN MENU",{30,30,30});}
  void drawTraining(){
-  drawPaper();label(52,54,"TRAINING DOJO / MOVE LAB");
-  panel(50,100,1180,520);
-  text(90,153,"ALL 14 FIGHTERS SHARE A THREE-BUTTON CORE.",{245,246,248});
-  text(90,202,"P  ->  JAB / TWO-HIT RHYTHM",{255,230,0});
-  text(90,245,"K  ->  LOW KICK / SWEEP & STRIKE",{177,145,255});
-  text(90,288,"G  ->  GUARD / JUST-GUARD COUNTER",{245,246,248});
-  text(90,354,"ROUTES",{255,230,0});
-  text(90,392,"PKK    AERIAL DIVE          3 INPUTS / 230 BASE DAMAGE",{190,196,205});
-  text(90,428,"PKPK   POLYSYLLABIC BARRAGE 4 INPUTS / 340 BASE DAMAGE",{190,196,205});
-  text(90,488,"MORA: phase-shift evasions and close-range guard reflect.",{177,145,255});
-  text(90,526,"IVAN: stronger two-input links and a low-health last stand; each fighter has a unique signature.",{255,230,0});
-  text(90,580,"ENTER: TEST MATCH    ESC: BACK",{245,246,248});
- }
- void drawGallery(){
+   drawPaper();label(52,54,"TRAINING DOJO / COMBO ARENA LAB");
+   panel(50,100,1180,520);
+   text(90,153,"BUILD AN EIGHT-CELL PLAN. SEE THE NEIGHBOUR LINKS BEFORE YOU FIGHT.",{245,246,248},15);
+   text(90,214,"HAND  /  Z  /  FAST CLOSE PRESSURE",{255,181,154},14);
+   text(90,258,"FOOT  /  X  /  MID-RANGE CONTROL",{160,199,255},14);
+   text(90,302,"GUARD /  C  /  BLOCK, CHIP CONTROL AND COUNTERS",{177,224,177},14);
+   text(90,370,"COMBO LAB",{255,230,0},13);
+   text(90,410,"FOOT-HAND-HAND     CRUSH RIFT",{190,196,205},12);
+   text(90,444,"GUARD-FOOT-HAND    SWEEP SHIFT",{190,196,205},12);
+   text(90,478,"GUARD-GUARD-FOOT   IRON COUNTER",{190,196,205},12);
+   text(90,512,"HAND-HAND-HAND     CHAIN STORM",{190,196,205},12);
+   text(90,546,"HAND-GUARD-HAND    SNAP PARRY",{190,196,205},12);
+   text(90,588,"60 HZ / 15 MICRO-MOVES / 5-15 SEC PER CELL",{255,230,0},12);
+   text(90,620,"ENTER: BUILD A TRAINING MATCH     ESC: BACK",{245,246,248},12);
+  }
+  void drawGallery(){
   drawPaper();label(34,43,"CHARACTER ARCHIVE / 14 FIGHTERS");
   text(34,72,"NAMED ROSTER ART: 8 ORIGINAL FIGHTERS + 6 EXPANSION FIGHTERS",{190,196,205});
   for(int i=0;i<(int)FIGHTERS.size();++i){
