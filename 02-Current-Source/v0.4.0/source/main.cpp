@@ -190,6 +190,11 @@ class Game{
  void saveProfile(){std::filesystem::create_directories(savePath.parent_path());auto tmp=savePath;tmp+=".tmp";{std::ofstream f(tmp);f<<wins<<" "<<losses<<"\n";}std::filesystem::rename(tmp,savePath);}
  void addLog(const std::string&s){log.push_back(s);if(log.size()>6)log.erase(log.begin());}
  int maxHp(int who)const{return FIGHTERS[who].hp;}
+  int displayCombatHp(int fighter,std::uint16_t engineHp)const{
+   const int engineMaximum=std::max(1,maxHp(fighter)/10);
+   const int mapped=(static_cast<int>(engineHp)*maxHp(fighter)+engineMaximum/2)/engineMaximum;
+   return std::clamp(mapped,0,maxHp(fighter));
+  }
  void makeParticles(float x,float y,int count,int kind){for(int i=0;i<count;i++){float a=(float)(rng()%628)/100.f;float speed=1.2f+static_cast<float>(rng()%50)/10.f;particles.push_back({x,y,std::cos(a)*speed,std::sin(a)*speed,0.55f+static_cast<float>(rng()%45)/100.f,kind});}}
  void resetRoundMechanics(){
   burnNextP1=burnNextP2=false;
@@ -396,7 +401,7 @@ class Game{
      addLog("CELL "+std::to_string(event.cell+1)+" COMPLETE");break;
     case combat::Event::RoundFinished:{
      const auto state=combatEngine.snapshot();
-     hp1=static_cast<int>(state.players[0].hp)*10;hp2=static_cast<int>(state.players[1].hp)*10;combatView=state;
+     hp1=displayCombatHp(p1,state.players[0].hp);hp2=displayCombatHp(p2,state.players[1].hp);combatView=state;
      exportCombatAudioLog();finish(hp1>hp2);return;
     }
    }
@@ -419,7 +424,7 @@ class Game{
   buildMatchMoveLabels();
   combatEventCursor=0;combatAccumulator=0.0;cellStartFrame=0;
   combatView=combatEngine.snapshot();
-  hp1=static_cast<int>(combatView.players[0].hp)*10;hp2=static_cast<int>(combatView.players[1].hp)*10;
+  hp1=displayCombatHp(p1,combatView.players[0].hp);hp2=displayCombatHp(p2,combatView.players[1].hp);
   p1X=static_cast<int>(combatView.players[0].x);p2X=static_cast<int>(combatView.players[1].x);
   cell=0;combatReady=true;paused=false;screen=Screen::Fight;fightClock=Clock::now();
   log.clear();processCombatEvents();
