@@ -465,11 +465,9 @@ void ProceduralCombat::start_attack(FighterRuntime& fighter, CombatAction action
     fighter.attack_action = action;
     fighter.state.attack_action = action;
     if (action == CombatAction::Hand) {
-        fighter.state.attack_side = fighter.next_hand_right ? LimbSide::Right : LimbSide::Left;
-        fighter.next_hand_right = !fighter.next_hand_right;
+        fighter.state.attack_side = nextLimbSide(fighter.next_hand_right);
     } else {
-        fighter.state.attack_side = fighter.next_foot_right ? LimbSide::Right : LimbSide::Left;
-        fighter.next_foot_right = !fighter.next_foot_right;
+        fighter.state.attack_side = nextLimbSide(fighter.next_foot_right);
     }
     fighter.attack_startup_ticks = action == CombatAction::Hand ? kHandStartup : kFootStartup;
     fighter.attack_active_ticks = action == CombatAction::Hand ? kHandActive : kFootActive;
