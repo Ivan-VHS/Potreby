@@ -123,6 +123,7 @@ std::vector<std::string> validate_move(const MoveDefinition& move)
         frame.resource_cost > 1000 || frame.priority < -100 || frame.priority > 100) {
         errors.emplace_back("juggle, resource cost or priority is outside bounds");
     }
+    if (frame.ground_bounce && frame.launch_y <= 0) errors.emplace_back("ground bounce requires positive launch_y");
     if (move.min_range < 0 || move.max_range <= move.min_range ||
         move.max_range > 100000 || move.ai_weight > 10000 ||
         move.ai_cooldown > 255) {
@@ -532,7 +533,8 @@ void CombatEngineV1::update_fighter(std::size_t fighter_index,
     if (direction != 0) {
         const std::int32_t speed = has_button(input.buttons, ButtonDash)
             ? definition.movement_speed * 2 : definition.movement_speed;
-        state.x += direction * speed;
+        state.x = clamp_int(state.x + direction * speed, kBodyHalfWidth,
+                            config_.arena_width - kBodyHalfWidth);
         state.state = CombatState::Neutral;
     }
     if (opponent.health <= 0) state.state = CombatState::Neutral;
@@ -732,8 +734,10 @@ void CombatEngineV1::apply_contact(std::size_t attacker_index,
         static_cast<std::uint32_t>(std::max(0, attacker.combo_hits)), config_);
     if (counter) damage = damage * 125 / 100;
     if (defender.y > 0) {
-        if (defender.juggle_hits >= config_.max_juggle_hits ||
-            defender.juggle_hits + frame.juggle_cost > config_.max_juggle_hits) {
+        const std::int32_t juggle_limit = std::min<std::int32_t>(
+            config_.max_juggle_hits, frame.max_juggle);
+        if (defender.juggle_hits >= juggle_limit ||
+            defender.juggle_hits + frame.juggle_cost > juggle_limit) {
             damage = damage * 80 / 100;
         } else {
             defender.juggle_hits += frame.juggle_cost;
@@ -751,6 +755,7 @@ void CombatEngineV1::apply_contact(std::size_t attacker_index,
         defender.velocity_x = attacker.facing * std::max(1, frame.pushback);
     }
     defender.velocity_y = std::max(0, frame.launch_y);
+    defender.ground_bounce_pending = frame.ground_bounce && frame.launch_y > 0;
     defender.health = std::max(0, defender.health - damage);
     defender.current_move = -1;
     defender.move_frame = 0;
@@ -784,29 +789,44 @@ void CombatEngineV1::apply_contact(std::size_t attacker_index,
          attacker_index, defender_index, damage, move.id);
 }
 
-void CombatEngineV1::advance_physics(CombatFighterSnapshot& fighter,
-                                     const FighterDefinition& definition) noexcept
+void CombatEngineV1::advance_physics(std::size_t fighter_index,
+                                     CombatFighterSnapshot& fighter,
+                                     const FighterDefinition& definition)
 {
+    const auto apply_ground_friction = [&fighter, this]() {
+        if (fighter.velocity_x > 0) --fighter.velocity_x;
+        else if (fighter.velocity_x < 0) ++fighter.velocity_x;
+        fighter.x = clamp_int(fighter.x, kBodyHalfWidth,
+                              config_.arena_width - kBodyHalfWidth);
+    };
+
     if (fighter.y <= 0 && fighter.velocity_y <= 0) {
         fighter.y = 0;
         fighter.velocity_y = 0;
-        if (fighter.velocity_x > 0) --fighter.velocity_x;
-        else if (fighter.velocity_x < 0) ++fighter.velocity_x;
+        if (fighter.velocity_x != 0) fighter.x += fighter.velocity_x;
+        apply_ground_friction();
         return;
     }
 
     fighter.x += fighter.velocity_x;
     fighter.y += fighter.velocity_y;
     fighter.velocity_y -= std::max(0, definition.gravity);
+    fighter.x = clamp_int(fighter.x, kBodyHalfWidth,
+                          config_.arena_width - kBodyHalfWidth);
     if (fighter.y <= 0 && fighter.velocity_y <= 0) {
         fighter.y = 0;
         fighter.velocity_y = 0;
-        if (fighter.state == CombatState::Airborne || fighter.state == CombatState::Hitstun) {
+        if (fighter.ground_bounce_pending) {
+            fighter.ground_bounce_pending = false;
+            fighter.velocity_y = std::max(4, definition.gravity * 4);
+            fighter.state = CombatState::Airborne;
+            emit(CombatEventType::GroundBounce, fighter_index, 1u - fighter_index, 0, {});
+        } else if (fighter.state == CombatState::Airborne ||
+                   fighter.state == CombatState::Hitstun) {
             fighter.state = CombatState::Knockdown;
             fighter.knockdown_ticks = std::max(1, fighter.knockdown_ticks);
             fighter.hitstun_ticks = 0;
         }
-        emit(CombatEventType::GroundBounce, 0, 0, 0, {});
     }
 }
 
@@ -923,7 +943,7 @@ void CombatEngineV1::step(const CombatInputFrame& player_one,
         }
         if (fighter.invulnerability_ticks > 0) --fighter.invulnerability_ticks;
         if (fighter.y > 0 || fighter.velocity_x != 0 || fighter.velocity_y != 0)
-            advance_physics(fighter, definitions_[index]);
+            advance_physics(index, fighter, definitions_[index]);
     }
 
     resolve_pushboxes();
@@ -975,7 +995,8 @@ std::size_t CombatEngineV1::choose_ai_move(std::size_t fighter_index) noexcept
 CombatEngineSnapshot CombatEngineV1::save_state() const noexcept
 {
     return {kCombatEngineSchemaV1, tick_, timer_ticks_, random_state_,
-            intro_remaining_, hitstop_ticks_, winner_, round_state_, fighters_};
+            intro_remaining_, hitstop_ticks_, winner_, event_sequence_,
+            round_state_, fighters_};
 }
 
 void CombatEngineV1::load_state(const CombatEngineSnapshot& snapshot)
@@ -1033,6 +1054,7 @@ void CombatEngineV1::load_state(const CombatEngineSnapshot& snapshot)
     intro_remaining_ = snapshot.intro_remaining;
     hitstop_ticks_ = snapshot.hitstop_ticks;
     winner_ = snapshot.winner;
+    event_sequence_ = snapshot.event_sequence;
     round_state_ = snapshot.round_state;
     events_.clear();
     event_sequence_ = 0;
@@ -1048,6 +1070,7 @@ std::uint64_t CombatEngineV1::state_hash() const noexcept
     hash = hash_integer(hash, intro_remaining_);
     hash = hash_integer(hash, hitstop_ticks_);
     hash = hash_integer(hash, winner_);
+    hash = hash_integer(hash, event_sequence_);
     hash = hash_integer(hash, static_cast<std::uint8_t>(round_state_));
 
     for (const auto& fighter : fighters_) {
@@ -1088,6 +1111,7 @@ std::uint64_t CombatEngineV1::state_hash() const noexcept
         hash = hash_byte(hash, static_cast<std::uint8_t>(fighter.guarding));
         hash = hash_byte(hash, static_cast<std::uint8_t>(fighter.crouching));
         hash = hash_byte(hash, static_cast<std::uint8_t>(fighter.has_hit_this_move));
+        hash = hash_byte(hash, static_cast<std::uint8_t>(fighter.ground_bounce_pending));
         for (const auto input : fighter.input_history) hash = hash_integer(hash, input);
         for (const auto cooldown : fighter.move_cooldowns) hash = hash_integer(hash, cooldown);
     }
