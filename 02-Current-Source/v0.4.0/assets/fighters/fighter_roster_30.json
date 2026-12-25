@@ -86,7 +86,9 @@
       "slot": 10,
       "id": "leia",
       "art": "existing_portrait_atlas_and_procedural_renderer",
-      "legacy_name": "Leia"
+      "legacy_name": "Leia",
+      "name": "LYRA",
+      "display_name": "LYRA"
     },
     {
       "slot": 11,
