@@ -9,9 +9,15 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: potreby-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-and-test:
-    runs-on: ubuntu-latest
+    name: Release build, data and package contracts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - name: Check out the SHA-256 Git repository
         shell: bash
@@ -26,20 +32,84 @@ jobs:
           git fetch --no-tags origin "${EVENT_REF}"
           git checkout --detach "${EVENT_SHA}"
           test "$(git rev-parse --show-object-format)" = "sha256"
+
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.x"
+          python-version: "3.12"
+
       - name: Install native host dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y libx11-dev libpng-dev
-      - name: Configure
-        run: cmake -S . -B build -DPOTREBY_BUILD_TESTS=ON -DPOTREBY_BUILD_TOOLS=ON -DCMAKE_BUILD_TYPE=Release
-      - name: Build
+          sudo apt-get install -y build-essential cmake libx11-dev libpng-dev
+
+      - name: Configure canonical Release target
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+
+      - name: Build native game and tests
         run: cmake --build build --config Release --parallel
-      - name: Test
-        run: ctest --test-dir build -C Release --output-on-failure
-      - name: Validate authoritative game data
-        run: python tools/validate_data.py
-      - name: Package smoke-tested runtime
-        run: cpack --config build/CPackConfig.cmake -G ZIP
+
+      - name: Run CTest with machine-readable report
+        run: ctest --test-dir build -C Release --output-on-failure --output-junit build/ctest-results.xml
+
+      - name: Validate source data and repository tools
+        run: |
+          set -euo pipefail
+          python -m py_compile tools/install_potreby.py tools/install_transaction.py tools/validate_data.py tools/validate_assets.py tools/verify_release.py tests/test_release_verifier.py
+          python tools/validate_data.py
+          python tools/install_transaction.py --self-test
+          python -m unittest discover -s tests -p 'test_release_verifier.py' -v
+
+      - name: Validate move, sprite, audio-source and presentation manifests
+        run: |
+          python tools/validate_assets.py \
+            --sprite-manifest Manifests/sprite-atlas-manifest.v1.json \
+            --audio-manifest Manifests/audio-source-library.v1.json \
+            --layer-manifest Manifests/presentation-layers.v1.json \
+            --moveset Manifests/default-moveset.v1.json \
+            --asset-root .
+
+      - name: Smoke-test the generated CPack archive
+        run: |
+          set -euo pipefail
+          cpack --config build/CPackConfig.cmake -G TGZ
+          test -s build/Potreby-0.4.0-Linux-x86_64.tar.gz
+          tar -tzf build/Potreby-0.4.0-Linux-x86_64.tar.gz
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: potreby-ci-report-${{ github.sha }}
+          path: build/ctest-results.xml
+          if-no-files-found: ignore
+          retention-days: 14
+
+  sanitized:
+    name: AddressSanitizer and UndefinedBehaviorSanitizer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install native host dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake libx11-dev libpng-dev
+
+      - name: Configure sanitizer build
+        run: cmake -S . -B build-sanitized -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DPOTREBY_ENABLE_SANITIZERS=ON
+
+      - name: Build with AddressSanitizer and UndefinedBehaviorSanitizer
+        run: cmake --build build-sanitized --config Debug --parallel
+
+      - name: Run sanitizer-backed tests
+        env:
+          ASAN_OPTIONS: detect_leaks=1:strict_string_checks=1
+          UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+        run: ctest --test-dir build-sanitized -C Debug --output-on-failure
