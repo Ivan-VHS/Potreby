@@ -49,7 +49,7 @@ Each fighter has a shared runtime structure with health, arena position, facing,
 
 Hitbox and hurtbox rectangles are separate. Hand and Foot use different reach and vertical bands. Guard blocks only when the defender is facing the attacker. A successful hit applies bounded health loss, hitstun, knockback and wall-splat scaling. The `hit_applied` flag prevents one active attack from damaging the opponent on every active tick.
 
-The current procedural runtime does **not** yet implement hit-stop, a formal transition-table FSM, external data-driven frame tables, debug hitbox rendering, or rollback networking. Attack frame values remain internal constants. These are explicit follow-up tasks, not implemented features.
+The current procedural runtime implements short hit-stop windows on confirmed hit, block and counter contacts. The global tick and cell timer continue while fighter motion/attack frames freeze. A formal transition-table FSM, external data-driven frame tables, debug hitbox rendering, input buffering and rollback networking remain follow-up tasks. Attack frame values remain internal constants.
 
 ## Host, assets and persistence
 
