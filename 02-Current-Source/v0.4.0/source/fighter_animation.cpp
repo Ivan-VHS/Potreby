@@ -231,11 +231,17 @@ AnimationClip clipForCombatMotion(CombatMotion motion, CombatAction action,
     return AnimationClip::Idle;
 }
 
-AnimationCatalog makePoseOnlyCatalog()
+AnimationCatalog makePoseOnlyCatalog(std::size_t fighter_count,
+                                      std::size_t atlas_roster_offset)
 {
-    AnimationCatalog catalog(kFighterSpriteSlots);
+    if (atlas_roster_offset > fighter_count ||
+        kFighterSpriteSlots > fighter_count - atlas_roster_offset)
+        return AnimationCatalog{};
+    AnimationCatalog catalog(fighter_count);
     for (std::size_t slot = 0; slot < kFighterSpriteSlots; ++slot) {
-        if (!catalog.defineClip(slot, AnimationClip::ReadyPose, {poseFrameForSlot(slot)}, true))
+        const std::size_t fighter_index = atlas_roster_offset + slot;
+        if (!catalog.defineClip(fighter_index, AnimationClip::ReadyPose,
+                                {poseFrameForSlot(slot)}, true))
             return AnimationCatalog{};
     }
     return catalog;

@@ -4,6 +4,10 @@ Potreby is a native tactical fighting-game prototype. The default product target
 
 This repository also preserves versioned combat/data references, Reaper source contracts, DAK integration material, presentation references and a historical C++20 core prototype under `Potreby/` (version 0.1.0). These layers have different maturity and runtime boundaries: a source file or manifest being present does not mean it is part of the shipped executable.
 
+## Fighter roster
+
+The native 0.4.0 game contains 29 named fighters: the original 14 plus SAMBO, UTKA, KLOZ, ILLIDIA, HELDDUCK, BLOB, REAPER, NUN, SAINTSI, FRAGILE, LUCI, KLIPOT, TOOLNG, REAPERCRIPPLE and OPLAGUE. The transparent 15-cell sprite atlas maps only to the added fighters; the original portraits and procedural silhouettes remain assigned to the original roster. Capacity slot 30 is reserved without inventing a character. See `02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md` and `02-Current-Source/v0.4.0/assets/fighters/fighter_roster_30.json`.
+
 ## Build and test
 
 Requirements: CMake 3.20+, a C++20 compiler, X11 development headers, libpng development headers, and Python 3 for the complete quality suite. Install FFmpeg (including `ffplay`) for in-game soundtrack playback.
