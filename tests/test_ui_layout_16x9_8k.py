@@ -107,3 +107,15 @@ def test_known_native_and_web_workspaces_keep_their_product_geometry():
         source = ventu.read_text(encoding="utf-8")
         assert "fitLandscapeWindow" in source
         assert "Qt::KeepAspectRatio" in source
+
+
+def test_browser_visual_regression_has_physical_8k_capture():
+    script_path = ROOT / ".github" / "scripts" / "browser-visual-regression.mjs"
+    assert script_path.is_file(), "Potreby Combo Arena must have an 8K visual regression script"
+    source = script_path.read_text(encoding="utf-8")
+    assert '"8k-uhd"' in source
+    assert "deviceScaleFactor: 3" in source
+    assert '"/Potreby_Combo_Arena.html"' in source
+    assert "imageHeader.readUInt32BE(16)" in source
+    assert "imageHeader.readUInt32BE(20)" in source
+    assert "Saved 8K screenshot is not exactly 7680x4320 pixels." in source
