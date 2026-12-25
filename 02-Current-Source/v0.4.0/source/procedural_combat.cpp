@@ -442,6 +442,15 @@ void ProceduralCombat::update_fighter(int index)
         return;
     }
 
+    if (fighter.tactical_variant == 3 && gap < 180 &&
+        fighter.jump_remaining_ticks == 0 &&
+        (opponent_threatening ||
+         fighter.state.health * 100 < fighter.definition.max_health * 35)) {
+        start_jump(fighter, -direction, true);
+        state.motion = CombatMotion::Jumping;
+        return;
+    }
+
     state.guarding = false;
     const int reach = action == CombatAction::Hand ? kHandRange - 8 : kFootRange - 8;
     if (gap > reach) {
@@ -519,6 +528,9 @@ void ProceduralCombat::start_attack(FighterRuntime& fighter, CombatAction action
         fighter.attack_damage = fighter.attack_damage * fighter.combo_damage_percent / 100;
         fighter.attack_startup_ticks = std::max(3, fighter.attack_startup_ticks - 2);
     }
+    // Close-range variant 2 commits to a quicker entry rather than another neutral roll.
+    if (fighter.tactical_variant == 2)
+        fighter.attack_startup_ticks = std::max(2, fighter.attack_startup_ticks - 1);
     fighter.knockback = action == CombatAction::Hand ? 20 : 34;
     fighter.state.attack_elapsed_ticks = 0;
     fighter.state.attack_startup_ticks = fighter.attack_startup_ticks;
