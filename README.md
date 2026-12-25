@@ -1,45 +1,58 @@
-# Potreby Fighter Sprite Runtime — integration kit
+# Potreby
 
-A small, dependency-free runtime and content contract for a 15-character arcade 2D fighter. It includes frame-based playback, atlas validation, input-buffer combo recognition, and a Canvas 2D adapter.
+Potreby is a native tactical fighting-game prototype. The default product target is the C++20/X11 application in `02-Current-Source/v0.4.0/`; the root CMake project builds that target and packages a minimal Linux x86_64 runtime.
 
-## What is included
+This repository also preserves versioned combat/data references, Reaper source contracts, DAK integration material, presentation references and a historical C++20 core prototype under `Potreby/` (version 0.1.0). These layers have different maturity and runtime boundaries: a source file or manifest being present does not mean it is part of the shipped executable.
 
-- 15 stable fighter IDs (`fighter-01` … `fighter-15`).
-- 42 required animation states per fighter: idle/movement, forward and back dash, jump phases, hand and leg attacks at three strengths, defense/parry, three combo clips, ultimate, fall/knockdown/get-up/lose, hit and combo reactions, taunts, greeting, and six random poses.
-- 3 combo definitions per fighter. Each combo uses 3–5 inputs; the recognizer accepts 3–10 input steps.
-- `SpriteAtlas`, `AnimationPlayer`, `ComboRecognizer`, and `FighterRuntime` modules.
-- Unit tests and command-line validators.
-- Two concept references under `assets/concept/` (neither is approved frame art).
-- A deterministic PNG atlas packer that builds the 8K atlas and manifest once final frames exist.
+## Build and test
 
-## Important art status
+Requirements: CMake 3.20+, a C++20 compiler, X11 development headers, libpng development headers, and Python 3 for the complete quality suite.
 
-The generated sprite sheet reference is 1254×1254 RGBA and is **not** a production 8K atlas. Its miniature figures contain inconsistent details and should not be sliced into game frames. A second image is an annotated concept poster, also not game-ready art. The 8K atlas manifest is deliberately a template with empty frame rectangles. This avoids fabricated crop coordinates and prevents claiming that the character art is finished.
-
-The 15 display names are neutral placeholders. The concept image's character labels are not treated as approved canon for Potreby.
-
-## Run checks
-
-```bash
-npm test
-npm run check
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build --config Release --parallel
+ctest --test-dir build --build-config Release --output-on-failure --no-tests=error
 ```
 
-`npm run check:atlas` is expected to report missing frame assignments until the final art is packed. To create the shipping atlas from approved transparent PNG frames, install Pillow and run `python tools/pack_atlas.py --require-all`.
+Run the data and integration-contract checks directly:
 
-## Asset production target
+```sh
+python tools/validate_data.py
+python tools/validate_assets.py \
+  --sprite-manifest Manifests/sprite-atlas-manifest.v1.json \
+  --audio-manifest Manifests/audio-source-library.v1.json \
+  --layer-manifest Manifests/presentation-layers.v1.json \
+  --moveset Manifests/default-moveset.v1.json \
+  --asset-root .
+python tools/validate_ecosystem_calibration.py
+python tools/repository_audit.py --check
+```
 
-- Target canvas: 8192×8192 PNG, RGBA, transparent background.
-- Default packer cell: 128×192 px; frames that exceed it must use larger cell arguments rather than being distorted.
-- Padding: 4 px; keep frame silhouettes comfortably away from cell edges.
-- Pivot: center-bottom for grounded actions.
-- One common baseline for idle, movement, attacks, guard, reactions, taunts, and knockdowns.
-- Never combine multiple distinct animation clips in one frame rectangle. Every frame ID must refer to one clean pose.
+The registered Python CTest gates cover the release-bundle verifier, source/version calibration, cross-repository policy manifest and repository hygiene helpers. CI installs Python and fails if the test suite is empty.
 
-## Integration limitation
+## Release package
 
-The Potreby repository and its engine were not available in this task session, and the GitHub connector returned an API rate-limit error. This package is therefore a tested, standalone integration layer—not a commit to the game repository. The exact game-side hook-up still needs the Potreby source tree and its current renderer/input/combat interfaces.
+The supported release artifact is `Potreby-<version>-Linux-x86_64.tar.gz`. It has a root-relative `bin/` and `share/` layout so the existing installer can verify and install it without unpacking a version-wrapper directory. The package contains only the executable, this README and the project license; historical or candidate media is excluded unless its provenance and redistribution rights are individually approved.
 
-See [`docs/INTEGRATION.md`](docs/INTEGRATION.md) for connection points.
+A release build runs the native build and CTest suite, validates the project data/assets and the eight-repository calibration manifest, smoke-tests the X11 window under Xvfb, builds the TGZ, checks the packaged CLI, compares package documentation with the source checkout, verifies ELF64 little-endian x86_64 identity and byte-for-byte binary parity, then writes `RELEASE-MANIFEST.json` and `SHA256SUMS`.
 
-See [`docs/ART_QA.md`](docs/ART_QA.md) for the manual review gate and [`docs/INTEGRATION.md`](docs/INTEGRATION.md) for runtime hooks.
+```sh
+python tools/release_quality.py version
+cmake --build build --target package
+```
+
+Tagged publication is gated on the exact source version (`v<version>`) and a second verification of the downloaded release assets before attaching them to GitHub Release.
+
+## Project boundaries and maturity
+
+- **Native product:** C++20/X11, Linux x86_64 release target, 60 Hz combat simulation contract.
+- **Reaper:** canonical source-contract and reference-test plane; it does not replace the active C++ host without parity evidence.
+- **DAK:** OS and desktop ownership stays in DAK. A Potreby adapter contract is not DAK desktop certification.
+- **Pytyliki, OPlague, Kaskad, SAM and Kungen:** provide reviewed engineering, validation, evidence and documentation patterns, not runtime dependencies for the game.
+- **VentuSample:** retains ownership of audio production and DSP. Potreby does not embed an audio-production subsystem.
+- **Art and media:** archival/candidate assets are not automatically shipped. Asset presence is not proof of redistribution rights or animation completeness.
+- **Online PvP, rollback, Windows/macOS builds and DAK-native launch:** not claimed by the current Linux/X11 release contract.
+
+See `docs/REPOSITORY_PROFILE.md`, `docs/REPO_MAP.md`, `docs/RELEASE_ENGINEERING_V1.md` and `docs/ECOSYSTEM_CALIBRATION_V1.md` for architecture, evidence boundaries and the pinned peer-repository audit.
+
+The historical `Potreby/` 0.1.0 core remains a separate CMake project. CI builds and tests it independently; it is not linked into the active 0.4.0 game or included in the root CPack package. Root-level `include/`, `src/` and `tests/` are preserved research material and are not part of the default root build graph.

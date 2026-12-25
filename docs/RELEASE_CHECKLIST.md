@@ -1,26 +1,36 @@
-# Potreby Linux/X11 release and installation checklist
+# Release checklist
 
-- [ ] Version and release notes are approved; the release tag exactly matches the CMake project version.
-- [ ] Code and dependency license notices are included in the package.
-- [ ] Every bundled media asset has verified redistribution rights; until then the portrait atlas and archival media stay out of the package.
-- [ ] Clean Linux x86_64 configure/build succeeds from the repository root.
-- [ ] Debug, hardened Release and AddressSanitizer/UndefinedBehaviorSanitizer configurations build successfully.
-- [ ] Native CTest checks pass repeatedly, including combat, replay, catalog and procedural combat tests.
-- [ ] Project data, ecosystem-calibration manifest and repository/release helper tests pass.
-- [ ] `potreby --help`, `--version` and `--self-test` pass without an X11 display.
-- [ ] Interactive game window starts under Xvfb and in an X11 session.
-- [ ] CPack TGZ contains exactly the executable, README and Apache License 2.0.
-- [ ] Release verifier confirms safe archive paths/types/sizes, executable permissions, ELF64 little-endian x86_64 architecture, and byte-for-byte executable identity.
-- [ ] Release manifest records source ref/SHA, platform, artifact sizes/hashes and package inventory.
-- [ ] SHA256SUMS contains the binary, archive and release-manifest checksums.
-- [ ] GitHub Actions uploads the executable, verified installable TGZ, manifest and checksums only after tests pass.
-- [ ] Release notes state the Linux/X11 platform boundary and do not claim DAK desktop certification, Windows/macOS, online PvP, rollback or final sprite animation without separate verification.
-- [ ] DAK desktop integration is tested in the matching DAK source/runtime before a DAK-specific release is claimed.
+## Before packaging
 
-## Installation acceptance
+- Confirm the exact source commit and the CMake/project version.
+- Configure a clean Release build with BUILD_TESTING enabled.
+- Build the active C++20/X11 application.
+- Run CTest with --no-tests=error.
+- Run the authoritative data and asset validators.
+- Validate the eight-peer ecosystem calibration manifest.
+- Run the read-only repository audit.
+- Run the X11 window smoke test under Xvfb.
+- Build the installer-compatible CPack TGZ.
 
-- [ ] A tagged GitHub Release contains `Potreby-<version>-Linux-x86_64.tar.gz` and matching `SHA256SUMS` entries.
-- [ ] On a clean Linux x86_64 host, `python3 tools/install_potreby.py --release <tag>` downloads and verifies the published package without compiling source.
-- [ ] Installed files are placed under `~/.local/opt/potreby/<tag>/` and the launcher is available as `~/.local/bin/potreby`.
-- [ ] `~/.local/bin/potreby --version` and `~/.local/bin/potreby --self-test` pass after installation.
-- [ ] Missing or invalid release assets and checksum mismatches stop installation without leaving a partial destination.
+## Package acceptance
+
+- Require the expected Potreby-<version>-Linux-x86_64.tar.gz filename.
+- Require only bin/potreby, share/doc/potreby/README.md and share/doc/potreby/LICENSE.
+- Reject traversal paths, duplicate entries, links, special files, unapproved media and excessive archive members.
+- Verify ELF64 little-endian x86_64 identity and executable permissions.
+- Verify the packaged binary matches the separately staged executable byte-for-byte.
+- Run the packaged --help, --version and --self-test commands.
+- Compare README and LICENSE bytes against the source checkout.
+- Generate RELEASE-MANIFEST.json and SHA256SUMS; verify the exact asset set and all SHA-256 digests.
+
+## Publication
+
+- Re-check the manifest, checksum file, TGZ and binary after downloading the release artifact.
+- Require the downloaded source commit and tag to match the workflow event.
+- Publish only the verified Linux x86_64 assets.
+- Do not claim Windows/macOS, DAK-native, online PvP, rollback or unverified asset support.
+
+## Preserved projects
+
+- Build/test the historical Potreby/ C++0.1.0 project independently.
+- Do not link that project or root research sources into the active 0.4.0 release without a separate design review and parity tests.

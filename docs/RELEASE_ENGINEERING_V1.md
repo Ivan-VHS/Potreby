@@ -1,29 +1,31 @@
-# Potreby release engineering v1
+# Potreby release engineering v1.1
 
-## Supported artifact
+## Product target
 
-The release contract qualifies one target: the Linux x86_64 native C++20/X11 game package. It does not certify Windows, macOS, DAK-native boot, online PvP, rollback, final sprite animation or a production audio runtime.
+The default root CMake project builds the active C++20/X11 application from 02-Current-Source/v0.4.0. The currently supported package is Linux x86_64. Its version is taken from the root CMake project and calibrated against the active source project and the versioned project metadata.
 
-The installer contract remains: Potreby-<version>-Linux-x86_64.tar.gz, binary potreby-linux-x86_64 and SHA256SUMS. The archive has a root-relative layout (`bin/` and `share/`) without CPack's default top-level wrapper directory. It installs the executable, README and license only. Historical or candidate art is not silently redistributed.
+## Build and acceptance
 
-## Build and publication flow
+CI checks the exact SHA-256 Git commit. It configures Debug and Release, compiles the native executable, and runs CTest with an explicit non-empty-suite requirement. Registered Python gates cover release quality, the independent archive/ELF verifier, ecosystem calibration and repository-audit helpers.
 
-1. Initialize Git with SHA-256 object format and fetch the exact event commit. Standard actions/checkout initializes SHA-1 and cannot check out this repository's 64-character object IDs.
-2. Compare version declarations in root CMake, active runtime CMake and project.json.
-3. For a tag release, require the tag to be exactly v<source-version>.
-4. Configure explicit Release with BUILD_TESTING=ON, build the target and run CTest with --no-tests=error.
-5. Validate authoritative game data, CLI, packaged executable and X11 window under Xvfb.
-6. Build the CPack TGZ; reject unsafe paths, links and special files; extract into a temporary directory and run help/version/self-test on the packaged binary.
-7. Record source commit, tool versions, target, checks and SHA-256 digests in RELEASE-MANIFEST.json.
-8. Generate SHA256SUMS for binary, package and manifest, then verify all three before upload.
-9. Publisher rechecks downloaded checksums before attaching assets to GitHub Release.
+The workflow also runs the canonical data validator, asset-manifest validator, the pinned eight-peer ecosystem policy validator and the read-only repository audit. The sanitizer job executes the registered CTest suite under AddressSanitizer and UndefinedBehaviorSanitizer.
 
-The `tools/release_quality.py` tool uses only the Python standard library. Its nine tests cover source version drift, tag mismatch, traversal/absolute/drive-qualified archive paths, link rejection, end-to-end package/manifest verification and tamper detection. The suite is registered in CTest as `potreby.release-quality` when Python is available; CI installs Python and treats an empty CTest suite as a failure.
+## Package qualification
 
-## Version discipline
+The supported installer artifact is Potreby-<version>-Linux-x86_64.tar.gz. CPack generates a TGZ with the required root-relative layout. Release checks require the exact three-file payload: bin/potreby, share/doc/potreby/README.md and share/doc/potreby/LICENSE.
 
-The current baseline is 0.4.0. A new version must be changed consistently in root CMake, active runtime CMake and project.json. A mismatched tag is blocked. Workflow dispatch from a branch produces a candidate artifact but does not publish a GitHub Release; publication requires a tag event.
+The package and the separately staged executable must agree byte-for-byte. The verifier checks ELF64 little-endian x86_64, safe archive members, file limits, executable permissions, package documentation parity and the CLI help/version/self-test contract.
 
-## Evidence and limitations
+The release job records the source Git commit, source timestamp, CMake/compiler versions, package file inventory and SHA-256 hashes. SHA256SUMS covers the staged executable, archive and manifest. The publish job downloads the artifact and repeats verification against the same tag and source SHA before creating the GitHub Release.
 
-A successful workflow proves only the exact commit, target and checks recorded in its manifest. A digest gives integrity, not a code-signing or provenance attestation. CPack and checksums do not make the build hermetic or establish bit-for-bit reproducibility. No release is published merely because a workflow definition exists; the tag workflow must complete and attach assets.
+This manifest is a CI-generated verification record; it is not a cryptographic signature or an in-toto/SLSA attestation.
+
+## Cross-repository calibration
+
+Reaper remains the canonical language/source-contract owner. DAK owns its OS/desktop and platform ABI. Pytyliki contributes host verification and bounded-release patterns. OPlague contributes fail-closed validation discipline. Kaskad and SAM contribute determinism, reproducibility and evidence-gate patterns. Kungen contributes structured content provenance. VentuSample remains the audio-production/DSP owner; Potreby does not absorb an audio-production subsystem.
+
+The exact peer revisions, reviewed module surfaces, allowed use and excluded functionality are recorded in ecosystem-calibration.v1.json and validated by tools/validate_ecosystem_calibration.py. These sources are pinned references, not runtime dependencies.
+
+## Historical source boundary
+
+Potreby/ contains a historical C++0.1.0 prototype. It has an independent build/test job so preserved code stays verifiable without contaminating the active 0.4.0 application. The root include/, src/ and tests/ directories remain research/reference material until explicitly restored to the root CMake build graph.
