@@ -903,10 +903,10 @@ void drawFight(){
    text(54,525,std::string(f.archetype).substr(0,36),{245,246,248},11);
    text(54,554,"SIGNATURE",{160,168,178},10);
    text(54,574,std::string(f.signatureName)+" ["+f.signature+"]",f.accent,12);
-   text(54,609,hasReferencePose?"ART: ONE ATLAS REFERENCE POSE":"ART: PORTRAIT + VECTOR RENDERER",
+   text(54,609,hasReferencePose?"ART: REFERENCE POSE + 33 RIG CLIPS":"ART: PORTRAIT + 33 RIG CLIPS",
         hasReferencePose?Color{255,230,0}:Color{190,196,205},10);
    text(390,133,"MOTION CLIP CONTRACT",{245,246,248},17);
-   text(390,158,"LIVE COMBAT USES PROCEDURAL MOTION; ACTION-LABELLED SPRITE CLIPS ARE NOT YET AUTHORED.",
+   text(390,158,"LIVE COMBAT USES FRAME-DRIVEN 29-FIGHTER RIG CLIPS; RASTER SPRITE SHEETS REMAIN A SEPARATE ART TASK.",
         {190,196,205},10);
    const std::array<const char*,16> motionNames={{
     "IDLE / READY POSE","WALK / BACKSTEP","RUN / DASH","CROUCH / JUMP",
@@ -922,16 +922,16 @@ void drawFight(){
     rect(x,y,394,43,{18,22,27});
     rect(x,y,394,43,{62,68,76},false);
     text(x+10,y+17,motionNames[i],{245,246,248},11);
-    const char* status="PROCEDURAL / SPRITE CLIP PENDING";
-    if(i==0)status=hasReferencePose?"ONE REFERENCE POSE":"PORTRAIT / VECTOR FALLBACK";
+    const char* status="RUNTIME FRAME CLIP / 4-16 FRAMES";
+    if(i==0)status=hasReferencePose?"REFERENCE POSE + IDLE RIG":"PORTRAIT + IDLE RIG";
     if(i==15)status="HORIZONTAL MIRROR PREVIEW";
     text(x+10,y+34,status,i==0&&hasReferencePose?Color{255,230,0}:Color{166,174,184},9);
    }
    text(390,600,"HANDEDNESS: RIGHT-HAND / LEFT-HAND AND RIGHT-LEG / LEFT-LEG TRACKS ARE LISTED SEPARATELY.",
         {255,230,0},10);
-   text(390,620,"CURRENT ENGINE: HAND / FOOT INPUTS ARE SHARED; THIS SCREEN DOES NOT CLAIM SEPARATE AUTHORED CLIPS.",
+   text(390,620,"COMBAT ALTERNATES RIGHT / LEFT HANDS AND RIGHT / LEFT LEGS; RASTER ACTION SHEETS ARE NOT YET IMPORTED.",
         {190,196,205},9);
-   center(690,"PRODUCTION CLIPS REQUIRE CONSISTENT FRAMES, ALPHA, CONTACT POSES AND DIRECTION CHECKS.",
+   center(690,"FRAME RIG IS LIVE; FINAL RGBA SPRITE SHEETS STILL REQUIRE ART AUTHORIZATION AND FRAME VALIDATION.",
           {245,246,248},10);
   }
   void render(){switch(screen){case Screen::Title:drawTitle();break;case Screen::Select:drawSelect();break;case Screen::Plan:drawPlan();break;case Screen::Fight:drawFight();break;case Screen::Result:drawResult();break;case Screen::Training:drawTraining();break;case Screen::Gallery:drawGallery();break;case Screen::Atlas:drawAtlasLibrary();break;}drawMusicStatus();XFlush(d);}
