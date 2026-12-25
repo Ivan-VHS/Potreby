@@ -59,6 +59,25 @@ void test_each_cell_has_fifteen_procedural_phases()
             "The first procedure of the next cell starts immediately");
 }
 
+void test_random_cell_windows_stay_within_five_to_fifteen_seconds()
+{
+    auto value = config(400, 900);
+    value.max_cell_seconds = 15;
+    ProceduralCombat combat;
+    combat.start(value, all(CombatAction::Guard), all(CombatAction::Guard));
+
+    for (std::size_t cell = 0; cell < kCombatCellCount; ++cell) {
+        const int duration = combat.current_cell_duration_ticks();
+        require(duration >= 5 * kCombatTicksPerSecond &&
+                duration <= 15 * kCombatTicksPerSecond,
+                "Every seeded cell window must remain inside the 5–15 second contract");
+        combat.step_ticks(static_cast<std::size_t>(duration));
+        require(combat.procedures_started(cell) == kProceduresPerCell,
+                "Every full cell window must emit all fifteen procedure phases");
+    }
+    require(combat.finished(), "Eight generated cell windows should complete the round");
+}
+
 void test_guard_blocks_a_real_hitbox_without_health_damage()
 {
     ProceduralCombat combat;
@@ -151,6 +170,7 @@ int main()
     try {
         test_eight_slots_and_three_action_vocabulary();
         test_each_cell_has_fifteen_procedural_phases();
+        test_random_cell_windows_stay_within_five_to_fifteen_seconds();
         test_guard_blocks_a_real_hitbox_without_health_damage();
         test_out_of_range_attacks_do_not_invent_damage();
         test_connected_hit_reduces_health();
