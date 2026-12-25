@@ -135,6 +135,7 @@ MotionClip motionClipForCombat(CombatMotion motion, CombatAction action, LimbSid
     switch (motion) {
     case CombatMotion::Idle: return MotionClip::Idle;
     case CombatMotion::Advancing: return MotionClip::Walk;
+    case CombatMotion::Running: return MotionClip::Run;
     case CombatMotion::Retreating: return MotionClip::Backstep;
     case CombatMotion::JumpStarting: return MotionClip::JumpStart;
     case CombatMotion::Jumping: return MotionClip::JumpFlight;
