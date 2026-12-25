@@ -466,6 +466,7 @@ void ProceduralCombat::update_jump(FighterRuntime& fighter) noexcept
 {
     if (fighter.jump_remaining_ticks <= 0 || fighter.jump_total_ticks <= 0) {
         fighter.state.jump_height = 0;
+        fighter.state.jump_elapsed_ticks = fighter.state.jump_total_ticks;
         return;
     }
     const int elapsed = fighter.jump_total_ticks - fighter.jump_remaining_ticks;
@@ -474,6 +475,7 @@ void ProceduralCombat::update_jump(FighterRuntime& fighter) noexcept
     const int denominator = fighter.jump_total_ticks * fighter.jump_total_ticks;
     fighter.state.jump_height = denominator > 0 ? numerator / denominator : 0;
     --fighter.jump_remaining_ticks;
+    fighter.state.jump_elapsed_ticks = std::min(fighter.jump_total_ticks, elapsed + 1);
     if (fighter.jump_remaining_ticks == 0) fighter.state.jump_height = 0;
 }
 void ProceduralCombat::move_toward(FighterRuntime& fighter, int direction,
@@ -496,6 +498,8 @@ void ProceduralCombat::start_jump(FighterRuntime& fighter, int direction,
     if (fighter.jump_remaining_ticks > 0) return;
     fighter.jump_total_ticks = kJumpDuration;
     fighter.jump_remaining_ticks = kJumpDuration;
+    fighter.state.jump_total_ticks = kJumpDuration;
+    fighter.state.jump_elapsed_ticks = 0;
     fighter.jump_apex = retreat ? kJumpApex / 2 : kJumpApex;
     const int horizontal_burst = std::max(4, fighter.definition.movement_speed / 2);
     fighter.state.x = clamp(fighter.state.x + direction * horizontal_burst,
@@ -586,6 +590,8 @@ void ProceduralCombat::apply_contact(const Contact& contact)
             attacker.state.hit_applied = false;
             attacker.state.motion = CombatMotion::Falling;
             attacker.state.recovery_ticks = 5;
+            attacker.state.recovery_elapsed_ticks = 0;
+            attacker.state.recovery_total_ticks = 5;
             attacker.cooldown_ticks = 8;
             emit(CombatEventType::CounterConnected, contact.defender, counter_damage,
                  defender_name + " COUNTER — " + std::to_string(counter_damage));
@@ -607,6 +613,8 @@ void ProceduralCombat::apply_contact(const Contact& contact)
     defender.state.motion = defender.state.health == 0
         ? CombatMotion::Knockout : CombatMotion::Falling;
     defender.state.recovery_ticks = defender.state.health == 0 ? 0 : 7;
+    defender.state.recovery_elapsed_ticks = 0;
+    defender.state.recovery_total_ticks = defender.state.health == 0 ? 0 : 7;
     defender.state.guarding = false;
     defender.state.x = clamp(defender.state.x + attacker.state.facing * attacker.knockback,
                              kFighterHalfWidth, config_.arena_width - kFighterHalfWidth);
