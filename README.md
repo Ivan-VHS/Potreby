@@ -118,3 +118,10 @@ ctest --test-dir build/potreby --output-on-failure
 The new resolver is a separate runtime surface. Existing match modes remain unchanged; wiring the eight-slot planning screen and its animations into the shipped UI is tracked as a further integration step.
 
 The native combat runtime exposes its event journal through `write_audio_request_json`; the resulting request can be passed directly to the standalone VentuSample renderer.
+
+
+### Eight-cell gameplay controls
+
+The native match flow now uses the procedural runtime directly. Player 1 selects one of eight cells with arrows/A-D (or keys 1–8) and assigns HAND with Z, FOOT with X, GUARD with C. In local Versus, Player 2 selects with [ / ] or U/O (F1–F8 direct) and assigns HAND with N, FOOT with M, GUARD with comma. Enter locks the plans. Backspace/Delete reset the selected cell; Escape returns to fighter select.
+
+The native host uses SDL2 for low-latency live sound effects. A full match event tape is written to `~/.local/share/potreby/last_combat_audio.json`; VentuSample can render that exact 60 Hz event stream to PCM16 WAV.
