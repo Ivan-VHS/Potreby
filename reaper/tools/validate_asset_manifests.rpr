@@ -319,7 +319,7 @@ export craft potreby_validate_audio_manifest(data, payload_evidence, strict_file
                      get(evidence, "bits_per_sample") != get(record, "bits_per_sample") {
                     yield [false, size(records), missing, "POTREBY-ASSET-E060: WAV channel, rate or bit-depth mismatch"]
                 }
-                make duration_delta := evidence_duration - duration
+                vary duration_delta := evidence_duration - duration
                 when duration_delta < 0 {
                     change duration_delta := 0 - duration_delta
                 }
