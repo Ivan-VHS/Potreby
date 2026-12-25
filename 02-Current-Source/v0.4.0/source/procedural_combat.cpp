@@ -446,9 +446,11 @@ void ProceduralCombat::start_attack(FighterRuntime& fighter, CombatAction action
     fighter.attack_recovery_ticks = action == CombatAction::Hand ? kHandRecovery : kFootRecovery;
     fighter.attack_damage = action == CombatAction::Hand
         ? fighter.definition.hand_damage : fighter.definition.foot_damage;
-    fighter.knockback = action == CombatAction::Hand ? 20 : 34;
-    if (fighter.combo_active)
+    if (fighter.combo_active) {
+        fighter.attack_damage = fighter.attack_damage * fighter.combo_damage_percent / 100;
         fighter.attack_startup_ticks = std::max(3, fighter.attack_startup_ticks - 2);
+    }
+    fighter.knockback = action == CombatAction::Hand ? 20 : 34;
     fighter.state.attack_elapsed_ticks = 0;
     fighter.state.attacking = true;
     fighter.state.hit_applied = false;
@@ -474,9 +476,7 @@ void ProceduralCombat::resolve_contacts()
 
         const bool blocked = defender.state.guarding &&
             defender.state.facing == -attacker.state.facing;
-        int damage = blocked ? 0 : attacker.attack_damage;
-        if (!blocked && attacker.combo_active)
-            damage = damage * attacker.combo_damage_percent / 100;
+        const int damage = blocked ? 0 : attacker.attack_damage;
         contacts[contact_count++] = {
             attacker_index, 1 - attacker_index, damage, blocked,
             blocked && defender.combo_counter_damage > 0
@@ -518,6 +518,10 @@ void ProceduralCombat::apply_contact(const Contact& contact)
     if (wall_splat) damage = damage * 125 / 100;
     defender.state.health = std::max(0, defender.state.health - damage);
     defender.state.stun_ticks = kHitStun;
+    defender.state.attack_elapsed_ticks = -1;
+    defender.state.attacking = false;
+    defender.state.hit_applied = false;
+    defender.cooldown_ticks = 8;
     defender.state.motion = defender.state.health == 0
         ? CombatMotion::Knockout : CombatMotion::Hitstun;
     defender.state.guarding = false;
