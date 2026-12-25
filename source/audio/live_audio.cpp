@@ -70,7 +70,7 @@ bool LiveAudio::submit(const combat::CombatEvent& event) noexcept {
     if (type > static_cast<std::uint8_t>(combat::Event::RoundFinished)) return false;
     Command command{};
     command.type = type;
-    command.player = event.attacker > 1u ? 0u : event.attacker;
+    command.player = static_cast<std::uint8_t>(event.attacker > 1u ? 0u : event.attacker);
     command.damage = event.damage;
     command.counter_damage = event.counter_damage;
     command.combo = static_cast<std::uint8_t>(event.combo);
