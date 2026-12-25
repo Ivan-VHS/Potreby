@@ -10,7 +10,7 @@ vary route_paths := []
 each route in routes {
     assert(kind(route) == "list" and size(route) >= 4, "route record must include Reaper scene provenance")
     assert(size(route[0]) > 0 and size(route[1]) > 0 and size(route[2]) > 0, "route identity fields must be present")
-    assert(size(route[3]) == 40, "source provenance must be a Git blob SHA")
+    assert(size(route[3]) == 40 or size(route[3]) == 64, "source provenance must be a Git blob SHA or SHA-256 digest")
     assert(not contains(route_paths, route[0]), "HTML source paths must be unique")
     change route_paths := push(route_paths, route[0])
 }
