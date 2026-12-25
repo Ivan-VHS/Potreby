@@ -977,6 +977,24 @@ void recordMatch(){std::filesystem::create_directories(savePath.parent_path());s
    fakeTest.moves1.assign(8,guard);fakeTest.moves2.assign(8,guard);
    fakeTest.moves1[0]=Move{"F","FAKE-OUT",0,1,6,1,false,false,true};
    fakeTest.resolveCell();if(!fakeTest.burnNextP2)return 16;
+   Game inputTest(true);inputTest.resetCombatPlans();
+   inputTest.planKey(XK_z);inputTest.planKey(XK_Right);inputTest.planKey(XK_x);
+   if(inputTest.planOne.cells[0]!=combat::Action::Hand||
+      inputTest.planOne.cells[1]!=combat::Action::Foot||
+      inputTest.selectedSlotOne!=1)return 32;
+   inputTest.player2Local=true;inputTest.planKey(XK_bracketright);inputTest.planKey(XK_n);
+   if(inputTest.planTwo.cells[1]!=combat::Action::Hand||
+      inputTest.selectedSlotTwo!=1)return 33;
+   Game liveRoundTest(true);liveRoundTest.resetCombatPlans();
+   liveRoundTest.planOne.cells[0]=combat::Action::Hand;
+   liveRoundTest.planOne.cells[1]=combat::Action::Foot;
+   liveRoundTest.startResolution();
+   if(!liveRoundTest.combatReady||!liveRoundTest.combatEngine.active()||
+      liveRoundTest.moves1.size()!=8||liveRoundTest.moves2.size()!=8)return 34;
+   const auto eventCountBefore=liveRoundTest.combatEngine.events().size();
+   liveRoundTest.combatEngine.step_frame();liveRoundTest.processCombatEvents();
+   if(liveRoundTest.combatEngine.events().size()<=eventCountBefore||
+      liveRoundTest.combatEngine.snapshot().checksum==0)return 35;
    combat::FighterPlan proceduralGuards{};
    proceduralGuards.cells.fill(combat::Action::Guard);
    combat::CombatEngine proceduralSmoke;
