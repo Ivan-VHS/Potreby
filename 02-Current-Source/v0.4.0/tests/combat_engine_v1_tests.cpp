@@ -240,6 +240,25 @@ void test_knockdown_techroll_and_wakeup()
             "tech-roll wakeup must recover to neutral after its fixed duration");
 }
 
+void test_ground_bounce_uses_fixed_physics_ticks()
+{
+    auto bounce = move("launcher", ButtonLight);
+    bounce.frames.launch_y = 10;
+    bounce.frames.ground_bounce = true;
+    bounce.frames.pushback = 14;
+    CombatEngineV1 engine;
+    start(engine, fighter("One", 400, bounce), fighter("Two", 480));
+    for (int tick = 0; tick < 6; ++tick) engine.step({ButtonLight, 0, 0}, {});
+    engine.step({}, {});
+    engine.step_ticks(24);
+    bool saw_bounce = false;
+    for (const auto& event : engine.events())
+        saw_bounce = saw_bounce || event.type == CombatEventType::GroundBounce;
+    require(saw_bounce, "airborne contact tagged for ground bounce must rebound on landing");
+    require(engine.fighter(1).y > 0 || engine.fighter(1).velocity_y > 0,
+            "ground bounce must re-launch the fighter on the fixed physics clock");
+}
+
 void test_wall_bounce_and_stage_bounds()
 {
     auto wall_move = move("wall_driver", ButtonLight);
@@ -342,6 +361,7 @@ int main()
         test_armor_and_invulnerability_windows();
         test_cancel_window_and_input_buffer();
         test_knockdown_techroll_and_wakeup();
+        test_ground_bounce_uses_fixed_physics_ticks();
         test_wall_bounce_and_stage_bounds();
         test_deterministic_weighted_ai_and_anti_repeat();
         test_snapshot_roundtrip_and_deterministic_replay();
