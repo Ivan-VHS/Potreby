@@ -262,7 +262,7 @@ private:
     std::int32_t hitstop_ticks_ = 0;
     std::int32_t winner_ = -1;
     std::uint64_t event_sequence_ = 0;
-    RoundState round_state_ = RoundState::Intro;
+    RoundState round_state_ = RoundState::Finished;
 
     void emit(CombatEventType type, std::size_t actor, std::size_t target,
               std::int32_t damage, const std::string& move_id);
