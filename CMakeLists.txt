@@ -15,6 +15,7 @@ if(BUILD_TESTING)
             "ecosystem-calibration|tools|test_ecosystem_calibration.py"
             "repository-audit|tools|test_repository_audit.py"
             "installer|tests|test_install_potreby.py"
+            "music-asset-import|tools|test_install_potreby_music_assets.py"
         )
         foreach(test_spec IN LISTS POTREBY_PYTHON_TESTS)
             string(REPLACE "|" ";" test_parts "${test_spec}")
