@@ -16,7 +16,9 @@ the queue is full.
 
 `ProceduralCombat::queue_input` feeds this buffer. The next simulation tick
 consumes one command and applies it as a live action override until the next
-combat cell begins. Locked eight-cell plans remain the fallback.
+combat cell begins. Locked eight-cell plans remain the fallback. During a match, Player One can
+send live commands with Z/X/C; a local Player Two can use N/M/comma. These
+controls are handled by the active X11 match input loop.
 
 ### Match telemetry
 
