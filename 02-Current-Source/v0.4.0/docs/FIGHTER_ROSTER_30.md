@@ -5,7 +5,7 @@
 | Slot | 2027 name | Legacy name | Archetype | Signature |
 |---:|---|---|---|---|
 | 1 | VAYN | Ivan | counter-boxer / rhythm pressure | YELLOW LINE |
-| 2 | MORVA | Mora | trickster / phase-shift control | MORA SHIFT |
+| 2 | MORVA | Mora | trickster / phase-shift control | MORVA SHIFT |
 | 3 | KAIRO | Kurt | technical / feint specialist | GLASS BREAK |
 | 4 | VYRA | Vita | armored / counter defender | BLUE SENTINEL |
 | 5 | RUNE | R-01 | heavy / mechanical zoner | IRON PULSE |
@@ -18,7 +18,7 @@
 | 12 | NYX | Nika | mid-range / whiff punisher | SILENT EDGE |
 | 13 | BORO | Boris | heavy / endurance bruiser | LAST SIP |
 | 14 | MAKO | Max | rushdown / stylish mix-up | PINK MIRAGE |
-| 15 | GRIP | SAMBO | Sambo / Counter grappler | SAMBO SLAM |
+| 15 | GRIP | SAMBO | Sambo / Counter grappler | GRIP SLAM |
 | 16 | DUKA | UTKA | Agile / Rushdown feinter | WING FLASH |
 | 17 | KLO | KLOZ | Technical / Trap builder | GEAR LOCK |
 | 18 | ILIX | ILLIDIA | Agile / Precision striker | AZURE DRIVE |
