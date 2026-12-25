@@ -40,10 +40,16 @@ jobs:
       - name: Check Potreby Reaper modules and tests
         run: |
           python -m reaper --check 02-Current-Source/v0.4.0/reaper/source/potreby_match_bo3.rpr
+          python -m reaper --check 02-Current-Source/v0.4.0/reaper/source/potreby_combat_calibration.rpr
+          python -m reaper --check 02-Current-Source/v0.4.0/reaper/source/potreby_replay_dump_v1.rpr
           python -m reaper --check 02-Current-Source/v0.4.0/reaper/tests/test_potreby_round_8slots_v2.rpr
           python -m reaper --check 02-Current-Source/v0.4.0/reaper/tests/test_match_bo3.rpr
+          python -m reaper --check 02-Current-Source/v0.4.0/reaper/tests/test_combat_calibration.rpr
+          python -m reaper --check 02-Current-Source/v0.4.0/reaper/tests/test_replay_dump_v1.rpr
 
       - name: Run Potreby Reaper acceptance tests
         run: |
           python -m reaper 02-Current-Source/v0.4.0/reaper/tests/test_potreby_round_8slots_v2.rpr
           python -m reaper 02-Current-Source/v0.4.0/reaper/tests/test_match_bo3.rpr
+          python -m reaper 02-Current-Source/v0.4.0/reaper/tests/test_combat_calibration.rpr
+          python -m reaper 02-Current-Source/v0.4.0/reaper/tests/test_replay_dump_v1.rpr
