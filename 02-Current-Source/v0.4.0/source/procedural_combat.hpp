@@ -21,7 +21,8 @@ inline LimbSide nextLimbSide(bool& next_right) noexcept
     return side;
 }
 enum class CombatMotion : std::uint8_t {
-    Idle, Advancing, Retreating, Jumping, Attacking, Guarding, Hitstun, Knockout
+    Idle, Advancing, Retreating, JumpStarting, Jumping, JumpLanding, Dashing,
+    Crouching, Attacking, Guarding, Parrying, Falling, Hitstun, Recovering, Knockout
 };
 enum class CombatEventType : std::uint8_t {
     CellStarted, ProcedureStarted, ComboActivated, AttackStarted,
@@ -44,6 +45,7 @@ struct FighterCombatState {
     int jump_height = 0;
     int facing = 1;
     int stun_ticks = 0;
+    int recovery_ticks = 0;
     int attack_elapsed_ticks = -1;
     int attack_total_ticks = 1;
     CombatAction attack_action = CombatAction::Hand;
