@@ -1,0 +1,257 @@
+{
+  "schema_version": 1,
+  "project": "Potreby",
+  "asset_type": "combat_sprite_pose_atlas",
+  "source": "User-supplied fifteen-character transparent sprite sheet, extracted into independent cells and reduced to 128x128 for runtime.",
+  "runtime_atlas": {
+    "file": "combat_pose_atlas.png",
+    "width": 640,
+    "height": 384,
+    "columns": 5,
+    "rows": 3,
+    "cell_width": 128,
+    "cell_height": 128,
+    "frames": 15,
+    "encoding": "indexed PNG, 48 colours, transparency preserved",
+    "sha256": "475b498b007edfee27f1ad9020d4f02195e56bc4fdff8f0e766100d564cc62ec",
+    "embedded_source": "assets/fighters/combat_pose_atlas.b64/part-01.txt ... part-08.txt"
+  },
+  "roster_binding": {
+    "current_game_fighters": 14,
+    "binding_order": [
+      "ivan",
+      "mora",
+      "kurt",
+      "vita",
+      "r-01",
+      "blop",
+      "shadow",
+      "skech",
+      "vera",
+      "leia",
+      "marta",
+      "nika",
+      "boris",
+      "max"
+    ],
+    "note": "Slots 1-14 bind in existing FIGHTERS array order. Slot 15 remains an unassigned reserve; no identity, moves or stats are invented."
+  },
+  "animation_status": {
+    "ready_pose": "one reference pose per fighter is available",
+    "other_clips": "not present in the supplied sheet; procedural rendering remains active until genuine frame sequences are added"
+  },
+  "clip_contract": {
+    "idle": 6,
+    "walk": 8,
+    "run": 8,
+    "dash": 6,
+    "jump_start": 4,
+    "jump_flight": 4,
+    "jump_land": 4,
+    "backstep": 6,
+    "punch_hand": 6,
+    "kick_foot": 6,
+    "guard": 4,
+    "combo_03": 3,
+    "combo_04": 4,
+    "combo_05": 5,
+    "combo_06": 6,
+    "combo_07": 7,
+    "combo_08": 8,
+    "combo_09": 9,
+    "combo_10": 10,
+    "special": 8,
+    "ultimate": 12,
+    "hit_react": 4,
+    "combo_react": 4,
+    "fall": 6,
+    "defeat": 6,
+    "taunt": 6,
+    "mockery": 6,
+    "greeting": 4,
+    "reaction": 4,
+    "random_pose": 4
+  },
+  "character_slots": [
+    {
+      "slot": 1,
+      "id": "atlas_01",
+      "fighter_id": "ivan",
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 128,
+        "height": 128
+      },
+      "available_art": "single_reference_pose"
+    },
+    {
+      "slot": 2,
+      "id": "atlas_02",
+      "fighter_id": "mora",
+      "frame": {
+        "x": 128,
+        "y": 0,
+        "width": 128,
+        "height": 128
+      },
+      "available_art": "single_reference_pose"
+    },
+    {
+      "slot": 3,
+      "id": "atlas_03",
+      "fighter_id": "kurt",
+      "frame": {
+        "x": 256,
+        "y": 0,
+        "width": 128,
+        "height": 128
+      },
+      "available_art": "single_reference_pose"
+    },
+    {
+      "slot": 4,
+      "id": "atlas_04",
+      "fighter_id": "vita",
+      "frame": {
+        "x": 384,
+        "y": 0,
+        "width": 128,
+        "height": 128
+      },
+      "available_art": "single_reference_pose"
+    },
+    {
+      "slot": 5,
+      "id": "atlas_05",
+      "fighter_id": "r-01",
+      "frame": {
+        "x": 512,
+        "y": 0,
+        "width": 128,
+        "height": 128
+      },
+      "available_art": "single_reference_pose"
+    },
+    {
+      "slot": 6,
+      "id": "atlas_06",
+      "fighter_id": "blop",
+      "frame": {
+        "x": 0,
+        "y": 128,
+        "width": 128,
+        "height": 128
+      },
+      "available_art": "single_reference_pose"
+    },
+    {
+      "slot": 7,
+      "id": "atlas_07",
+      "fighter_id": "shadow",
+      "frame": {
+        "x": 128,
+        "y": 128,
+        "width": 128,
+        "height": 128
+      },
+      "available_art": "single_reference_pose"
+    },
+    {
+      "slot": 8,
+      "id": "atlas_08",
+      "fighter_id": "skech",
+      "frame": {
+        "x": 256,
+        "y": 128,
+        "width": 128,
+        "height": 128
+      },
+      "available_art": "single_reference_pose"
+    },
+    {
+      "slot": 9,
+      "id": "atlas_09",
+      "fighter_id": "vera",
+      "frame": {
+        "x": 384,
+        "y": 128,
+        "width": 128,
+        "height": 128
+      },
+      "available_art": "single_reference_pose"
+    },
+    {
+      "slot": 10,
+      "id": "atlas_10",
+      "fighter_id": "leia",
+      "frame": {
+        "x": 512,
+        "y": 128,
+        "width": 128,
+        "height": 128
+      },
+      "available_art": "single_reference_pose"
+    },
+    {
+      "slot": 11,
+      "id": "atlas_11",
+      "fighter_id": "marta",
+      "frame": {
+        "x": 0,
+        "y": 256,
+        "width": 128,
+        "height": 128
+      },
+      "available_art": "single_reference_pose"
+    },
+    {
+      "slot": 12,
+      "id": "atlas_12",
+      "fighter_id": "nika",
+      "frame": {
+        "x": 128,
+        "y": 256,
+        "width": 128,
+        "height": 128
+      },
+      "available_art": "single_reference_pose"
+    },
+    {
+      "slot": 13,
+      "id": "atlas_13",
+      "fighter_id": "boris",
+      "frame": {
+        "x": 256,
+        "y": 256,
+        "width": 128,
+        "height": 128
+      },
+      "available_art": "single_reference_pose"
+    },
+    {
+      "slot": 14,
+      "id": "atlas_14",
+      "fighter_id": "max",
+      "frame": {
+        "x": 384,
+        "y": 256,
+        "width": 128,
+        "height": 128
+      },
+      "available_art": "single_reference_pose"
+    },
+    {
+      "slot": 15,
+      "id": "atlas_15",
+      "fighter_id": null,
+      "frame": {
+        "x": 512,
+        "y": 256,
+        "width": 128,
+        "height": 128
+      },
+      "available_art": "single_reference_pose"
+    }
+  ]
+}
