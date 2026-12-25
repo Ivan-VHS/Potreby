@@ -6,7 +6,7 @@ This repository also preserves versioned combat/data references, Reaper source c
 
 ## Build and test
 
-Requirements: CMake 3.20+, a C++20 compiler, X11 development headers, libpng development headers, and Python 3 for the complete quality suite.
+Requirements: CMake 3.20+, a C++20 compiler, X11 development headers, libpng development headers, and Python 3 for the complete quality suite. Install FFmpeg (including `ffplay`) for in-game soundtrack playback.
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
@@ -32,7 +32,7 @@ The registered Python CTest gates cover the release-bundle verifier, source/vers
 
 ## Release package
 
-The supported release artifact is `Potreby-<version>-Linux-x86_64.tar.gz`. It has a root-relative `bin/` and `share/` layout so the existing installer can verify and install it without unpacking a version-wrapper directory. The package contains only the executable, this README and the project license; historical or candidate media is excluded unless its provenance and redistribution rights are individually approved.
+The supported release artifact is `Potreby-<version>-Linux-x86_64.tar.gz`. It has a root-relative `bin/` and `share/` layout so the existing installer can verify and install it without unpacking a version-wrapper directory. The official CI release package contains only the executable, this README and the project license; user-supplied MP3 tracks are excluded from published releases until their redistribution rights are individually cleared. Local installs from a checkout include the six selected game themes by default.
 
 ## Install a published release
 
@@ -61,7 +61,7 @@ Tagged publication is gated on the exact source version (`v<version>`) and a sec
 - **Reaper:** canonical source-contract and reference-test plane; it does not replace the active C++ host without parity evidence.
 - **DAK:** OS and desktop ownership stays in DAK. A Potreby adapter contract is not DAK desktop certification.
 - **Pytyliki, OPlague, Kaskad, SAM and Kungen:** provide reviewed engineering, validation, evidence and documentation patterns, not runtime dependencies for the game.
-- **VentuSample:** retains ownership of audio production and DSP. Potreby does not embed an audio-production subsystem.
+- **VentuSample:** retains ownership of audio production and DSP. Potreby now includes a lightweight FFplay-backed game music player, but no audio-production subsystem.
 - **Art and media:** archival/candidate assets are not automatically shipped. Asset presence is not proof of redistribution rights or animation completeness.
 - **Online PvP, rollback, Windows/macOS builds and DAK-native launch:** not claimed by the current Linux/X11 release contract.
 
