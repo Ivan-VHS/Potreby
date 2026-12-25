@@ -87,7 +87,7 @@ ProceduralCombat::Plan CombatPlanner::make_smart_plan(
         weights[action_index(observed)] = std::max(
             5, weights[action_index(observed)] - (5 + difficulty * 5));
 
-        if (slot > 0 && plan[slot - 1] == plan[slot - 1]) {
+        if (slot > 0) {
             const std::size_t previous = action_index(plan[slot - 1]);
             weights[previous] = std::max(3, weights[previous] - 9);
         }
