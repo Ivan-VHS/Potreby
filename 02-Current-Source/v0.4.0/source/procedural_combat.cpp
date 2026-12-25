@@ -91,8 +91,15 @@ void ProceduralCombat::start(const ProceduralCombatConfig& config,
 
 void ProceduralCombat::advance(double elapsed_seconds)
 {
-    if (!active_ || finished_ || elapsed_seconds <= 0.0) return;
-    fractional_ticks_ += elapsed_seconds * static_cast<double>(kCombatTicksPerSecond);
+    if (!active_ || finished_ || !std::isfinite(elapsed_seconds) ||
+        elapsed_seconds <= 0.0) {
+        return;
+    }
+
+    // Bound catch-up after a stalled window; simulation remains fixed at 60 Hz.
+    constexpr double kMaxCatchUpSeconds = 0.25;
+    const double bounded_seconds = std::min(elapsed_seconds, kMaxCatchUpSeconds);
+    fractional_ticks_ += bounded_seconds * static_cast<double>(kCombatTicksPerSecond);
     const auto ticks = static_cast<std::size_t>(fractional_ticks_);
     fractional_ticks_ -= static_cast<double>(ticks);
     step_ticks(ticks);
