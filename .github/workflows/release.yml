@@ -55,7 +55,7 @@ jobs:
           (cd dist && sha256sum potreby-linux-x86_64 Potreby-0.4.0-Linux-x86_64.tar.gz > SHA256SUMS)
 
       - name: Upload release candidate
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Potreby-release-linux-x86_64-${{ github.ref_name }}
           path: dist/*

@@ -75,7 +75,7 @@ jobs:
         run: cpack --config build-release/CPackConfig.cmake -G ZIP
 
       - name: Upload repository audit report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: potreby-repository-audit
           path: build-release/repository-audit.json
