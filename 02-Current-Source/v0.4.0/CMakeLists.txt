@@ -8,7 +8,8 @@ find_package(PNG REQUIRED)
 find_package(Python3 COMPONENTS Interpreter REQUIRED)
 
 add_executable(potreby source/main.cpp source/procedural_combat.cpp
-    source/fighter_animation.cpp source/fighter_sprite_atlas_x11.cpp)
+    source/combat_systems.cpp source/fighter_animation.cpp
+    source/fighter_sprite_atlas_x11.cpp)
 target_compile_features(potreby PRIVATE cxx_std_20)
 target_include_directories(potreby PRIVATE ${X11_INCLUDE_DIR})
 target_link_libraries(potreby PRIVATE ${X11_LIBRARIES} PNG::PNG)
@@ -54,7 +55,8 @@ if(BUILD_TESTING)
 
     add_executable(potreby.procedural-combat-tests
         tests/procedural_combat_tests.cpp
-        source/procedural_combat.cpp)
+        source/procedural_combat.cpp
+        source/combat_systems.cpp)
     target_include_directories(potreby.procedural-combat-tests PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/source)
     target_compile_features(potreby.procedural-combat-tests PRIVATE cxx_std_20)
@@ -64,6 +66,29 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME potreby.procedural-combat
         COMMAND potreby.procedural-combat-tests)
+
+    add_executable(potreby.combat-systems-tests
+        tests/combat_systems_tests.cpp
+        source/combat_systems.cpp)
+    target_compile_features(potreby.combat-systems-tests PRIVATE cxx_std_20)
+    if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(potreby.combat-systems-tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wno-sign-conversion)
+    endif()
+    add_test(NAME potreby.combat-systems
+        COMMAND potreby.combat-systems-tests)
+
+    add_executable(potreby.combat-runtime-integration-tests
+        tests/combat_runtime_integration_tests.cpp
+        source/procedural_combat.cpp
+        source/combat_systems.cpp)
+    target_compile_features(potreby.combat-runtime-integration-tests PRIVATE cxx_std_20)
+    if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(potreby.combat-runtime-integration-tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wno-sign-conversion)
+    endif()
+    add_test(NAME potreby.combat-runtime-integration
+        COMMAND potreby.combat-runtime-integration-tests)
 
     add_executable(potreby.fighter-animation-tests
         tests/fighter_animation_tests.cpp
