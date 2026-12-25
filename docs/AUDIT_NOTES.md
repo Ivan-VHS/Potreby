@@ -95,7 +95,7 @@ Legend: **[x] verified or implemented in source**, **[~] partial / inspected but
 55. [x] Pushbox separation is implemented and has an automated non-overlap test.
 56. [~] Fighter positions are clamped to arena bounds; extreme knockback and corner stress tests remain open.
 57. [~] Jump height follows a deterministic parabolic integer formula; a dedicated landing/double-jump test is still needed.
-58. [ ] Hit-stop is not implemented in the active procedural simulation.
+58. [x] Hit-stop now freezes fighter motion/attack frames for a bounded window on confirmed hit, block and counter contacts; the authoritative cell clock continues.
 59. [x] `hit_applied` prevents repeated damage from one attack during its active window.
 60. [~] Guarded contacts do not apply health damage and health is clamped at zero; chip damage and guard-break mechanics are not implemented.
 
