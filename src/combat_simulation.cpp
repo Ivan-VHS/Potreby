@@ -105,7 +105,7 @@ CombatSimulation::CombatSimulation(
     }
 
     player_one_.health = player_one_.config.max_health;
-    player_two_.health = player_two.config.max_health;
+    player_two_.health = player_two_.config.max_health;
     player_one_.position = clamp_position(player_one_.config.start_position);
     player_two_.position = clamp_position(player_two_.config.start_position);
     update_facing();
