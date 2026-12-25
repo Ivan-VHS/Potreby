@@ -58,6 +58,21 @@ int main()
         require(std::abs(facingRight.right_hand.y - facingLeft.right_hand.y) < 0.001F,
                 "mirroring must not alter vertical joint positions");
 
+        require(motionClipForCombat(CombatMotion::JumpStarting, CombatAction::Guard, LimbSide::Right)
+                == MotionClip::JumpStart, "jump start state must bind to its own clip");
+        require(motionClipForCombat(CombatMotion::JumpLanding, CombatAction::Guard, LimbSide::Right)
+                == MotionClip::JumpLand, "jump landing state must bind to its own clip");
+        require(motionClipForCombat(CombatMotion::Dashing, CombatAction::Guard, LimbSide::Right)
+                == MotionClip::Dash, "dash state must bind to dash clip");
+        require(motionClipForCombat(CombatMotion::Crouching, CombatAction::Guard, LimbSide::Right)
+                == MotionClip::Crouch, "crouch state must bind to crouch clip");
+        require(motionClipForCombat(CombatMotion::Parrying, CombatAction::Guard, LimbSide::Right)
+                == MotionClip::Parry, "parry state must bind to parry clip");
+        require(motionClipForCombat(CombatMotion::Falling, CombatAction::Guard, LimbSide::Right)
+                == MotionClip::Fall, "fall state must bind to fall clip");
+        require(motionClipForCombat(CombatMotion::Recovering, CombatAction::Guard, LimbSide::Right)
+                == MotionClip::GetUp, "recovery state must bind to get-up clip");
+
         const auto vaynProfile = motionProfileForFighter(0U);
         const auto morvaProfile = motionProfileForFighter(1U);
         const auto boroProfile = motionProfileForFighter(12U);
