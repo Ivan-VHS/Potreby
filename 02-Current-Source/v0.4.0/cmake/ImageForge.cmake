@@ -10,8 +10,13 @@ set(POTREBY_IMAGEFORGE_STEPS "32" CACHE STRING "Diffusion inference steps")
 set(POTREBY_IMAGEFORGE_IMAGES "1" CACHE STRING "Number of candidate images (1-8)")
 
 if(POTREBY_IMAGEFORGE_MODEL AND POTREBY_IMAGEFORGE_FIGHTER AND POTREBY_IMAGEFORGE_PROMPT)
+    set(POTREBY_IMAGEFORGE_SCRIPT
+        "${CMAKE_CURRENT_LIST_DIR}/../../../tools/generate_fighter_art.py")
+    if(NOT EXISTS "${POTREBY_IMAGEFORGE_SCRIPT}")
+        message(FATAL_ERROR "Potreby ImageForge script not found: ${POTREBY_IMAGEFORGE_SCRIPT}")
+    endif()
     add_custom_target(potreby-generate-fighter-art
-        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tools/generate_fighter_art.py"
+        COMMAND "${Python3_EXECUTABLE}" "${POTREBY_IMAGEFORGE_SCRIPT}"
             --api "${POTREBY_IMAGEFORGE_API_URL}"
             --model "${POTREBY_IMAGEFORGE_MODEL}"
             --fighter "${POTREBY_IMAGEFORGE_FIGHTER}"
