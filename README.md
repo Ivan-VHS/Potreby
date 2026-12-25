@@ -116,3 +116,5 @@ ctest --test-dir build/potreby --output-on-failure
 ```
 
 The new resolver is a separate runtime surface. Existing match modes remain unchanged; wiring the eight-slot planning screen and its animations into the shipped UI is tracked as a further integration step.
+
+The native combat runtime exposes its event journal through `write_audio_request_json`; the resulting request can be passed directly to the standalone VentuSample renderer.
