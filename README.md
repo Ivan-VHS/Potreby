@@ -1,5 +1,12 @@
 # Potreby Fighter Sprite Runtime — integration kit
 
+<!-- README_LANGUAGE_SWITCHER -->
+**Read this in:** [English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Українська](README.uk.md)
+<!-- /README_LANGUAGE_SWITCHER -->
+
+![Potreby — fighter sprite runtime architecture](docs/readme-preview/overview.svg)
+
+> Architecture illustration, not a live game screenshot or approved sprite artwork.
 A small, dependency-free runtime and content contract for a 15-character arcade 2D fighter. It includes frame-based playback, atlas validation, input-buffer combo recognition, and a Canvas 2D adapter.
 
 ## What is included
