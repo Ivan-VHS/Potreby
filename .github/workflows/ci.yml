@@ -28,7 +28,7 @@ jobs:
           git checkout --detach "${EVENT_SHA}"
           test "$(git rev-parse --show-object-format)" = "sha256"
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.x"
 
