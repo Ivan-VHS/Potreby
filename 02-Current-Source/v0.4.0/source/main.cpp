@@ -25,6 +25,7 @@
 #include "procedural_combat.hpp"
 #include "fighter_animation.hpp"
 #include "fighter_sprite_atlas_x11.hpp"
+#include "music_player.hpp"
 
 #ifndef POTREBY_VERSION
 #define POTREBY_VERSION "0.4.0"
@@ -91,6 +92,7 @@ class Game{
  std::array<char,10> seq1{},seq2{}; int n1=0,n2=0;
  std::array<CombatAction,8> combatPlanOne{},combatPlanTwo{};
  ProceduralCombat proceduralCombat;
+ MusicPlayer musicPlayer;
  std::uint64_t lastCombatEventSequence=0;
  int lastPlanner=1;
  std::vector<Move> moves1,moves2; std::vector<Particle> particles; std::vector<std::string> log;
@@ -744,7 +746,14 @@ class Game{
   }
   center(690,"ESC: BACK TO MAIN MENU",{245,246,248});
  }
- void render(){switch(screen){case Screen::Title:drawTitle();break;case Screen::Select:drawSelect();break;case Screen::Plan:drawPlan();break;case Screen::Fight:drawFight();break;case Screen::Result:drawResult();break;case Screen::Training:drawTraining();break;case Screen::Gallery:drawGallery();break;}XFlush(d);}
+ void drawMusicStatus(){
+  const std::string title(musicPlayer.track_title());
+  const std::string label=musicPlayer.enabled()
+      ? "MUSIC  /  "+(title.empty()?std::string("LOADING"):title)+"  /  F10"
+      : "MUSIC OFF  /  F10";
+  text(34,704,label,{155,160,164},10);
+ }
+ void render(){switch(screen){case Screen::Title:drawTitle();break;case Screen::Select:drawSelect();break;case Screen::Plan:drawPlan();break;case Screen::Fight:drawFight();break;case Screen::Result:drawResult();break;case Screen::Training:drawTraining();break;case Screen::Gallery:drawGallery();break;}drawMusicStatus();XFlush(d);}
  void selectKey(KeySym k){
   auto step=[&](int&index,int delta){index=(index+delta+(int)FIGHTERS.size())%(int)FIGHTERS.size();};
   if(k==XK_Left||k==XK_a||k==XK_A)step(p1,-1);
@@ -785,8 +794,26 @@ class Game{
   else if(player2Local&&(k==XK_m||k==XK_M))addInput(2,'K');
   else if(player2Local&&(k==XK_comma||k==XK_less))addInput(2,'G');
  }
- void handle(KeySym k){switch(screen){case Screen::Title:if(k==XK_1||k==XK_Return){mode=Mode::Arcade;storyStage=0;arena=0;p2=(p1+1)%(int)FIGHTERS.size();screen=Screen::Select;}else if(k==XK_2){mode=Mode::Versus;storyStage=0;screen=Screen::Select;}else if(k==XK_3)screen=Screen::Training;else if(k==XK_4)screen=Screen::Gallery;else if(k==XK_Escape)running=false;break;case Screen::Select:selectKey(k);break;case Screen::Plan:planKey(k);break;case Screen::Fight:if(k==XK_Escape)paused=!paused;else if(paused&&k==XK_Return)paused=false;break;case Screen::Result:if(k==XK_Return){if(mode==Mode::Arcade&&p1Won){if(storyStage<8){storyStage++;arena=storyStage;p2=(p1+1+storyStage)%(int)FIGHTERS.size();initFight();}else{screen=Screen::Title;titleMessage="STORY CLEARED — ENTER TO PLAY AGAIN";}}else initFight();}else if(k==XK_Escape)screen=Screen::Title;break;case Screen::Training:if(k==XK_Return){mode=Mode::Training;player2Local=false;screen=Screen::Select;}else if(k==XK_Escape)screen=Screen::Title;break;case Screen::Gallery:if(k==XK_Escape)screen=Screen::Title;break;}}
+ void handle(KeySym k){if(k==XK_F10){musicPlayer.set_enabled(!musicPlayer.enabled());return;}switch(screen){case Screen::Title:if(k==XK_1||k==XK_Return){mode=Mode::Arcade;storyStage=0;arena=0;p2=(p1+1)%(int)FIGHTERS.size();screen=Screen::Select;}else if(k==XK_2){mode=Mode::Versus;storyStage=0;screen=Screen::Select;}else if(k==XK_3)screen=Screen::Training;else if(k==XK_4)screen=Screen::Gallery;else if(k==XK_Escape)running=false;break;case Screen::Select:selectKey(k);break;case Screen::Plan:planKey(k);break;case Screen::Fight:if(k==XK_Escape)paused=!paused;else if(paused&&k==XK_Return)paused=false;break;case Screen::Result:if(k==XK_Return){if(mode==Mode::Arcade&&p1Won){if(storyStage<8){storyStage++;arena=storyStage;p2=(p1+1+storyStage)%(int)FIGHTERS.size();initFight();}else{screen=Screen::Title;titleMessage="STORY CLEARED — ENTER TO PLAY AGAIN";}}else initFight();}else if(k==XK_Escape)screen=Screen::Title;break;case Screen::Training:if(k==XK_Return){mode=Mode::Training;player2Local=false;screen=Screen::Select;}else if(k==XK_Escape)screen=Screen::Title;break;case Screen::Gallery:if(k==XK_Escape)screen=Screen::Title;break;}}
  bool running=true;
+ void updateMusic(){
+  MusicScreen musicScreen=MusicScreen::Title;
+  switch(screen){
+   case Screen::Title:musicScreen=MusicScreen::Title;break;
+   case Screen::Select:musicScreen=MusicScreen::Select;break;
+   case Screen::Plan:musicScreen=MusicScreen::Plan;break;
+   case Screen::Fight:musicScreen=MusicScreen::Fight;break;
+   case Screen::Result:musicScreen=MusicScreen::Result;break;
+   case Screen::Training:musicScreen=MusicScreen::Training;break;
+   case Screen::Gallery:musicScreen=MusicScreen::Gallery;break;
+  }
+  MusicMode musicMode=MusicMode::Arcade;
+  if(mode==Mode::Versus)musicMode=MusicMode::Versus;
+  else if(mode==Mode::Training)musicMode=MusicMode::Training;
+  musicPlayer.set_track(choose_music_track(musicScreen,musicMode,arena,storyStage));
+  musicPlayer.set_paused(screen==Screen::Fight&&paused);
+  musicPlayer.update();
+ }
  void tick(){
   const auto now=Clock::now();
   const double rawDt=std::chrono::duration<double>(now-last).count();
@@ -794,6 +821,7 @@ class Game{
   // Never let a window stall turn into an unbounded simulation catch-up.
   const double frameDt=std::clamp(rawDt,0.0,0.25);
   anim+=static_cast<float>(frameDt);
+  updateMusic();
   if(screen==Screen::Fight&&!paused){
    proceduralCombat.advance(frameDt);
    syncProceduralCombat();
@@ -911,7 +939,7 @@ class Game{
   windowHints.max_width=SW;windowHints.max_height=SH;
   XSetWMNormalHints(d,w,&windowHints);
   XStoreName(d,w,"Potreby — 14 fighters");XSelectInput(d,w,ExposureMask|KeyPressMask|StructureNotifyMask);wmDelete=XInternAtom(d,"WM_DELETE_WINDOW",False);XSetWMProtocols(d,w,&wmDelete,1);gc=XCreateGC(d,w,0,nullptr);titleFont=XLoadQueryFont(d,"12x24");if(!titleFont)titleFont=XLoadQueryFont(d,"10x20");font=XLoadQueryFont(d,"9x15bold");if(!font)font=XLoadQueryFont(d,"fixed");if(!titleFont)titleFont=font;loadPortraitAtlas();loadCombatSpriteAtlas();XMapWindow(d,w);XFlush(d);}}
-  ~Game(){if(d){combatSpriteAtlas.reset();if(portraitAtlas)XDestroyImage(portraitAtlas);if(titleFont&&titleFont!=font)XFreeFont(d,titleFont);if(font)XFreeFont(d,font);XFreeGC(d,gc);XDestroyWindow(d,w);XCloseDisplay(d);}}
+  ~Game(){musicPlayer.stop();if(d){combatSpriteAtlas.reset();if(portraitAtlas)XDestroyImage(portraitAtlas);if(titleFont&&titleFont!=font)XFreeFont(d,titleFont);if(font)XFreeFont(d,font);XFreeGC(d,gc);XDestroyWindow(d,w);XCloseDisplay(d);}}
   int run(){while(running){while(XPending(d)){XEvent e;XNextEvent(d,&e);if(e.type==ClientMessage&&(Atom)e.xclient.data.l[0]==wmDelete)running=false;else if(e.type==KeyPress){KeySym k=XLookupKeysym(&e.xkey,0);handle(k);}}tick();render();usleep(16000);}return 0;}
 };
 }
