@@ -63,15 +63,13 @@ CLI checks:
 
 The interactive window needs an X11 display. The automated self-test and CLI checks do not.
 
-## Controls
-
-The title screen lists the four modes. In fighter select, Player 1 uses the arrow keys or A/D/W/S; Player 2 uses I/J/K/L. During planning, Player 1 uses Z (punch), X (kick), C (guard), Space (one-shot fake-out), Backspace (undo) and Enter (resolve). Local Player 2 uses N, M, comma and period.
-
 ## Release package and installation
 
-The tagged release workflow compiles and tests the Linux x86_64 executable, creates a TGZ installation package, generates SHA-256 checksums, and attaches the executable, package and checksum file to the GitHub Release after the checks pass. The TGZ contains the executable, this README and the Apache-2.0 license.
+The tagged release workflow builds and tests the Linux x86_64 executable, performs an X11 window smoke test, creates a TGZ installation package, checks the ELF target and exact package contents, and runs the packaged executable's headless CLI/self-test. It rejects unexpected payloads, path traversal and links, and verifies that the staged executable is byte-identical to the executable inside the archive.
 
-The portable package excludes the historical portrait atlas until its redistribution rights have been verified per asset. A source checkout can load the local atlas; the binary package uses a built-in monogram fallback and does not require archived artwork.
+A release manifest records the exact source commit, tag, platform, toolchain, source timestamp, artifact sizes and SHA-256 digests. The `SHA256SUMS` file covers the standalone binary, TGZ archive and release manifest; checksums are re-checked before GitHub publication. The installer still verifies the TGZ checksum and extracts into a versioned user directory.
+
+The portable package includes only the executable, README and Apache-2.0 license. Historical artwork, candidate sprite atlases and source audio libraries are not bundled until separate provenance and redistribution review permits it.
 
 ## Repository map
 
@@ -93,10 +91,6 @@ Optional native interop module: [ABI, build instructions and project-specific bo
 
 ## Engineering workflow
 
-The repository also includes issue and pull-request templates, a security policy, editor and Git attributes, and a machine-checked repository profile. Validate the versioned game data with:
+CI validates the canonical data, installer transaction, asset manifests and release verifier; a separate native job runs the C++ tests under AddressSanitizer and UndefinedBehaviorSanitizer. The release candidate is published only after the packaged bytes pass the same release gates.
 
-```sh
-python tools/validate_data.py
-```
-
-See [the repository engineering profile](docs/REPOSITORY_PROFILE.md) for contribution boundaries and validation requirements.
+See [the repository engineering profile](docs/REPOSITORY_PROFILE.md) for contribution boundaries, [the ecosystem calibration map](docs/ECOSYSTEM_CALIBRATION.md) for cross-repository ownership, and the release workflow for its evidence gates.
