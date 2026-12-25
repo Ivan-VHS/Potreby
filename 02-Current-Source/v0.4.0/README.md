@@ -7,7 +7,7 @@ This source snapshot is the active native game target included by the repository
 - Arcade / story run against adaptive CPU opponents.
 - Local two-player Versus.
 - Training mode and fighter Gallery.
-- Tactical match loop: plan up to ten inputs, then resolve the plan over eight combat cells.
+- Procedural match loop: each player locks exactly eight cells, each set to Hand, Foot or Guard; each cell lasts 5–15 seconds and contains fifteen procedural decision phases at a deterministic 60 Hz simulation rate.
 
 ## Roster and arenas
 
@@ -15,7 +15,7 @@ This branch contains fourteen named fighter entries: Ivan, Mora, Kurt, Vita, R-0
 
 ## Native mechanics
 
-The current host implements fighter-specific signature and comeback routes, guard, evasion, one-shot Fake-Out, Just Guard, anti-spam penalties, arena wall-splat, adaptive CPU planning, profile persistence and match logging.
+The current host runs a deterministic procedural combat engine. Fighters continuously execute the selected Hand/Foot/Guard behavior, reposition, jump to close distance, retreat, and react to pressure. Damage is applied only when an attack hitbox overlaps the opponent hurtbox; blocks, simultaneous contacts, hitstun, knockback and wall-splat are resolved by simulation. Neighboring cells activate named combo routes. CPU opponents build an adaptive eight-cell plan.
 
 ## Build and test
 
@@ -29,7 +29,7 @@ ctest --test-dir build --output-on-failure
 ./build/bin/potreby
 ```
 
-The active host is Linux/X11. Its CLI and self-tests run without a graphical display; the interactive window requires X11.
+The active host is Linux/X11. Its CLI and self-tests run without a graphical display; the interactive window requires X11. The procedural combat acceptance suite is registered as `potreby.procedural-combat` in CTest.
 
 ## Art and package boundary
 
@@ -37,7 +37,7 @@ A source checkout can load `assets/fighters/fighters_atlas.png` and its provenan
 
 ## Reaper and DAK status
 
-The Reaper source remains a separate deterministic simulation prototype, not the shipped C++ host runtime. Alongside the existing timed v2 controller, it now includes a strict eight-slot hop/contact/recovery mode: both players lock eight `Punch`/`Kick`/`Guard` actions, hop toward one another, and resolve each attack only when its own reach check touches the opponent. The strict mode includes a six-tick Recover phase, 28-unit pushback, a cursor constrained to `0..7`, and KO/eighth-contact termination. See `reaper/docs/round_8slots.md` and run `reaper/tests/test_potreby_round_8slots.rpr` with the pinned Reaper v1 reference runtime. It is exposed through `new_eight_slot_contact_round`, `begin_eight_slot_contact_round`, and `tick_eight_slot_contact_round` in `reaper/source/potreby.rpr`; the earlier timed v2 functions remain available unchanged. Neither Reaper mode is wired into the default native game loop.
+The native C++ host now uses `source/procedural_combat.cpp` as its active 60 Hz procedural runtime. The Reaper source remains a separate deterministic simulation prototype, not the shipped host runtime. Alongside the existing timed v2 controller, it now includes a strict eight-slot hop/contact/recovery mode: both players lock eight `Punch`/`Kick`/`Guard` actions, hop toward one another, and resolve each attack only when its own reach check touches the opponent. The strict mode includes a six-tick Recover phase, 28-unit pushback, a cursor constrained to `0..7`, and KO/eighth-contact termination. See `reaper/docs/round_8slots.md` and run `reaper/tests/test_potreby_round_8slots.rpr` with the pinned Reaper v1 reference runtime. It is exposed through `new_eight_slot_contact_round`, `begin_eight_slot_contact_round`, and `tick_eight_slot_contact_round` in `reaper/source/potreby.rpr`; the earlier timed v2 functions remain available unchanged. The Reaper modes remain separate from the native procedural runtime.
 
 DAK adapter material lives in `03-DAK-Integration/` and requires the corresponding DAK source tree. The current Linux/X11 host is not a DAK desktop certification.
 
@@ -51,4 +51,4 @@ No online PvP, rollback, final sprite animation library, full audio backend or p
 - `potreby_scene.rpr` defines Helios and Industar six-layer metadata with Q16 parallax and U16 opacity.
 - `tests/test_replay.rpr` checks clock, move-data, scene and replay invariants with the pinned Reaper reference runtime.
 
-These are source contracts; native renderer/input integration and replay-file persistence remain separate work. Potreby does not add an audio-production subsystem.
+These are source contracts. The native host uses its own C++ procedural combat module; Reaper replay-file persistence and DAK adapter certification remain separate work. Potreby does not add an audio-production subsystem.

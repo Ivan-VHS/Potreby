@@ -4,7 +4,7 @@
 
 ## The playable game
 
-The canonical gameplay path is a tactical duel: choose a fighter, plan a ten-input sequence, then watch the resolver play it across eight combat cells. This is the selected game loop; the separate real-time Reaper path remains a technical prototype, not a second game.
+The canonical gameplay path is a procedural tactical duel: each player locks eight cells using only hand attack (P), foot attack (K) or guard (G). The native 60 Hz simulation resolves each cell for 5–15 seconds through fifteen procedural decision phases. Fighters move, jump, close or break distance, attack continuously or defend; damage requires a real hitbox/hurtbox intersection. Neighboring cells unlock combo routes. The separate Reaper path remains a technical prototype, not a second game.
 
 The native game includes:
 
@@ -12,7 +12,7 @@ The native game includes:
 - local two-player Versus;
 - Training mode and a fighter Gallery;
 - 14 named fighters and 9 arenas;
-- fighter-specific signature routes, comeback routes, guard, evasion, Fake-Out, Just Guard, anti-spam and arena wall-splat mechanics;
+- eight-cell hand/foot/guard planning, procedural movement and jumping, hitbox-accurate contacts, blocking, knockback, wall-splat and neighbor-cell combo routes;
 - local win/loss profile and last-match log.
 
 This is a playable tactical prototype. It is not a claim of finished production art, online PvP, rollback netcode, final sprite animation or DAK release certification.
@@ -65,7 +65,7 @@ The interactive window needs an X11 display. The automated self-test and CLI che
 
 ## Controls
 
-The title screen lists the four modes. In fighter select, Player 1 uses the arrow keys or A/D/W/S; Player 2 uses I/J/K/L. During planning, Player 1 uses Z (punch), X (kick), C (guard), Space (one-shot fake-out), Backspace (undo) and Enter (resolve). Local Player 2 uses N, M, comma and period.
+The title screen lists the four modes. In fighter select, Player 1 uses the arrow keys or A/D/W/S; Player 2 uses I/J/K/L. During planning, fill all eight cells. Player 1 uses Z (hand), X (foot), C (guard), Backspace (undo) and Enter (start once the plan is 8/8). Local Player 2 uses N (hand), M (foot) and comma (guard); both plans must be 8/8 before the round starts.
 
 ## Release package and installation
 

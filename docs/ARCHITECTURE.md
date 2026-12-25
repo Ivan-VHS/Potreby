@@ -1,78 +1,77 @@
-# Potreby reference combat-runtime architecture
+# Potreby 0.4.0 — runtime architecture
 
-> This document describes the retained deterministic combat/replay research foundation under root `src/`. It is not the active game runtime. The default CMake target is the native tactical game in `02-Current-Source/v0.4.0/`.
+## Product build boundary
 
-## Runtime boundaries
+The repository root CMake project builds one active native game target from `02-Current-Source/v0.4.0/`. That target is a C++20 / Linux / X11 application. The root `src/` deterministic combat/replay library, the Reaper scripts, and DAK integration materials are retained engineering references; they are not additional shipped game runtimes.
 
 ```text
-Host platform adapter
-        |
-Input mapping -> normalized InputFrame
-        |
-FixedStepAccumulator (60 authoritative ticks / second)
-        |
-CombatSimulation (integer-only deterministic rules)
-        |
-Replay (.rply) + state hash
-        |
-Replay diff / regression tests
+Potreby host (source/main.cpp)
+  ├─ menus, selection, locked eight-cell plans
+  ├─ keyboard mapping: P1 Z/X/C, P2 N/M/comma
+  ├─ procedural simulation adapter
+  │    └─ ProceduralCombat (source/procedural_combat.cpp)
+  ├─ HUD, fighter presentation, event log
+  └─ profile and match-result persistence
 
-Separate native product:
-02-Current-Source/v0.4.0 -> C++20 / X11 tactical fighting game
+ProceduralCombat
+  ├─ 60 Hz fixed-step accumulator
+  ├─ seeded deterministic PRNG
+  ├─ 8 locked cells × 3 actions
+  ├─ 5–15 second cell windows
+  ├─ 15 procedural phases per cell
+  ├─ fighter motion, startup/active/recovery
+  ├─ AABB hitbox/hurtbox contact
+  ├─ guard, hitstun, knockback and pushboxes
+  └─ ordered combat event stream
 ```
 
-The reference combat library has no window-system, GPU, controller or filesystem dependency. Platform adapters translate host events into `InputFrame` values and call the accumulator. Rendering consumes snapshots; it must not mutate the simulation.
+## Planning and actions
 
-## Authoritative time and coordinates
+Each player supplies exactly eight actions. The action vocabulary is deliberately small:
 
-- Simulation rate: exactly 60 ticks per second.
-- `FixedStepAccumulator` stores elapsed time scaled by 60 and uses a one-billion threshold. It avoids floating point and fractional-nanosecond drift.
-- Combat coordinates use signed Q24.8 fixed point (`Fixed`): 256 raw units per world unit.
-- The `Tick` counter is a 64-bit unsigned integer.
-- Contradictory left/right input cancels. Block takes priority over attack in the same normalized input frame.
-- Rendering cadence is independent. The host may call the accumulator at any render rate; it may execute zero, one, or several simulation ticks per render update.
+- `Hand` — close-range attack.
+- `Foot` — longer-range attack with different startup, recovery and knockback.
+- `Guard` — defense, spacing and evasive behavior.
 
-## Combat resolution order
+The CPU builds its own eight-cell plan for single-player modes. The native host maps keyboard presses into the `CombatAction` enum before starting the simulation. Input is locked for the duration of the round; live motion-command buffering and gamepad remapping are not implemented in this host.
 
-Each authoritative tick follows this order:
+## Authoritative simulation
 
-1. Increment the tick counter; if hit-stop is active, decrement its counter and freeze fighter state.
-2. Normalize both input frames and process controllable movement/guard/attack requests.
-3. Update facing, advance frame-based states, and resolve pushbox separation.
-4. Re-evaluate facing and gather both attacks' hitbox/hurtbox contacts.
-5. Apply gathered contacts in deterministic player order. Contacts are gathered before damage so simultaneous trades are possible.
+`ProceduralCombat` advances at 60 logical ticks per second independently of the X11 render cadence. `advance()` carries fractional ticks and now ignores non-finite or negative elapsed time and caps one call to 250 ms (15 fixed ticks) to prevent an unbounded catch-up after a stalled window. Tests can call `step_ticks()` directly to reproduce exact simulation steps.
 
-Hitboxes and hurtboxes are axis-aligned rectangles in fixed-point arena units. Pushbox overlap is split deterministically between the two fighters. Hit-stop advances the global tick but freezes fighter state and movement for the declared number of following ticks.
+The round is deterministic for identical fighter definitions, plans and seed. A xorshift32 generator selects each cell duration inside the configured 5–15 second window and selects per-procedure tactical variations. A change to this generator changes replay determinism and must be treated as a simulation-contract change.
 
-## Moveset contract
+Each of eight cells runs fifteen procedure phases. Each procedure may alter the tactical variation used by the two fighters. Neighboring previous/current/next cell actions can arm named combo modifiers. A combo does not bypass collision: a hit still requires a valid active attack window and actual hitbox/hurtbox overlap.
 
-`Manifests/moveset.schema.v1.json` defines the external v1 data shape. `Manifests/default-moveset.v1.json` is the reference example. The C++ `validate_moveset()` checks schema version, non-empty and unique IDs, frame-data bounds, and hitbox geometry before a data-driven moveset is installed. `tools/validate_assets.py` performs manifest-level checks without an external Python package.
+## Fighter state and collision
 
-## Randomness and state hashing
+Each fighter has a shared runtime structure with health, arena position, facing, jump height, attack phase, stun timer and current motion. The engine updates both fighters, resolves pushbox separation, recalculates facing, gathers both players' contacts, then applies the gathered contacts. Gathering both contacts first permits simultaneous trades.
 
-`DeterministicRng` is PCG-XSH-RR 64/32, algorithm version 1. A replay stores both the algorithm version and seed; changing the algorithm requires a new version rather than silently changing old replay behavior.
+Hitbox and hurtbox rectangles are separate. Hand and Foot use different reach and vertical bands. Guard blocks only when the defender is facing the attacker. A successful hit applies bounded health loss, hitstun, knockback and wall-splat scaling. The `hit_applied` flag prevents one active attack from damaging the opponent on every active tick.
 
-`CombatSimulation::state_hash()` uses FNV-1a 64-bit over the authoritative tick, hit-stop counter, and ordered fighter state (health, fixed-point position, facing, state, state timer, and per-attack contact flag). The hash is a regression signal, not a cryptographic integrity mechanism.
+The current procedural runtime implements short hit-stop windows on confirmed hit, block and counter contacts. The global tick and cell timer continue while fighter motion/attack frames freeze. A formal transition-table FSM, external data-driven frame tables, debug hitbox rendering, input buffering and rollback networking remain follow-up tasks. Attack frame values remain internal constants.
 
-## Replay format
+## Host, assets and persistence
 
-`.rply` v1 is a little-endian binary stream:
+The X11 host owns menus, keyboard events, portraits, HUD and presentation effects. It consumes immutable state snapshots and the combat event stream; it does not decide whether a strike connects. The portrait atlas loader has a monogram fallback. The build does not redistribute historical art until per-asset rights have been verified.
 
-- `RPLY` magic;
-- format version, simulation version, tick rate, PRNG version and seed;
-- initial fighter positions, health and hurtbox dimensions, plus move frame data/hitbox parameters;
-- contiguous records containing `uint64 tick`, two normalized 4-bit input masks, and `uint64 state_hash`.
+The host stores player profile and a last-match summary under the user's XDG data directory (or `~/.local/share/potreby`). Full deterministic replay-file persistence is not yet wired into this runtime. There is no online PvP or rollback claim.
 
-Unknown versions, non-contiguous ticks, unknown input bits, non-normalized inputs, and truncated records are rejected. Do not change field order or meaning without incrementing the file format version.
+Potreby intentionally has no audio-production subsystem. Archived audio provenance metadata does not mean that audio assets are built or redistributed.
 
-`potreby_replay_smoke` records and replays a deterministic fixture. `potreby_replay_diff A.rply B.rply` reports the first tick whose normalized input or state hash differs.
+## Legacy compatibility debt
 
-## Presentation reference
+`source/main.cpp` still contains the older tactical resolver helpers because the CLI self-test retains regression checks for those historical rules. The live Fight screen calls `ProceduralCombat`, not that resolver. Removing or relocating the legacy helpers is still required to reach a single-rule-engine source layout; it is not silently described as complete.
 
-`PixelCanvas` is a CPU-side RGBA8888 pixel surface. The HUD is generated from immutable fighter snapshots. Camera layer IDs `helios_44m` and `industar_50` are declared in `Manifests/presentation-layers.v1.json`; the integer vignette pass is disabled by default.
+## Build and verification
 
-No audio runtime or audio-production module is part of Potreby. Legacy audio custody metadata, where present in historical manifests, is archival provenance only and is not built or packaged.
+From the repository root:
 
-## Build and quality boundary
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+./build/bin/potreby --self-test
+```
 
-The reference root runtime remains preserved for engineering research. It is not the default game target and its old Windows/Linux matrix is not the current product build contract. The active product build is the native Linux/X11 tactical game; see the root README and `02-Current-Source/v0.4.0/README.md`.
+The native executable requires X11 for the interactive window. The procedural combat test target is headless and covers action validation, cell/procedure counts, time windows, collision, blocking, combos, trades, deterministic seeds, bounded elapsed-time handling, and one hundred seeded headless rounds. CI results remain the authoritative build gate for a proposed merge.
