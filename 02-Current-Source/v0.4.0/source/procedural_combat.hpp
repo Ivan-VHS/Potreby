@@ -83,6 +83,7 @@ public:
     [[nodiscard]] int current_procedure() const noexcept;
     [[nodiscard]] int current_cell_duration_ticks() const noexcept;
     [[nodiscard]] int current_cell_elapsed_ticks() const noexcept;
+    [[nodiscard]] int hitstop_ticks() const noexcept;
     [[nodiscard]] int current_cell_duration_seconds() const noexcept;
     [[nodiscard]] int completed_cells() const noexcept;
     [[nodiscard]] int procedures_started(std::size_t cell) const noexcept;
@@ -138,6 +139,7 @@ private:
     int current_procedure_ = -1;
     int cell_elapsed_ticks_ = 0;
     int total_ticks_ = 0;
+    int hitstop_ticks_ = 0;
     double fractional_ticks_ = 0.0;
     bool active_ = false;
     bool finished_ = false;
