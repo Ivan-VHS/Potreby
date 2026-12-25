@@ -10,8 +10,8 @@ find_program(POTREBY_FFPLAY_EXECUTABLE NAMES ffplay)
 option(POTREBY_INSTALL_USER_MUSIC "Install the selected user-supplied Potreby soundtrack for local installs" ON)
 
 add_executable(potreby source/main.cpp source/procedural_combat.cpp
-    source/fighter_animation.cpp source/fighter_sprite_atlas_x11.cpp
-    source/music_player.cpp)
+    source/fighter_animation.cpp source/fighter_motion.cpp
+    source/fighter_sprite_atlas_x11.cpp source/music_player.cpp)
 target_compile_features(potreby PRIVATE cxx_std_20)
 target_include_directories(potreby PRIVATE ${X11_INCLUDE_DIR})
 target_link_libraries(potreby PRIVATE ${X11_LIBRARIES} PNG::PNG)
