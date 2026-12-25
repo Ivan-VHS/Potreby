@@ -460,7 +460,7 @@ void CombatEngineV1::update_fighter(std::size_t fighter_index,
             --state.knockdown_ticks;
         }
         if (state.knockdown_ticks == 0 && state.state == CombatState::Knockdown) {
-            state.wakeup_ticks = 8;
+            if (state.wakeup_ticks <= 0) state.wakeup_ticks = 8;
             state.state = CombatState::Wakeup;
         }
         return;
@@ -854,7 +854,7 @@ CombatRect CombatEngineV1::world_hurtbox(std::size_t fighter_index,
     const auto& fighter = fighters_[fighter_index];
     CombatRect world = hurtbox.bounds;
     world.x = fighter.x + hurtbox.bounds.x;
-    world.y = fighter.y + hurtbox.bounds.y + fighter.y;
+    world.y = fighter.y + hurtbox.bounds.y;
     return world;
 }
 
