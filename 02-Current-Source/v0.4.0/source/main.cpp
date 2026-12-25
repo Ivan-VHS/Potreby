@@ -312,6 +312,7 @@ class Game{
   }
   if(proceduralCombat.finished()){
    if(proceduralCombat.draw()){
+    if(hp1<=0&&hp2<=0){hp1=maxHp(p1);hp2=maxHp(p2);}
     ++round;addLog("ROUND DRAW — PLAN AGAIN");initNextRound();
    }else{
     finish(proceduralCombat.winner()==0);
@@ -608,8 +609,8 @@ class Game{
   if(shake>0){shake*=.84f;if(shake<.6f)shake=0;}
   const auto& one=proceduralCombat.player_one();
   const auto& two=proceduralCombat.player_two();
-  drawFighterArt(one.x+(int)(shake*((cell%2)?1:-1)),505-one.jump_height,p1,true,2.15f);
-  drawFighterArt(two.x+(int)(shake*((cell%2)?-1:1)),505-two.jump_height,p2,false,2.15f);
+  drawFighterArt(one.x+(int)(shake*((cell%2)?1:-1)),505-one.jump_height,p1,one.facing>0,2.15f);
+  drawFighterArt(two.x+(int)(shake*((cell%2)?-1:1)),505-two.jump_height,p2,two.facing>0,2.15f);
   if(hitFlash>0){rect(0,0,W,H,{255,246,224},false);hitFlash*=.78f;}
   float particleScale=Clock::now()<slowMoUntil?0.15f:1.0f;
   for(auto &particle:particles){
