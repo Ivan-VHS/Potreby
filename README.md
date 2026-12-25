@@ -104,7 +104,7 @@ See [the repository engineering profile](docs/REPOSITORY_PROFILE.md) for contrib
 
 ## Procedural Combat 2027
 
-The optional eight-cell combat runtime is documented in [Russian — Eight-Cell Protocol 2027](docs/PROCEDURAL_COMBAT_2027_RU.md) and [English — Procedural Combat 2027](docs/PROCEDURAL_COMBAT_2027.md).
+The native eight-cell combat runtime is documented in [Russian — Eight-Cell Protocol 2027](docs/PROCEDURAL_COMBAT_2027_RU.md) and [English — Procedural Combat 2027](docs/PROCEDURAL_COMBAT_2027.md).
 
 Build the native target and run the focused contract suite from the repository root:
 
@@ -126,3 +126,9 @@ The native combat runtime exposes its event journal through `write_audio_request
 The native match flow now uses the procedural runtime directly. Player 1 selects one of eight cells with arrows/A-D (or keys 1–8) and assigns HAND with Z, FOOT with X, GUARD with C. In local Versus, Player 2 selects with [ / ] or U/O (F1–F8 direct) and assigns HAND with N, FOOT with M, GUARD with comma. Enter locks the plans. Backspace/Delete reset the selected cell; Escape returns to fighter select.
 
 The native host uses SDL2 for low-latency live sound effects. A full match event tape is written to `~/.local/share/potreby/last_combat_audio.json`; VentuSample can render that exact 60 Hz event stream to PCM16 WAV.
+
+From a VentuSample checkout, render the exported match tape with:
+
+```sh
+dotnet run --project engines/Ventu.PotrebyAudio -- --request ~/.local/share/potreby/last_combat_audio.json --output ./potreby-round.wav
+```
