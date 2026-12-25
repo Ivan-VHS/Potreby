@@ -8,7 +8,7 @@ export craft scene() {
         "reaper.native-ui.scene.v1",
         "web.potreby.ui-2027-index",
         "POTREBY / TACTICAL FIGHTING — UI Shell 2027",
-        "desktop", 960, 540, "potreby-graphite-gold", "tabs",
+        "desktop", 960, 540, "dak-noir-yellow", "tabs",
         [
             ["pot.ui27.root", "", "window", "root", "Potreby tactical fighting 2027 shell", "", "visible", 0, "pot.ui27.session"],
             ["pot.ui27.topbar", "pot.ui27.root", "header", "topbar", "Potreby application identity and round status", "", "visible", 0, ""],
