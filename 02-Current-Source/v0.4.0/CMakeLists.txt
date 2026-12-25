@@ -118,6 +118,12 @@ if(BUILD_TESTING)
     add_test(NAME potreby.fighter-motion
         COMMAND potreby.fighter-motion-tests)
 
+    add_test(NAME potreby.fighter-motion-manifest
+        COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/validate_motion_library.py"
+            --manifest "${CMAKE_CURRENT_SOURCE_DIR}/assets/fighters/production-motion-library.v1.json"
+            --roster "${CMAKE_CURRENT_SOURCE_DIR}/assets/fighters/fighter_roster_30.json")
+
     add_executable(potreby.sprite-atlas-x11-tests
         tests/sprite_atlas_x11_smoke.cpp
         source/fighter_animation.cpp
