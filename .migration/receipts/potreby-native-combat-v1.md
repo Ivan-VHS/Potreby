@@ -22,6 +22,7 @@ This is the small deterministic combat simulation in `Potreby/src/combat_simulat
 - No differential run against the C++ test executable has been performed.
 - The C++ simulator and tests remain unchanged.
 - The Reaper function returns list-based state records rather than C++ class instances; a versioned public interface/host adapter is still needed.
+- Reaper's current `number` kind does not distinguish integer-valued floats from integers. The port checks whole-valued numeric inputs and native bounds, but strict native integer-type parity needs a typed-number predicate or ABI boundary check.
 - Integer overflow semantics at extreme native-width boundaries need explicit cross-engine tests.
 
 ## Retirement gate
