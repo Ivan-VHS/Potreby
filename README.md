@@ -6,7 +6,9 @@ This repository also preserves versioned combat/data references, Reaper source c
 
 ## Fighter roster
 
-The native 0.4.0 game contains 29 named fighters: the original 14 plus SAMBO, UTKA, KLOZ, ILLIDIA, HELDDUCK, BLOB, REAPER, NUN, SAINTSI, FRAGILE, LUCI, KLIPOT, TOOLNG, REAPERCRIPPLE and OPLAGUE. The transparent 15-cell sprite atlas maps only to the added fighters; the original portraits and procedural silhouettes remain assigned to the original roster. Capacity slot 30 is reserved without inventing a character. See `02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md` and `02-Current-Source/v0.4.0/assets/fighters/fighter_roster_30.json`.
+The native 0.4.0 game contains 29 named fighters with 2027 display handles: VAYN, MORVA, KAIRO, VYRA, RUNE, BRIX, SHADE, KREO, VEXA, LYRA, MARZ, NYX, BORO, MAKO, GRIP, DUKA, KLO, ILIX, HELIX, BRUT, VANTA, NULL, SAINT, FRAY, LUX, KLYRA, TORQ, RIOT and OXIDE. Previous names remain in the fighter manifests as legacy aliases. The transparent 15-cell combat-pose atlas maps only to the added fifteen fighters; the original fourteen retain their portrait atlas and vector fallback. Capacity slot 30 is reserved.
+
+The native UI includes an Atlas Library, opened with **5** from the title screen or **Enter** from Character Archive. It shows each fighter's art source, motion-clip contract, handedness rows and a horizontally mirrored left/right preview. It is a reference and status browser, not a claim that all motion clips have been authored. See 02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md and 02-Current-Source/v0.4.0/assets/fighters/fighter_roster_30.json.
 
 ## Build and test
 
