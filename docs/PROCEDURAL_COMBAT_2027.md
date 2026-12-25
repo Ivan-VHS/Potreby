@@ -100,3 +100,7 @@ The focused engine suite covers ring wrap, all six combo signatures, seeded timi
 ## Prototype coverage notes
 
 The native adapter includes the six combo signatures and their core damage/block modifiers, but it does not yet reproduce every cinematic nuance as a distinct animation state. In this prototype, Sweep Shift applies the damage/knockback modifier without a separately authored diagonal-dash animation; Iron Counter is represented as a guarded-hit counter rather than a multi-hit timing window; Chain Storm applies the third-hit damage bonus but does not yet compress the 15-step cadence; High Wall applies the return-kick damage modifier but has no dedicated return animation. These are explicit follow-up items, not silently claimed as complete.
+
+### Frame-locked audio export
+
+The native runtime exports its actual event journal through `write_audio_request_json(engine, output, sample_rate, tail_ms)`. The resulting request contains the source seed and each event's frame/type/player/damage/counter/combo fields; Ventu.PotrebyAudio consumes that JSON directly and renders the corresponding WAV. This is an export API, not yet an automatic live audio-device hook in the shipped UI.
