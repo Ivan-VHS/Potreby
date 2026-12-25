@@ -116,9 +116,12 @@ void CombatEngine::start_micro_move() {
         auto& f = fighters_[p]; f.action = plans_[p].cells[cell_]; f.combo = combos_[p][cell_];
         f.guarding = f.action == Action::Guard;
         if (f.guarding) {
+            f.pending = false;
             if (std::abs(fighters_[0].x - fighters_[1].x) < config_.guard_backdash_distance) {
                 f.backdash = config_.backdash_frames; f.vx = (p == 0 ? -1.0 : 1.0) * config_.backdash_speed;
             }
+        } else if (f.recovery > 0 || f.hitstop > 0) {
+            f.pending = false;
         } else {
             f.pending = true;
             f.startup = f.action == Action::Hand ? config_.hand_startup_frames : config_.foot_startup_frames;
@@ -163,7 +166,7 @@ Aabb CombatEngine::hitbox(std::size_t p) const noexcept {
 }
 void CombatEngine::resolve_attacks() {
     for (std::size_t p = 0; p < 2; ++p) {
-        auto& f = fighters_[p]; if (!f.pending) continue;
+        auto& f = fighters_[p]; if (!f.pending || f.hitstop > 0 || f.recovery > 0) continue;
         if (f.startup > 0) { --f.startup; if (f.startup > 0) continue; }
         auto& target = fighters_[1u-p];
         if (!aabb_intersects(hitbox(p), hurtbox(1u-p))) {
