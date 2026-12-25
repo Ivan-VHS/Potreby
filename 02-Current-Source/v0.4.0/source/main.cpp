@@ -1023,7 +1023,7 @@ void recordMatch(){std::filesystem::create_directories(savePath.parent_path());s
    if(!audioTape)return 38;
    const std::string audioTapeContents((std::istreambuf_iterator<char>(audioTape)),
                                         std::istreambuf_iterator<char>());
-   if(audioTapeContents.find(""Type": "MicroMoveStarted"")==std::string::npos)return 39;
+   if(audioTapeContents.find("\"Type\": \"MicroMoveStarted\"")==std::string::npos)return 39;
    audioTape.close();
    std::filesystem::remove_all(audioTestDirectory,audioCleanupError);
    combat::FighterPlan proceduralGuards{};
