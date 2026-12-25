@@ -6,12 +6,12 @@ This source snapshot is the active native game target included by the repository
 
 - Arcade / story run against adaptive CPU opponents.
 - Local two-player Versus.
-- Training mode and fighter Gallery.
+- Training mode, Character Archive and the in-game Atlas Library.
 - Procedural match loop: each player locks exactly eight cells, each set to Hand, Foot or Guard; each cell lasts 5–15 seconds and contains fifteen procedural decision phases at a deterministic 60 Hz simulation rate.
 
 ## Roster and arenas
 
-This source contains 29 named fighters: the original fourteen (Ivan, Mora, Kurt, Vita, R-01, Blop, Shadow, Skech, Vera, Leia, Marta, Nika, Boris and Max) plus fifteen atlas fighters (SAMBO, UTKA, KLOZ, ILLIDIA, HELDDUCK, BLOB, REAPER, NUN, SAINTSI, FRAGILE, LUCI, KLIPOT, TOOLNG, REAPERCRIPPLE and OPLAGUE). Roster capacity is 30; slot 30 is reserved and not selectable. Nine arenas remain. Added fighter stats are first-pass tuning defaults.
+This source contains 29 named fighters: VAYN, MORVA, KAIRO, VYRA, RUNE, BRIX, SHADE, KREO, VEXA, LYRA, MARZ, NYX, BORO, MAKO, GRIP, DUKA, KLO, ILIX, HELIX, BRUT, VANTA, NULL, SAINT, FRAY, LUX, KLYRA, TORQ, RIOT and OXIDE. Legacy names remain available in the data manifests. Roster capacity is 30; slot 30 is reserved and not selectable. Nine arenas remain. Added fighter stats are first-pass tuning defaults.
 
 ## Native mechanics
 
@@ -51,7 +51,13 @@ For local installs, `POTREBY_INSTALL_USER_MUSIC` defaults to `ON`, installing th
 
 ## Art and package boundary
 
-The original fourteen use `assets/fighters/fighters_atlas.png`; the fifteen additions use the separate SHA-256-verified `assets/fighters/combat_pose_atlas.png`. That combat atlas contains one reference pose per added fighter, not action-labelled animation sequences. Missing action clips remain procedural.
+The original fourteen use assets/fighters/fighters_atlas.png; the fifteen additions use the separate SHA-256-verified assets/fighters/combat_pose_atlas.png. The first atlas supplies portraits; the combat atlas supplies one transparent 128×128 reference pose per added fighter. Neither is a complete action animation library.
+
+## In-game Atlas Library
+
+Open the Atlas Library with **5** from the title screen, or open a fighter in Character Archive with **Enter**. Use **Left/Right** to browse fighters and **Tab** to mirror the preview. The screen identifies the current art source and lists the target motion set, including separate right/left hand punches and right/left leg kicks.
+
+Current asset status is explicit: slots 15–29 have one atlas reference pose each; slots 1–14 use their existing portrait art with the native vector renderer. Walk, run, crouch, jump, hand/foot attacks, guard, parry, combos, special/ultimate, hit reaction, fall, recovery and taunt do not yet have dedicated authored frame sequences. The Atlas Library labels these as procedural or pending rather than presenting the overview artwork as importable frames. Left/right view currently uses horizontal mirroring; independent direction-specific animation sheets remain future art work.
 
 ## Reaper and DAK status
 
