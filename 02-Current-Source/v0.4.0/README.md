@@ -61,3 +61,14 @@ The native X11 host assembles and loads the 15-slot transparent combat atlas dur
 The supplied artwork contains one pose per fighter, not animation sequences. The animation catalog maps combat states to future walk, backstep, jump, hand attack, foot attack, guard, combo (3–10), special, ultimate, hit-reaction and defeat clips. Until genuine frames satisfy the clip contract, the existing procedural fighter renderer remains active for those states. Combat simulation, hitboxes, fixed tick rate and replay logic are unchanged.
 
 Override the texture path with POTREBY_COMBAT_SPRITE_ATLAS. The build assembles the checked-in base64 parts and verifies the PNG SHA-256 before compiling; the runtime atlas is installed under share/potreby/assets/fighters.
+
+
+## Procedural combat and adaptive animation fallback
+
+The authoritative combat remains deterministic at 60 Hz with eight round cells and fifteen decision phases per cell. Hand and Foot hitboxes now live in explicit authored profiles; mirrored hurtboxes share one AABB implementation, and swept AABBs cover fast hitbox movement between ticks without changing the simulation clock. The existing startup, active and recovery windows are preserved.
+
+The CPU round planner builds a weighted eight-cell blueprint from fighter attributes, difficulty and current health. At higher difficulty it adapts to the opponent's previous public plan, not hidden input. Plans are reproducible from the match/fighter/round seed and include a checksum and tactical intent.
+
+The production sprite atlas remains the preferred source when a complete clip exists. AnimationPlayer now cross-fades between atlas frames during clip transitions. Missing clips use a procedural joint-pose mixer and vector sprite builder for idle, movement, jump, hand/foot attacks, guard, hit-stun and knockout. This fallback is generated at runtime from each fighter's existing palette and motif; it does not pretend portrait poses are complete authored animation sequences.
+
+Run the focused checks with `ctest --test-dir build --output-on-failure`; the `potreby.procedural-system` target covers hitbox geometry, swept collision, adaptive deterministic planning, animation blending and vector sprite generation.

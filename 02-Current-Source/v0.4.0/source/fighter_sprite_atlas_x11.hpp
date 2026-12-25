@@ -32,6 +32,11 @@ public:
                                   int baseline_y, int destination_width,
                                   int destination_height,
                                   bool flip_horizontal = false) const noexcept;
+    [[nodiscard]] bool drawBlended(Drawable target, GC graphics_context,
+                                   const SpriteFrame& from, const SpriteFrame& to,
+                                   int center_x, int baseline_y,
+                                   int destination_width, int destination_height,
+                                   float progress, bool flip_horizontal = false) const noexcept;
 
 private:
     struct ScaledKey {

@@ -42,6 +42,10 @@ struct FighterCombatState {
     bool attacking = false;
     bool hit_applied = false;
     CombatMotion motion = CombatMotion::Idle;
+    CombatAction attack_action = CombatAction::Hand;
+    int attack_startup_ticks = 0;
+    int attack_active_ticks = 0;
+    int attack_recovery_ticks = 0;
 };
 
 struct CombatEvent {
@@ -111,6 +115,11 @@ private:
         int combo_damage_percent = 100;
         int combo_counter_damage = 0;
         CombatAction attack_action = CombatAction::Hand;
+        int previous_hitbox_left = 0;
+        int previous_hitbox_right = 0;
+        int previous_hitbox_bottom = 0;
+        int previous_hitbox_top = 0;
+        bool previous_hitbox_valid = false;
         bool combo_active = false;
     };
     struct ComboInfo {
