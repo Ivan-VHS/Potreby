@@ -89,6 +89,27 @@ struct FighterView {
     FighterState state = FighterState::Neutral;
 };
 
+// Copyable snapshot of all authoritative combat state.
+// It is suitable for deterministic replay checkpoints and rollback experiments.
+struct CombatFighterSnapshot {
+    FighterConfig config;
+    std::int32_t health = 1000;
+    Position position{};
+    int facing = 1;
+    FighterState state = FighterState::Neutral;
+    Frame state_frame = 0;
+    bool has_hit_this_attack = false;
+};
+
+struct FrameSnapshot {
+    std::uint32_t schema_version = 1;
+    CombatFighterSnapshot player_one;
+    CombatFighterSnapshot player_two;
+    MoveSpec basic_attack{};
+    Frame current_frame = 0;
+    Frame hitstop_remaining = 0;
+};
+
 class CombatSimulation {
 public:
     CombatSimulation(
@@ -106,6 +127,8 @@ public:
     [[nodiscard]] bool round_over() const noexcept;
     [[nodiscard]] Frame hitstop_remaining() const noexcept;
     [[nodiscard]] std::uint64_t state_hash() const noexcept;
+    [[nodiscard]] FrameSnapshot save_state() const;
+    void load_state(const FrameSnapshot& snapshot);
 
 private:
     struct FighterRuntime {

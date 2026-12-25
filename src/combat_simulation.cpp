@@ -62,7 +62,7 @@ std::vector<std::string> validate_moveset(const Moveset& moveset) {
         }
         for (std::size_t previous = 0; previous < index; ++previous) {
             if (moveset.moves[previous].id == definition.id) {
-                errors.emplace_back(prefix + "duplicate move id '" + definition.id + "');
+                errors.emplace_back(prefix + "duplicate move id '" + definition.id + "'");
                 break;
             }
         }
@@ -105,7 +105,7 @@ CombatSimulation::CombatSimulation(
     }
 
     player_one_.health = player_one_.config.max_health;
-    player_two_.health = player_two.config.max_health;
+    player_two_.health = player_two_.config.max_health;
     player_one_.position = clamp_position(player_one_.config.start_position);
     player_two_.position = clamp_position(player_two_.config.start_position);
     update_facing();
@@ -328,6 +328,99 @@ bool CombatSimulation::round_over() const noexcept {
     return player_one_.health == 0 || player_two_.health == 0;
 }
 
+
+FrameSnapshot CombatSimulation::save_state() const {
+    const auto capture = [](const FighterRuntime& fighter) {
+        return CombatFighterSnapshot{
+            fighter.config,
+            fighter.health,
+            fighter.position,
+            fighter.facing,
+            fighter.state,
+            fighter.state_frame,
+            fighter.has_hit_this_attack
+        };
+    };
+
+    return FrameSnapshot{
+        1U,
+        capture(player_one_),
+        capture(player_two_),
+        basic_attack_,
+        current_frame_,
+        hitstop_remaining_
+    };
+}
+
+void CombatSimulation::load_state(const FrameSnapshot& snapshot) {
+    const auto valid_fighter = [&snapshot](const CombatFighterSnapshot& fighter) {
+        if (fighter.config.max_health <= 0 || fighter.health < 0 ||
+            fighter.health > fighter.config.max_health ||
+            fighter.config.hurtbox.width <= Position{0} ||
+            fighter.config.hurtbox.height <= Position{0} ||
+            fighter.position < Position{0} || fighter.position > kArenaWidth ||
+            (fighter.facing != -1 && fighter.facing != 1)) {
+            return false;
+        }
+
+        const auto state_value = static_cast<std::uint8_t>(fighter.state);
+        if (state_value > static_cast<std::uint8_t>(FighterState::KnockedOut)) {
+            return false;
+        }
+        if ((fighter.health == 0) != (fighter.state == FighterState::KnockedOut)) {
+            return false;
+        }
+
+        switch (fighter.state) {
+        case FighterState::Startup:
+            return fighter.state_frame < snapshot.basic_attack.startup_frames;
+        case FighterState::Active:
+            return fighter.state_frame < snapshot.basic_attack.active_frames;
+        case FighterState::Recovery:
+            return fighter.state_frame < snapshot.basic_attack.recovery_frames;
+        case FighterState::Hitstun:
+            return fighter.state_frame < snapshot.basic_attack.hitstun_frames;
+        case FighterState::Blockstun:
+            return fighter.state_frame < snapshot.basic_attack.blockstun_frames;
+        case FighterState::Neutral:
+        case FighterState::Guarding:
+        case FighterState::KnockedOut:
+            return fighter.state_frame == 0;
+        }
+        return false;
+    };
+
+    const Moveset move_check{1U, {{"snapshot_move", snapshot.basic_attack}}};
+    if (snapshot.schema_version != 1U ||
+        snapshot.hitstop_remaining > snapshot.basic_attack.hitstop_frames ||
+        !validate_moveset(move_check).empty() ||
+        !valid_fighter(snapshot.player_one) ||
+        !valid_fighter(snapshot.player_two)) {
+        throw std::invalid_argument("frame snapshot is incompatible or contains invalid state");
+    }
+
+    const auto restore = [](const CombatFighterSnapshot& source) {
+        FighterRuntime fighter{};
+        fighter.config = source.config;
+        fighter.health = source.health;
+        fighter.position = source.position;
+        fighter.facing = source.facing;
+        fighter.state = source.state;
+        fighter.state_frame = source.state_frame;
+        fighter.has_hit_this_attack = source.has_hit_this_attack;
+        return fighter;
+    };
+
+    FighterRuntime player_one = restore(snapshot.player_one);
+    FighterRuntime player_two = restore(snapshot.player_two);
+
+    player_one_ = std::move(player_one);
+    player_two_ = std::move(player_two);
+    basic_attack_ = snapshot.basic_attack;
+    current_frame_ = snapshot.current_frame;
+    hitstop_remaining_ = snapshot.hitstop_remaining;
+}
+
 std::uint64_t CombatSimulation::state_hash() const noexcept {
     std::uint64_t hash = 14695981039346656037ULL;
     hash = hash_integer(hash, current_frame_);
@@ -336,7 +429,7 @@ std::uint64_t CombatSimulation::state_hash() const noexcept {
     hash = hash_integer(hash, player_two_.config.max_health);
     hash = hash_integer(hash, player_one_.config.hurtbox.width.raw());
     hash = hash_integer(hash, player_one_.config.hurtbox.height.raw());
-    hash = hash_integer(hash, player_two_.config.lurtbox.width.raw());
+    hash = hash_integer(hash, player_two_.config.hurtbox.width.raw());
     hash = hash_integer(hash, player_two_.config.hurtbox.height.raw());
     hash = hash_integer(hash, basic_attack_.startup_frames);
     hash = hash_integer(hash, basic_attack_.active_frames);

@@ -1,24 +1,48 @@
-# Управление
+# Управление Potreby 0.4.0
 
-## Native tactical prototype (current host)
+## Главное меню
 
-| Экран | Управление |
+| Клавиши | Действие |
 |---|---|
-| Главное меню | `1` Arcade, `2` Local Versus, `3` Training, `4` Gallery, `Esc` Exit |
-| Fighter / arena select | `A` Ivan, `D` Mora для P1; `J` Ivan, `L` Mora для P2; `W/S` арена; `1/2/3` уровень CPU; `Tab` day/night; `Enter` подтвердить |
-| Tactical plan — P1 | `Z` Punch, `X` Kick, `C` Guard, `Space` Fake-Out |
-| Tactical plan — P2 | `N` Punch, `M` Kick, `,` Guard, `.` Fake-Out |
-| Tactical plan | `Enter` resolve, `Backspace` удалить последний ввод, `Esc` назад |
-| Fight / Result | `Esc` pause/resume; `Enter` continue/rematch |
+| `1` / `Enter` | Arcade |
+| `2` | Local Versus |
+| `3` | Training |
+| `4` | Fighter Gallery |
+| `Esc` | Выход |
 
-Старый native-прототип планирует до 10 вводов и разрешает их за 8 клеток. Это отдельный tactical ruleset, не Reaper real-time ruleset.
+## Выбор бойца и арены
 
-## Reaper action simulation
+| Игрок | Влево / вправо | Вверх / вниз |
+|---|---|---|
+| P1 | `← / →` или `A / D` | `W / S` |
+| P2 | `J / L` | `I / K` |
 
-Host sends one packet per logical tick: `[horizontal_axis, guard_held, button_edge]`.
+Дополнительно: `[` / `]` — выбор арены; `1 / 2 / 3` — уровень CPU; `Tab` — Day/Night; `Enter` — подтвердить выбор.
 
-- `horizontal_axis`: `-1`, `0`, `1`.
-- `guard_held`: `false`, `true`.
-- `button_edge`: `0` none, `1` light, `2` heavy, `3` fighter special.
+## План боя — ровно 8 ячеек на игрока
 
-`button_edge` is emitted on press only; the host sends `0` on following ticks until a new press. Guard is a held state. Sample rate: fixed 60 Hz.
+| Действие | P1 | P2 |
+|---|---|---|
+| Hand | `Z` | `N` |
+| Foot | `X` | `M` |
+| Guard | `C` | `,` |
+
+Каждая ячейка принимает ровно одно действие: Hand, Foot или Guard. Игрок P1 должен заполнить все 8 ячеек. В Local Versus игрок P2 также заполняет все 8 ячеек. В Arcade, Training и иных CPU-режимах второй план генерирует CPU.
+
+- `Backspace` — удалить последнее выбранное действие.
+- `Enter` — запустить бой после заполнения обязательных планов 8/8.
+- `Esc` — вернуться к выбору бойца.
+
+## Бой и результат
+
+- `Esc` — пауза / продолжение.
+- `Enter` — продолжение или повторный матч на экране результата; также снимает паузу.
+- Управление в бою не принимает новые атаки: действия заранее зафиксированы в восьми ячейках.
+
+## Модель боя
+
+Раунд содержит 8 ячеек. Каждая ячейка длится 5–15 секунд и проходит 15 процедурных фаз на фиксированном шаге 60 Hz. Бойцы исполняют выбранное действие, перемещаются, прыгают и реагируют на давление соперника. Урон возникает только при пересечении hitbox и hurtbox. Соседние ячейки могут активировать комбо-модификаторы.
+
+## Ограничения текущего host
+
+Текущая версия использует клавиатуру и Linux/X11. Поддержка геймпадов, переназначение клавиш, мышиное управление меню и input buffer пока не заявлены. Reaper action simulation остаётся отдельным инженерным прототипом, а не вторым активным runtime Potreby.
