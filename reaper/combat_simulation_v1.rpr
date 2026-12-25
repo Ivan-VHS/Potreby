@@ -318,5 +318,6 @@ export craft potreby_step(world, player_one_input, player_two_input) {
     change player_one := potreby_advance_state(faced[0], world[3])
     change player_two := potreby_advance_state(faced[1], world[3])
     make resolved := potreby_resolve_attacks(player_one, player_two, world[3])
-    yield [resolved[0], resolved[1], world[2] + 1, world[3]]
+    make next_frame := remainder(world[2] + 1, POTREBY_MAX_FRAME + 1)
+    yield [resolved[0], resolved[1], next_frame, world[3]]
 }
