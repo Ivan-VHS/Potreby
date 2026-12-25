@@ -22,7 +22,7 @@ The current host runs a deterministic procedural combat engine. Fighters continu
 From the repository root:
 
 ```sh
-sudo apt-get install -y build-essential cmake libx11-dev libpng-dev
+sudo apt-get install -y build-essential cmake libx11-dev libpng-dev ffmpeg
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 cmake --build build --parallel
 ctest --test-dir build --output-on-failure
@@ -30,6 +30,24 @@ ctest --test-dir build --output-on-failure
 ```
 
 The active host is Linux/X11. Its CLI and self-tests run without a graphical display; the interactive window requires X11. The procedural combat acceptance suite is registered as `potreby.procedural-combat` in CTest.
+
+## Music playback and arena themes
+
+The active native host plays the six selected MP3 themes through the system `ffplay` executable (provided by FFmpeg). Music starts automatically, is selected by game context, loops at end-of-file, and never overlaps another track. Planning, combat and result screens retain the same arena theme; pausing a fight pauses playback. Press `F10` to toggle music.
+
+| Context | Theme |
+|---|---|
+| Title, Training, Gallery | SAMBO — Arcade Fighting Anthem |
+| Factory Yard | Boss Stage Protocol |
+| Night Bridge, Tower Rooftop | Slavic Raijin |
+| Arcade Hall, Neon Dock | SAMBO — Arcade Fighting Anthem |
+| Harbor Crane | Boss Stage Protocol 2 |
+| Underground Ring, 16-Bit Rooftop | Terminal Knockout |
+| Metro Depot / final Arcade stage | Terminal Knockout 2 |
+
+Tracks live at repository root in `Audio/MP3/` and retain the canonical filenames from `Manifests/audio-source-library.v1.json`. Set `POTREBY_MUSIC_DIR` to use a different music folder or `POTREBY_FFPLAY` to select a specific FFplay executable. A missing player or track disables music without stopping the game.
+
+For local installs, `POTREBY_INSTALL_USER_MUSIC` defaults to `ON`, installing the selected user-supplied tracks under `share/potreby/audio`. Official CI release builds turn it `OFF` pending independent redistribution-rights clearance. Potreby includes game playback only, not audio-production or DSP modules.
 
 ## Art and package boundary
 
@@ -41,7 +59,7 @@ The native C++ host now uses `source/procedural_combat.cpp` as its active 60 Hz 
 
 DAK adapter material lives in `03-DAK-Integration/` and requires the corresponding DAK source tree. The current Linux/X11 host is not a DAK desktop certification.
 
-No online PvP, rollback, final sprite animation library, full audio backend or production campaign persistence is claimed. Potreby remains free of audio-production modules.
+No online PvP, rollback, final sprite animation library or production campaign persistence is claimed. The native host has a lightweight FFplay-backed theme player; Potreby remains free of audio-production and DSP modules.
 
 ## Additional Reaper contracts
 
