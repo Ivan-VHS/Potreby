@@ -167,6 +167,7 @@ private:
     void resolve_contacts();
     void apply_contact(const Contact& contact);
     void finish_round();
+    void resolve_pushboxes() noexcept;
     void update_facing() noexcept;
 };
 
