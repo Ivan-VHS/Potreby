@@ -7,12 +7,16 @@ on:
     paths:
       - "02-Current-Source/v0.4.0/**"
       - "source/combat/**"
+      - "source/audio/**"
       - "tests/test_procedural_combat.cpp"
       - "docs/PROCEDURAL_COMBAT_2027*"
       - ".github/workflows/procedural-combat.yml"
   pull_request:
     paths:
       - "02-Current-Source/v0.4.0/**"
+      - "source/combat/**"
+      - "source/audio/**"
+      - "tests/test_procedural_combat.cpp"
       - "docs/PROCEDURAL_COMBAT_2027*"
       - ".github/workflows/procedural-combat.yml"
   workflow_dispatch:
