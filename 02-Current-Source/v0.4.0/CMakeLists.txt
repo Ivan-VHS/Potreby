@@ -64,6 +64,17 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME potreby.music-director COMMAND potreby.music-director-tests)
 
+    add_executable(potreby.fake-ffplay tests/fake_ffplay.cpp)
+    add_executable(potreby.music-player-tests
+        tests/music_player_process_tests.cpp source/music_player.cpp)
+    target_include_directories(potreby.music-player-tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/source)
+    target_compile_features(potreby.music-player-tests PRIVATE cxx_std_20)
+    add_dependencies(potreby.music-player-tests potreby.fake-ffplay)
+    add_test(NAME potreby.music-player
+        COMMAND potreby.music-player-tests $<TARGET_FILE:potreby.fake-ffplay>)
+    set_tests_properties(potreby.music-player PROPERTIES TIMEOUT 10)
+
     add_executable(potreby.presentation-theme-tests tests/test_presentation_theme.cpp)
     target_include_directories(potreby.presentation-theme-tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/source)
     add_test(NAME potreby.presentation-theme COMMAND potreby.presentation-theme-tests)
