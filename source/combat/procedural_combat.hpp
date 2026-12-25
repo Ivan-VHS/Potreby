@@ -16,6 +16,8 @@ struct FighterPlan { std::array<Action, kCellCount> cells{}; };
 struct Config {
     std::uint32_t seed{0x50545242u};
     std::uint16_t starting_hp{100};
+    std::uint16_t starting_hp_player_one{};
+    std::uint16_t starting_hp_player_two{};
     std::uint8_t steps_per_cell{15}, min_cell_seconds{5}, max_cell_seconds{15};
     std::uint16_t arena_width{1280}, hurtbox_width{48}, hurtbox_height{64};
     std::uint16_t hand_reach{64}, foot_reach{84}, hand_damage{8}, foot_damage{11};
