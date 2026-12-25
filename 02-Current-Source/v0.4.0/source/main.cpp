@@ -793,10 +793,31 @@ class Game{
    const int elapsed=std::clamp(state.attack_elapsed_ticks,0,state.attack_total_ticks-1);
    frameIndex=std::min(count-1U,
       static_cast<std::size_t>(elapsed)*count/static_cast<std::size_t>(state.attack_total_ticks));
-  }else if(state.motion==CombatMotion::Hitstun){
+  }else if(state.motion==CombatMotion::JumpStarting){
+   const int elapsed=std::max(0,state.jump_elapsed_ticks);
+   frameIndex=std::min(count-1U,static_cast<std::size_t>(elapsed)*count/5U);
+  }else if(state.motion==CombatMotion::Jumping){
+   const int total=std::max(1,state.jump_total_ticks);
+   const int flightStart=5;
+   const int landingStart=std::max(flightStart,total-4);
+   const int flightDuration=std::max(1,landingStart-flightStart);
+   const int elapsed=std::max(0,state.jump_elapsed_ticks-flightStart);
+   frameIndex=std::min(count-1U,static_cast<std::size_t>(elapsed)*count/
+                       static_cast<std::size_t>(flightDuration));
+  }else if(state.motion==CombatMotion::JumpLanding){
+   const int total=std::max(1,state.jump_total_ticks);
+   const int landingStart=std::max(0,total-4);
+   const int elapsed=std::max(0,state.jump_elapsed_ticks-landingStart);
+   frameIndex=std::min(count-1U,static_cast<std::size_t>(elapsed)*count/4U);
+  }else if(state.motion==CombatMotion::Falling||state.motion==CombatMotion::Hitstun){
    const int recovery=std::max(0,state.stun_ticks);
    frameIndex=std::min(count-1U,count-1U-
       std::min(count-1U,static_cast<std::size_t>(recovery/3)));
+  }else if(state.motion==CombatMotion::Recovering){
+   const int total=std::max(1,state.recovery_total_ticks);
+   const int elapsed=std::clamp(state.recovery_elapsed_ticks-1,0,total-1);
+   frameIndex=std::min(count-1U,static_cast<std::size_t>(elapsed)*(count-1U)/
+                       static_cast<std::size_t>(std::max(1,total-1)));
   }else if(state.motion==CombatMotion::Knockout){
    frameIndex=count-1U;
   }else{
