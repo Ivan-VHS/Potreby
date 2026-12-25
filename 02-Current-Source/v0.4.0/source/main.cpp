@@ -373,11 +373,10 @@ class Game{
             " vs "+actionTag(planTwo.cells[cell]));break;
     case combat::Event::MicroMoveStarted:{
      const auto state=combatEngine.snapshot();
-     for(std::size_t player=0;player<2;++player){
-      poseAction[player]=state.players[player].action;poseTimer[player]=0.24f;
-      if(poseAction[player]!=combat::Action::Guard)
-       makeParticles(static_cast<float>(state.players[player].x),430.0f,4,player==0?0:1);
-     }
+     const std::size_t player=event.attacker<2u?event.attacker:0u;
+     poseAction[player]=state.players[player].action;poseTimer[player]=0.24f;
+     if(poseAction[player]!=combat::Action::Guard)
+      makeParticles(static_cast<float>(state.players[player].x),430.0f,4,player==0?0:1);
      break;
     }
     case combat::Event::AttackConnected:{
