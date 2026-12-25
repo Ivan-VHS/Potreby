@@ -335,7 +335,7 @@ void CombatEngineV1::push_input(CombatFighterSnapshot& fighter,
         (fighter.history_cursor + 1u) % kInputHistorySize);
     fighter.history_count = static_cast<std::uint8_t>(
         std::min<std::size_t>(kInputHistorySize, fighter.history_count + 1u));
-    fighter.previous_buttons = static_cast<std::uint16_t>(input.buttons & kKnownButtons);
+    fighter.current_buttons = static_cast<std::uint16_t>(input.buttons & kKnownButtons);
     fighter.crouching = has_button(input.buttons, ButtonDown) || input.vertical < 0;
 }
 
@@ -1099,15 +1099,12 @@ std::uint64_t CombatEngineV1::state_hash() const noexcept
         hash = hash_integer(hash, fighter.previous_move_repeat);
         hash = hash_integer(hash, fighter.facing);
         hash = hash_integer(hash, fighter.state_ticks);
-        hash = hash_integer(hash, static_cast<std::uint8_t>(fighter.state));
         hash = hash_integer(hash, fighter.state);
         hash = hash_integer(hash, fighter.previous_buttons);
-        hash = hash_integer(hash, fighter.current_buttons);
         hash = hash_integer(hash, fighter.current_buttons);
         hash = hash_integer(hash, fighter.history_cursor);
         hash = hash_integer(hash, fighter.history_count);
         hash = hash_integer(hash, fighter.tech_lockout);
-        hash = hash_integer(hash, static_cast<std::uint8_t>(fighter.state));
         hash = hash_byte(hash, static_cast<std::uint8_t>(fighter.guarding));
         hash = hash_byte(hash, static_cast<std::uint8_t>(fighter.crouching));
         hash = hash_byte(hash, static_cast<std::uint8_t>(fighter.has_hit_this_move));
