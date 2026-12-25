@@ -1,6 +1,8 @@
 #include "procedural_combat.hpp"
 #include <cstdlib>
 #include <iostream>
+#include <sstream>
+#include <string>
 #include <stdexcept>
 using namespace potreby::combat;
 namespace {
@@ -84,12 +86,35 @@ void test_invalid_inputs_fail_closed() {
     auto guards=plan({Action::Guard,Action::Guard,Action::Guard,Action::Guard,Action::Guard,Action::Guard,Action::Guard,Action::Guard});
     expect(!engine.begin_round(invalid,guards),"unknown action enum is rejected");
 }
+void test_audio_event_json_contract() {
+    Config config{};
+    config.seed = 305419896u;
+    CombatEngine engine(config);
+    FighterPlan guards{};
+    guards.cells.fill(Action::Guard);
+    expect(engine.begin_round(guards, guards), "audio export fixture round must start");
+    engine.step_frame();
+
+    std::ostringstream output;
+    expect(write_audio_request_json(engine, output), "valid audio event stream must serialize");
+    const std::string json = output.str();
+    expect(json.find("\"Seed\": 305419896") != std::string::npos,
+           "audio request must preserve the deterministic seed");
+    expect(json.find("\"Type\": \"RoundStarted\"") != std::string::npos,
+           "audio request must include the round-start event");
+    expect(json.find("\"Type\": \"MicroMoveStarted\"") != std::string::npos,
+           "audio request must include frame-locked micro-move events");
+    expect(!write_audio_request_json(engine, output, 1000u, 180u),
+           "invalid audio sample rate must be rejected");
+}
+
 }
 int main(){
     try{
         test_ring_and_combo_matrix();test_seeded_schedule_and_bounds();test_aabb_is_strict();
         test_damage_and_defence();test_round_replay_and_eight_cells();test_geometric_hit_applies_chip();
         test_invalid_inputs_fail_closed();
+        test_audio_event_json_contract();
         std::cout<<"POTREBY PROCEDURAL COMBAT TESTS: PASS\n";return EXIT_SUCCESS;
     }catch(const std::exception& e){
         std::cerr<<"POTREBY PROCEDURAL COMBAT TESTS: FAIL: "<<e.what()<<'\n';return EXIT_FAILURE;
