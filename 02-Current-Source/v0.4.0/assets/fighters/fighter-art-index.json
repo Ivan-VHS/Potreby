@@ -63,7 +63,7 @@
   "fighters": [
     {
       "id": "ivan",
-      "name": "Ivan",
+      "name": "VAYN",
       "fighter_id": 1,
       "portrait": {
         "file": "Library:/Potreby/Character Art/Portrait Crops/ivan.png",
@@ -73,11 +73,12 @@
         "width": 64,
         "height": 64
       },
-      "source": "Пиксельный экран выбора бойцов: Утиная битва.png"
+      "source": "Пиксельный экран выбора бойцов: Утиная битва.png",
+      "legacy_name": "Ivan"
     },
     {
       "id": "mora",
-      "name": "Mora",
+      "name": "MORVA",
       "fighter_id": 2,
       "portrait": {
         "file": "Library:/Potreby/Character Art/Portrait Crops/mora.png",
@@ -87,11 +88,12 @@
         "width": 64,
         "height": 64
       },
-      "source": "Пиксельный экран выбора бойцов: Утиная битва.png"
+      "source": "Пиксельный экран выбора бойцов: Утиная битва.png",
+      "legacy_name": "Mora"
     },
     {
       "id": "kurt",
-      "name": "Kurt",
+      "name": "KAIRO",
       "fighter_id": 3,
       "portrait": {
         "file": "Library:/Potreby/Character Art/Portrait Crops/kurt.png",
@@ -101,11 +103,12 @@
         "width": 64,
         "height": 64
       },
-      "source": "Пиксельный турнир Потриби: Дуэль уток.png"
+      "source": "Пиксельный турнир Потриби: Дуэль уток.png",
+      "legacy_name": "Kurt"
     },
     {
       "id": "vita",
-      "name": "Vita",
+      "name": "VYRA",
       "fighter_id": 4,
       "portrait": {
         "file": "Library:/Potreby/Character Art/Portrait Crops/vita.png",
@@ -115,11 +118,12 @@
         "width": 64,
         "height": 64
       },
-      "source": "Пиксельный турнир Потриби: Дуэль уток.png"
+      "source": "Пиксельный турнир Потриби: Дуэль уток.png",
+      "legacy_name": "Vita"
     },
     {
       "id": "r01",
-      "name": "R-01",
+      "name": "RUNE",
       "fighter_id": 5,
       "portrait": {
         "file": "Library:/Potreby/Character Art/Portrait Crops/r01.png",
@@ -129,11 +133,12 @@
         "width": 64,
         "height": 64
       },
-      "source": "Пиксельный турнир Потриби: Дуэль уток.png"
+      "source": "Пиксельный турнир Потриби: Дуэль уток.png",
+      "legacy_name": "R-01"
     },
     {
       "id": "blop",
-      "name": "Blop",
+      "name": "BRIX",
       "fighter_id": 6,
       "portrait": {
         "file": "Library:/Potreby/Character Art/Portrait Crops/blop.png",
@@ -143,11 +148,12 @@
         "width": 64,
         "height": 64
       },
-      "source": "Пиксельный турнир Потриби: Дуэль уток.png"
+      "source": "Пиксельный турнир Потриби: Дуэль уток.png",
+      "legacy_name": "Blop"
     },
     {
       "id": "shadow",
-      "name": "Shadow",
+      "name": "SHADE",
       "fighter_id": 7,
       "portrait": {
         "file": "Library:/Potreby/Character Art/Portrait Crops/shadow.png",
@@ -157,11 +163,12 @@
         "width": 64,
         "height": 64
       },
-      "source": "Пиксельный турнир Потриби: Дуэль уток.png"
+      "source": "Пиксельный турнир Потриби: Дуэль уток.png",
+      "legacy_name": "Shadow"
     },
     {
       "id": "skech",
-      "name": "Skech",
+      "name": "KREO",
       "fighter_id": 8,
       "portrait": {
         "file": "Library:/Potreby/Character Art/Portrait Crops/skech.png",
@@ -171,11 +178,12 @@
         "width": 64,
         "height": 64
       },
-      "source": "Пиксельный турнир Потриби: Дуэль уток.png"
+      "source": "Пиксельный турнир Потриби: Дуэль уток.png",
+      "legacy_name": "Skech"
     },
     {
       "id": "vera",
-      "name": "Vera",
+      "name": "VEXA",
       "fighter_id": 9,
       "portrait": {
         "file": "Library:/Potreby/Character Art/Portrait Crops/vera.png",
@@ -185,11 +193,12 @@
         "width": 64,
         "height": 64
       },
-      "source": "Экран выбора персонажей Duck Fighting.png"
+      "source": "Экран выбора персонажей Duck Fighting.png",
+      "legacy_name": "Vera"
     },
     {
       "id": "leya",
-      "name": "Leia",
+      "name": "LYRA",
       "fighter_id": 10,
       "portrait": {
         "file": "Library:/Potreby/Character Art/Portrait Crops/leya.png",
@@ -199,11 +208,12 @@
         "width": 64,
         "height": 64
       },
-      "source": "Экран выбора персонажей Duck Fighting.png"
+      "source": "Экран выбора персонажей Duck Fighting.png",
+      "legacy_name": "Leia"
     },
     {
       "id": "marta",
-      "name": "Marta",
+      "name": "MARZ",
       "fighter_id": 11,
       "portrait": {
         "file": "Library:/Potreby/Character Art/Portrait Crops/marta.png",
@@ -213,11 +223,12 @@
         "width": 64,
         "height": 64
       },
-      "source": "Экран выбора персонажей Duck Fighting.png"
+      "source": "Экран выбора персонажей Duck Fighting.png",
+      "legacy_name": "Marta"
     },
     {
       "id": "nika",
-      "name": "Nika",
+      "name": "NYX",
       "fighter_id": 12,
       "portrait": {
         "file": "Library:/Potreby/Character Art/Portrait Crops/nika.png",
@@ -227,11 +238,12 @@
         "width": 64,
         "height": 64
       },
-      "source": "Экран выбора персонажей Duck Fighting.png"
+      "source": "Экран выбора персонажей Duck Fighting.png",
+      "legacy_name": "Nika"
     },
     {
       "id": "boris",
-      "name": "Boris",
+      "name": "BORO",
       "fighter_id": 13,
       "portrait": {
         "file": "Library:/Potreby/Character Art/Portrait Crops/boris.png",
@@ -241,11 +253,12 @@
         "width": 64,
         "height": 64
       },
-      "source": "Экран выбора персонажей Duck Fighting.png"
+      "source": "Экран выбора персонажей Duck Fighting.png",
+      "legacy_name": "Boris"
     },
     {
       "id": "max",
-      "name": "Max",
+      "name": "MAKO",
       "fighter_id": 14,
       "portrait": {
         "file": "Library:/Potreby/Character Art/Portrait Crops/max.png",
@@ -255,7 +268,8 @@
         "width": 64,
         "height": 64
       },
-      "source": "Экран выбора персонажей Duck Fighting.png"
+      "source": "Экран выбора персонажей Duck Fighting.png",
+      "legacy_name": "Max"
     }
   ],
   "unassigned_portraits": {
