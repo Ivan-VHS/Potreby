@@ -43,9 +43,13 @@ struct FighterCombatState {
     int health = 1000;
     int x = 0;
     int jump_height = 0;
+    int jump_elapsed_ticks = 0;
+    int jump_total_ticks = 0;
     int facing = 1;
     int stun_ticks = 0;
     int recovery_ticks = 0;
+    int recovery_elapsed_ticks = 0;
+    int recovery_total_ticks = 0;
     int attack_elapsed_ticks = -1;
     int attack_total_ticks = 1;
     CombatAction attack_action = CombatAction::Hand;
