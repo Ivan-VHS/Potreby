@@ -13,93 +13,119 @@
     {
       "slot": 1,
       "id": "ivan",
-      "name": "Ivan",
-      "art": "existing_portrait_atlas_and_procedural_renderer"
+      "name": "VAYN",
+      "art": "existing_portrait_atlas_and_procedural_renderer",
+      "legacy_name": "Ivan",
+      "display_name": "VAYN"
     },
     {
       "slot": 2,
       "id": "mora",
-      "name": "Mora",
-      "art": "existing_portrait_atlas_and_procedural_renderer"
+      "name": "MORVA",
+      "art": "existing_portrait_atlas_and_procedural_renderer",
+      "legacy_name": "Mora",
+      "display_name": "MORVA"
     },
     {
       "slot": 3,
       "id": "kurt",
-      "name": "Kurt",
-      "art": "existing_portrait_atlas_and_procedural_renderer"
+      "name": "KAIRO",
+      "art": "existing_portrait_atlas_and_procedural_renderer",
+      "legacy_name": "Kurt",
+      "display_name": "KAIRO"
     },
     {
       "slot": 4,
       "id": "vita",
-      "name": "Vita",
-      "art": "existing_portrait_atlas_and_procedural_renderer"
+      "name": "VYRA",
+      "art": "existing_portrait_atlas_and_procedural_renderer",
+      "legacy_name": "Vita",
+      "display_name": "VYRA"
     },
     {
       "slot": 5,
       "id": "r01",
-      "name": "R-01",
-      "art": "existing_portrait_atlas_and_procedural_renderer"
+      "name": "RUNE",
+      "art": "existing_portrait_atlas_and_procedural_renderer",
+      "legacy_name": "R-01",
+      "display_name": "RUNE"
     },
     {
       "slot": 6,
       "id": "blop",
-      "name": "Blop",
-      "art": "existing_portrait_atlas_and_procedural_renderer"
+      "name": "BRIX",
+      "art": "existing_portrait_atlas_and_procedural_renderer",
+      "legacy_name": "Blop",
+      "display_name": "BRIX"
     },
     {
       "slot": 7,
       "id": "shadow",
-      "name": "Shadow",
-      "art": "existing_portrait_atlas_and_procedural_renderer"
+      "name": "SHADE",
+      "art": "existing_portrait_atlas_and_procedural_renderer",
+      "legacy_name": "Shadow",
+      "display_name": "SHADE"
     },
     {
       "slot": 8,
       "id": "skech",
-      "name": "Skech",
-      "art": "existing_portrait_atlas_and_procedural_renderer"
+      "name": "KREO",
+      "art": "existing_portrait_atlas_and_procedural_renderer",
+      "legacy_name": "Skech",
+      "display_name": "KREO"
     },
     {
       "slot": 9,
       "id": "vera",
-      "name": "Vera",
-      "art": "existing_portrait_atlas_and_procedural_renderer"
+      "name": "VEXA",
+      "art": "existing_portrait_atlas_and_procedural_renderer",
+      "legacy_name": "Vera",
+      "display_name": "VEXA"
     },
     {
       "slot": 10,
       "id": "leia",
-      "name": "Leia",
-      "art": "existing_portrait_atlas_and_procedural_renderer"
+      "art": "existing_portrait_atlas_and_procedural_renderer",
+      "legacy_name": "Leia"
     },
     {
       "slot": 11,
       "id": "marta",
-      "name": "Marta",
-      "art": "existing_portrait_atlas_and_procedural_renderer"
+      "name": "MARZ",
+      "art": "existing_portrait_atlas_and_procedural_renderer",
+      "legacy_name": "Marta",
+      "display_name": "MARZ"
     },
     {
       "slot": 12,
       "id": "nika",
-      "name": "Nika",
-      "art": "existing_portrait_atlas_and_procedural_renderer"
+      "name": "NYX",
+      "art": "existing_portrait_atlas_and_procedural_renderer",
+      "legacy_name": "Nika",
+      "display_name": "NYX"
     },
     {
       "slot": 13,
       "id": "boris",
-      "name": "Boris",
-      "art": "existing_portrait_atlas_and_procedural_renderer"
+      "name": "BORO",
+      "art": "existing_portrait_atlas_and_procedural_renderer",
+      "legacy_name": "Boris",
+      "display_name": "BORO"
     },
     {
       "slot": 14,
       "id": "max",
-      "name": "Max",
-      "art": "existing_portrait_atlas_and_procedural_renderer"
+      "name": "MAKO",
+      "art": "existing_portrait_atlas_and_procedural_renderer",
+      "legacy_name": "Max",
+      "display_name": "MAKO"
     }
   ],
   "added_fighters": [
     {
       "slot": 15,
       "id": "sambo",
-      "name": "SAMBO",
+      "name": "GRIP",
       "alias": "THE IRON GRAPPLER",
       "archetype": "Sambo / Counter grappler",
       "hp": 1060,
@@ -111,12 +137,14 @@
       "signature_name": "SAMBO SLAM",
       "atlas_slot": 1,
       "visual": "Blue-white outfit, white headband and red gloves.",
-      "available_art": "single_reference_pose"
+      "available_art": "single_reference_pose",
+      "legacy_name": "SAMBO",
+      "display_name": "GRIP"
     },
     {
       "slot": 16,
       "id": "utka",
-      "name": "UTKA",
+      "name": "DUKA",
       "alias": "THE QUICK WING",
       "archetype": "Agile / Rushdown feinter",
       "hp": 950,
@@ -128,12 +156,14 @@
       "signature_name": "WING FLASH",
       "atlas_slot": 2,
       "visual": "Curly hair, yellow cap and jacket.",
-      "available_art": "single_reference_pose"
+      "available_art": "single_reference_pose",
+      "legacy_name": "UTKA",
+      "display_name": "DUKA"
     },
     {
       "slot": 17,
       "id": "kloz",
-      "name": "KLOZ",
+      "name": "KLO",
       "alias": "THE TACTICAL MIND",
       "archetype": "Technical / Trap builder",
       "hp": 970,
@@ -145,12 +175,14 @@
       "signature_name": "GEAR LOCK",
       "atlas_slot": 3,
       "visual": "Curly hair, glasses, vest and satchel.",
-      "available_art": "single_reference_pose"
+      "available_art": "single_reference_pose",
+      "legacy_name": "KLOZ",
+      "display_name": "KLO"
     },
     {
       "slot": 18,
       "id": "illidia",
-      "name": "ILLIDIA",
+      "name": "ILIX",
       "alias": "THE BLUE VECTOR",
       "archetype": "Agile / Precision striker",
       "hp": 955,
@@ -162,12 +194,14 @@
       "signature_name": "AZURE DRIVE",
       "atlas_slot": 4,
       "visual": "Blue-haired fighter in blue-white protective gear.",
-      "available_art": "single_reference_pose"
+      "available_art": "single_reference_pose",
+      "legacy_name": "ILLIDIA",
+      "display_name": "ILIX"
     },
     {
       "slot": 19,
       "id": "hellduck",
-      "name": "HELLDUCK",
+      "name": "HELIX",
       "alias": "THE STEEL WALL",
       "archetype": "Heavy / Armored machine",
       "hp": 1130,
@@ -179,12 +213,14 @@
       "signature_name": "CORE BREAKER",
       "atlas_slot": 5,
       "visual": "Chunky industrial robot with yellow visor.",
-      "available_art": "single_reference_pose"
+      "available_art": "single_reference_pose",
+      "legacy_name": "HELLDUCK",
+      "display_name": "HELIX"
     },
     {
       "slot": 20,
       "id": "blob",
-      "name": "BLOB",
+      "name": "BRUT",
       "alias": "THE BIG IMPACT",
       "archetype": "Power / Heavy brawler",
       "hp": 1100,
@@ -196,12 +232,14 @@
       "signature_name": "GOLD KNUCKLE",
       "atlas_slot": 6,
       "visual": "Muscular fighter with afro, yellow-orange gear and chain.",
-      "available_art": "single_reference_pose"
+      "available_art": "single_reference_pose",
+      "legacy_name": "BLOB",
+      "display_name": "BRUT"
     },
     {
       "slot": 21,
       "id": "reaper",
-      "name": "REAPER",
+      "name": "VANTA",
       "alias": "THE VIOLET HUNT",
       "archetype": "Evasive / Ambush rushdown",
       "hp": 930,
@@ -213,12 +251,14 @@
       "signature_name": "SCYTHE STEP",
       "atlas_slot": 7,
       "visual": "Purple hooded fighter with long scarf.",
-      "available_art": "single_reference_pose"
+      "available_art": "single_reference_pose",
+      "legacy_name": "REAPER",
+      "display_name": "VANTA"
     },
     {
       "slot": 22,
       "id": "nun",
-      "name": "NUN",
+      "name": "NULL",
       "alias": "THE QUIET END",
       "archetype": "Defensive / Punish specialist",
       "hp": 1010,
@@ -230,12 +270,14 @@
       "signature_name": "VEIL COUNTER",
       "atlas_slot": 8,
       "visual": "Dark cloaked figure with narrow eye slit.",
-      "available_art": "single_reference_pose"
+      "available_art": "single_reference_pose",
+      "legacy_name": "NUN",
+      "display_name": "NULL"
     },
     {
       "slot": 23,
       "id": "saintsi",
-      "name": "SAINTSI",
+      "name": "SAINT",
       "alias": "THE GOLDEN FORM",
       "archetype": "Balanced / Chain technician",
       "hp": 975,
@@ -247,12 +289,14 @@
       "signature_name": "GOLDEN FORM",
       "atlas_slot": 9,
       "visual": "Long-haired fighter in dark clothes with gold details.",
-      "available_art": "single_reference_pose"
+      "available_art": "single_reference_pose",
+      "legacy_name": "SAINTSI",
+      "display_name": "SAINT"
     },
     {
       "slot": 24,
       "id": "fragile",
-      "name": "FRAGILE",
+      "name": "FRAY",
       "alias": "THE BREAKING POINT",
       "archetype": "Counter / Evasive recovery",
       "hp": 940,
@@ -264,12 +308,14 @@
       "signature_name": "GLASS TURN",
       "atlas_slot": 10,
       "visual": "Ponytailed fighter in cream and magenta.",
-      "available_art": "single_reference_pose"
+      "available_art": "single_reference_pose",
+      "legacy_name": "FRAGILE",
+      "display_name": "FRAY"
     },
     {
       "slot": 25,
       "id": "luci",
-      "name": "LUCI",
+      "name": "LUX",
       "alias": "THE CIRCUIT SPARK",
       "archetype": "Technical / Rhythm pressure",
       "hp": 960,
@@ -281,12 +327,14 @@
       "signature_name": "CIRCUIT POP",
       "atlas_slot": 11,
       "visual": "Red-haired fighter with glasses and teal details.",
-      "available_art": "single_reference_pose"
+      "available_art": "single_reference_pose",
+      "legacy_name": "LUCI",
+      "display_name": "LUX"
     },
     {
       "slot": 26,
       "id": "klipot",
-      "name": "KLIPOT",
+      "name": "KLYRA",
       "alias": "THE PURPLE THREAD",
       "archetype": "Control / Mid-range specialist",
       "hp": 955,
@@ -298,12 +346,14 @@
       "signature_name": "PURPLE THREAD",
       "atlas_slot": 12,
       "visual": "Long purple-haired fighter in violet outfit.",
-      "available_art": "single_reference_pose"
+      "available_art": "single_reference_pose",
+      "legacy_name": "KLIPOT",
+      "display_name": "KLYRA"
     },
     {
       "slot": 27,
       "id": "toolng",
-      "name": "TOOLNG",
+      "name": "TORQ",
       "alias": "THE WORKSHOP BRUTE",
       "archetype": "Heavy / Utility grappler",
       "hp": 1090,
@@ -315,12 +365,14 @@
       "signature_name": "WRENCH DRIVER",
       "atlas_slot": 13,
       "visual": "Broad fighter in white jacket and yellow shirt.",
-      "available_art": "single_reference_pose"
+      "available_art": "single_reference_pose",
+      "legacy_name": "TOOLNG",
+      "display_name": "TORQ"
     },
     {
       "slot": 28,
       "id": "reapercripple",
-      "name": "REAPERCRIPPLE",
+      "name": "RIOT",
       "alias": "THE PINK RIOT",
       "archetype": "Rushdown / Stylish mix-up",
       "hp": 935,
@@ -332,12 +384,14 @@
       "signature_name": "PINK RIOT",
       "atlas_slot": 14,
       "visual": "Flashy fighter with sunglasses and bright magenta fur collar.",
-      "available_art": "single_reference_pose"
+      "available_art": "single_reference_pose",
+      "legacy_name": "REAPERCRIPPLE",
+      "display_name": "RIOT"
     },
     {
       "slot": 29,
       "id": "oplague",
-      "name": "OPLAGUE",
+      "name": "OXIDE",
       "alias": "THE TOXIC VEIL",
       "archetype": "Control / Debuff specialist",
       "hp": 985,
@@ -349,7 +403,9 @@
       "signature_name": "PLAGUE MARK",
       "atlas_slot": 15,
       "visual": "Green-hooded fighter with heavy gauntlet and masked grin.",
-      "available_art": "single_reference_pose"
+      "available_art": "single_reference_pose",
+      "legacy_name": "OPLAGUE",
+      "display_name": "OXIDE"
     }
   ],
   "balance_note": "The source art establishes names and visual direction, not numerical balance. Added stats, roles and signature routes are first-pass integration choices and require playtesting.",
