@@ -26,6 +26,8 @@ enum class PoseJoint : std::uint8_t {
 struct PosePoint {
     std::int16_t x = 0;
     std::int16_t y = 0;
+
+    friend bool operator==(const PosePoint&, const PosePoint&) = default;
 };
 
 struct SkeletonPose {
