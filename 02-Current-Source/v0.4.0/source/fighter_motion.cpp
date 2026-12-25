@@ -75,11 +75,6 @@ float smooth(float value) noexcept
     return t * t * (3.0F - 2.0F * t);
 }
 
-float wave(float phase) noexcept
-{
-    return std::sin(phase * 2.0F * kPi);
-}
-
 void setArm(FighterMotionPose& pose, bool right, MotionPoint elbow,
             MotionPoint hand) noexcept
 {
