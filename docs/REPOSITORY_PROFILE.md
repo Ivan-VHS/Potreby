@@ -1,118 +1,60 @@
 # Potreby — repository engineering profile
 
-Potreby is a fighting-game project maintained as a set of explicit engineering layers: product canon, runnable native core, versioned game data, Reaper source, DAK integration contracts, presentation references, and provenance records.
-
-The repository is intentionally not treated as a single undifferentiated asset folder. A file's presence does not automatically make it runtime-approved, canonical, or release-ready.
+Potreby is a tactical fighting game delivered as one explicit native host build. The repository also preserves product canon, source snapshots, Reaper reference code, DAK integration contracts and art provenance. A file's presence does not make it canonical, runtime-approved or release-ready.
 
 ## Visual identity
 
-The interface language is a restrained instrument-panel system:
+The interface reference uses a restrained instrument-panel palette: deep background #11110F, primary panel #191916, raised panel #20201B, primary text #F2F0E6, muted text #97968A and signal yellow #F2E52E. Keep readable contrast, visible control boundaries and named semantic roles. Do not rely on color alone to communicate gameplay state.
 
-| Role | Token | Use |
+## Repository and build ownership
+
+| Path | Responsibility | Qualification boundary |
 |---|---|---|
-| Deep background | `#11110F` | Main canvas |
-| Primary panel | `#191916` | Navigation and cards |
-| Raised panel | `#20201B` | Secondary surfaces |
-| Primary text | `#F2F0E6` | Text, axes, separators |
-| Muted text | `#97968A` | Secondary labels |
-| Signal yellow | `#F2E52E` | Focus, active state, critical marker |
+| .github/ | CI, tagged release and Reaper reference checks | Workflow success is tied to a commit and target |
+| 01-Product-Canon/ | Product decisions and identity | Product authority; open conflicts must be respected |
+| 02-Current-Source/v0.4.0/ | Active game source, fighter/arena data, Reaper prototype and native host | Versioned source snapshot used by default build |
+| 03-DAK-Integration/ | DAK schemas and adapters | Contract/prototype; not DAK desktop certification |
+| Art/, Manifests/, atlases/, artwork/, characters/ | Source art and manifests | Candidate/provenance data is not automatically shipped |
+| include/, src/, tests/ | Root C++20 combat/replay research foundation | Not the default game executable |
+| modules/polyglot-native/ | Optional C11 interop substrate | Not a universal compiler or sandbox |
+| tools/ | Validation and release utilities | Must be deterministic and safe on malformed input |
 
-These values are the current web-interface reference, not a license to scatter unrelated colors throughout gameplay code. Shared roles should be named and reused. A state that matters to play must not be communicated by color alone.
+The root CMake file adds only 02-Current-Source/v0.4.0 as the default target. The nested CMake builds source/main.cpp as potreby, links X11 and libpng, and registers presentation-theme and CLI/self-test checks. Root src/, include/ and tests/ are not silently merged into a second executable.
 
-Composition favors measured alignment, clear hierarchy, a narrow instrument-like status rail, restrained card surfaces, and high-contrast technical labels. Avoid decorative badge stacks, random motion, novelty graphics, and promotional copy that hides the state of the actual build.
+## Runtime boundary
 
-The two named optical directions **Helios** and **Industar** belong to the requested arena-art direction. They are not currently IDs in `02-Current-Source/v0.4.0/data/arenas.v1.json`; they must not be presented as shipped stages until their scene data and assets are added and validated.
+The source baseline contains fourteen named fighters and nine arenas. Each fighter plans a ten-input sequence that resolves across eight combat cells. Local Arcade/Story, Versus, Training and Gallery paths, profile persistence and match logging are present.
 
-## Repository map
+This remains a playable prototype. The Linux/X11 host does not establish a finished production game, complete frame animation, online PvP, rollback netcode or native DAK desktop session. The root combat/replay foundation is separate from the active host.
 
-| Path | Responsibility | Authority / limitation |
-|---|---|---|
-| `.github/` | CI, issue forms, PR checklist, security process | Review and automation policy |
-| `01-Product-Canon/` | Product rules, conflicts, visual standard, roadmap | Product decisions; read open conflicts before changing rules |
-| `02-Current-Source/v0.4.0/` | Versioned source package, Reaper files, C++ host snapshot, data and tests | A preserved source snapshot; Reaper tests require its reference runtime |
-| `03-DAK-Integration/` | DAK manifests, schemas, C adapter and integration notes | Contract/prototype; build status is separately tracked |
-| `04-GDD-and-Roadmaps/` | Design workbooks and traceability notes | Design source material, not executable game state |
-| `05-Chat-Extracts/` | Selected conversation-derived source notes | Provenance and decision context, not runtime authority |
-| `08-Build-Artifacts/` | Recovered build outputs | Unverified artifacts are not release binaries |
-| `09-Research-and-Provenance/` | Build reports and checksums | Evidence about source origin and verification |
-| `include/`, `src/`, `tests/` | Root C++20 combat-core target | Default CMake build in this repository |
-| `docs/` | Root project architecture, design, controls and contribution notes | Documentation for the root core baseline |
-| `tools/` | Small repository validation utilities | Must remain deterministic and dependency-light |
-| `Manifests/`, `Art/`, `artwork/`, `atlases/`, `characters/`, `references/` | Artwork, manifests and retained visual material | Provenance and approval status remain explicit |
+## Cross-repository ownership
 
-The nested `Potreby/` directory and the versioned `02-Current-Source/v0.4.0/` tree are separate snapshots. The root `CMakeLists.txt` builds the root `src/` and `tests/`; it does not silently combine every historical copy into one executable.
+- Reaper owns language grammar, semantics, FlowIR, verification, lowering and language tooling. Potreby .rpr files use a pinned reference path; this is not the shipped C++ game runtime.
+- DAK owns kernel, desktop/session, DABI64, package and privilege/capability policy. Potreby stays a user-space game.
+- Pytyliki owns host characterization and bounded measurements. Potreby consumes build evidence; it does not tune hardware.
+- OPlague owns driver/package inspection and authorized device lifecycle. Potreby reuses only conservative archive-validation patterns.
+- VentuSample is the sole audio/DSP owner. Potreby's content policy prohibits audio-production modules.
+- Kaskad contributes exactness, bounds and reproducible computation patterns.
+- SAM contributes fail-closed evidence and mandatory-check policy. Test prediction never replaces required checks.
+- Kungen contributes structured content provenance and editorial traceability; its unrelated curriculum is not a gameplay dependency.
 
-## Runtime boundaries
+See docs/ECOSYSTEM_CALIBRATION_V1.md for the peer audit scope and ownership decisions.
 
-### Native combat core
+## Build and verify
 
-The root C++20 target exposes a small platform-independent `CombatSimulation`. It advances one logical frame per `step()` call, uses integer arena coordinates, and models neutral, guarding, startup, active, recovery, hitstun, blockstun, and knockout states.
+Requirements: CMake 3.20+, a C++20 compiler, X11 development headers and libpng. From repository root:
 
-The public header declares a 60 Hz simulation target. The host loop is responsible for scheduling calls at that rate; the core itself does not create a real-time clock or renderer. Rendering frequency must not become the source of combat timing.
+    sudo apt-get install -y build-essential cmake libx11-dev libpng-dev
+    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+    cmake --build build --parallel
+    ctest --test-dir build --output-on-failure --no-tests=error
+    python tools/validate_data.py
+    cmake --build build --target package
 
-The current root core is intentionally smaller than the full fighting-game design. Its presence does not prove support for a full move database, production hitbox/hurtbox authoring, camera work, arena hazards, rollback, network play, or replay serialization.
+CTest automatically includes `potreby.release-quality` when Python is installed. See docs/RELEASE_ENGINEERING_V1.md and contracts/quality-calibration.v1.json for release gates. The default executable is build/bin/potreby. An X11 display is required for the interactive window; CLI/self-tests run headlessly.
 
-### Data and manifests
+## Asset and content discipline
 
-The versioned v0.4.0 source snapshot stores fighter and arena records outside the simulation code:
+Fighter and arena IDs are stable data, not name-based coupling. Every asset requires an identifiable source and redistribution status. Candidate rosters, atlas previews and archived images do not become runtime content merely by being committed. The portable package excludes art until asset rights and runtime admission are verified.
 
-- `data/fighters.v1.json` — 14 named records in that snapshot, with stable IDs and portrait descriptors;
-- `data/arenas.v1.json` — nine named arena records;
-- `project.json` — the source-of-truth map and runtime/content declarations.
-
-The product canon and historical snapshots contain decisions from different stages of development. Where roster count, fighter scope, or runtime behavior differs, the discrepancy is tracked in `01-Product-Canon/CONFLICTS_AND_OPEN_DECISIONS.md`; do not silently promote one snapshot over another.
-
-### Reaper and DAK integration
-
-Reaper `.rpr` sources and DAK schemas/adapters are present in their versioned folders. Their existence is not the same as an executed runtime integration. The Reaper reference runtime and the matching DAK engine headers must be available before their acceptance suites can be marked as passing.
-
-### Presentation and art
-
-`index.html` is a web/interface prototype and visual reference. It is not wired into the root C++ combat core.
-
-Sprite atlases, character sheets, screenshots, GIFs, and historical art packs are retained with their own manifests where available. Portrait presence must not be confused with complete frame-by-frame combat animation. Final art acceptance requires stable frame dimensions, pivots, palette roles, atlas indices, and a reproducible import/build path.
-
-### Audio, replay, and online features
-
-The root combat core has no audio engine or production-audio module. Audio references preserved in historical material are archival inputs only. Do not add an audio production subsystem to Potreby.
-
-A replay is not just a rendered recording: it needs a versioned input/event format, simulation identity, and a deterministic playback test. Those pieces are not claimed as implemented in the current root core. Online PvP and rollback are also not claimed.
-
-## Build and verification
-
-From the repository root:
-
-```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DPOTREBY_BUILD_TESTS=ON
-cmake --build build --config Release --parallel
-ctest --test-dir build --build-config Release --output-on-failure
-python tools/validate_data.py
-```
-
-The root native CI runs on Ubuntu and Windows. The data job checks the versioned v0.4.0 project, fighter roster, portrait references, arena count, 60 Hz target, and declared capability boundaries.
-
-A passing root CI run means the root C++ core and the checked data contracts passed. It does not certify Reaper runtime execution, DAK desktop launch, final art, audio, replay, or online behavior.
-
-## Change discipline
-
-1. Keep combat rules separate from presentation and platform code.
-2. Keep fighter and arena data outside the combat update loop.
-3. Give stable IDs to data records; avoid name-based runtime coupling.
-4. Validate schemas, referenced files, and counts whenever data changes.
-5. Keep binary assets traceable to a source and an explicit rights status.
-6. Do not commit local build output or generated temporary archives.
-7. Use distinct issue forms for defects, combat/data proposals, and visual/asset work.
-8. A PR must show the exact commands and test results; list unavailable runtimes as unverified rather than implying success.
-
-## Current scope at a glance
-
-| Area | Repository status |
-|---|---|
-| Root C++20 combat core | Present; built and tested through root CMake/CTest |
-| Versioned fighter/arena data | Present; checked by `tools/validate_data.py` |
-| Reaper source | Present in the v0.4.0 snapshot; reference runtime execution remains external |
-| DAK integration | Schemas and adapter prototype present; host build depends on external DAK headers |
-| Web interface | Prototype/reference |
-| Full animated fighter set | Not yet accepted as final |
-| Audio runtime | Not present |
-| Replay serialization / rollback / online PvP | Not claimed as implemented |
+Potreby does not include an audio-production subsystem. Audio-source manifests and historical audio files are provenance records only, not a shipped engine. Reaper, DAK, polyglot and peer capabilities remain behind explicit interfaces and are not claimed as integrated without executable evidence.

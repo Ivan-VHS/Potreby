@@ -1,52 +1,42 @@
-# Potreby ecosystem calibration v1
+# Potreby — ecosystem capability calibration v1
 
-**Audit date:** 2026-12-25  
-**Target:** `Ivan-VHS/Potreby` (`main`)  
-**Purpose:** define which capabilities from the other accessible Ivan-VHS repositories may safely support Potreby, and which must remain outside its product/build boundary.
+## Scope and evidence
 
-## 1. Canonical Potreby contract
+This calibration covers all eight peer repositories visible to the connected GitHub account during the update. Potreby is the target and is not counted as a peer.
 
-The root CMake project builds exactly one default product: the native C++20/X11 game in `02-Current-Source/v0.4.0`. The versioned project data declares 14 fighters, 9 arenas, Reaper as the canonical 60 Hz simulation language, and C++20/X11 as the current host prototype. The current public release target is Linux x86_64 only.
+| Peer | Main application in source audit | Selected product modules |
+|---|---|---:|
+| Pytyliki | Pytyliki Workbench | 13 |
+| Reaper | Reaper Studio | 14 |
+| OPlague | OPlague Desktop Workbench | 12 |
+| VentuSample | VentuSample Studio | 13 |
+| DAK | Mora Native Desktop | 14 |
+| Kaskad | Kaskad Workbench | 12 |
+| SAM | Gatehouse Merge Control Center | 13 |
+| Kungen | KUNGEN Digital Handbook | 13 |
+| **Total** | **8 repositories** | **104 modules** |
 
-The checked-in content policy is authoritative for this calibration:
+The source-authoritative machine-readable audit manifests and quality profiles are linked repository-by-repository in `ecosystem/README.md`; this integration records their inventory, module counts, engineering implications and source provenance without flattening foreign source code into the game. The product audits were read from `feat/product-core-audit-v1` review branches and have not been treated as merged source. Their status labels are inventory observations, not proof of live or release-ready functionality. Each peer's `MODULE_WEIGHT_PROFILE.v1.json` was read from `main`. Quality-profile module records total 70.
 
-- no unapproved roster entries or workbook placeholders as game content;
-- no audio-production modules or runtime-audio claim;
-- no online-PvP claim;
-- no final-sprite-animation claim.
+## Calibrated reuse
 
-A passing native build proves only the native targets and checks that it runs. It does not certify the Duck host integration, full Reaper/native parity, Windows/macOS packages, online play, or final art.
+| Peer | Capabilities / details considered | Potreby application and boundary |
+|---|---|---|
+| Reaper | Lexer/parser, semantic analysis, FlowIR, verifier/lowering, runtime, standard library, CLI, LSP/DAP, packages, quality/refactoring and Studio | Keep .rpr as a pinned reference/prototype path. It does not prove that the native C++ host runs Reaper code. |
+| DAK | Mora shell, window manager, compositor, boot, kernel, memory, processes, DABI64, VFS, IPC/services, package manager, capabilities/security, drivers and compatibility/game bridge | Keep Potreby a user-space game. OS, desktop, package and privilege ownership stays in DAK. |
+| Pytyliki | Host/CPU profile, bounded observations, measurement engine, CPU/memory probes, benchmark suite, affinity lease, embedded workbench, linker maps, receipts, compare and qualification | Use source provenance and bounded/reproducible build evidence. No host tuning or privileged probing is added to the game. |
+| OPlague | Device graph, bounded package parser, UDRV contract, compatibility matching, signature/provenance, driver plan, privilege broker, recovery receipts and providers | Reuse fail-closed path/archive validation patterns only. Potreby does not install drivers or mutate devices. |
+| VentuSample | Creative sessions, sample ingestion/chopping, musical time/groove, sampler/tone lab, DSP, plugin lifecycle, stochastic routing, meters and deterministic render receipts | Respect sole audio ownership: VentuSample owns all audio/DSP. Potreby does not gain an audio-production subsystem. |
+| Kaskad | Exact K3 arithmetic, calculator, definition book, claim ledger, proof desk, finite experiments, counterexamples, receipts and publication | Use integer/boundary tests and bounded deterministic calculations. Finite tests are not universal proofs of gameplay balance. |
+| SAM | PR intake, evidence snapshots, merge policy, queue planner, change graph, test impact, reviews, provider adapter, auto-merge actuator, immutable receipts and observability | Fail-closed evidence and mandatory build gates. Predicted test impact never skips required checks. |
+| Kungen | Handbook, curriculum, technique atlas, Kihon, kata/bunkai, renkei, learning paths, practice logs, safety, competency and editorial provenance | Use stable IDs and traceable content sources for game records. Its unrelated martial-arts curriculum is not imported into gameplay. |
 
-## 2. Repository-by-repository adoption map
+## Scoring and calibration
 
-| Source repository | Verified source revision (`main`) | Useful Potreby contribution | Adoption boundary |
-|---|---|---|---|
-| Reaper | `391214316bf76234b00a1aa2ac71b7913b0f0bae` | Canonical `.rpr` language/runtime, deterministic 60 Hz combat policy, semantic contracts and conformance fixtures. | Keep Reaper as the policy/semantic owner. Native C++ remains a host implementation until differential fixtures prove parity. The current Potreby contract workflow pins `31f988b953bc26476ff14046a2ee24aee13dd3ea`; do not silently move that pin to `main` without rerunning every Potreby fixture. |
-| DAK | `bc7f9206204c2297cc4837d3d556d72e063ce5ca` | Duck host, shared game-engine entities/transforms, C17 combat adapter boundary, Mora/Illidia discovery surfaces and user-consent model. | The checked-in DAK integration manifest is still partial: native process launch and renderer are not implemented; audio is intent-only; online services are not implemented. Its sample combat slice uses eight archetypes (Arven, Neris, Mael, Droma, Siven, Orna, Rauk, Tessa), which do not match the canonical 14-fighter Potreby roster. Treat it as an isolated adapter prototype, not a drop-in runtime or release dependency. |
-| Pytyliki | `67716f74b6be94cf1ba1ea67727cc602e77b9fd9` | Potential native host/device adapters, bounded C11 utilities, path-policy and diagnostics patterns, accessibility and hardware evidence. | Its 512-entry backend function catalog explicitly marks entries as candidates, not callable or shipped APIs. Consume only a specific, implemented adapter after ABI, capability and host tests; do not import the catalogue as a runtime dependency. |
-| OPlague | `46a251d8a329eee1c6f991778b1b7bfe82f02ea7` | Read-only package inspection, bounded archive validation, security evidence and reversible-operation discipline. | OPlague is a local Windows device/driver workbench, not a game runtime. Reuse validation principles only; no driver installation, privileged device operations or Windows-only code is pulled into the Linux game package. |
-| VentuSample | `88f834906d297e5b830a51a86a06354b66434487` | Offline audio/sample tooling exists as a separate product capability. | Explicitly excluded from Potreby's runtime and release payload by the Potreby project content policy. No audio modules, libraries, generated samples or runtime audio claims are added here. |
-| Kaskad | `91262ebf2fd4eaea3e0a260253cbe5ae4853655d` | Mathematical rigor: explicit domains, invariants, termination arguments, boundary cases, counterexamples and provenance. | Apply those standards to game algorithms and validation claims when relevant. Kaskad's K3 radix-1000 arithmetic and research corpus are not a game dependency and must not be mixed into combat balance or simulation without a separately justified model. |
-| SAM | `6e2a9da949c7ad9bb6a3a8b48ef68d751c6126b7ae360665e9917110b9be903a` | Fail-closed CI/release gates, explicit run reports, deterministic seeds, frame-time percentiles and versioned native ABI patterns. | Adopt the evidence discipline for release qualification. Do not add SAM's C# runtime to the Potreby executable. Frame-budget status remains unclaimed until Potreby has a seeded benchmark and measured P95/P99 data. |
-| Kungen | `5af332c4eb4772bd101c7bd3aa3643287956e5c6a43e8e7427b6133c325e5ea9` | Separate educational material, technique catalogues, progressive training and explicit practice/safety boundaries. | Kungen is a karate education product, not a game engine or source of Potreby game content. Do not copy its authored techniques, forms, names or curriculum into the game. Product-specific training content remains separately authored and reviewed. |
+The common quality dimensions are functional depth 25%, contract integrity 20%, tests/conformance 20%, reliability/safety 15%, operations/observability 10%, and documentation/examples 10%. These numbers define a review rubric; they are not a measured Potreby score.
 
-## 3. Current integration seams and mismatches
+Module priority weights (1–5) are separate from maturity. Maturity advances only with evidence through specified → implemented → tested → integrated → release_verified. No synthetic completion percentage is reported.
 
-1. **Reaper reference runtime:** `.github/workflows/reaper-contracts.yml` checks source and fixtures against a pinned Reaper commit. The pin is a deliberate reproducibility boundary; an upgrade is a compatibility change, not a routine floating dependency update.
-2. **Duck host adapter:** `03-DAK-Integration/` has versioned application/combat contracts and C17 sources. The declared combat roster and maturity differ from Potreby's canonical product; a future adapter needs an explicit roster mapping or a reviewed product decision, plus ABI and behavior parity tests.
-3. **Native release:** the current CMake graph does not build the DAK C17 integration or the full Reaper runtime. The release must not claim that those surfaces are certified merely because the X11 executable passes CTest.
-4. **Audio:** audio is intentionally out of scope for this release. A separate audio project or an open feature branch does not override the checked-in Potreby content policy.
-5. **Performance:** 60 Hz is a simulation contract, not proof that a particular host sustains a 16.67 ms frame budget. Record deterministic seeds and measured P95/P99 before publishing performance claims.
+## Product boundary
 
-## 4. Calibration rules
-
-- Integrate capabilities through narrow, versioned contracts; do not flatten whole repositories into Potreby.
-- Record the exact upstream commit for every external source snapshot or pinned runtime.
-- Preserve native source language, ABI, runtime, license and security ownership in the owning repository.
-- Classify a capability as `implemented`, `partial`, `planned` or `not_applicable`; only tests or operational evidence can promote it to `implemented`.
-- A release artifact must be architecture-checked, package-content-checked and cryptographically checked before publication. The CPack TGZ root directory is a packaging wrapper, not an extra product file; verify the exact install paths beneath that root.
-- Never infer game readiness, renderer/audio availability, online play or platform support from repository size, a roadmap or a source-only prototype.
-
-## 5. Open work not silently promoted to release scope
-
-At audit time, the repository had open pull requests for a deterministic/reference core and expanded verification (#23), a new eight-cell runtime and SDL2 audio work (#24), Reaper data/combat migrations (#26 and #27), and presentation changes (#28 and #30). These branches are not part of `main` until merged. Their content must be reviewed against the product contract above; in particular, the audio branch must not be folded into this audio-free release target by automation.
+The default target stays the native C++20/X11 game under 02-Current-Source/v0.4.0. Reaper remains a separately qualified reference path; DAK integration material remains a contract; candidate art is not automatically shipped. Audio production remains outside Potreby. Online PvP and rollback are not claimed. Cross-repository reuse means adopting verified contracts and engineering discipline, not flattening peer code into one binary.
