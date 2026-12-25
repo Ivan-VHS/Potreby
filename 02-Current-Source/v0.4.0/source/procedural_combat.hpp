@@ -3,8 +3,11 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
+
+#include "combat_systems.hpp"
 
 namespace potreby {
 
@@ -72,6 +75,8 @@ public:
     void start(const ProceduralCombatConfig& config,
                const Plan& player_one_plan,
                const Plan& player_two_plan);
+    [[nodiscard]] bool queue_input(int player, CombatAction action,
+                                    InputPriority priority = InputPriority::Normal) noexcept;
     void advance(double elapsed_seconds);
     void step_ticks(std::size_t ticks);
 
@@ -91,6 +96,10 @@ public:
     [[nodiscard]] const FighterCombatState& player_two() const noexcept;
     [[nodiscard]] const std::vector<CombatEvent>& events() const noexcept;
     [[nodiscard]] const CombatEvent* latest_event() const noexcept;
+    [[nodiscard]] CombatTelemetrySnapshot telemetry() const noexcept;
+    [[nodiscard]] std::uint64_t state_hash() const noexcept;
+    [[nodiscard]] std::uint64_t replay_digest() const noexcept;
+    [[nodiscard]] std::uint64_t journaled_frames() const noexcept;
     [[nodiscard]] static const char* action_name(CombatAction action) noexcept;
     [[nodiscard]] static char action_code(CombatAction action) noexcept;
 
@@ -111,6 +120,7 @@ private:
         int combo_damage_percent = 100;
         int combo_counter_damage = 0;
         CombatAction attack_action = CombatAction::Hand;
+        std::optional<CombatAction> action_override;
         bool combo_active = false;
     };
     struct ComboInfo {
@@ -133,6 +143,9 @@ private:
     std::array<int, kCombatCellCount> cell_duration_ticks_{};
     std::array<int, kCombatCellCount> procedure_counts_{};
     std::vector<CombatEvent> events_;
+    std::array<CombatInputBuffer, 2> input_buffers_{};
+    CombatTelemetry telemetry_{};
+    CombatFrameJournal frame_journal_{};
     std::uint32_t random_state_ = 0x50545242u;
     std::uint64_t event_sequence_ = 0;
     std::size_t current_cell_ = 0;
@@ -157,6 +170,7 @@ private:
     [[nodiscard]] ComboInfo combo_for_cell(int player, std::size_t cell) const noexcept;
 
     void emit(CombatEventType type, int actor, int damage, std::string message);
+    void record_frame() noexcept;
     void begin_cell();
     void begin_procedure(int procedure);
     void step_fixed();
