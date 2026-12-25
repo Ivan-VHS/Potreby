@@ -17,6 +17,8 @@ This source contains 29 named fighters: VAYN, MORVA, KAIRO, VYRA, RUNE, BRIX, SH
 
 The current host runs a deterministic procedural combat engine. Fighters continuously execute the selected Hand/Foot/Guard behavior, reposition, jump to close distance, retreat, and react to pressure. Damage is applied only when an attack hitbox overlaps the opponent hurtbox; blocks, simultaneous contacts, hitstun, knockback and wall-splat are resolved by simulation. Neighboring cells activate named combo routes. CPU opponents build an adaptive eight-cell plan.
 
+The combat renderer now samples per-fighter frame-driven skeletal motion clips at runtime. Each of the 29 fighters has an individual movement profile and 33 named clips (957 clip tracks total). Attack state carries a distinct anatomical side: right hand then left hand for Hand actions, right leg then left leg for Foot actions; hand and leg alternators are independent. The 60 Hz combat tick determines attack phase, while the pose rig samples at a nominal 12 frames per second.
+
 ## Build and test
 
 From the repository root:
@@ -51,13 +53,15 @@ For local installs, `POTREBY_INSTALL_USER_MUSIC` defaults to `ON`, installing th
 
 ## Art and package boundary
 
-The original fourteen use assets/fighters/fighters_atlas.png; the fifteen additions use the separate SHA-256-verified assets/fighters/combat_pose_atlas.png. The first atlas supplies portraits; the combat atlas supplies one transparent 128×128 reference pose per added fighter. Neither is a complete action animation library.
+The original fourteen use assets/fighters/fighters_atlas.png; the fifteen additions use the separate SHA-256-verified assets/fighters/combat_pose_atlas.png. These raster resources are character portraits/reference poses, not complete action sprite sheets.
 
 ## In-game Atlas Library
 
 Open the Atlas Library with **5** from the title screen, or open a fighter in Character Archive with **Enter**. Use **Left/Right** to browse fighters and **Tab** to mirror the preview. The screen identifies the current art source and lists the target motion set, including separate right/left hand punches and right/left leg kicks.
 
-Current asset status is explicit: slots 15–29 have one atlas reference pose each; slots 1–14 use their existing portrait art with the native vector renderer. Walk, run, crouch, jump, hand/foot attacks, guard, parry, combos, special/ultimate, hit reaction, fall, recovery and taunt do not yet have dedicated authored frame sequences. The Atlas Library labels these as procedural or pending rather than presenting the overview artwork as importable frames. Left/right view currently uses horizontal mirroring; independent direction-specific animation sheets remain future art work.
+The Atlas Library is bound to the live skeletal motion runtime. It displays the current portrait/reference art, motion contract and left/right facing preview. The motion manifest at assets/fighters/production-motion-library.v1.json declares all 29 fighter profiles and all 33 clips per fighter. The new C++ target source is source/fighter_motion.cpp; the right/left attack-side state is held by source/procedural_combat.cpp.
+
+The current animation clips are deterministic vector/skeletal pose frames, not 957 hand-painted PNG sprite strips. The original portrait atlas and the 15-slot reference-pose atlas remain unchanged. Final artist-authored RGBA frame sheets, alpha-edge cleanup and independent painted left/right facing variants remain a separate raster-art task; the runtime does not fake these by duplicating frames or relabelling a mirrored attack.
 
 ## Reaper and DAK status
 
@@ -65,7 +69,7 @@ The native C++ host now uses `source/procedural_combat.cpp` as its active 60 Hz 
 
 DAK adapter material lives in `03-DAK-Integration/` and requires the corresponding DAK source tree. The current Linux/X11 host is not a DAK desktop certification.
 
-No online PvP, rollback, final sprite animation library or production campaign persistence is claimed. The native host has a lightweight FFplay-backed theme player; Potreby remains free of audio-production and DSP modules.
+No online PvP, rollback, artist-authored raster sprite animation library or production campaign persistence is claimed. The native host has a lightweight FFplay-backed theme player; Potreby remains free of audio-production and DSP modules.
 
 ## Additional Reaper contracts
 
