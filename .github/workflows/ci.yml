@@ -9,25 +9,28 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: potreby-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-test:
     name: Linux Debug and Release acceptance
     runs-on: ubuntu-24.04
     steps:
-      - name: Check out exact SHA-256 Git commit
+      - name: Check out the exact GitHub commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify the checked-out object format and commit
         shell: bash
-        env:
-          REPOSITORY: ${{ github.repository }}
-          EVENT_REF: ${{ github.ref }}
-          EVENT_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          git init --object-format=sha256 .
-          git remote add origin "https://github.com/$REPOSITORY.git"
-          git fetch --no-tags origin "$EVENT_REF"
-          git checkout --detach "$EVENT_SHA"
-          test "$(git rev-parse --show-object-format)" = "sha256"
-          test "$(git rev-parse HEAD)" = "$EVENT_SHA"
+          test "$(git rev-parse --show-object-format)" = "sha1"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
 
       - uses: actions/setup-python@v7
         with:
@@ -89,20 +92,19 @@ jobs:
     name: Isolated historical C++0.1.0 core conformance
     runs-on: ubuntu-24.04
     steps:
-      - name: Check out exact SHA-256 Git commit
+      - name: Check out the exact GitHub commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify the checked-out object format and commit
         shell: bash
-        env:
-          REPOSITORY: ${{ github.repository }}
-          EVENT_REF: ${{ github.ref }}
-          EVENT_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          git init --object-format=sha256 .
-          git remote add origin "https://github.com/$REPOSITORY.git"
-          git fetch --no-tags origin "$EVENT_REF"
-          git checkout --detach "$EVENT_SHA"
-          test "$(git rev-parse --show-object-format)" = "sha256"
-          test "$(git rev-parse HEAD)" = "$EVENT_SHA"
+          test "$(git rev-parse --show-object-format)" = "sha1"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
 
       - uses: actions/setup-python@v7
         with:
@@ -121,20 +123,19 @@ jobs:
     name: Linux AddressSanitizer and UndefinedBehaviorSanitizer
     runs-on: ubuntu-24.04
     steps:
-      - name: Check out exact SHA-256 Git commit
+      - name: Check out the exact GitHub commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify the checked-out object format and commit
         shell: bash
-        env:
-          REPOSITORY: ${{ github.repository }}
-          EVENT_REF: ${{ github.ref }}
-          EVENT_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          git init --object-format=sha256 .
-          git remote add origin "https://github.com/$REPOSITORY.git"
-          git fetch --no-tags origin "$EVENT_REF"
-          git checkout --detach "$EVENT_SHA"
-          test "$(git rev-parse --show-object-format)" = "sha256"
-          test "$(git rev-parse HEAD)" = "$EVENT_SHA"
+          test "$(git rev-parse --show-object-format)" = "sha1"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
 
       - uses: actions/setup-python@v7
         with:
