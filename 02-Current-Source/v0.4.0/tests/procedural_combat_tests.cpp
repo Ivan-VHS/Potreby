@@ -236,6 +236,45 @@ void test_block_contact_freezes_fighter_state_for_hitstop()
             "Fighter attack frames must freeze while hit-stop is active");
 }
 
+void test_detailed_plan_metadata_and_guard_reversal_are_wired()
+{
+    ProceduralCombat combat;
+    auto one = CombatPlanDirector::from_actions(all(CombatAction::Hand), 501);
+    auto two = CombatPlanDirector::from_actions(all(CombatAction::Guard), 502);
+    two.plan.cells[0].forced_reversal = true;
+
+    combat.start(config(400, 470), one, two);
+    auto before = combat.telemetry().report();
+    require(before.selected_cells == 2,
+            "the detailed start overload must feed both locked choices into telemetry");
+    combat.step_ticks(90);
+
+    bool counter = false;
+    for (const auto& event : combat.events()) {
+        if (event.type == CombatEventType::CounterConnected) counter = true;
+    }
+    require(counter, "a forced guard reversal must use the existing deterministic counter path");
+    const auto after = combat.telemetry().report();
+    require(after.block_count > 0 && after.hit_count > 0,
+            "block and reversal contacts must be counted by combat telemetry");
+}
+
+void test_cancel_api_only_accepts_the_final_recovery_window()
+{
+    ProceduralCombat combat;
+    auto one = CombatPlanDirector::from_actions(all(CombatAction::Hand), 601);
+    auto two = CombatPlanDirector::from_actions(all(CombatAction::Guard), 602);
+    one.plan.cells[0].cancel_window_ticks = 2;
+    combat.start(config(400, 470), one, two);
+
+    bool cancelled = false;
+    for (int tick = 0; tick < 48 && !cancelled; ++tick) {
+        cancelled = combat.try_cancel_recovery(0, CombatAction::Foot);
+        if (!cancelled) combat.step_ticks(1);
+    }
+    require(cancelled, "the native combat host must accept a changed action in the final recovery ticks");
+}
+
 void test_one_hundred_headless_rounds_complete_all_cells()
 {
     for (std::uint32_t seed = 1; seed <= 100u; ++seed) {
@@ -283,6 +322,8 @@ int main()
         test_invalid_fighter_stats_and_actions_are_rejected();
         test_advance_caps_catch_up_and_ignores_invalid_time();
         test_block_contact_freezes_fighter_state_for_hitstop();
+        test_detailed_plan_metadata_and_guard_reversal_are_wired();
+        test_cancel_api_only_accepts_the_final_recovery_window();
         test_one_hundred_headless_rounds_complete_all_cells();
     } catch (const std::exception& error) {
         std::cerr << "[FAIL] " << error.what() << '\n';
