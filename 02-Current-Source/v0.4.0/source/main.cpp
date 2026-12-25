@@ -1,5 +1,5 @@
-// Potreby 0.4.0 — expanded 14-fighter native fighting-game presentation.
-// C++20 / X11 host with a shared pixel portrait atlas; Reaper remains the deterministic 60 Hz action target.
+// Potreby 0.4.0 — expanded 29-fighter native fighting-game presentation.
+// C++20 / X11 host with a shared pixel portrait atlas; VANTA remains the deterministic 60 Hz action target.
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
 #include <X11/keysym.h>
@@ -34,7 +34,7 @@
 namespace potreby {
 constexpr int SW=1280, SH=720;
 using Clock=std::chrono::steady_clock;
-enum class Passive{Ivan,Mora,Generic};
+enum class Passive{VAYN,MORVA,Generic};
 struct Fighter{
  const char* name; const char* alias; const char* archetype; const char* home;
  int hp,punch,kick,speed,guard; Color ink,accent; int sketch; Passive passive;
@@ -50,42 +50,42 @@ struct Particle{float x,y,vx,vy,life; int kind;};
 enum class Screen{Title,Select,Plan,Fight,Result,Training,Gallery};
 enum class Mode{Arcade,Versus,Training};
 
-// Original 14 roster entries remain intact; the additional 15 are the new atlas-backed fighter set.
-// Ivan and Mora retain their established passives; added balance values are first-pass gameplay defaults.
+// The 14 original roster identities retain their slots and art; 15 additional fighters use the new atlas-backed set.
+// VAYN and MORVA retain their established passives; added balance values are first-pass gameplay defaults.
 constexpr std::size_t kOriginalFighterCount=14;
 constexpr std::size_t kRosterCapacity=30;
 const std::array<Fighter,29> FIGHTERS={{
- {"Ivan","THE YELLOW STANDARD","All-rounder / Counter boxer","Factory Yard",1000,68,82,7,100,{22,24,29},{255,230,0},0,Passive::Ivan,"PKP","YELLOW LINE",252,8,"Two-input links gain priority; clean rhythm routes reward timing","PGKPK"},
- {"Mora","THE VIOLET SHIFT","Trickster / Control specialist","Night Bridge",960,62,85,8,98,{34,28,52},{177,145,255},1,Passive::Mora,"KPGK","MORA SHIFT",268,9,"Signature evades low pressure; close guard reflects a measured counter","GPKKP"},
- {"Kurt","THE GLASS CANNON","Technical / Feint specialist","Arcade Hall",940,74,67,7,92,{30,44,62},{94,165,230},2,Passive::Generic,"PPKK","GLASS BREAK",242,8,"Feints chain into a high-priority punish; guard stability is deliberately low","KPGPP"},
- {"Vita","THE BLUE GUARD","Armored / Counter defender","Tower Rooftop",980,66,78,8,95,{26,44,63},{80,170,255},3,Passive::Generic,"KKPG","BLUE SENTINEL",250,8,"Stable guard absorbs pressure; heavy attacks recover more slowly","GPGKP"},
- {"R-01","THE IRON PROTOCOL","Heavy / Mechanical zoner","Factory Yard",1080,78,70,4,110,{45,50,56},{255,220,44},4,Passive::Generic,"PGGKP","IRON PULSE",278,9,"High guard and heavy impact; slow movement and costly evasions","KGPKG"},
- {"Blop","THE GOLDEN GRIN","Power / Brawler grappler","Harbor Crane",1030,75,72,5,102,{49,31,26},{255,181,64},5,Passive::Generic,"KKK","GOLD RUSH",260,8,"Heavy contact adds knockback; vulnerable to evasive control","PKKGP"},
- {"Shadow","THE BLACK VEIL","Evasive / Ambush specialist","Underground Ring",930,70,83,8,86,{20,18,34},{177,145,255},6,Passive::Generic,"GGPK","VOID STEP",246,9,"Guard-to-strike transitions gain priority; low health and guard","KPPGK"},
- {"Skech","THE NIGHT SKETCH","Trick / Range disruption","Night Bridge",1010,80,62,5,108,{25,29,38},{210,220,248},7,Passive::Generic,"GPK","INK TRAP",244,8,"Short-range traps interrupt predictable pressure; weak chase speed","PKPGG"},
- {"Vera","THE CLEAN ANSWER","Counter / Just-Guard expert","Metro Depot",970,73,79,7,105,{38,31,31},{255,211,75},8,Passive::Generic,"PKGK","CLEAN ANSWER",258,9,"Perfect guard opens a stronger counter window; rewards timing","GPKPG"},
- {"Leia","THE SIDEWIND","Agile / Angle-breaker","Neon Dock",945,60,82,9,88,{56,45,35},{221,194,136},9,Passive::Generic,"KPK","SIDEWIND",236,8,"High movement speed and evasive low routes; weaker raw power","PGKKP"},
- {"Marta","THE RED CIRCUIT","Pressure / Combo technician","Arcade Hall",950,78,68,7,92,{38,32,43},{245,129,79},10,Passive::Generic,"PKKG","RED CIRCUIT",254,8,"Multi-hit pressure builds meter faster; vulnerable to heavy attacks","GPPKG"},
- {"Nika","THE SILENT EDGE","Mid-range / Whiff punisher","Night Bridge",980,71,84,8,94,{28,27,33},{187,180,205},11,Passive::Generic,"KGP","SILENT EDGE",250,9,"Clean sidesteps open a longer counter window; standard guard","PKGKP"},
- {"Boris","THE LAST SIP","Heavy / Endurance bruiser","Factory Yard",1080,82,66,4,108,{235,238,240},{255,230,0},12,Passive::Generic,"PPGK","LAST SIP",270,8,"High endurance and punish damage; slow startup and movement","GKKPG"},
- {"Max","THE PINK MIRAGE","Rushdown / Stylish mix-up","Neon Dock",930,76,78,9,88,{37,26,45},{244,80,188},13,Passive::Generic,"KKPGK","PINK MIRAGE",265,9,"Fast mix-ups and stronger chase; vulnerable when blocked","PPPKG"}
+ {"VAYN","THE YELLOW STANDARD","All-rounder / Counter boxer","Factory Yard",1000,68,82,7,100,{22,24,29},{255,230,0},0,Passive::VAYN,"PKP","YELLOW LINE",252,8,"Two-input links gain priority; clean rhythm routes reward timing","PGKPK"},
+ {"MORVA","THE VIOLET SHIFT","Trickster / Control specialist","Night Bridge",960,62,85,8,98,{34,28,52},{177,145,255},1,Passive::MORVA,"KPGK","MORVA SHIFT",268,9,"Signature evades low pressure; close guard reflects a measured counter","GPKKP"},
+ {"KAIRO","THE GLASS CANNON","Technical / Feint specialist","Arcade Hall",940,74,67,7,92,{30,44,62},{94,165,230},2,Passive::Generic,"PPKK","GLASS BREAK",242,8,"Feints chain into a high-priority punish; guard stability is deliberately low","KPGPP"},
+ {"VYRA","THE BLUE GUARD","Armored / Counter defender","Tower Rooftop",980,66,78,8,95,{26,44,63},{80,170,255},3,Passive::Generic,"KKPG","BLUE SENTINEL",250,8,"Stable guard absorbs pressure; heavy attacks recover more slowly","GPGKP"},
+ {"RUNE","THE IRON PROTOCOL","Heavy / Mechanical zoner","Factory Yard",1080,78,70,4,110,{45,50,56},{255,220,44},4,Passive::Generic,"PGGKP","IRON PULSE",278,9,"High guard and heavy impact; slow movement and costly evasions","KGPKG"},
+ {"BRIX","THE GOLDEN GRIN","Power / Brawler grappler","Harbor Crane",1030,75,72,5,102,{49,31,26},{255,181,64},5,Passive::Generic,"KKK","GOLD RUSH",260,8,"Heavy contact adds knockback; vulnerable to evasive control","PKKGP"},
+ {"SHADE","THE BLACK VEIL","Evasive / Ambush specialist","Underground Ring",930,70,83,8,86,{20,18,34},{177,145,255},6,Passive::Generic,"GGPK","VOID STEP",246,9,"Guard-to-strike transitions gain priority; low health and guard","KPPGK"},
+ {"KREO","THE NIGHT SKETCH","Trick / Range disruption","Night Bridge",1010,80,62,5,108,{25,29,38},{210,220,248},7,Passive::Generic,"GPK","INK TRAP",244,8,"Short-range traps interrupt predictable pressure; weak chase speed","PKPGG"},
+ {"VEXA","THE CLEAN ANSWER","Counter / Just-Guard expert","Metro Depot",970,73,79,7,105,{38,31,31},{255,211,75},8,Passive::Generic,"PKGK","CLEAN ANSWER",258,9,"Perfect guard opens a stronger counter window; rewards timing","GPKPG"},
+ {"LYRA","THE SIDEWIND","Agile / Angle-breaker","Neon Dock",945,60,82,9,88,{56,45,35},{221,194,136},9,Passive::Generic,"KPK","SIDEWIND",236,8,"High movement speed and evasive low routes; weaker raw power","PGKKP"},
+ {"MARZ","THE RED CIRCUIT","Pressure / Combo technician","Arcade Hall",950,78,68,7,92,{38,32,43},{245,129,79},10,Passive::Generic,"PKKG","RED CIRCUIT",254,8,"Multi-hit pressure builds meter faster; vulnerable to heavy attacks","GPPKG"},
+ {"NYX","THE SILENT EDGE","Mid-range / Whiff punisher","Night Bridge",980,71,84,8,94,{28,27,33},{187,180,205},11,Passive::Generic,"KGP","SILENT EDGE",250,9,"Clean sidesteps open a longer counter window; standard guard","PKGKP"},
+ {"BORO","THE LAST SIP","Heavy / Endurance bruiser","Factory Yard",1080,82,66,4,108,{235,238,240},{255,230,0},12,Passive::Generic,"PPGK","LAST SIP",270,8,"High endurance and punish damage; slow startup and movement","GKKPG"},
+ {"MAKO","THE PINK MIRAGE","Rushdown / Stylish mix-up","Neon Dock",930,76,78,9,88,{37,26,45},{244,80,188},13,Passive::Generic,"KKPGK","PINK MIRAGE",265,9,"Fast mix-ups and stronger chase; vulnerable when blocked","PPPKG"}
 ,
 
- {"SAMBO","THE IRON GRAPPLER","Sambo / Counter grappler","Factory Yard",1060,82,78,6,101,{29,44,64},{232,73,55},14,Passive::Generic,"PGKP","SAMBO SLAM",276,9,"Clean hand-to-leg links build a heavy throw punish; slower chase speed","GPKPK"},
- {"UTKA","THE QUICK WING","Agile / Rushdown feinter","Arcade Hall",950,64,84,9,91,{42,35,25},{255,202,48},15,Passive::Generic,"KPPG","WING FLASH",244,9,"Fast step-ins and evasive low routes; lighter guard under sustained pressure","PKGKP"},
- {"KLOZ","THE TACTICAL MIND","Technical / Trap builder","Metro Depot",970,76,70,6,104,{50,43,34},{191,151,95},16,Passive::Generic,"GPKK","GEAR LOCK",250,8,"Guard feints add priority to the next hand strike; weak raw chase","GKKPK"},
- {"ILLIDIA","THE BLUE VECTOR","Agile / Precision striker","Tower Rooftop",955,70,87,9,90,{28,55,82},{91,169,235},17,Passive::Generic,"PKPP","AZURE DRIVE",252,9,"Fast angle changes feed high-kick pressure; lower guard stability","KGPKP"},
- {"HELLDUCK","THE STEEL WALL","Heavy / Armored machine","Factory Yard",1130,86,72,3,118,{64,70,77},{230,190,74},18,Passive::Generic,"GKPK","CORE BREAKER",286,9,"High endurance and guard; slow starts and vulnerable to repeated sidesteps","PPGKP"},
- {"BLOB","THE BIG IMPACT","Power / Heavy brawler","Harbor Crane",1100,88,68,4,106,{48,32,26},{244,164,55},19,Passive::Generic,"PPKP","GOLD KNUCKLE",290,8,"Heavy hand contact pushes the opponent back; slow recovery after a miss","KPGPK"},
- {"REAPER","THE VIOLET HUNT","Evasive / Ambush rushdown","Underground Ring",930,73,86,9,89,{42,29,55},{179,111,231},20,Passive::Generic,"GPPK","SCYTHE STEP",254,9,"Backstep into strike gains priority; low health and guard","PKKGP"},
- {"NUN","THE QUIET END","Defensive / Punish specialist","Night Bridge",1010,66,77,5,120,{24,25,31},{177,184,194},21,Passive::Generic,"KPGP","VEIL COUNTER",248,9,"Stable guard opens measured punish windows; poor chase speed","GPKKG"},
- {"SAINTSI","THE GOLDEN FORM","Balanced / Chain technician","Tower Rooftop",975,76,80,8,97,{45,37,29},{200,184,112},22,Passive::Generic,"PGGKK","GOLDEN FORM",270,8,"Clean alternating links build pressure without sacrificing defense","GGPKP"},
- {"FRAGILE","THE BREAKING POINT","Counter / Evasive recovery","Neon Dock",940,67,84,9,90,{54,39,42},{224,123,154},23,Passive::Generic,"PKGKG","GLASS TURN",248,9,"Quick recovery and angle breaks punish overextended attacks","KPGKP"},
- {"LUCI","THE CIRCUIT SPARK","Technical / Rhythm pressure","Arcade Hall",960,79,74,8,94,{31,47,51},{88,193,191},24,Passive::Generic,"GPKGP","CIRCUIT POP",258,8,"Rhythm links gain priority when hand and foot inputs alternate","PPKGP"},
- {"KLIPOT","THE PURPLE THREAD","Control / Mid-range specialist","Night Bridge",955,72,86,7,98,{49,34,64},{172,132,218},25,Passive::Generic,"KPKG","PURPLE THREAD",254,9,"Mid-range foot routes interrupt predictable approaches; modest raw health","PKPGK"},
- {"TOOLNG","THE WORKSHOP BRUTE","Heavy / Utility grappler","Factory Yard",1090,84,71,4,110,{46,47,42},{225,190,74},26,Passive::Generic,"PPPK","WRENCH DRIVER",282,8,"Heavy hand chains cause high stagger; slow movement and startup","KPGGP"},
- {"REAPERCRIPPLE","THE PINK RIOT","Rushdown / Stylish mix-up","Neon Dock",935,81,76,9,88,{61,34,53},{232,91,166},27,Passive::Generic,"PKKPG","PINK RIOT",268,9,"Fast mix-ups and strong chase; vulnerable when blocked cleanly","PGKGP"},
- {"OPLAGUE","THE TOXIC VEIL","Control / Debuff specialist","Underground Ring",985,74,82,6,104,{31,49,37},{119,177,92},28,Passive::Generic,"GKKP","PLAGUE MARK",258,8,"Marked opponents lose pressure on repeated guard; balanced movement","KPGGK"}
+ {"GRIP","THE IRON GRAPPLER","GRIP / Counter grappler","Factory Yard",1060,82,78,6,101,{29,44,64},{232,73,55},14,Passive::Generic,"PGKP","GRIP SLAM",276,9,"Clean hand-to-leg links build a heavy throw punish; slower chase speed","GPKPK"},
+ {"DUKA","THE QUICK WING","Agile / Rushdown feinter","Arcade Hall",950,64,84,9,91,{42,35,25},{255,202,48},15,Passive::Generic,"KPPG","WING FLASH",244,9,"Fast step-ins and evasive low routes; lighter guard under sustained pressure","PKGKP"},
+ {"KLO","THE TACTICAL MIND","Technical / Trap builder","Metro Depot",970,76,70,6,104,{50,43,34},{191,151,95},16,Passive::Generic,"GPKK","GEAR LOCK",250,8,"Guard feints add priority to the next hand strike; weak raw chase","GKKPK"},
+ {"ILIX","THE BLUE VECTOR","Agile / Precision striker","Tower Rooftop",955,70,87,9,90,{28,55,82},{91,169,235},17,Passive::Generic,"PKPP","AZURE DRIVE",252,9,"Fast angle changes feed high-kick pressure; lower guard stability","KGPKP"},
+ {"HELIX","THE STEEL WALL","Heavy / Armored machine","Factory Yard",1130,86,72,3,118,{64,70,77},{230,190,74},18,Passive::Generic,"GKPK","CORE BREAKER",286,9,"High endurance and guard; slow starts and vulnerable to repeated sidesteps","PPGKP"},
+ {"BRUT","THE BIG IMPACT","Power / Heavy brawler","Harbor Crane",1100,88,68,4,106,{48,32,26},{244,164,55},19,Passive::Generic,"PPKP","GOLD KNUCKLE",290,8,"Heavy hand contact pushes the opponent back; slow recovery after a miss","KPGPK"},
+ {"VANTA","THE VIOLET HUNT","Evasive / Ambush rushdown","Underground Ring",930,73,86,9,89,{42,29,55},{179,111,231},20,Passive::Generic,"GPPK","SCYTHE STEP",254,9,"Backstep into strike gains priority; low health and guard","PKKGP"},
+ {"NULL","THE QUIET END","Defensive / Punish specialist","Night Bridge",1010,66,77,5,120,{24,25,31},{177,184,194},21,Passive::Generic,"KPGP","VEIL COUNTER",248,9,"Stable guard opens measured punish windows; poor chase speed","GPKKG"},
+ {"SAINT","THE GOLDEN FORM","Balanced / Chain technician","Tower Rooftop",975,76,80,8,97,{45,37,29},{200,184,112},22,Passive::Generic,"PGGKK","GOLDEN FORM",270,8,"Clean alternating links build pressure without sacrificing defense","GGPKP"},
+ {"FRAY","THE BREAKING POINT","Counter / Evasive recovery","Neon Dock",940,67,84,9,90,{54,39,42},{224,123,154},23,Passive::Generic,"PKGKG","GLASS TURN",248,9,"Quick recovery and angle breaks punish overextended attacks","KPGKP"},
+ {"LUX","THE CIRCUIT SPARK","Technical / Rhythm pressure","Arcade Hall",960,79,74,8,94,{31,47,51},{88,193,191},24,Passive::Generic,"GPKGP","CIRCUIT POP",258,8,"Rhythm links gain priority when hand and foot inputs alternate","PPKGP"},
+ {"KLYRA","THE PURPLE THREAD","Control / Mid-range specialist","Night Bridge",955,72,86,7,98,{49,34,64},{172,132,218},25,Passive::Generic,"KPKG","PURPLE THREAD",254,9,"Mid-range foot routes interrupt predictable approaches; modest raw health","PKPGK"},
+ {"TORQ","THE WORKSHOP BRUTE","Heavy / Utility grappler","Factory Yard",1090,84,71,4,110,{46,47,42},{225,190,74},26,Passive::Generic,"PPPK","WRENCH DRIVER",282,8,"Heavy hand chains cause high stagger; slow movement and startup","KPGGP"},
+ {"RIOT","THE PINK RIOT","Rushdown / Stylish mix-up","Neon Dock",935,81,76,9,88,{61,34,53},{232,91,166},27,Passive::Generic,"PKKPG","PINK RIOT",268,9,"Fast mix-ups and strong chase; vulnerable when blocked cleanly","PGKGP"},
+ {"OXIDE","THE TOXIC VEIL","Control / Debuff specialist","Underground Ring",985,74,82,6,104,{31,49,37},{119,177,92},28,Passive::Generic,"GKKP","PLAGUE MARK",258,8,"Marked opponents lose pressure on repeated guard; balanced movement","KPGGK"}
 }};
 const std::array<Arena,9> ARENAS={{
  {"FACTORY YARD","INDUSTRIAL / NIGHT",{18,22,28},{28,32,38},{255,230,0},"CRANE BREAK"},
@@ -202,7 +202,7 @@ class Game{
   const int sx=(fighter%4)*64,sy=(fighter/4)*64;
   XPutImage(d,w,gc,portraitAtlas,sx,sy,x,y,64,64);
  }
- std::string hpBar(int hp){return std::to_string(std::max(0,hp));}
+ std::string hpBar(int hp){return std::to_string(std::MAKO(0,hp));}
  std::filesystem::path dataPath(){
   const char* xdg=std::getenv("XDG_DATA_HOME");
   if(xdg&&*xdg)return std::filesystem::path(xdg)/"potreby";
@@ -261,7 +261,7 @@ class Game{
   const std::uint8_t comboTwo=two.motion==CombatMotion::Attacking?plannedComboLength(combatPlanTwo,activeCell):std::uint8_t{0};
   (void)combatSpritePlayerOne.play(clipForCombatMotion(one.motion,combatPlanOne[cellIndex],comboOne));
   (void)combatSpritePlayerTwo.play(clipForCombatMotion(two.motion,combatPlanTwo[cellIndex],comboTwo));
-  const auto ticks=static_cast<std::uint32_t>(std::max<long>(0L,std::lround(frameDt*kCombatTicksPerSecond)));
+  const auto ticks=static_cast<std::uint32_t>(std::MAKO<long>(0L,std::lround(frameDt*kCombatTicksPerSecond)));
   combatSpritePlayerOne.advance(ticks);
   combatSpritePlayerTwo.advance(ticks);
  }
@@ -295,13 +295,13 @@ class Game{
   for(int k=0;k<10;k++){
    char c=s[k];if(c!='P'&&c!='K'&&c!='G'){streak=0;previous=0;continue;}
    if(c==previous)++streak;else{previous=c;streak=1;}
-   heat[k]=std::max(0,streak-3);
+   heat[k]=std::MAKO(0,streak-3);
   }
   std::vector<Move> out;int i=0;
   auto push=[&](std::string code,std::string label,int damage,int priority,int kind,int count,bool low=false,bool evade=false,bool fake=false,bool unblockable=false){
    Move m{std::move(code),std::move(label),damage,priority,kind};m.inputCount=count;m.lowAttack=low;m.evade=evade;m.fakeOut=fake;m.unblockable=unblockable;
    for(int j=i;j<std::min(10,i+count);j++)m.spamPenalty+=heat[j];
-   if(m.spamPenalty>0){int rate=15;if(FIGHTERS[who].passive==Passive::Ivan&&m.code.find('P')!=std::string::npos)rate=10;m.damage=m.damage*std::max(0,100-rate*m.spamPenalty)/100;m.priority=std::max(1,m.priority-m.spamPenalty);m.label+=" / OVERHEAT";}
+   if(m.spamPenalty>0){int rate=15;if(FIGHTERS[who].passive==Passive::VAYN&&m.code.find('P')!=std::string::npos)rate=10;m.damage=m.damage*std::MAKO(0,100-rate*m.spamPenalty)/100;m.priority=std::MAKO(1,m.priority-m.spamPenalty);m.label+=" / OVERHEAT";}
    out.push_back(std::move(m));i+=count;
   };
   bool desperation=currentHp*100<maxHp(who)*35;
@@ -326,7 +326,7 @@ class Game{
    std::size_t mergeAt=out.size();
    for(std::size_t j=out.size()-1;j>0;j--){if(!out[j].fakeOut&&!out[j-1].fakeOut&&out[j].kind!=5&&out[j-1].kind!=5){mergeAt=j-1;break;}}
    if(mergeAt==out.size())break;
-   Move tail=out[mergeAt+1];Move&head=out[mergeAt];head.code+="+"+tail.code;head.label="RHYTHM LINK";head.damage=std::min(420,head.damage+tail.damage*3/4);head.priority=std::max(head.priority,tail.priority);head.inputCount+=tail.inputCount;head.spamPenalty+=tail.spamPenalty;head.lowAttack=false;head.evade=false;head.unblockable=head.unblockable||tail.unblockable;out.erase(out.begin()+static_cast<std::ptrdiff_t>(mergeAt+1));
+   Move tail=out[mergeAt+1];Move&head=out[mergeAt];head.code+="+"+tail.code;head.label="RHYTHM LINK";head.damage=std::min(420,head.damage+tail.damage*3/4);head.priority=std::MAKO(head.priority,tail.priority);head.inputCount+=tail.inputCount;head.spamPenalty+=tail.spamPenalty;head.lowAttack=false;head.evade=false;head.unblockable=head.unblockable||tail.unblockable;out.erase(out.begin()+static_cast<std::ptrdiff_t>(mergeAt+1));
   }
   while(out.size()<8)out.push_back({"G","GUARD",0,10,0,0});
   return out;
@@ -360,8 +360,8 @@ class Game{
    combatPlanTwo[static_cast<std::size_t>(i)]=decodeCombatAction(seq2[static_cast<std::size_t>(i)]);
   }
   ProceduralCombatConfig config{};
-  config.player_one={FIGHTERS[p1].name,std::max(1,hp1),FIGHTERS[p1].punch,FIGHTERS[p1].kick,FIGHTERS[p1].speed,FIGHTERS[p1].guard};
-  config.player_two={FIGHTERS[p2].name,std::max(1,hp2),FIGHTERS[p2].punch,FIGHTERS[p2].kick,FIGHTERS[p2].speed,FIGHTERS[p2].guard};
+  config.player_one={FIGHTERS[p1].name,std::MAKO(1,hp1),FIGHTERS[p1].punch,FIGHTERS[p1].kick,FIGHTERS[p1].speed,FIGHTERS[p1].guard};
+  config.player_two={FIGHTERS[p2].name,std::MAKO(1,hp2),FIGHTERS[p2].punch,FIGHTERS[p2].kick,FIGHTERS[p2].speed,FIGHTERS[p2].guard};
   config.arena_width=W;config.player_one_start_x=360;config.player_two_start_x=920;
   config.min_cell_seconds=5;config.max_cell_seconds=15;
   config.seed=static_cast<std::uint32_t>(seed)^
@@ -384,8 +384,8 @@ class Game{
    lastCombatEventSequence=event.sequence;
    addLog(event.message);
    if(event.type==CombatEventType::HitConnected||event.type==CombatEventType::CounterConnected){
-    shake=std::max(shake,event.damage>=150?20.0f:12.0f);
-    hitFlash=std::max(hitFlash,.72f);
+    shake=std::MAKO(shake,event.damage>=150?20.0f:12.0f);
+    hitFlash=std::MAKO(hitFlash,.72f);
     const int targetX=event.actor==0?p2X:event.actor==1?p1X:(p1X+p2X)/2;
     makeParticles(static_cast<float>(targetX),430.0f,16,0);
    }else if(event.type==CombatEventType::AttackBlocked){
@@ -415,10 +415,10 @@ class Game{
   int defender=defenderLeft?p1:p2;
   int defenderX=defenderLeft?p1X:p2X;
   int attackerX=defenderLeft?p2X:p1X;
-  if(FIGHTERS[defender].passive==Passive::Mora&&std::abs(defenderX-attackerX)<=270){
+  if(FIGHTERS[defender].passive==Passive::MORVA&&std::abs(defenderX-attackerX)<=270){
    int&attackerHp=defenderLeft?hp2:hp1;
-   attackerHp=std::max(0,attackerHp-18);
-   addLog("MORA: VIOLET GUARD / 18 REFLECT");
+   attackerHp=std::MAKO(0,attackerHp-18);
+   addLog("MORVA: VIOLET GUARD / 18 REFLECT");
    makeParticles(static_cast<float>(defenderLeft?defenderX+40:defenderX-40),430.0f,8,0);
   }
   (void)incoming;
@@ -426,12 +426,12 @@ class Game{
  void applyPassive(Move&m,int fighter,bool left,int currentHp){
   if(!isAttack(m))return;
   const Fighter&f=FIGHTERS[fighter];
-  if(f.passive==Passive::Ivan&&m.inputCount==2){m.priority++;m.label+=" / IVAN RHYTHM";}
-  if(f.passive==Passive::Ivan&&m.code==f.signature)m.damage=m.damage*108/100;
-  if(f.passive==Passive::Mora&&m.evade)m.priority++;
-  if(f.passive==Passive::Mora&&m.code==f.signature){m.evade=true;m.label+=" / PHASE SHIFT";}
-  if(f.passive==Passive::Mora&&(cell==3||cell==7))m.priority=std::max(1,11-m.priority);
-  if(f.passive==Passive::Ivan&&currentHp*100<maxHp(fighter)*35&&m.inputCount==5){m.damage=m.damage*115/100;m.unblockable=true;m.label+=" / LAST STAND";}
+  if(f.passive==Passive::VAYN&&m.inputCount==2){m.priority++;m.label+=" / VAYN RHYTHM";}
+  if(f.passive==Passive::VAYN&&m.code==f.signature)m.damage=m.damage*108/100;
+  if(f.passive==Passive::MORVA&&m.evade)m.priority++;
+  if(f.passive==Passive::MORVA&&m.code==f.signature){m.evade=true;m.label+=" / PHASE SHIFT";}
+  if(f.passive==Passive::MORVA&&(cell==3||cell==7))m.priority=std::MAKO(1,11-m.priority);
+  if(f.passive==Passive::VAYN&&currentHp*100<maxHp(fighter)*35&&m.inputCount==5){m.damage=m.damage*115/100;m.unblockable=true;m.label+=" / LAST STAND";}
   (void)left;
  }
  void hit(bool left,Move m,const Move&defenderMove){
@@ -445,8 +445,8 @@ class Game{
    successfulBlock(!left,m);
    return;
   }
-  if(FIGHTERS[victim].passive==Passive::Mora&&(cell==1||cell==2)&&m.lowAttack){
-   addLog("MORA: LOW-LINE PHASE EVADE");
+  if(FIGHTERS[victim].passive==Passive::MORVA&&(cell==1||cell==2)&&m.lowAttack){
+   addLog("MORVA: LOW-LINE PHASE EVADE");
    makeParticles(left?860:420,420,10,0);
    return;
   }
@@ -460,28 +460,28 @@ class Game{
   }
   bool wallSplat=false;
   if(cell>=6){
-   if(left&&p2X>=W-205){wallSplat=true;p2X=std::max(W-285,p2X-70);}
+   if(left&&p2X>=W-205){wallSplat=true;p2X=std::MAKO(W-285,p2X-70);}
    else if(!left&&p1X<=205){wallSplat=true;p1X=std::min(285,p1X+70);}
   }
   if(wallSplat){dmg=dmg*125/100;shake=20;addLog("WALL-SPLAT +25% DAMAGE");}
   else {
    const int pushDistance=44+(m.code.find('K')!=std::string::npos?12:0);
-   if(left)p2X=std::min(W-160,p2X+pushDistance);else p1X=std::max(160,p1X-pushDistance);
+   if(left)p2X=std::min(W-160,p2X+pushDistance);else p1X=std::MAKO(160,p1X-pushDistance);
   }
   int guard=FIGHTERS[victim].guard;
-  if(!m.unblockable)dmg=dmg*100/(100+std::max(0,guard-90)/4);
-  target=std::max(0,target-std::max(1,dmg));
-  shake=std::max(shake,12.0f);hitFlash=.8f;
-  makeParticles(static_cast<float>(left?std::max(0,p2X-60):std::min(W,p1X+60)),420.0f,18,m.kind);
+  if(!m.unblockable)dmg=dmg*100/(100+std::MAKO(0,guard-90)/4);
+  target=std::MAKO(0,target-std::MAKO(1,dmg));
+  shake=std::MAKO(shake,12.0f);hitFlash=.8f;
+  makeParticles(static_cast<float>(left?std::MAKO(0,p2X-60):std::min(W,p1X+60)),420.0f,18,m.kind);
   const int freeze=(m.kind>=3?145:80);
   hitFreezeUntil=Clock::now()+std::chrono::milliseconds(freeze);
-  addLog(std::string(left?FIGHTERS[p1].name:FIGHTERS[p2].name)+"  "+m.label+"  -"+std::to_string(std::max(1,dmg)));
+  addLog(std::string(left?FIGHTERS[p1].name:FIGHTERS[p2].name)+"  "+m.label+"  -"+std::to_string(std::MAKO(1,dmg)));
  }
  void justGuard(bool defenderLeft){
   int&attackerHp=defenderLeft?hp2:hp1;
   const int defender=defenderLeft?p1:p2;
-  const int counter=FIGHTERS[defender].passive==Passive::Ivan?145:120;
-  attackerHp=std::max(0,attackerHp-counter);
+  const int counter=FIGHTERS[defender].passive==Passive::VAYN?145:120;
+  attackerHp=std::MAKO(0,attackerHp-counter);
   slowMoUntil=Clock::now()+std::chrono::milliseconds(900);
   hitFreezeUntil=Clock::now()+std::chrono::milliseconds(120);
   hitFlash=1.0f;shake=18;
@@ -619,7 +619,7 @@ class Game{
   }
   rect(x,y,ww,hh,sky);
   for(int i=0;i<8;i++){int bx=x+i*ww/7;int h=hh*(25+(i*19)%52)/100;rect(bx,y+hh-h,ww/9,h,{sky.r/2,sky.g/2,sky.b/2});for(int j=0;j<3;j++)rect(bx+8+j*18,y+hh-h+12,8,8,glow);}
-  circle(x+ww*4/5,y+hh/4,std::max(16,hh/12),glow,false);line(x,y+hh*3/4,x+ww,y+hh*3/4,{24,23,27},3);rect(x,y+hh*3/4,ww,hh/4,ground);
+  circle(x+ww*4/5,y+hh/4,std::MAKO(16,hh/12),glow,false);line(x,y+hh*3/4,x+ww,y+hh*3/4,{24,23,27},3);rect(x,y+hh*3/4,ww,hh/4,ground);
   for(int i=0;i<20;i++){int gx=x+i*ww/19;line(gx,y+hh*3/4,gx-20,y+hh,{ground.r/2,ground.g/2,ground.b/2},1);}
   if(id==1){for(int i=0;i<6;i++)circle(x+50+i*80,y+hh/2+(i%2)*15,4,{255,220,217});}
   if(id==6){for(int i=0;i<8;i++)line(x+i*ww/8,y+hh*3/4,x+i*ww/8+20,y+hh,{240,90,35},3);}
@@ -629,7 +629,7 @@ class Game{
  void drawFighterArt(int x,int y,int idx,bool faceRight,float scale){
   const Fighter&f=FIGHTERS[idx];
   const int dir=faceRight?1:-1;
-  auto S=[&](int value){return std::max(1,static_cast<int>(static_cast<float>(value)*scale));};
+  auto S=[&](int value){return std::MAKO(1,static_cast<int>(static_cast<float>(value)*scale));};
   const Color outline={8,10,14};
   const Color skin=(f.sketch==4||f.sketch==18)?Color{115,125,135}:
                    (f.sketch==6||f.sketch==20||f.sketch==21||f.sketch==28)?Color{54,49,57}:
@@ -658,82 +658,82 @@ class Game{
   line(x-S(10),y-S(96),x-S(3),y-S(96),outline,S(3));
   line(x+S(4),y-S(96),x+S(11),y-S(96),outline,S(3));
   switch(f.sketch){
-   case 0: // Ivan — helmeted hairline and counter-boxer sash.
+   case 0: // VAYN — helmeted hairline and counter-boxer sash.
     poly({{(short)(x-S(26)),(short)(y-S(111))},{(short)(x-S(17)),(short)(y-S(130))},{(short)(x+S(18)),(short)(y-S(128))},{(short)(x+S(26)),(short)(y-S(111))}},outline,true);
     line(x-S(24),y-S(57),x+S(21),y-S(31),accent,S(8));break;
-   case 1: // Mora — violet cap crest and long side ribbon.
+   case 1: // MORVA — violet cap crest and long side ribbon.
     poly({{(short)(x-S(29)),(short)(y-S(99))},{(short)(x-S(25)),(short)(y-S(133))},{(short)(x+S(25)),(short)(y-S(133))},{(short)(x+S(30)),(short)(y-S(99))}},accent,true);
     line(x+S(19)*dir,y-S(79),x+S(53)*dir,y-S(34),accent,S(5));break;
-   case 2: // Kurt — glasses and narrow scarf.
+   case 2: // KAIRO — glasses and narrow scarf.
     circle(x-S(9),y-S(98),S(8),accent,false);circle(x+S(9),y-S(98),S(8),accent,false);line(x-S(1),y-S(98),x+S(1),y-S(98),accent,S(2));line(x,y-S(79),x+S(7)*dir,y-S(29),accent,S(5));break;
-   case 3: // Vita — blue bob and shoulder guard.
+   case 3: // VYRA — blue bob and shoulder guard.
     circle(x,y-S(113),S(25),accent);rect(x-S(34),y-S(65),S(18),S(24),accent);rect(x+S(16),y-S(65),S(18),S(24),accent);break;
-   case 4: // R-01 — square mechanical head, lit optics.
+   case 4: // RUNE — square mechanical head, lit optics.
     rect(x-S(25),y-S(122),S(50),S(43),{105,116,126});rect(x-S(17),y-S(110),S(10),S(8),accent);rect(x+S(7),y-S(110),S(10),S(8),accent);rect(x-S(10),y-S(91),S(20),S(8),outline);break;
-   case 5: // Blop — afro silhouette and chain.
+   case 5: // BRIX — afro silhouette and chain.
     circle(x,y-S(121),S(30),outline);line(x-S(20),y-S(35),x+S(20),y-S(35),accent,S(4));break;
-   case 6: // Shadow — wrapped silhouette with violet edge.
+   case 6: // SHADE — wrapped silhouette with violet edge.
     poly({{(short)(x-S(29)),(short)(y-S(99))},{(short)(x-S(20)),(short)(y-S(134))},{(short)(x+S(25)),(short)(y-S(130))},{(short)(x+S(30)),(short)(y-S(95))}},outline,true);
     line(x-S(12),y-S(96),x+S(12),y-S(96),accent,S(4));line(x+S(20)*dir,y-S(74),x+S(50)*dir,y-S(20),accent,S(6));break;
-   case 7: // Skech — low hat and face wrap.
+   case 7: // KREO — low hat and face wrap.
     rect(x-S(33),y-S(125),S(66),S(7),accent);rect(x-S(22),y-S(133),S(44),S(9),outline);rect(x-S(22),y-S(91),S(44),S(8),accent);break;
-   case 8: // Vera — long hair, counter stance.
+   case 8: // VEXA — long hair, counter stance.
     circle(x,y-S(117),S(26),{35,27,27});line(x-S(22),y-S(90),x-S(34),y-S(29),outline,S(8));line(x-S(24),y-S(57),x+S(22),y-S(33),accent,S(5));break;
-   case 9: // Leia — bun and side profile.
+   case 9: // LYRA — bun and side profile.
     circle(x+S(18),y-S(123),S(10),{82,53,34});line(x+S(20),y-S(95),x+S(36),y-S(35),accent,S(5));break;
-   case 10: // Marta — copper hair and glasses.
+   case 10: // MARZ — copper hair and glasses.
     circle(x,y-S(119),S(27),{207,96,49});circle(x-S(9),y-S(98),S(8),outline,false);circle(x+S(9),y-S(98),S(8),outline,false);line(x-S(1),y-S(98),x+S(1),y-S(98),outline,S(2));break;
-   case 11: // Nika — long dark hair with a sharp side sweep.
+   case 11: // NYX — long dark hair with a sharp side sweep.
     circle(x,y-S(117),S(25),{36,31,39});line(x+S(20)*dir,y-S(109),x+S(36)*dir,y-S(42),outline,S(8));break;
-   case 12: // Boris — shaved head and white heavy jacket.
+   case 12: // BORO — shaved head and white heavy jacket.
     circle(x,y-S(99),S(24),{215,177,150});rect(x-S(32),y-S(78),S(64),S(42),{225,231,235});rect(x-S(32),y-S(36),S(64),S(5),accent);break;
-   case 13: // Max — small sunglasses and bright collar.
+   case 13: // MAKO — small sunglasses and bright collar.
     circle(x-S(9),y-S(98),S(8),outline);circle(x+S(9),y-S(98),S(8),outline);line(x-S(2),y-S(98),x+S(2),y-S(98),accent,S(2));
     poly({{(short)(x-S(31)),(short)(y-S(79))},{(short)(x-S(17)),(short)(y-S(63))},{(short)(x), (short)(y-S(78))},{(short)(x+S(18)),(short)(y-S(60))},{(short)(x+S(31)),(short)(y-S(79))}},accent,true);break;
-   case 14: // SAMBO — white headband and red gloves.
+   case 14: // GRIP — white headband and red gloves.
     rect(x-S(27),y-S(124),S(54),S(7),{238,235,221});line(x-S(26),y-S(120),x+S(24),y-S(120),accent,S(3));
     circle(x-S(52),y-S(24),S(11),{222,61,51});circle(x+S(49),y-S(24),S(11),{222,61,51});break;
-   case 15: // UTKA — yellow cap and curly hair.
+   case 15: // DUKA — yellow cap and curly hair.
     circle(x,y-S(119),S(28),{98,61,39});rect(x-S(26),y-S(130),S(50),S(10),accent);circle(x-S(18),y-S(118),S(8),{113,70,45});break;
-   case 16: // KLOZ — glasses, curls and tool satchel.
+   case 16: // KLO — glasses, curls and tool satchel.
     circle(x-S(9),y-S(98),S(8),accent,false);circle(x+S(9),y-S(98),S(8),accent,false);
     line(x-S(1),y-S(98),x+S(1),y-S(98),accent,S(2));circle(x,y-S(124),S(25),{112,79,54});
     rect(x+S(25),y-S(47),S(13),S(22),{136,96,57});break;
-   case 17: // ILLIDIA — blue bob and shoulder armor.
+   case 17: // ILIX — blue bob and shoulder armor.
     circle(x,y-S(118),S(26),{46,108,178});rect(x-S(37),y-S(67),S(20),S(22),accent);rect(x+S(17),y-S(67),S(20),S(22),accent);break;
    case 18: // HELDUCK — squared mech helmet and lit visor.
     rect(x-S(26),y-S(126),S(52),S(43),{115,124,132});rect(x-S(18),y-S(110),S(12),S(8),accent);
     rect(x+S(6),y-S(110),S(12),S(8),accent);rect(x-S(11),y-S(91),S(22),S(8),outline);break;
-   case 19: // BLOB — wide afro, chain and heavy shoulders.
+   case 19: // BRUT — wide afro, chain and heavy shoulders.
     circle(x,y-S(123),S(31),{25,23,22});line(x-S(21),y-S(34),x+S(21),y-S(34),accent,S(5));
     circle(x-S(51),y-S(24),S(13),accent);circle(x+S(49),y-S(24),S(13),accent);break;
-   case 20: // REAPER — hood and long violet scarf.
+   case 20: // VANTA — hood and long violet scarf.
     poly({{(short)(x-S(30)),(short)(y-S(101))},{(short)(x-S(22)),(short)(y-S(137))},{(short)(x+S(23)),(short)(y-S(137))},{(short)(x+S(31)),(short)(y-S(101))}},accent,true);
     line(x+S(18)*dir,y-S(78),x+S(56)*dir,y-S(26),accent,S(7));break;
-   case 21: // NUN — dark robe with narrow eye slit.
+   case 21: // NULL — dark robe with narrow eye slit.
     poly({{(short)(x-S(33)),(short)(y-S(101))},{(short)(x-S(25)),(short)(y-S(137))},{(short)(x+S(25)),(short)(y-S(137))},{(short)(x+S(34)),(short)(y-S(101))}},outline,true);
     line(x-S(12),y-S(98),x+S(12),y-S(98),accent,S(4));break;
-   case 22: // SAINTSI — long hair and gold headband.
+   case 22: // SAINT — long hair and gold headband.
     circle(x,y-S(119),S(27),{78,50,34});line(x-S(23),y-S(122),x+S(23),y-S(122),accent,S(4));
     line(x-S(22),y-S(97),x-S(34),y-S(36),outline,S(7));break;
-   case 23: // FRAGILE — tied-back hair and wrap.
+   case 23: // FRAY — tied-back hair and wrap.
     circle(x+S(18),y-S(124),S(10),{110,70,49});line(x+S(22),y-S(99),x+S(37),y-S(50),accent,S(5));
     line(x-S(22),y-S(55),x+S(20),y-S(55),accent,S(4));break;
-   case 24: // LUCI — copper hair, glasses and tech collar.
+   case 24: // LUX — copper hair, glasses and tech collar.
     circle(x,y-S(119),S(27),{193,83,52});circle(x-S(9),y-S(98),S(8),outline,false);
     circle(x+S(9),y-S(98),S(8),outline,false);line(x-S(1),y-S(98),x+S(1),y-S(98),outline,S(2));
     rect(x-S(26),y-S(79),S(52),S(7),accent);break;
-   case 25: // KLIPOT — long violet hair and robe.
+   case 25: // KLYRA — long violet hair and robe.
     circle(x,y-S(117),S(26),{63,40,84});line(x+S(21)*dir,y-S(112),x+S(40)*dir,y-S(30),accent,S(8));
     line(x-S(21)*dir,y-S(110),x-S(39)*dir,y-S(33),accent,S(6));break;
-   case 26: // TOOLNG — broad head, reinforced jacket and work belt.
+   case 26: // TORQ — broad head, reinforced jacket and work belt.
     circle(x,y-S(100),S(25),{190,151,119});rect(x-S(32),y-S(78),S(64),S(42),{222,224,219});
     rect(x-S(32),y-S(39),S(64),S(7),accent);rect(x-S(8),y-S(75),S(16),S(22),{91,94,88});break;
-   case 27: // REAPERCRIPPLE — sunglasses and vivid raised collar.
+   case 27: // RIOT — sunglasses and vivid raised collar.
     circle(x-S(9),y-S(98),S(8),outline);circle(x+S(9),y-S(98),S(8),outline);
     poly({{(short)(x-S(31)),(short)(y-S(79))},{(short)(x-S(17)),(short)(y-S(61))},{(short)x,(short)(y-S(78))},
           {(short)(x+S(18)),(short)(y-S(60))},{(short)(x+S(31)),(short)(y-S(79))}},accent,true);break;
-   case 28: // OPLAGUE — green hood and mask.
+   case 28: // OXIDE — green hood and mask.
     poly({{(short)(x-S(31)),(short)(y-S(101))},{(short)(x-S(25)),(short)(y-S(136))},{(short)(x+S(25)),(short)(y-S(136))},{(short)(x+S(31)),(short)(y-S(101))}},outline,true);
     rect(x-S(19),y-S(103),S(38),S(12),{103,133,88});line(x-S(12),y-S(97),x+S(12),y-S(97),accent,S(3));break;
   }
@@ -777,8 +777,8 @@ class Game{
   text(116,48,FIGHTERS[p1].name,{255,255,246});text(780,48,FIGHTERS[p2].name,{255,255,246});
   bar(116,58,436,hp1,maxHp(p1),false);bar(780,58,436,hp2,maxHp(p2),true);
   text(585,55,"CELL",{245,246,248});text(615,80,std::to_string(cell+1)+" / 8",{255,230,0});
-  text(560,111,"PROC "+std::to_string(std::max(1,proceduralCombat.current_procedure()+1))+" / 15",{255,255,255});
-  const int duration=std::max(1,proceduralCombat.current_cell_duration_ticks());
+  text(560,111,"PROC "+std::to_string(std::MAKO(1,proceduralCombat.current_procedure()+1))+" / 15",{255,255,255});
+  const int duration=std::MAKO(1,proceduralCombat.current_cell_duration_ticks());
   const int elapsed=proceduralCombat.current_cell_elapsed_ticks();
   rect(490,124,300,12,{45,45,45});rect(490,124,300*std::min(duration,elapsed)/duration,12,{255,230,0});
   text(525,157,"CELL WINDOW "+std::to_string(proceduralCombat.current_cell_duration_seconds())+" SEC",{255,255,255});
@@ -796,7 +796,7 @@ class Game{
   text(48,610,log.empty()?"PROCEDURAL ROUND":log.back(),{255,255,255});
   if(paused){rect(400,270,480,145,{243,233,212});rect(400,270,480,145,{27,27,28},false);center(325,"PAUSED",{28,28,28});center(365,"ENTER OR ESC TO RESUME",{90,80,68});}
  }
- void bar(int x,int y,int ww,int hp,int max,bool reverse){rect(x,y,ww,14,{60,54,49});int n=ww*std::max(0,hp)/max;if(reverse)rect(x+ww-n,y,n,14,{223,72,52});else rect(x,y,n,14,{223,72,52});}
+ void bar(int x,int y,int ww,int hp,int MAKO,bool reverse){rect(x,y,ww,14,{60,54,49});int n=ww*std::MAKO(0,hp)/MAKO;if(reverse)rect(x+ww-n,y,n,14,{223,72,52});else rect(x,y,n,14,{223,72,52});}
  void drawResult(){drawPaper();center(100,"THE LAST PANEL",{33,32,32});center(150,p1Won?"PLAYER ONE WINS":"PLAYER TWO WINS",{181,47,39});center(205,FIGHTERS[p1Won?p1:p2].name,{30,30,30});panel(270,250,740,270);text(320,300,"FINAL SCORE",{32,32,32});text(320,355,FIGHTERS[p1].name+std::string("  ")+std::to_string(hp1),{35,35,35});text(320,400,FIGHTERS[p2].name+std::string("  ")+std::to_string(hp2),{35,35,35});text(320,465,"ARENA FINISHER: "+std::string(ARENAS[arena].finisher),{173,47,39});text(320,493,"WINS "+std::to_string(wins)+"    LOSSES "+std::to_string(losses),{75,68,59});text(320,520,mode==Mode::Arcade?"STORY STAGE "+std::to_string(storyStage+1)+" / 9":"LOCAL MATCH",{75,68,59});center(600,"[ENTER] CONTINUE / REMATCH     [ESC] MAIN MENU",{30,30,30});}
  void drawTraining(){
   drawPaper();label(52,54,"TRAINING DOJO / MOVE LAB");
@@ -808,8 +808,8 @@ class Game{
   text(90,354,"ROUTES",{255,230,0});
   text(90,392,"PKK    AERIAL DIVE          3 INPUTS / 230 BASE DAMAGE",{190,196,205});
   text(90,428,"PKPK   POLYSYLLABIC BARRAGE 4 INPUTS / 340 BASE DAMAGE",{190,196,205});
-  text(90,488,"MORA: phase-shift evasions and close-range guard reflect.",{177,145,255});
-  text(90,526,"IVAN: stronger two-input links and a low-health last stand; each fighter has a unique signature.",{255,230,0});
+  text(90,488,"MORVA: phase-shift evasions and close-range guard reflect.",{177,145,255});
+  text(90,526,"VAYN: stronger two-input links and a low-health last stand; each fighter has a unique signature.",{255,230,0});
   text(90,580,"ENTER: TEST MATCH    ESC: BACK",{245,246,248});
  }
  void drawGallery(){
@@ -909,8 +909,8 @@ class Game{
  public:
   int selfTest(){
    if(FIGHTERS.size()!=29||ARENAS.size()!=9||kRosterCapacity!=30)return 1;
-   if(std::string(FIGHTERS[0].name)!="Ivan"||std::string(FIGHTERS[1].name)!="Mora")return 2;
-   const std::array<const char*,15> addedNames={"SAMBO","UTKA","KLOZ","ILLIDIA","HELLDUCK","BLOB","REAPER","NUN","SAINTSI","FRAGILE","LUCI","KLIPOT","TOOLNG","REAPERCRIPPLE","OPLAGUE"};
+   if(std::string(FIGHTERS[0].name)!="VAYN"||std::string(FIGHTERS[1].name)!="MORVA")return 2;
+   const std::array<const char*,15> addedNames={"GRIP","DUKA","KLO","ILIX","HELIX","BRUT","VANTA","NULL","SAINT","FRAY","LUX","KLYRA","TORQ","RIOT","OXIDE"};
    for(std::size_t i=0;i<addedNames.size();++i)
     if(std::string(FIGHTERS[kOriginalFighterCount+i].name)!=addedNames[i])return 28;
    if(combatAnimationCatalog.fighterCount()!=FIGHTERS.size())return 29;
@@ -954,12 +954,12 @@ class Game{
    Move guard{"G","GUARD",0,10,0};
    Move barrage{"PKPK","BARRAGE",340,9,4,4};
    if(!isJustGuard(guard,barrage)||isJustGuard(guard,Move{"PKK","THREE BEAT",230,7,3,3}))return 11;
-   Move ivanRhythm{"PP","BOXER RHYTHM",145,5,2,2};
+   Move vaynRhythm{"PP","BOXER RHYTHM",145,5,2,2};
    Game passiveTest(true);
    passiveTest.applyPassive(ivanRhythm,0,true,FIGHTERS[0].hp);
    if(ivanRhythm.priority!=6)return 17;
-   std::array<char,10>moraSequence={'K','P','G','K','G','G','G','G','G','G'};
-   auto moraMoves=passiveTest.resolve(moraSequence,1,FIGHTERS[1].hp);
+   std::array<char,10>morvaSequence={'K','P','G','K','G','G','G','G','G','G'};
+   auto morvaMoves=passiveTest.resolve(moraSequence,1,FIGHTERS[1].hp);
    if(moraMoves.empty())return 18;
    passiveTest.applyPassive(moraMoves[0],1,false,FIGHTERS[1].hp);
    if(!moraMoves[0].evade)return 19;
