@@ -100,3 +100,19 @@ python tools/validate_data.py
 ```
 
 See [the repository engineering profile](docs/REPOSITORY_PROFILE.md) for contribution boundaries and validation requirements.
+
+
+## Procedural Combat 2027
+
+The optional eight-cell combat runtime is documented in [Russian — Eight-Cell Protocol 2027](docs/PROCEDURAL_COMBAT_2027_RU.md) and [English — Procedural Combat 2027](docs/PROCEDURAL_COMBAT_2027.md).
+
+Build the native target and run the focused contract suite from the repository root:
+
+```sh
+cmake -S 02-Current-Source/v0.4.0 -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build/potreby --parallel
+ctest --test-dir build/potreby --output-on-failure
+./build/potreby/bin/potreby --self-test
+```
+
+The new resolver is a separate runtime surface. Existing match modes remain unchanged; wiring the eight-slot planning screen and its animations into the shipped UI is tracked as a further integration step.
