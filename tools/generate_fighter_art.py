@@ -95,10 +95,10 @@ def main() -> int:
             for index, source in enumerate(paths, start=1):
                 if not source or not Path(source).is_file():
                     raise RuntimeError(f"Generated file is missing: {source}")
-                target = output / f"{fighter}_{result.get('seed', args.seed)}_{index:02d}.png"
+                target = output / f"{fighter}_{result.get('seed', args.seed)}_{str(job_id)[:8]}_{index:02d}.png"
                 shutil.copy2(source, target)
                 copied.append(str(target))
-            metadata = output / f"{fighter}_{result.get('seed', args.seed)}.imageforge.json"
+            metadata = output / f"{fighter}_{result.get('seed', args.seed)}_{str(job_id)[:8]}.imageforge.json"
             metadata.write_text(json.dumps({"fighter": args.fighter, "prompt": args.prompt,
                 "model": args.model, "seed": result.get("seed"), "images": copied,
                 "source_result": result}, ensure_ascii=False, indent=2), encoding="utf-8")
