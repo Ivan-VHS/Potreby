@@ -16,6 +16,17 @@ Then request artwork from the Potreby repository:
 python tools/generate_fighter_art.py --fighter VAYN --model cinematic-xl --prompt "..." --width 1024 --height 1024 --images 3
 ~~~
 
+Or expose an opt-in CMake target (the ordinary game build never depends on the AI service):
+
+~~~sh
+cmake -S . -B build \
+  -DPOTREBY_IMAGEFORGE_MODEL=cinematic-xl \
+  -DPOTREBY_IMAGEFORGE_FIGHTER=VAYN \
+  -DPOTREBY_IMAGEFORGE_PROMPT="Canonical VAYN full-body character concept, neutral pose" \
+  -DPOTREBY_IMAGEFORGE_IMAGES=3
+cmake --build build --target potreby-generate-fighter-art
+~~~
+
 Generated concepts are copied into build/generated/fighters/<fighter-id> by default. Source assets and release atlases are not overwritten.
 
 ## Integration contract
