@@ -488,7 +488,7 @@ class Game{
  void drawPlan(){
   drawPaper();label(52,48,"PROCEDURAL PLAN / 8 CELLS");
   text(52,79,"P = HAND ATTACK     K = FOOT ATTACK     G = GUARD     ENTER = LOCK BOTH PLANS",{60,58,50});
-  text(52,128,(player2Local?"PLAYER ONE":"PLAYER")+"  "+std::string(FIGHTERS[p1].name)+"     "+std::to_string(n1)+" / 8",{174,48,37});
+  text(52,128,std::string(player2Local?"PLAYER ONE":"PLAYER")+"  "+std::string(FIGHTERS[p1].name)+"     "+std::to_string(n1)+" / 8",{174,48,37});
   drawInput(52,150,seq1,n1,{238,195,174});
   if(player2Local){
    text(52,275,"PLAYER TWO  "+std::string(FIGHTERS[p2].name)+"     "+std::to_string(n2)+" / 8",{45,78,120});
