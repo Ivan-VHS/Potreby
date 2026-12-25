@@ -1,0 +1,32 @@
+# Potreby product and release page — Reaper-native semantic surface.
+import "../frameworks/native_ui_scene_v1.rpr" as ui
+
+export craft scene() {
+    yield [
+        "reaper.native-ui.scene.v1", "web.potreby.product-site",
+        "Potreby · Native Tactical Fighting", "web", 360, 560,
+        "dak-noir-yellow", "tabs",
+        [
+            ui["ui_node"]("pot.product.root", "", "window", "root", "Potreby product and release page", "", "visible", 0, "pot.product.session"),
+            ui["ui_node"]("pot.product.header", "pot.product.root", "header", "topbar", "POTREBY / IVAN-VHS", "", "visible", 0, ""),
+            ui["ui_node"]("pot.product.main", "pot.product.root", "workspace_grid", "content", "Native tactical fighting product overview", "", "visible", 0, ""),
+            ui["ui_node"]("pot.product.hero", "pot.product.main", "header", "primary", "Plan the sequence. Read the board. Resolve.", "", "visible", 0, ""),
+            ui["ui_node"]("pot.product.summary", "pot.product.main", "article", "primary", "Native tactical fighting with bounded planning, fighter data and replay evidence", "", "visible", 0, ""),
+            ui["ui_node"]("pot.product.release", "pot.product.main", "quality_report", "secondary", "Release channel, supported platform and artifact verification", "", "visible", 0, "pot.product.release"),
+            ui["ui_node"]("pot.product.downloads", "pot.product.main", "list", "content", "Release and source packages", "", "visible", 0, ""),
+            ui["ui_node"]("pot.product.release.item", "pot.product.downloads", "list_item", "content", "Published Linux x86_64 release assets", "", "visible", 0, "pot.product.release.assets"),
+            ui["ui_node"]("pot.product.source.item", "pot.product.downloads", "list_item", "content", "Source archive and build instructions", "", "visible", 0, "pot.product.source"),
+            ui["ui_node"]("pot.product.open.release", "pot.product.main", "button", "toolbar", "Open GitHub releases", "pot.product.release.open", "visible", 1, ""),
+            ui["ui_node"]("pot.product.open.source", "pot.product.main", "button", "toolbar", "Open source and build guide", "pot.product.source.open", "visible", 2, ""),
+            ui["ui_node"]("pot.product.notice", "pot.product.root", "status_bar", "status", "Platform support is limited to verified release artifacts; online PvP is not claimed", "", "visible", 0, "")
+        ],
+        [
+            ui["ui_action"]("pot.product.release.open", "open", "network.read", false, "", "github.releases"),
+            ui["ui_action"]("pot.product.source.open", "open", "network.read", false, "", "github.source-and-build")
+        ]
+    ]
+}
+
+export craft validate() { yield ui["ui_scene_valid"](scene()) }
+export craft component_count() { yield ui["ui_scene_node_count"](scene()) }
+export craft action_count() { yield ui["ui_scene_action_count"](scene()) }
