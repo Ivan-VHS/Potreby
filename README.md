@@ -30,6 +30,18 @@ python tools/repository_audit.py --check
 
 The registered Python CTest gates cover the release-bundle verifier, source/version calibration, cross-repository policy manifest and repository hygiene helpers. CI installs Python and fails if the test suite is empty.
 
+## Import the six soundtrack files
+
+The native music player uses six finished MP3 themes. The original media remains separately supplied rather than being added to the source tree or public release package. After obtaining the soundtrack asset pack, import its `Audio/MP3` directory into a source checkout:
+
+```sh
+python tools/install_potreby_music_assets.py \
+  --repo-root . \
+  --source-dir /path/to/Potreby-Music-Theme-Integration/Audio/MP3
+```
+
+The importer validates all six filenames, sizes and SHA-256 digests against `Manifests/audio-source-library.v1.json`, refuses conflicting files and is safe to run again. It does not transcode or rename the MP3 files. Install FFmpeg (including `ffplay`) before launching the game; press `F10` to toggle music.
+
 ## Release package
 
 The supported release artifact is `Potreby-<version>-Linux-x86_64.tar.gz`. It has a root-relative `bin/` and `share/` layout so the existing installer can verify and install it without unpacking a version-wrapper directory. The official CI release package contains only the executable, this README and the project license; user-supplied MP3 tracks are excluded from published releases until their redistribution rights are individually cleared. Local installs from a checkout include the six selected game themes by default.
