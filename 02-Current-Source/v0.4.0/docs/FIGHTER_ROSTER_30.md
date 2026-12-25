@@ -1,33 +1,52 @@
-# Potreby — 29 named fighters / 30 roster slots
+# Potreby — 2027 character roster
 
-The game had fourteen established named characters. The supplied atlas adds these fifteen:
+29 named fighters occupy a 30-slot roster. The display handles below are the refreshed 2027 names; legacy names remain recorded in the data manifests for continuity.
 
-| Game slot | Fighter | Role | Signature |
-|---:|---|---|---|
-| 15 | GRIP | Sambo / Counter grappler | GRIP SLAM |
-| 16 | DUKA | Agile / Rushdown feinter | WING FLASH |
-| 17 | KLO | Technical / Trap builder | GEAR LOCK |
-| 18 | ILIX | Agile / Precision striker | AZURE DRIVE |
-| 19 | HELIX | Heavy / Armored machine | CORE BREAKER |
-| 20 | BRUT | Power / Heavy brawler | GOLD KNUCKLE |
-| 21 | VANTA | Evasive / Ambush rushdown | SCYTHE STEP |
-| 22 | NULL | Defensive / Punish specialist | VEIL COUNTER |
-| 23 | SAINT | Balanced / Chain technician | GOLDEN FORM |
-| 24 | FRAY | Counter / Evasive recovery | GLASS TURN |
-| 25 | LUX | Technical / Rhythm pressure | CIRCUIT POP |
-| 26 | KLYRA | Control / Mid-range specialist | PURPLE THREAD |
-| 27 | TORQ | Heavy / Utility grappler | WRENCH DRIVER |
-| 28 | RIOT | Rushdown / Stylish mix-up | PINK RIOT |
-| 29 | OXIDE | Control / Debuff specialist | PLAGUE MARK |
-| 30 | Reserved | Not selectable | — |
+| Slot | 2027 name | Legacy name | Archetype | Signature |
+|---:|---|---|---|---|
+| 1 | VAYN | Ivan | counter-boxer / rhythm pressure | YELLOW LINE |
+| 2 | MORVA | Mora | trickster / phase-shift control | MORA SHIFT |
+| 3 | KAIRO | Kurt | technical / feint specialist | GLASS BREAK |
+| 4 | VYRA | Vita | armored / counter defender | BLUE SENTINEL |
+| 5 | RUNE | R-01 | heavy / mechanical zoner | IRON PULSE |
+| 6 | BRIX | Blop | power / brawler grappler | GOLD RUSH |
+| 7 | SHADE | Shadow | evasive / ambush specialist | VOID STEP |
+| 8 | KREO | Skech | trick / range disruption | INK TRAP |
+| 9 | VEXA | Vera | counter / just-guard expert | CLEAN ANSWER |
+| 10 | LYRA | Leia | agile / angle-breaker | SIDEWIND |
+| 11 | MARZ | Marta | pressure / combo technician | RED CIRCUIT |
+| 12 | NYX | Nika | mid-range / whiff punisher | SILENT EDGE |
+| 13 | BORO | Boris | heavy / endurance bruiser | LAST SIP |
+| 14 | MAKO | Max | rushdown / stylish mix-up | PINK MIRAGE |
+| 15 | GRIP | SAMBO | Sambo / Counter grappler | SAMBO SLAM |
+| 16 | DUKA | UTKA | Agile / Rushdown feinter | WING FLASH |
+| 17 | KLO | KLOZ | Technical / Trap builder | GEAR LOCK |
+| 18 | ILIX | ILLIDIA | Agile / Precision striker | AZURE DRIVE |
+| 19 | HELIX | HELLDUCK | Heavy / Armored machine | CORE BREAKER |
+| 20 | BRUT | BLOB | Power / Heavy brawler | GOLD KNUCKLE |
+| 21 | VANTA | REAPER | Evasive / Ambush rushdown | SCYTHE STEP |
+| 22 | NULL | NUN | Defensive / Punish specialist | VEIL COUNTER |
+| 23 | SAINT | SAINTSI | Balanced / Chain technician | GOLDEN FORM |
+| 24 | FRAY | FRAGILE | Counter / Evasive recovery | GLASS TURN |
+| 25 | LUX | LUCI | Technical / Rhythm pressure | CIRCUIT POP |
+| 26 | KLYRA | KLIPOT | Control / Mid-range specialist | PURPLE THREAD |
+| 27 | TORQ | TOOLNG | Heavy / Utility grappler | WRENCH DRIVER |
+| 28 | RIOT | REAPERCRIPPLE | Rushdown / Stylish mix-up | PINK RIOT |
+| 29 | OXIDE | OPLAGUE | Control / Debuff specialist | PLAGUE MARK |
+| 30 | RESERVED | — | Unassigned | — |
 
-## Atlas binding
-The transparent combat pose atlas is a 5×3 grid of 128×128 cells. Cell 1 maps to GRIP; cell 15 maps to OXIDE. Original slots 1–14 keep their existing art and procedural renderer.
+## Compatibility
 
-The new poses are used by fighter selection, Character Archive and idle combat display. The source does not label every pose as a specific action, so movement, attacks, guard, jumps, combos, special, ultimate, hit reaction and fall remain procedural until proper labelled sequences are imported.
+- Fighter IDs, roster slots, atlas cell order, and art file paths are unchanged.
+- `legacy_name` / `legacy_name_en` retain previous names for save files, references, and search.
+- `Blop` and `BLOB` are separate fighters: `BRIX` and `BRUT` respectively.
+- `Leia` / `Leya` refer to the same slot and are now displayed as `LYRA`.
+- No identity is invented for reserved slot 30 or for unnamed archive portraits.
+
+## Art and animation status
+
+The original 14 fighters retain their existing portrait atlas and renderer. The 15 additions retain their 5×3 combat-pose atlas binding. Each added fighter currently has one reference pose; full action clips remain procedural until authored and labelled sequences are supplied.
 
 ## Gameplay data provenance
-The source supplies names and visual direction, not verified balance. The added stats, roles and signature routes are first-pass implementation defaults in `assets/fighters/fighter_roster_30.json` and require playtesting. Slot 30 has no invented identity.
 
-
-Legacy names are retained in the machine-readable roster fields `legacy_name` and `legacy_name_en`; fighter IDs, roster slots, and atlas bindings are unchanged.
+Names and visual directions are sourced from approved project artwork. The stats, roles, and signature routes for the 15 additions are first-pass integration defaults and require playtesting.
