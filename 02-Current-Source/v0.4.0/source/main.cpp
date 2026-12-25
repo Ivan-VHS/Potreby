@@ -816,7 +816,7 @@ class Game{
  }
  void drawGallery(){
    drawPaper();label(34,43,"CHARACTER ARCHIVE / 29 NAMED FIGHTERS");
-   text(34,72,"ARROWS: SELECT   ENTER / A: OPEN ATLAS LIBRARY   ESC: MAIN MENU",{190,196,205});
+   text(34,72,"ARROWS: SELECT   ENTER: OPEN ATLAS LIBRARY   ESC: MAIN MENU",{190,196,205});
    constexpr int columns=10;
    for(int i=0;i<(int)FIGHTERS.size();++i){
     const int col=i%columns,row=i/columns,x=14+col*125,y=105+row*188;
@@ -842,8 +842,8 @@ class Game{
    text(34,72,"LEFT / RIGHT: FIGHTER   TAB: MIRROR VIEW   ESC: CHARACTER ARCHIVE",{190,196,205});
    panel(34,100,310,550);
    panel(364,100,882,550);
-   center(130,std::string(f.name),{255,230,0},24);
-   center(157,std::string(f.alias),{238,240,244},12);
+   text(54,130,std::string(f.name),{255,230,0},24);
+   text(54,157,std::string(f.alias),{238,240,244},12);
    if(hasReferencePose){
     combatSpriteAtlas.drawScaled(w,gc,
       poseFrameForSlot(static_cast<std::size_t>(atlasFighter)-kOriginalFighterCount),
@@ -1011,6 +1011,15 @@ class Game{
  public:
   int selfTest(){
    if(FIGHTERS.size()!=29||ARENAS.size()!=9||kRosterCapacity!=30)return 1;
+   Game atlasNavigationTest(true);
+   atlasNavigationTest.handle(XK_5);
+   if(atlasNavigationTest.screen!=Screen::Atlas)return 32;
+   atlasNavigationTest.handle(XK_Right);
+   if(atlasNavigationTest.atlasFighter!=1)return 33;
+   atlasNavigationTest.handle(XK_Tab);
+   if(atlasNavigationTest.atlasFaceRight)return 34;
+   atlasNavigationTest.handle(XK_Escape);
+   if(atlasNavigationTest.screen!=Screen::Gallery)return 35;
    if(std::string(FIGHTERS[0].name)!="VAYN"||std::string(FIGHTERS[1].name)!="MORVA")return 2;
    const std::array<const char*,15> addedNames={"GRIP","DUKA","KLO","ILIX","HELIX","BRUT","VANTA","NULL","SAINT","FRAY","LUX","KLYRA","TORQ","RIOT","OXIDE"};
    for(std::size_t i=0;i<addedNames.size();++i)
