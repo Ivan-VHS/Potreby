@@ -64,3 +64,15 @@ cmake --build build --target package
 Архитектура, границы evidence и закреплённый аудит соседних репозиториев описаны в `docs/REPOSITORY_PROFILE.md`, `docs/REPO_MAP.md`, `docs/RELEASE_ENGINEERING_V1.md` и `docs/ECOSYSTEM_CALIBRATION_V1.md`.
 
 Историческое ядро `Potreby/` версии 0.1.0 остаётся отдельным CMake-проектом. CI собирает и тестирует его независимо; оно не связано с активной игрой 0.4.0 и не входит в корневой CPack package. Корневые `include/`, `src/` и `tests/` сохранены как исследовательские материалы и не входят в граф сборки по умолчанию.
+
+## Установка опубликованного релиза
+
+На Linux x86_64 запусти user-space release installer из корня репозитория:
+
+```sh
+python tools/install_potreby.py
+```
+
+Установщик выбирает последний стабильный релиз, содержащий одновременно Linux x86_64 TGZ и `SHA256SUMS`, проверяет digest архива и точную минимальную структуру пакета, затем активирует версию в `~/.local/opt/potreby/`. Если путь launcher доступен, создаётся `~/.local/bin/potreby`. Пользовательские данные остаются вне каталога версионированного приложения.
+
+Чтобы включить preview releases: `python tools/install_potreby.py --include-prereleases`. Чтобы выбрать точный tag: `python tools/install_potreby.py --release v0.4.0`. Установщик не компилирует исходники; если совместимый release asset ещё не опубликован, он завершится с понятным сообщением и ссылкой на Releases.
