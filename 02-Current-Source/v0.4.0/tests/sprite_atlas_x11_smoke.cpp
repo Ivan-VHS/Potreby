@@ -35,6 +35,12 @@ int main(int argc,char** argv){
             return EXIT_FAILURE;
         }
     }
+    if(!atlas.drawBlended(canvas,gc,potreby::poseFrameForSlot(0),
+                          potreby::poseFrameForSlot(14),480,480,192,192,0.5f,false)){
+        std::cerr<<"atlas cross-fade draw failed\\n";
+        atlas.reset();XFreeGC(display,gc);XFreePixmap(display,canvas);XCloseDisplay(display);
+        return EXIT_FAILURE;
+    }
     XSync(display,False);
     atlas.reset();XFreeGC(display,gc);XFreePixmap(display,canvas);XCloseDisplay(display);
     std::cout<<"X11 sprite atlas smoke test passed for all 15 slots.\n";

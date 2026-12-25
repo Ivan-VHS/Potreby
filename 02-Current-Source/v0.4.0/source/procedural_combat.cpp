@@ -1,4 +1,5 @@
 #include "procedural_combat.hpp"
+#include "procedural_combat_authoring.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -198,27 +199,23 @@ int ProceduralCombat::distance(const FighterCombatState& first,
 }
 bool ProceduralCombat::overlaps(const Rect& first, const Rect& second) noexcept
 {
-    return first.left < second.right && first.right > second.left &&
-           first.bottom < second.top && first.top > second.bottom;
+    return combat_aabb_overlaps(
+        {first.left, first.right, first.bottom, first.top},
+        {second.left, second.right, second.bottom, second.top});
 }
 ProceduralCombat::Rect ProceduralCombat::make_hurtbox(const FighterRuntime& fighter) const noexcept
 {
-    return {fighter.state.x - kFighterHalfWidth, fighter.state.x + kFighterHalfWidth,
-            fighter.state.jump_height, fighter.state.jump_height + kFighterBodyHeight};
+    const CombatAabb hurtbox = build_fighter_hurtbox(
+        fighter.state.x, fighter.state.jump_height,
+        kFighterHalfWidth, kFighterBodyHeight);
+    return {hurtbox.left, hurtbox.right, hurtbox.bottom, hurtbox.top};
 }
 ProceduralCombat::Rect ProceduralCombat::make_hitbox(const FighterRuntime& fighter) const noexcept
 {
-    const int facing = fighter.state.facing;
-    if (fighter.attack_action == CombatAction::Foot) {
-        const int first = fighter.state.x + facing * 22;
-        const int second = fighter.state.x + facing * kFootRange;
-        return {std::min(first, second), std::max(first, second),
-                fighter.state.jump_height + 6, fighter.state.jump_height + 62};
-    }
-    const int first = fighter.state.x + facing * 22;
-    const int second = fighter.state.x + facing * kHandRange;
-    return {std::min(first, second), std::max(first, second),
-            fighter.state.jump_height + 68, fighter.state.jump_height + 122};
+    const CombatAabb hitbox = build_attack_hitbox(
+        fighter.attack_action, fighter.state.x, fighter.state.facing,
+        fighter.state.jump_height);
+    return {hitbox.left, hitbox.right, hitbox.bottom, hitbox.top};
 }
 
 ProceduralCombat::ComboInfo ProceduralCombat::combo_for_cell(int player,
@@ -304,6 +301,18 @@ void ProceduralCombat::step_fixed()
         // The authoritative clock continues, but fighter state and movement freeze.
         --hitstop_ticks_;
     } else {
+        // Preserve the outgoing box before facing or movement can change it.
+        for (auto& fighter : fighters_) {
+            fighter.previous_hitbox_valid = fighter.state.attacking &&
+                fighter.state.attack_elapsed_ticks >= 0;
+            if (fighter.previous_hitbox_valid) {
+                const Rect previous = make_hitbox(fighter);
+                fighter.previous_hitbox_left = previous.left;
+                fighter.previous_hitbox_right = previous.right;
+                fighter.previous_hitbox_bottom = previous.bottom;
+                fighter.previous_hitbox_top = previous.top;
+            }
+        }
         update_facing();
         update_fighter(0);
         update_fighter(1);
@@ -472,6 +481,11 @@ void ProceduralCombat::start_attack(FighterRuntime& fighter, CombatAction action
         fighter.attack_damage = fighter.attack_damage * fighter.combo_damage_percent / 100;
         fighter.attack_startup_ticks = std::max(3, fighter.attack_startup_ticks - 2);
     }
+    fighter.state.attack_action = action;
+    fighter.state.attack_startup_ticks = fighter.attack_startup_ticks;
+    fighter.state.attack_active_ticks = fighter.attack_active_ticks;
+    fighter.state.attack_recovery_ticks = fighter.attack_recovery_ticks;
+    fighter.previous_hitbox_valid = false;
     fighter.knockback = action == CombatAction::Hand ? 20 : 34;
     fighter.state.attack_elapsed_ticks = 0;
     fighter.state.attacking = true;
@@ -494,7 +508,19 @@ void ProceduralCombat::resolve_contacts()
         const bool active_window = elapsed >= attacker.attack_startup_ticks &&
             elapsed < attacker.attack_startup_ticks + attacker.attack_active_ticks;
         if (!attacker.state.attacking || attacker.state.hit_applied || !active_window) continue;
-        if (!overlaps(make_hitbox(attacker), make_hurtbox(defender))) continue;
+        const Rect current_hitbox = make_hitbox(attacker);
+        const Rect hurtbox = make_hurtbox(defender);
+        const CombatAabb current_box{current_hitbox.left, current_hitbox.right,
+                                     current_hitbox.bottom, current_hitbox.top};
+        const CombatAabb target_box{hurtbox.left, hurtbox.right,
+                                    hurtbox.bottom, hurtbox.top};
+        const CombatAabb previous_box{
+            attacker.previous_hitbox_left, attacker.previous_hitbox_right,
+            attacker.previous_hitbox_bottom, attacker.previous_hitbox_top};
+        const bool connected = overlaps(current_hitbox, hurtbox) ||
+            (attacker.previous_hitbox_valid &&
+             combat_swept_aabb_overlaps(previous_box, current_box, target_box));
+        if (!connected) continue;
 
         const bool blocked = defender.state.guarding &&
             defender.state.facing == -attacker.state.facing;

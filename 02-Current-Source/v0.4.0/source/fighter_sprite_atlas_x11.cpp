@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <bit>
+#include <cmath>
 #include <cstdlib>
 #include <string>
 #include <utility>
@@ -19,6 +20,16 @@ unsigned long packChannel(unsigned char value, unsigned long mask) noexcept
     const unsigned long maximum = mask >> shift;
     const unsigned long scaled = (static_cast<unsigned long>(value) * maximum + 127UL) / 255UL;
     return (scaled << shift) & mask;
+}
+
+unsigned char unpackChannel(unsigned long pixel, unsigned long mask) noexcept
+{
+    if (mask == 0) return 0;
+    const unsigned shift = std::countr_zero(mask);
+    const unsigned long maximum = mask >> shift;
+    if (maximum == 0) return 0;
+    const unsigned long value = (pixel & mask) >> shift;
+    return static_cast<unsigned char>((value * 255UL + maximum / 2UL) / maximum);
 }
 
 bool validFrame(const SpriteFrame& frame, unsigned int atlas_width,
@@ -254,6 +265,114 @@ const FighterSpriteAtlasX11::ScaledFrame* FighterSpriteAtlasX11::getScaledFrame(
         return &inserted->second;
     }
     return &inserted->second;
+}
+
+
+bool FighterSpriteAtlasX11::drawBlended(Drawable target, GC graphics_context,
+                                        const SpriteFrame& from, const SpriteFrame& to,
+                                        int center_x, int baseline_y,
+                                        int destination_width, int destination_height,
+                                        float progress, bool flip_horizontal) const noexcept
+{
+    if (!loaded() || !graphics_context) return false;
+    const float weight = std::clamp(progress, 0.0f, 1.0f);
+    if (weight <= 0.0f)
+        return drawScaled(target, graphics_context, from, center_x, baseline_y,
+                          destination_width, destination_height, flip_horizontal);
+    if (weight >= 1.0f)
+        return drawScaled(target, graphics_context, to, center_x, baseline_y,
+                          destination_width, destination_height, flip_horizontal);
+
+    const ScaledFrame* old_frame = getScaledFrame(from, destination_width,
+                                                   destination_height, flip_horizontal);
+    const ScaledFrame* new_frame = getScaledFrame(to, destination_width,
+                                                   destination_height, flip_horizontal);
+    if (!old_frame || !new_frame || !old_frame->image || !new_frame->image) return false;
+
+    const int destination_x = center_x - destination_width / 2;
+    const int destination_y = baseline_y - destination_height;
+    XImage* background = XGetImage(display_, target, destination_x, destination_y,
+                                   static_cast<unsigned int>(destination_width),
+                                   static_cast<unsigned int>(destination_height),
+                                   AllPlanes, ZPixmap);
+    if (!background) return drawScaled(target, graphics_context,
+        weight < 0.5f ? from : to, center_x, baseline_y,
+        destination_width, destination_height, flip_horizontal);
+
+    XImage* blended = XCreateImage(display_, DefaultVisual(display_, screen_),
+        static_cast<unsigned int>(DefaultDepth(display_, screen_)),
+        ZPixmap, 0, nullptr, static_cast<unsigned int>(destination_width),
+        static_cast<unsigned int>(destination_height), 32, 0);
+    if (!blended) {
+        XDestroyImage(background);
+        return drawScaled(target, graphics_context,
+            weight < 0.5f ? from : to, center_x, baseline_y,
+            destination_width, destination_height, flip_horizontal);
+    }
+
+    const auto bytes = static_cast<std::size_t>(blended->bytes_per_line) *
+                       static_cast<std::size_t>(blended->height);
+    blended->data = static_cast<char*>(std::calloc(bytes, 1));
+    if (!blended->data) {
+        blended->data = nullptr;
+        XDestroyImage(blended);
+        XDestroyImage(background);
+        return false;
+    }
+
+    Visual* visual = DefaultVisual(display_, screen_);
+    const unsigned long red_mask = visual->red_mask;
+    const unsigned long green_mask = visual->green_mask;
+    const unsigned long blue_mask = visual->blue_mask;
+    for (int y = 0; y < destination_height; ++y) {
+        const int source_y = y * from.height / destination_height;
+        const int from_y = from.y + source_y;
+        const int to_y = to.y + (y * to.height / destination_height);
+        for (int x = 0; x < destination_width; ++x) {
+            const int scaled_x = flip_horizontal ? destination_width - 1 - x : x;
+            const int from_x = from.x + scaled_x * from.width / destination_width;
+            const int to_x = to.x + scaled_x * to.width / destination_width;
+            const std::size_t from_alpha_index =
+                static_cast<std::size_t>(from_y) * width_ + static_cast<std::size_t>(from_x);
+            const std::size_t to_alpha_index =
+                static_cast<std::size_t>(to_y) * width_ + static_cast<std::size_t>(to_x);
+            const double from_alpha = from_alpha_index < alpha_.size()
+                ? (static_cast<double>(alpha_[from_alpha_index]) / 255.0) * (1.0 - weight)
+                : 0.0;
+            const double to_alpha = to_alpha_index < alpha_.size()
+                ? (static_cast<double>(alpha_[to_alpha_index]) / 255.0) * weight
+                : 0.0;
+            const double output_alpha = to_alpha + from_alpha * (1.0 - to_alpha);
+            const double old_coefficient = from_alpha * (1.0 - to_alpha);
+            const double background_coefficient = 1.0 - output_alpha;
+            const unsigned long old_pixel = XGetPixel(old_frame->image, x, y);
+            const unsigned long new_pixel = XGetPixel(new_frame->image, x, y);
+            const unsigned long background_pixel = XGetPixel(background, x, y);
+
+            const auto blend = [&](unsigned long mask) {
+                const double old_channel = unpackChannel(old_pixel, mask);
+                const double new_channel = unpackChannel(new_pixel, mask);
+                const double background_channel = unpackChannel(background_pixel, mask);
+                const double channel = new_channel * to_alpha +
+                    old_channel * old_coefficient +
+                    background_channel * background_coefficient;
+                const auto clamped = static_cast<unsigned char>(
+                    std::clamp(std::lround(channel), 0L, 255L));
+                return packChannel(clamped, mask);
+            };
+            const unsigned long pixel = blend(red_mask) | blend(green_mask) |
+                                        blend(blue_mask);
+            XPutPixel(blended, x, y, pixel);
+        }
+    }
+
+    XPutImage(display_, target, graphics_context, blended,
+              0, 0, destination_x, destination_y,
+              static_cast<unsigned int>(destination_width),
+              static_cast<unsigned int>(destination_height));
+    XDestroyImage(blended);
+    XDestroyImage(background);
+    return true;
 }
 
 bool FighterSpriteAtlasX11::drawScaled(Drawable target, GC graphics_context,
