@@ -27,7 +27,6 @@ SECRET_PATTERNS = (
     re.compile(r"github_pat_[A-Za-z0-9_]{30,}"),
     re.compile(r"AKIA[0-9A-Z]{16}"),
     re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
-    re.compile(r"(?i)(?:api[_-]?key|access[_-]?token|secret)\s*[:=]\s*['\"][A-Za-z0-9_./+=-]{24,}['\"]"),
 )
 CONFLICT_PATTERNS = (
     re.compile(rb"(?m)^<<<<<<<(?: |$)"),

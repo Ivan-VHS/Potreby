@@ -62,7 +62,7 @@ std::vector<std::string> validate_moveset(const Moveset& moveset) {
         }
         for (std::size_t previous = 0; previous < index; ++previous) {
             if (moveset.moves[previous].id == definition.id) {
-                errors.emplace_back(prefix + "duplicate move id '" + definition.id + "');
+                errors.emplace_back(prefix + "duplicate move id '" + definition.id + "'");
                 break;
             }
         }
