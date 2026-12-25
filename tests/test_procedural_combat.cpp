@@ -108,6 +108,20 @@ void test_audio_event_json_contract() {
            "invalid audio sample rate must be rejected");
 }
 
+void test_fighter_specific_starting_hp() {
+    Config config{};
+    config.starting_hp = 100;
+    config.starting_hp_player_one = 123;
+    config.starting_hp_player_two = 89;
+    const auto guards = plan({Action::Guard,Action::Guard,Action::Guard,Action::Guard,
+        Action::Guard,Action::Guard,Action::Guard,Action::Guard});
+    CombatEngine engine(config);
+    expect(engine.begin_round(guards, guards), "different roster health values must start");
+    const auto state = engine.snapshot();
+    expect(state.players[0].hp == 123, "player one keeps its fighter-specific health");
+    expect(state.players[1].hp == 89, "player two keeps its fighter-specific health");
+}
+
 }
 int main(){
     try{
@@ -115,6 +129,7 @@ int main(){
         test_damage_and_defence();test_round_replay_and_eight_cells();test_geometric_hit_applies_chip();
         test_invalid_inputs_fail_closed();
         test_audio_event_json_contract();
+        test_fighter_specific_starting_hp();
         std::cout<<"POTREBY PROCEDURAL COMBAT TESTS: PASS\n";return EXIT_SUCCESS;
     }catch(const std::exception& e){
         std::cerr<<"POTREBY PROCEDURAL COMBAT TESTS: FAIL: "<<e.what()<<'\n';return EXIT_FAILURE;
