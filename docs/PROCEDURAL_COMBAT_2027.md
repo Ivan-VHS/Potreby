@@ -95,3 +95,8 @@ ctest --test-dir build --output-on-failure
 The focused engine suite covers ring wrap, all six combo signatures, seeded timing bounds, strict AABB overlap, damage/block/counter rules, frame-by-frame determinism, eight-cell termination and actual contact damage.
 
 **Status language:** IMPLEMENTED is reserved for code verified in the current build. A module committed to a repository but not run under its required runtime remains INTEGRATION_ADDED / UNVERIFIED.
+
+
+## Prototype coverage notes
+
+The native adapter includes the six combo signatures and their core damage/block modifiers, but it does not yet reproduce every cinematic nuance as a distinct animation state. In this prototype, Sweep Shift applies the damage/knockback modifier without a separately authored diagonal-dash animation; Iron Counter is represented as a guarded-hit counter rather than a multi-hit timing window; Chain Storm applies the third-hit damage bonus but does not yet compress the 15-step cadence; High Wall applies the return-kick damage modifier but has no dedicated return animation. These are explicit follow-up items, not silently claimed as complete.
