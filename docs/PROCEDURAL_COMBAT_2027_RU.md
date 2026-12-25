@@ -125,7 +125,8 @@ SDL2 открывает низколатентное аудиоустройст�
 Из корня репозитория Potreby:
 
 ~~~sh
-cmake -S 02-Current-Source/v0.4.0 -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+sudo apt-get install -y cmake g++ libx11-dev libpng-dev pkg-config libsdl2-dev
+cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 cmake --build build/potreby --parallel
 ctest --test-dir build/potreby --output-on-failure
 ./build/potreby/bin/potreby --self-test
