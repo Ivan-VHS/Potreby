@@ -22,7 +22,8 @@
     "reaper_scene_profiles": "reaper/source/potreby_scene.rpr",
     "reaper_acceptance": "reaper/tests/test_potreby.rpr",
     "reaper_replay_acceptance": "reaper/tests/test_replay.rpr",
-    "architecture_update": "docs/status-2026-12-24.md"
+    "architecture_update": "docs/status-2026-12-24.md",
+    "audio_source_library": "../../Manifests/audio-source-library.v1.json"
   },
   "roster": [
     "ivan",
