@@ -412,6 +412,13 @@ void ProceduralAnimationMixer::update(const ProceduralPoseInput& input,
     last_motion_ = input.motion;
 }
 
+void ProceduralAnimationMixer::reset() noexcept
+{
+    pose_ = ProceduralPose{};
+    initialized_ = false;
+    last_motion_ = CombatMotion::Idle;
+}
+
 const ProceduralPose& ProceduralAnimationMixer::pose() const noexcept
 {
     return pose_;
