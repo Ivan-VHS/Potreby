@@ -13,6 +13,7 @@ inline constexpr int kProceduresPerCell = 15;
 inline constexpr int kCombatTicksPerSecond = 60;
 
 enum class CombatAction : std::uint8_t { Hand = 0, Foot = 1, Guard = 2 };
+enum class LimbSide : std::uint8_t { Left = 0, Right = 1 };
 enum class CombatMotion : std::uint8_t {
     Idle, Advancing, Retreating, Jumping, Attacking, Guarding, Hitstun, Knockout
 };
@@ -38,6 +39,9 @@ struct FighterCombatState {
     int facing = 1;
     int stun_ticks = 0;
     int attack_elapsed_ticks = -1;
+    int attack_total_ticks = 1;
+    CombatAction attack_action = CombatAction::Hand;
+    LimbSide attack_side = LimbSide::Right;
     bool guarding = false;
     bool attacking = false;
     bool hit_applied = false;
@@ -111,6 +115,8 @@ private:
         int combo_damage_percent = 100;
         int combo_counter_damage = 0;
         CombatAction attack_action = CombatAction::Hand;
+        bool next_hand_right = true;
+        bool next_foot_right = true;
         bool combo_active = false;
     };
     struct ComboInfo {
