@@ -409,10 +409,14 @@ void ProceduralCombat::update_fighter(int index)
         } else if (gap > 270) {
             if (gap > 390 && fighter.tactical_variant == 1 &&
                 fighter.jump_remaining_ticks == 0) start_jump(fighter, direction, false);
-            const bool dash = gap > 390 && fighter.tactical_variant >= 3 &&
+            const bool dash = gap > 430 && fighter.tactical_variant >= 4 &&
                               fighter.jump_remaining_ticks == 0;
-            move_toward(fighter, direction, dash ? 3 : 0);
+            const bool run = gap > 300 && fighter.definition.movement_speed >= 7 &&
+                             fighter.tactical_variant >= 2 && fighter.tactical_variant < 4 &&
+                             fighter.jump_remaining_ticks == 0;
+            move_toward(fighter, direction, dash ? 3 : (run ? 2 : 0));
             if (dash) state.motion = CombatMotion::Dashing;
+            else if (run) state.motion = CombatMotion::Running;
         } else if (gap < 142) {
             if (fighter.tactical_variant == 4) {
                 state.motion = CombatMotion::Crouching;
@@ -422,6 +426,7 @@ void ProceduralCombat::update_fighter(int index)
         }
         if (fighter.jump_remaining_ticks > 0) state.motion = current_jump_motion();
         else if (state.motion != CombatMotion::Dashing &&
+                 state.motion != CombatMotion::Running &&
                  state.motion != CombatMotion::Crouching)
             state.motion = CombatMotion::Guarding;
         return;
@@ -432,11 +437,14 @@ void ProceduralCombat::update_fighter(int index)
     if (gap > reach) {
         if (gap > 360 && fighter.tactical_variant <= 1 &&
             fighter.jump_remaining_ticks == 0) start_jump(fighter, direction, false);
-        const bool dash = gap > 330 && fighter.tactical_variant >= 2 &&
+        const bool dash = gap > 430 && fighter.tactical_variant >= 4 &&
                           fighter.jump_remaining_ticks == 0;
-        move_toward(fighter, direction, fighter.jump_remaining_ticks > 0 ? 2 : (dash ? 3 : 0));
+        const bool run = gap > 230 && fighter.definition.movement_speed >= 7 &&
+                         fighter.tactical_variant >= 2 && fighter.tactical_variant < 4 &&
+                         fighter.jump_remaining_ticks == 0;
+        move_toward(fighter, direction, fighter.jump_remaining_ticks > 0 ? 2 : (dash ? 3 : (run ? 2 : 0)));
         state.motion = fighter.jump_remaining_ticks > 0 ? current_jump_motion()
-            : (dash ? CombatMotion::Dashing : CombatMotion::Advancing);
+            : (dash ? CombatMotion::Dashing : (run ? CombatMotion::Running : CombatMotion::Advancing));
         return;
     }
     if (action == CombatAction::Foot && gap < 92) {
