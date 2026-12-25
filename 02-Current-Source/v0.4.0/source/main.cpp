@@ -108,7 +108,7 @@ class Game{
  std::unordered_map<unsigned,unsigned long> colorCache;
  Screen screen=Screen::Title; Mode mode=Mode::Arcade;
  int p1=0,p2=1,arena=0; int round=1,cell=0,wins=0,losses=0,storyStage=0;
-  int atlasFighter=0; bool atlasFaceRight=true;
+  int atlasFighter=0; int atlasClipIndex=0; bool atlasFaceRight=true;
  int hp1=1000,hp2=1000; bool p1Won=false,paused=false,player2Local=false;
  std::array<char,10> seq1{},seq2{}; int n1=0,n2=0;
  std::array<CombatAction,8> combatPlanOne{},combatPlanTwo{};
@@ -884,54 +884,61 @@ void drawFight(){
    drawPaper();
    const Fighter& f=FIGHTERS[static_cast<std::size_t>(atlasFighter)];
    const bool hasReferencePose=static_cast<std::size_t>(atlasFighter)>=kOriginalFighterCount&&combatSpriteAtlas.loaded();
+   const MotionClip selectedClip=static_cast<MotionClip>(atlasClipIndex);
+   const std::size_t clipFrames=std::max<std::size_t>(1U,motionFrameCount(selectedClip));
+   const float clipRate=motionProfileForFighter(static_cast<std::size_t>(atlasFighter)).cadence;
+   const float frameClock=std::max(0.0F,anim)*12.0F*clipRate;
+   const std::size_t frameIndex=static_cast<std::size_t>(frameClock)%clipFrames;
+   const FighterMotionPose motionPose=sampleFighterMotion(
+       static_cast<std::size_t>(atlasFighter),selectedClip,frameIndex,atlasFaceRight?1:-1);
+
    label(34,43,"ATLAS LIBRARY / 29 FIGHTERS");
-   text(34,72,"LEFT / RIGHT: FIGHTER   TAB: MIRROR VIEW   ESC: CHARACTER ARCHIVE",{190,196,205});
+   text(34,72,"LEFT / RIGHT: FIGHTER   UP / DOWN: CLIP   TAB: MIRROR   ESC: BACK",{190,196,205});
    panel(34,100,310,550);
    panel(364,100,882,550);
    text(54,130,std::string(f.name),{255,230,0},24);
    text(54,157,std::string(f.alias),{238,240,244},12);
+
    if(hasReferencePose){
     combatSpriteAtlas.drawScaled(w,gc,
       poseFrameForSlot(static_cast<std::size_t>(atlasFighter)-kOriginalFighterCount),
-      189,405,188,188,!atlasFaceRight);
+      86,330,76,76,!atlasFaceRight);
+    text(54,319,"REFERENCE",{150,158,169},9);
    }else{
-    drawFighterArt(189,405,atlasFighter,atlasFaceRight,1.35f);
+    drawPortrait(56,330,atlasFighter);
+    text(54,319,"PORTRAIT",{150,158,169},9);
    }
+   drawFighterArt(221,405,atlasFighter,atlasFaceRight,1.30f,motionPose);
+
    text(54,448,"SLOT "+std::to_string(atlasFighter+1)+" / 29",{255,230,0},13);
    text(54,476,std::string("FACING: ")+(atlasFaceRight?"RIGHT":"LEFT"),{245,246,248},12);
    text(54,505,"ARCHETYPE",{160,168,178},10);
    text(54,525,std::string(f.archetype).substr(0,36),{245,246,248},11);
    text(54,554,"SIGNATURE",{160,168,178},10);
    text(54,574,std::string(f.signatureName)+" ["+f.signature+"]",f.accent,12);
-   text(54,609,hasReferencePose?"ART: REFERENCE POSE + 33 RIG CLIPS":"ART: PORTRAIT + 33 RIG CLIPS",
-        hasReferencePose?Color{255,230,0}:Color{190,196,205},10);
-   text(390,133,"MOTION CLIP CONTRACT",{245,246,248},17);
-   text(390,158,"LIVE COMBAT USES FRAME-DRIVEN 29-FIGHTER RIG CLIPS; RASTER SPRITE SHEETS REMAIN A SEPARATE ART TASK.",
+   text(54,604,std::string(motionClipName(selectedClip))+"  "+std::to_string(frameIndex+1)+"/"+std::to_string(clipFrames),
+        {255,230,0},11);
+   text(54,624,"RIG FRAME PREVIEW / 12 FPS",{165,173,183},9);
+
+   text(390,133,"33 FRAME-DRIVEN MOTION CLIPS",{245,246,248},17);
+   text(390,158,"UP / DOWN SELECTS A CLIP; THE LEFT PANEL PLAYS THE SELECTED SEQUENCE.",
         {190,196,205},10);
-   const std::array<const char*,16> motionNames={{
-    "IDLE / READY POSE","WALK / BACKSTEP","RUN / DASH","CROUCH / JUMP",
-    "PUNCH — RIGHT HAND","PUNCH — LEFT HAND","KICK — RIGHT LEG","KICK — LEFT LEG",
-    "GUARD / PARRY","COMBO 03–10","SPECIAL / ULTIMATE","HIT / COUNTER REACT",
-    "FALL / KNOCKDOWN","GET UP / RECOVER","TAUNT / GREET / MOCK","LEFT / RIGHT FACING"
-   }};
-   for(std::size_t i=0;i<motionNames.size();++i){
-    const int column=static_cast<int>(i/8);
-    const int row=static_cast<int>(i%8);
-    const int x=390+column*418;
-    const int y=185+row*50;
-    rect(x,y,394,43,{18,22,27});
-    rect(x,y,394,43,{62,68,76},false);
-    text(x+10,y+17,motionNames[i],{245,246,248},11);
-    const char* status="RUNTIME FRAME CLIP / 4-16 FRAMES";
-    if(i==0)status=hasReferencePose?"REFERENCE POSE + IDLE RIG":"PORTRAIT + IDLE RIG";
-    if(i==15)status="HORIZONTAL MIRROR PREVIEW";
-    text(x+10,y+34,status,i==0&&hasReferencePose?Color{255,230,0}:Color{166,174,184},9);
+   for(std::size_t i=0;i<static_cast<std::size_t>(MotionClip::Count);++i){
+    const int column=static_cast<int>(i/11U);
+    const int row=static_cast<int>(i%11U);
+    const int x=390+column*280;
+    const int y=185+row*38;
+    const bool selected=i==static_cast<std::size_t>(atlasClipIndex);
+    rect(x,y,266,32,selected?Color{52,48,28}:Color{18,22,27});
+    rect(x,y,266,32,selected?f.accent:Color{62,68,76},false);
+    const MotionClip clip=static_cast<MotionClip>(i);
+    text(x+8,y+13,std::string(motionClipName(clip)),selected?Color{255,230,0}:Color{245,246,248},10);
+    text(x+8,y+26,std::to_string(motionFrameCount(clip))+" FRAMES / RIG TRACK",
+         {166,174,184},8);
    }
-   text(390,600,"HANDEDNESS: RIGHT-HAND / LEFT-HAND AND RIGHT-LEG / LEFT-LEG TRACKS ARE LISTED SEPARATELY.",
+   text(390,625,"FOUR INDEPENDENT ATTACK CLIPS: RIGHT HAND / LEFT HAND / RIGHT LEG / LEFT LEG.",
         {255,230,0},10);
-   text(390,620,"COMBAT ALTERNATES RIGHT / LEFT HANDS AND RIGHT / LEFT LEGS; RASTER ACTION SHEETS ARE NOT YET IMPORTED.",
-        {190,196,205},9);
-   center(690,"FRAME RIG IS LIVE; FINAL RGBA SPRITE SHEETS STILL REQUIRE ART AUTHORIZATION AND FRAME VALIDATION.",
+   center(690,"FACING MIRRORS THE LOCAL RIG; LEFT/RIGHT LIMB IDENTITY IS PRESERVED.",
           {245,246,248},10);
   }
   void render(){switch(screen){case Screen::Title:drawTitle();break;case Screen::Select:drawSelect();break;case Screen::Plan:drawPlan();break;case Screen::Fight:drawFight();break;case Screen::Result:drawResult();break;case Screen::Training:drawTraining();break;case Screen::Gallery:drawGallery();break;case Screen::Atlas:drawAtlasLibrary();break;}drawMusicStatus();XFlush(d);}
@@ -1016,6 +1023,8 @@ void drawFight(){
      if(k==XK_Escape)screen=Screen::Gallery;
      else if(k==XK_Left||k==XK_a||k==XK_A)atlasFighter=(atlasFighter+(int)FIGHTERS.size()-1)%(int)FIGHTERS.size();
      else if(k==XK_Right||k==XK_d||k==XK_D)atlasFighter=(atlasFighter+1)%(int)FIGHTERS.size();
+     else if(k==XK_Up||k==XK_w||k==XK_W)atlasClipIndex=(atlasClipIndex+(int)MotionClip::Count-1)%(int)MotionClip::Count;
+     else if(k==XK_Down||k==XK_s||k==XK_S)atlasClipIndex=(atlasClipIndex+1)%(int)MotionClip::Count;
      else if(k==XK_Tab)atlasFaceRight=!atlasFaceRight;
      break;
    }
@@ -1068,6 +1077,10 @@ void drawFight(){
    if(atlasNavigationTest.screen!=Screen::Atlas)return 32;
    atlasNavigationTest.handle(XK_Right);
    if(atlasNavigationTest.atlasFighter!=1)return 33;
+   atlasNavigationTest.handle(XK_Down);
+   if(atlasNavigationTest.atlasClipIndex!=1)return 38;
+   atlasNavigationTest.handle(XK_Up);
+   if(atlasNavigationTest.atlasClipIndex!=0)return 39;
    atlasNavigationTest.handle(XK_Tab);
    if(atlasNavigationTest.atlasFaceRight)return 34;
    atlasNavigationTest.handle(XK_Escape);
