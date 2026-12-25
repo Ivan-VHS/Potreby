@@ -200,7 +200,7 @@ void test_advance_caps_catch_up_and_ignores_invalid_time()
 
 void test_one_hundred_headless_rounds_complete_all_cells()
 {
-    for (std::uint32_t seed = 1; seed <= 100; ++seed) {
+    for (std::uint32_t seed = 1; seed <= 100u; ++seed) {
         auto value = config(360, 920);
         value.max_cell_seconds = 15;
         value.seed = seed;
