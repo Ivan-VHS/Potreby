@@ -22,6 +22,7 @@
 #include <sys/types.h>
 #include <unistd.h>
 #include "presentation_theme.hpp"
+#include "procedural_combat.hpp"
 
 #ifndef POTREBY_VERSION
 #define POTREBY_VERSION "0.4.0"
@@ -619,6 +620,12 @@ class Game{
    fakeTest.moves1.assign(8,guard);fakeTest.moves2.assign(8,guard);
    fakeTest.moves1[0]=Move{"F","FAKE-OUT",0,1,6,1,false,false,true};
    fakeTest.resolveCell();if(!fakeTest.burnNextP2)return 16;
+   combat::FighterPlan proceduralGuards{};
+   proceduralGuards.cells.fill(combat::Action::Guard);
+   combat::CombatEngine proceduralSmoke;
+   if(!proceduralSmoke.begin_round(proceduralGuards,proceduralGuards))return 30;
+   proceduralSmoke.step_frame();
+   if(proceduralSmoke.snapshot().checksum==0)return 31;
    return 0;
   }
   explicit Game(bool self=false){if(!self)loadProfile();if(!self){d=XOpenDisplay(nullptr);if(!d)throw std::runtime_error("Cannot open X display. Run from a graphical Linux desktop.");int sn=DefaultScreen(d);w=XCreateSimpleWindow(d,RootWindow(d,sn),30,30,SW,SH,2,BlackPixel(d,sn),WhitePixel(d,sn));XStoreName(d,w,"Potreby — 14 fighters");XSelectInput(d,w,ExposureMask|KeyPressMask|StructureNotifyMask);wmDelete=XInternAtom(d,"WM_DELETE_WINDOW",False);XSetWMProtocols(d,w,&wmDelete,1);gc=XCreateGC(d,w,0,nullptr);titleFont=XLoadQueryFont(d,"12x24");if(!titleFont)titleFont=XLoadQueryFont(d,"10x20");font=XLoadQueryFont(d,"9x15bold");if(!font)font=XLoadQueryFont(d,"fixed");if(!titleFont)titleFont=font;loadPortraitAtlas();XMapWindow(d,w);XFlush(d);}}
