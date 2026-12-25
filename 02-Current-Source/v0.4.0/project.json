@@ -23,7 +23,9 @@
     "reaper_acceptance": "reaper/tests/test_potreby.rpr",
     "reaper_replay_acceptance": "reaper/tests/test_replay.rpr",
     "architecture_update": "docs/status-2026-12-24.md",
-    "audio_source_library": "../../Manifests/audio-source-library.v1.json"
+    "audio_source_library": "../../Manifests/audio-source-library.v1.json",
+    "music_playback": "source/music_player.cpp",
+    "music_playback_tests": "tests/music_director_tests.cpp"
   },
   "roster": [
     "ivan",
@@ -56,7 +58,8 @@
     "build_target": "potreby",
     "dependencies": [
       "X11",
-      "libpng"
+      "libpng",
+      "FFplay (FFmpeg; runtime music playback)"
     ]
   },
   "content_policy": {
@@ -65,7 +68,8 @@
     "allow_audio_production_modules": false,
     "online_pvp_claimed": false,
     "final_sprite_assets_claimed": false,
-    "runtime_audio_claimed": false
+    "runtime_audio_claimed": true,
+    "allow_audio_playback": true
   },
   "artwork": {
     "portrait_atlas": "assets/fighters/fighters_atlas.png",
@@ -91,5 +95,22 @@
   "scene_profiles": [
     "helios",
     "industar"
-  ]
+  ],
+  "runtime_music": {
+    "backend": "FFplay child process",
+    "asset_root": "Audio/MP3",
+    "source_manifest": "Manifests/audio-source-library.v1.json",
+    "toggle_key": "F10",
+    "default_volume_percent": 72,
+    "playback": "single track; loops by clean restart at end-of-file; old player is stopped before a new theme starts",
+    "theme_routing": {
+      "title_training_gallery": "SAMBO — Arcade Fighting Anthem",
+      "factory_yard": "Boss Stage Protocol",
+      "night_bridge_tower_rooftop": "Slavic Raijin",
+      "arcade_hall_neon_dock": "SAMBO — Arcade Fighting Anthem",
+      "harbor_crane": "Boss Stage Protocol 2",
+      "underground_ring_16_bit_rooftop": "Terminal Knockout",
+      "metro_depot_final_arcade_stage": "Terminal Knockout 2"
+    }
+  }
 }
