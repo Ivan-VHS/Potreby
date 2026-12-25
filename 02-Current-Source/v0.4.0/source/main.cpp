@@ -725,7 +725,8 @@ class Game{
   text(90,428,"PKPK   POLYSYLLABIC BARRAGE 4 INPUTS / 340 BASE DAMAGE",{190,196,205});
   text(90,488,"MORA: phase-shift evasions and close-range guard reflect.",{177,145,255});
   text(90,526,"IVAN: stronger two-input links and a low-health last stand; each fighter has a unique signature.",{255,230,0});
-  text(90,580,"ENTER: TEST MATCH    ESC: BACK",{245,246,248});
+  text(90,558,"LIVE INPUT: P1 Z/X/C    LOCAL P2 N/M/,",{255,230,0});
+  text(90,590,"ENTER: TEST MATCH    ESC: BACK",{245,246,248});
  }
  void drawGallery(){
   drawPaper();label(34,43,"CHARACTER ARCHIVE / 14 FIGHTERS");
