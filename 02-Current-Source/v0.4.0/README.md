@@ -17,7 +17,7 @@ This source contains 29 named fighters: VAYN, MORVA, KAIRO, VYRA, RUNE, BRIX, SH
 
 The current host runs a deterministic procedural combat engine. Fighters continuously execute the selected Hand/Foot/Guard behavior, reposition, jump to close distance, retreat, and react to pressure. Damage is applied only when an attack hitbox overlaps the opponent hurtbox; blocks, simultaneous contacts, hitstun, knockback and wall-splat are resolved by simulation. Neighboring cells activate named combo routes. CPU opponents build an adaptive eight-cell plan.
 
-The combat renderer now samples per-fighter frame-driven skeletal motion clips at runtime. Each of the 29 fighters has an individual movement profile and 33 named clips (957 clip tracks total). Attack state carries a distinct anatomical side: right hand then left hand for Hand actions, right leg then left leg for Foot actions; hand and leg alternators are independent. The 60 Hz combat tick determines attack phase, while the pose rig samples at a nominal 12 frames per second.
+The combat renderer now samples per-fighter frame-driven skeletal motion clips at runtime. Each of the 29 fighters has an individual movement profile and 33 named clips (957 clip tracks total). Attack state carries a distinct anatomical side: right hand then left hand for Hand actions, right leg then left leg for Foot actions; hand and leg alternators are independent. The 60 Hz combat tick determines attack phase, while the pose rig samples at a nominal 12 frames per second. Live combat maps walk/backstep, dash, crouch, jump start/flight/land, guard/parry, hand/foot attacks, combos, fall/hitstun, get-up and defeat to their motion clips.
 
 ## Build and test
 
@@ -57,7 +57,7 @@ The original fourteen use assets/fighters/fighters_atlas.png; the fifteen additi
 
 ## In-game Atlas Library
 
-Open the Atlas Library with **5** from the title screen, or open a fighter in Character Archive with **Enter**. Use **Left/Right** to browse fighters and **Tab** to mirror the preview. The screen identifies the current art source and lists the target motion set, including separate right/left hand punches and right/left leg kicks.
+Open the Atlas Library with **5** from the title screen, or open a fighter in Character Archive with **Enter**. Use **Left/Right** to browse fighters, **Up/Down** to select and preview one of 33 motion clips, and **Tab** to mirror facing. The screen identifies the current art source and lists the target motion set, including separate right/left hand punches and right/left leg kicks.
 
 The Atlas Library is bound to the live skeletal motion runtime. It displays the current portrait/reference art, motion contract and left/right facing preview. The motion manifest at assets/fighters/production-motion-library.v1.json declares all 29 fighter profiles and all 33 clips per fighter. The new C++ target source is source/fighter_motion.cpp; the right/left attack-side state is held by source/procedural_combat.cpp.
 
