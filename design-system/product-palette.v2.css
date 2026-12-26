@@ -1,0 +1,49 @@
+/* IVHS Product Palette v2 — Potreby / Arena Ember. */
+:root,[data-product-theme="dark"]{color-scheme:dark;
+  --ivhs-page:#111116;
+  --ivhs-surface:#1B1C26;
+  --ivhs-elevated:#282B38;
+  --ivhs-text:#F7F5FF;
+  --ivhs-secondary:#DAD9E6;
+  --ivhs-muted:#A4A5B7;
+  --ivhs-border:#414451;
+  --ivhs-accent:#FF755B;
+  --ivhs-accent-hover:#FF9A84;
+  --ivhs-on-accent:#25100C;
+  --ivhs-selection:#3B293C;
+  --ivhs-focus:#FF9A84;
+  --ivhs-success:#69C99D;
+  --ivhs-warning:#E8BD70;
+  --ivhs-danger:#E46F71;
+  --ivhs-info:#8E9BFF;
+  --ivhs-space-unit:4px;--ivhs-radius-control:8px;--ivhs-radius-card:12px;--ivhs-radius-panel:16px;--ivhs-radius-window:18px;--ivhs-target-min:48px;--ivhs-focus-width:2px}
+[data-product-theme="light"]{color-scheme:light;
+  --ivhs-page:#F6F5F9;
+  --ivhs-surface:#FFFFFF;
+  --ivhs-elevated:#ECEBF2;
+  --ivhs-text:#242331;
+  --ivhs-secondary:#4C4A5B;
+  --ivhs-muted:#666579;
+  --ivhs-border:#D4D3DF;
+  --ivhs-accent:#B83F35;
+  --ivhs-accent-hover:#9C332C;
+  --ivhs-on-accent:#FFFFFF;
+  --ivhs-selection:#F6DFDA;
+  --ivhs-focus:#B83F35;
+  --ivhs-success:#286B4E;
+  --ivhs-warning:#80570E;
+  --ivhs-danger:#9E3438;
+  --ivhs-info:#465FAD;
+  --ivhs-space-unit:4px;--ivhs-radius-control:8px;--ivhs-radius-card:12px;--ivhs-radius-panel:16px;--ivhs-radius-window:18px;--ivhs-target-min:48px;--ivhs-focus-width:2px}
+:focus-visible{outline:2px solid var(--ivhs-focus);outline-offset:2px}::selection{background:var(--ivhs-selection);color:var(--ivhs-text)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Unlayered last-mile GUI bindings intentionally outrank legacy unlayered product styles. */
+
+ html,body{background-color:var(--ivhs-page);color:var(--ivhs-text)} body{accent-color:var(--ivhs-accent)}
+ header,.topbar,.site-header,.top,.sidebar{background:var(--ivhs-surface)!important;color:var(--ivhs-text);border-color:var(--ivhs-border)!important}
+ .card,.panel,.surface,.stat,.metric-card,.window,.workbench{background:var(--ivhs-elevated)!important;color:var(--ivhs-text);border-color:var(--ivhs-border)!important}
+ button.primary,.button-primary,.action:not(.secondary),.primary-action,.primary{background:var(--ivhs-accent)!important;color:var(--ivhs-on-accent)!important;border-color:var(--ivhs-accent)!important}
+ .eyebrow,.section-kicker,.brand-mark,.brand-accent{color:var(--ivhs-accent)}
+ input,select,textarea{background:var(--ivhs-surface);color:var(--ivhs-text);border-color:var(--ivhs-border)}
+ :focus-visible{outline:2px solid var(--ivhs-focus);outline-offset:2px}
