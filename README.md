@@ -5,6 +5,10 @@
 
 <p align="center"><img src="in_game_character_archive.png" alt="Potreby in-game character archive preview" width="100%"></p>
 
+## Project Atlas
+
+[Open the interactive project map](PROJECT_ATLAS.html) · [Machine-readable manifest](project-atlas/atlas.json) · [Builder and validation](tools/project_atlas.py)
+
 ## Overview
 
 Potreby is a C++20/X11 fighting-game project targeting Linux x86_64. The active product is the native game in 02-Current-Source/v0.4.0; historical prototypes and integration material remain separate.
