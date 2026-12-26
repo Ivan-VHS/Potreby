@@ -1,0 +1,87 @@
+{
+  "schema": "vhs.polyglot-project.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/Potreby",
+  "languages": [
+    {
+      "id": "reaper",
+      "role": "Canonical Reaper gameplay and contract source fixtures",
+      "maturity": "adapter",
+      "extensions": [
+        ".rpr"
+      ],
+      "execution": "reaper-owned-runtime"
+    },
+    {
+      "id": "cpp",
+      "role": "Native game and gameplay integration source surface",
+      "maturity": "observed",
+      "extensions": [
+        ".cpp",
+        ".hpp"
+      ],
+      "execution": "native-cpp-toolchain"
+    },
+    {
+      "id": "c11",
+      "role": "Small native compatibility and integration surface",
+      "maturity": "observed",
+      "extensions": [
+        ".c",
+        ".h"
+      ],
+      "execution": "native-c-toolchain"
+    },
+    {
+      "id": "python",
+      "role": "Archive, calibration and repository integration tooling",
+      "maturity": "observed",
+      "extensions": [
+        ".py"
+      ],
+      "execution": "host-process"
+    },
+    {
+      "id": "csharp",
+      "role": "Optional managed integration surface",
+      "maturity": "observed",
+      "extensions": [
+        ".cs"
+      ],
+      "execution": "dotnet-host"
+    },
+    {
+      "id": "javascript",
+      "role": "Browser and demo presentation surface",
+      "maturity": "observed",
+      "extensions": [
+        ".js"
+      ],
+      "execution": "browser-or-node"
+    }
+  ],
+  "interop": [
+    {
+      "id": "ivhs-polyglot-abi-v1",
+      "status": "contracted",
+      "purpose": "Optional native C ABI boundary; project runtime integration remains separately qualified",
+      "authority": "Potreby host"
+    },
+    {
+      "id": "dind-motion-clip-v1",
+      "status": "contracted",
+      "purpose": "Versioned motion-clip interchange boundary with DIND",
+      "authority": "Potreby and DIND"
+    }
+  ],
+  "runtime": {
+    "execution": "on-demand",
+    "max_parallel_tasks": 6,
+    "auto_install_toolchains": false,
+    "always_on_processes": false,
+    "shell": false,
+    "unknown_toolchain": "blocked",
+    "source_container": "vhs.loom.v1"
+  },
+  "tasks": []
+}
