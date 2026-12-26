@@ -63,7 +63,7 @@ const char* environment_value(const char* name) noexcept
 bool is_regular_audio_file(const std::filesystem::path& path) noexcept
 {
     std::error_code error;
-    return std::filesystem::is_regular_audio_file(path, error) && !error;
+    return std::filesystem::is_regular_file(path, error) && !error;
 }
 
 } // namespace
