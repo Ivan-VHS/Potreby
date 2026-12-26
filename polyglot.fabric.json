@@ -77,6 +77,24 @@
             "depends_on": [
               "test"
             ]
+          },
+          {
+            "id": "python-source-compile",
+            "command": [
+              "python",
+              "-m",
+              "compileall",
+              "-q",
+              "tools",
+              "tests"
+            ]
+          },
+          {
+            "id": "node-runtime-tests",
+            "command": [
+              "npm",
+              "test"
+            ]
           }
         ]
       }
