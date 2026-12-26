@@ -1,6 +1,6 @@
 # Potreby
 
-> **Project Atlas:** [Native game and combat-system map](PROJECT_ATLAS.md)
+> **Project Atlas:** [Interactive module explorer](PROJECT_ATLAS.html) · [Architecture map](PROJECT_ATLAS.md)
 
 
 <p align="center"><strong>A native tactical fighting-game prototype with a 29-fighter roster.</strong></p>
