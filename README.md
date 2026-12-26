@@ -32,3 +32,10 @@ python tools/validate_data.py
 The transparent 15-cell combat-pose atlas maps to the 15 added fighters; the original 14 use their portrait atlas and vector fallback. The Atlas Library exposes art sources and motion-clip contracts, but not every animation clip is authored. The image above is an archive preview, not a claim of complete animation coverage.
 
 **Explore:** [Sprite animation contract](02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md) · [Fighter roster](02-Current-Source/v0.4.0/assets/fighters/fighter_roster_30.json) · [Releases](https://github.com/Ivan-VHS/Potreby/releases) · [License](LICENSE)
+## Repository Atlas
+
+A generated map of the product surfaces, module roots, architecture registries, entry points, tests and CI delivery paths.
+
+Run `python tools/repository_atlas.py` to create `ATLAS.html` (interactive dashboard) and `ATLAS.md` (GitHub-renderable map). Run `python tools/repository_atlas.py --check` to validate discovered architecture JSON files.
+
+The **Repository Atlas** GitHub Actions workflow publishes both reports as a downloadable artifact on pushes to `main`; it can also be started manually from Actions.
