@@ -1,0 +1,117 @@
+{
+  "schema": "vhs.polyglot-fabric.v1",
+  "id": "Potreby",
+  "name": "Potreby · Game Runtime Fabric",
+  "lanes": [
+    {
+      "id": "python-tool-tests",
+      "language": "Python",
+      "argv": [
+        "{python}",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "optional": false,
+      "timeout_seconds": 1200
+    },
+    {
+      "id": "node-runtime-tests",
+      "language": "JavaScript / Node.js",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "requires": [
+        "npm"
+      ],
+      "optional": true,
+      "timeout_seconds": 900
+    },
+    {
+      "id": "fighter-native-configure",
+      "language": "C/C++",
+      "argv": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "{build_dir}",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DBUILD_TESTING=ON",
+        "-DFETCHCONTENT_FULLY_DISCONNECTED=ON"
+      ],
+      "build_key": "fighter-native",
+      "requires": [
+        "cmake"
+      ],
+      "optional": true,
+      "timeout_seconds": 900
+    },
+    {
+      "id": "fighter-native-build",
+      "language": "C/C++",
+      "argv": [
+        "cmake",
+        "--build",
+        "{build_dir}",
+        "--config",
+        "Release",
+        "--parallel",
+        "2"
+      ],
+      "build_key": "fighter-native",
+      "depends_on": [
+        "fighter-native-configure"
+      ],
+      "requires": [
+        "cmake"
+      ],
+      "optional": true,
+      "timeout_seconds": 1800
+    },
+    {
+      "id": "fighter-native-tests",
+      "language": "C/C++",
+      "argv": [
+        "ctest",
+        "--test-dir",
+        "{build_dir}",
+        "-C",
+        "Release",
+        "--output-on-failure"
+      ],
+      "build_key": "fighter-native",
+      "depends_on": [
+        "fighter-native-build"
+      ],
+      "requires": [
+        "ctest"
+      ],
+      "optional": true,
+      "timeout_seconds": 1200
+    },
+    {
+      "id": "csharp-presentation-tests",
+      "language": "C#",
+      "argv": [
+        "dotnet",
+        "run",
+        "--project",
+        "csharp/tests/Potreby.Presentation.Tests.csproj",
+        "--configuration",
+        "Release",
+        "--no-restore"
+      ],
+      "requires": [
+        "dotnet",
+        "csharp/tests/obj/project.assets.json"
+      ],
+      "optional": true,
+      "timeout_seconds": 900
+    }
+  ]
+}
