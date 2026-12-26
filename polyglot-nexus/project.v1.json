@@ -1,0 +1,39 @@
+{
+  "schema": "polyglot-nexus.project.v1",
+  "version": 1,
+  "project": {
+    "id": "potreby",
+    "repository": "Ivan-VHS/Potreby"
+  },
+  "role": "native C++20 fighting game, combat simulation, roster and asset validation",
+  "execution_boundary": "host-user-space; combat simulation timing and game state remain owned by Potreby",
+  "supervisor": "Ivan-VHS/DAK/tools/polyglot_nexus.py",
+  "source_container": ".pnx",
+  "transport": "polyglot-nexus.json.v1",
+  "languages": [
+    {
+      "id": "cpp20",
+      "maturity": "confirmed",
+      "adapter": "nexus.cpp20.v1",
+      "evidence": "The active native game is documented as C++20 with a CMake build."
+    },
+    {
+      "id": "python3",
+      "maturity": "confirmed",
+      "adapter": "nexus.python3.v1",
+      "evidence": "Project data and asset validation use Python tooling."
+    }
+  ],
+  "integration_status": "manifest-declared; native build graphs remain project-owned",
+  "policy": {
+    "kernel_execution": false,
+    "implicit_ffi": false,
+    "network_access": "host-policy",
+    "max_parallel_cells": 4
+  },
+  "notes": [
+    "The maturity value records evidence in this repository and is not a claim of universal compiler/runtime availability.",
+    "A language adapter must be installed and discoverable on the host before its cells can execute.",
+    "The existing project compiler, runtime, build graph and domain ownership remain authoritative."
+  ]
+}
