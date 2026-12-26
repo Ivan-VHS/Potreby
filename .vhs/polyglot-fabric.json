@@ -112,6 +112,20 @@
       ],
       "optional": true,
       "timeout_seconds": 900
+    },
+    {
+      "id": "reaper-dsl-check",
+      "language": "Reaper",
+      "argv": [
+        "reaper",
+        "--check",
+        "reaper/tests/combat_simulation_v1_tests.rpr"
+      ],
+      "requires": [
+        "reaper"
+      ],
+      "optional": true,
+      "timeout_seconds": 180
     }
   ]
 }
