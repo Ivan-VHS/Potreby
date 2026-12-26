@@ -1,0 +1,74 @@
+{
+  "schema": "ivhs.polyglot-runtime-fabric.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/Potreby",
+  "language_surfaces": [
+    {
+      "id": "node-sprite-runtime",
+      "language": "JavaScript / Node.js",
+      "maturity": "implemented",
+      "source_evidence": [
+        "package.json",
+        "src/index.js",
+        "tools/validate-roster.mjs"
+      ]
+    },
+    {
+      "id": "python-project-tools",
+      "language": "Python",
+      "maturity": "tooling",
+      "source_evidence": [
+        "requirements.txt",
+        "apply_overlay.py"
+      ]
+    },
+    {
+      "id": "native-build-surface",
+      "language": "C/C++ (CMake)",
+      "maturity": "declared",
+      "source_evidence": [
+        "CMakeLists.txt"
+      ]
+    },
+    {
+      "id": "managed-integration",
+      "language": "C#",
+      "maturity": "declared",
+      "source_evidence": [
+        "csharp"
+      ]
+    }
+  ],
+  "policy": {
+    "max_parallel_checks": 4,
+    "default_restart": "on-failure",
+    "max_restarts": 3,
+    "restart_delay_seconds": 1,
+    "shell": false,
+    "unknown_services": "deny"
+  },
+  "checks": [
+    {
+      "id": "node-test-suite",
+      "language": "JavaScript / Node.js",
+      "steps": [
+        [
+          "npm",
+          "test"
+        ]
+      ]
+    },
+    {
+      "id": "node-static-and-roster-check",
+      "language": "JavaScript / Node.js",
+      "steps": [
+        [
+          "npm",
+          "run",
+          "check"
+        ]
+      ]
+    }
+  ],
+  "services": []
+}
