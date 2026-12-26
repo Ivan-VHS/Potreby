@@ -6,6 +6,17 @@
 
 `potreby_ai.rpr` is a deterministic rule controller. It reacts to distance, current attack state, difficulty and special-meter availability. It is not a learned policy and has no match-history model. Keep it as the deterministic fallback and reference baseline.
 
+## Current branch implementation
+
+The optional Reaper-native adaptive path is now implemented in `projects/potreby/reaper/source/potreby_ai.rpr`:
+
+- `make_adaptation_profile()` creates a five-field match-local profile.
+- `observe_human_behavior()` updates bounded, decaying signals for attack frequency, guarding and retreating.
+- `choose_cpu_input_adaptive()` selects legal defensive/pressure/approach responses after enough observations and otherwise falls back to the original deterministic controller.
+- `step_vs_cpu_adaptive()` returns the next world plus the updated profile; existing `step_vs_cpu()` remains unchanged.
+
+Acceptance assertions for repeated close-range aggression, repeated guarding and adaptive tick shape were added to `projects/potreby/reaper/tests/test_potreby.rpr`. This is a deterministic, interpretable adaptation layer, not a trained neural policy. Runtime verification remains pending through the Reaper fixture workflow.
+
 ## V2 opponent architecture
 
 - **Per-match observation:** distance bands, player movement direction, guard frequency, attack type/frequency, special usage, recovery windows and round state.
