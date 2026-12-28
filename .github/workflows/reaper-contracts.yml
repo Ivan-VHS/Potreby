@@ -47,6 +47,14 @@ jobs:
           python -m reaper --check 02-Current-Source/v0.4.0/reaper/tests/test_combat_calibration.rpr
           python -m reaper --check 02-Current-Source/v0.4.0/reaper/tests/test_replay_dump_v1.rpr
 
+      - name: Check and run game quality contracts in Reaper
+        run: |
+          set -euo pipefail
+          python -m reaper --check 02-Current-Source/v0.4.0/reaper/source/game_quality_metrics.rpr
+          python -m reaper --check 02-Current-Source/v0.4.0/reaper/tests/test_game_quality_metrics.rpr
+          python -m reaper 02-Current-Source/v0.4.0/reaper/tests/test_game_quality_metrics.rpr | tee game-quality.txt
+          grep -qx "POTREBY_GAME_QUALITY_V1:PASS" game-quality.txt
+
       - name: Run Potreby Reaper acceptance tests
         run: |
           python -m reaper 02-Current-Source/v0.4.0/reaper/tests/test_potreby_round_8slots_v2.rpr
