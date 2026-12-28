@@ -33,7 +33,7 @@ Specialized workflows stay path-scoped. Security scanning remains enabled for PR
 The canonical API payload is `.github/rulesets/potreby-main.json`.
 
 - Scope only `~DEFAULT_BRANCH`.
-- Require `Potreby Fast Gate` and require the branch to be up to date.
+- Require `Potreby Fast Gate` from the GitHub Actions integration (`integration_id: 15368`) and require the branch to be up to date.
 - Require all review conversations to be resolved.
 - Keep approval count at zero for the current single-maintainer workflow; the opt-in label is explicit merge intent, not a review bypass.
 - Keep the unattributed-change extra-approval safeguard.
@@ -60,7 +60,7 @@ Then verify the live configuration:
 gh api repos/Ivan-VHS/Potreby/rulesets/30406349
 ```
 
-Confirm the response includes `Potreby Fast Gate`, `required_review_thread_resolution: true`, `allowed_merge_methods: ["squash"]`, no `required_deployments`, and `~DEFAULT_BRANCH`.
+Confirm the response includes `Potreby Fast Gate` with `integration_id: 15368`, `required_review_thread_resolution: true`, `allowed_merge_methods: ["squash"]`, no `required_deployments`, and `~DEFAULT_BRANCH`.
 
 ## Opt-in automation
 
@@ -75,7 +75,7 @@ The `Opt-in Potreby Auto-Merge` workflow:
 
 - runs without checking out or executing PR source;
 - accepts only same-repository PRs targeting `main`;
-- requires the `automerge` label and a successful fast-gate run for the current head SHA;
+- requires the `automerge` label and a successful fast-gate check from GitHub Actions (`app.id: 15368`) for the exact current head SHA;
 - refuses draft PRs, `full-ci` PRs, blocking labels, unresolved review threads and latest `CHANGES_REQUESTED` reviews;
 - requests GitHub squash auto-merge but does not bypass rulesets, status checks, review-thread resolution or other repository policy.
 
