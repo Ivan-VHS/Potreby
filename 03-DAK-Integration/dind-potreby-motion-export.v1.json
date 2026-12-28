@@ -1,0 +1,72 @@
+{
+  "schema": "dind.potreby-motion-export.v1",
+  "version": 1,
+  "owner": "Ivan-VHS/Potreby",
+  "consumer": "Ivan-VHS/DIND",
+  "source": {
+    "motion_library": "02-Current-Source/v0.4.0/assets/fighters/production-motion-library.v1.json",
+    "runtime_source": "02-Current-Source/v0.4.0/source/fighter_motion.cpp",
+    "source_schema": "potreby.fighter-motion-library.v1"
+  },
+  "roster": {
+    "fighter_count": 29,
+    "capacity": 30,
+    "reserved_slot": 30,
+    "slot_order": "stable-source-roster-order"
+  },
+  "timing": {
+    "combat_simulation_hz": 60,
+    "pose_render_rate_hz": 12,
+    "clip_frame_count_min": 4,
+    "clip_frame_count_max": 16,
+    "source_frame_index": "zero-based",
+    "attack_timing": "sampled-from-authoritative-combat-elapsed-and-total-ticks"
+  },
+  "clips": {
+    "declared_clip_count_per_fighter": 33,
+    "declared_total_tracks": 957,
+    "source": "runtime-skeletal-vector",
+    "authored_png_sheets": false
+  },
+  "coordinates": {
+    "space": "character-local",
+    "origin": "pelvis-baseline",
+    "x_axis": "anatomical-left-right; facing is applied as a horizontal transform",
+    "y_axis": "downward",
+    "units": "design-pixels-before-renderer-scale",
+    "raster_alpha": "not-implied"
+  },
+  "anatomy": {
+    "right_left_attack_clip_ids": [
+      "punch_right_hand",
+      "punch_left_hand",
+      "kick_right_leg",
+      "kick_left_leg"
+    ],
+    "right_left_state": "independently-tracked-hand-and-leg-alternators",
+    "deterministic_sampling": true,
+    "pose_validation": "source-bounds-and-motion-contract; not pixel-level anatomical certification"
+  },
+  "export_contract": {
+    "intended_payload": [
+      "fighter_id",
+      "fighter_slot",
+      "clip_id",
+      "frame_index",
+      "loop",
+      "facing",
+      "joint_pose",
+      "root_pose",
+      "source_library_version",
+      "source_commit"
+    ],
+    "transform_units": "source design-pixel coordinates; any conversion to meters/radians must be explicit and versioned",
+    "adapter_status": "not-implemented"
+  },
+  "raster_assets": {
+    "authored_frame_sheets": false,
+    "available_art": "source-defined portrait atlas for slots 1-14 and one combat reference pose for slots 15-29",
+    "acceptance_gate": "RGBA sheets require explicit frame sequence, stable anatomy/costume, alpha QA, four distinct anatomical attacks, facing validation and adjacent-frame review"
+  },
+  "status": "specified-source-verified-contract-no-live-dind-export-adapter"
+}
