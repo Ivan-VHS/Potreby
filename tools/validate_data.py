@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import json
 import sys
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Any
 
 
@@ -39,8 +39,15 @@ def load_json(path: Path) -> dict[str, Any]:
 
 def resolve_source_path(relative_path: str, label: str) -> Path:
     candidate = Path(relative_path)
-    require(not candidate.is_absolute(), f"{label} must be repository-relative: {relative_path}")
-    require(".." not in candidate.parts, f"{label} must not escape the source package: {relative_path}")
+    windows_candidate = PureWindowsPath(relative_path)
+    require(
+        "\\" not in relative_path
+        and not candidate.is_absolute()
+        and not windows_candidate.is_absolute()
+        and not windows_candidate.drive
+        and all(part not in ("", ".", "..") for part in relative_path.split("/")),
+        f"{label} must be a canonical repository-relative path: {relative_path}",
+    )
 
     resolved = (SOURCE_ROOT / candidate).resolve()
     source_root = SOURCE_ROOT.resolve()
