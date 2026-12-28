@@ -15,6 +15,7 @@ assert(not game["simulation_qualification"](59, 60, true, 1, 2, 0), "wrong tick 
 assert(not game["simulation_qualification"](60, 60, false, 1, 2, 0), "replay divergence must fail")
 assert(not game["simulation_qualification"](60, 60, true, 3, 2, 0), "frame loss above budget must fail")
 assert(not game["simulation_qualification"](60, 60, true, 1, 2, 1), "regression count must be zero")
+assert(not game["simulation_qualification"](60, 60, true, 1, 10001, 0), "invalid frame-loss budget must fail")
 
 assert(game["aggregate_match_analytics_permitted"](true, true, true, false, false, 14, 60), "explicit anonymous aggregate consent may pass")
 assert(not game["aggregate_match_analytics_permitted"](false, true, true, false, false, 14, 60), "no consent denies analytics")
