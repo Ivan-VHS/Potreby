@@ -3,6 +3,22 @@ name: Browser Visual Regression
 on:
   pull_request:
     branches: [main]
+    paths:
+      - "product-site/**"
+      - "web-surfaces/**"
+      - "ui/**"
+      - "project-atlas/**"
+      - "Potreby_Combo_Arena.html"
+      - "Potreby_Combo_Arena_Source.zip"
+      - "PROJECT_ATLAS.html"
+      - "**/*.html"
+      - "**/*.css"
+      - "**/*.js"
+      - "**/*.mjs"
+      - "**/*.ts"
+      - "**/*.tsx"
+      - ".github/scripts/browser-visual-regression.mjs"
+      - ".github/workflows/browser-visual-regression.yml"
   workflow_dispatch:
     inputs:
       base_ref:
