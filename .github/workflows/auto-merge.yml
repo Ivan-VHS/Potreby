@@ -102,6 +102,7 @@ jobs:
               });
               const gatePassed = headChecks.data.check_runs.some(check =>
                 check.name === "Potreby Fast Gate" &&
+                check.app?.id === 15368 &&
                 check.head_sha === pr.head.sha &&
                 check.status === "completed" &&
                 check.conclusion === "success"
