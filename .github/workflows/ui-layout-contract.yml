@@ -3,8 +3,24 @@ name: UI Layout Contract
 on:
   pull_request:
     branches: [main]
+    paths:
+      - "ui/**"
+      - "web-surfaces/**"
+      - "product-site/**"
+      - "**/*.html"
+      - "**/*.css"
+      - "tests/test_ui_layout_16x9_8k.py"
+      - ".github/workflows/ui-layout-contract.yml"
   push:
     branches: [main]
+    paths:
+      - "ui/**"
+      - "web-surfaces/**"
+      - "product-site/**"
+      - "**/*.html"
+      - "**/*.css"
+      - "tests/test_ui_layout_16x9_8k.py"
+      - ".github/workflows/ui-layout-contract.yml"
   workflow_dispatch:
 
 permissions:
