@@ -131,7 +131,7 @@ jobs:
               const latestReviewByUser = new Map();
               for (const review of reviews) {
                 const login = review.user && review.user.login;
-                if (!login) continue;
+                if (!login || !review.submitted_at) continue;
                 const previous = latestReviewByUser.get(login);
                 if (!previous || new Date(review.submitted_at) > new Date(previous.submitted_at)) {
                   latestReviewByUser.set(login, review);
