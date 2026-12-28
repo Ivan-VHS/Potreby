@@ -41,9 +41,10 @@ def main() -> int:
         return fail("unexpected motion manifest schema")
     if manifest.get("runtime") != "deterministic-60hz-skeletal-pose-frames":
         return fail("runtime contract must declare deterministic frame sampling")
-    if manifest.get("fighter_count") != 29 or manifest.get("roster_capacity") != 30:
+    if (type(manifest.get("fighter_count")) is not int or manifest["fighter_count"] != 29
+            or type(manifest.get("roster_capacity")) is not int or manifest["roster_capacity"] != 30):
         return fail("roster contract must declare 29 fighters and 30 slots")
-    if manifest.get("reserved_slot") != 30:
+    if type(manifest.get("reserved_slot")) is not int or manifest["reserved_slot"] != 30:
         return fail("slot 30 must remain reserved")
 
     original_fighters = roster.get("original_fighters", [])
@@ -67,12 +68,21 @@ def main() -> int:
     seen_ids: set[str] = set()
     seen_names: set[str] = set()
     global_clips = manifest.get("clips", [])
+    if not isinstance(global_clips, list) or not all(isinstance(clip, dict) for clip in global_clips):
+        return fail("global clips must be an array of objects")
     clip_names = [clip.get("name") for clip in global_clips]
-    if len(clip_names) != 33 or len(set(clip_names)) != len(clip_names):
+    if (len(clip_names) != 33
+            or not all(isinstance(name, str) and name for name in clip_names)
+            or len(set(clip_names)) != len(clip_names)):
         return fail("motion contract must contain 33 unique clip definitions")
     if not {"punch_right_hand", "punch_left_hand", "kick_right_leg", "kick_left_leg"}.issubset(clip_names):
         return fail("right/left hand and leg clips must remain separate")
 
+    for clip in global_clips:
+        if not valid_frame_count(clip.get("frame_count")):
+            return fail(f"invalid global frame count for {clip.get('name')}")
+        if clip.get("source") != "runtime-skeletal":
+            return fail(f"unexpected global frame source for {clip.get('name')}")
     clip_lookup = {clip["name"]: clip for clip in global_clips}
     for fighter in fighters:
         fighter_id = fighter.get("id")
@@ -88,7 +98,8 @@ def main() -> int:
         seen_names.add(name)
 
         slot = fighter.get("slot")
-        if slot != expected.get("slot", expected.get("fighter_id")):
+        expected_slot = expected.get("slot", expected.get("fighter_id"))
+        if type(slot) is not int or type(expected_slot) is not int or slot != expected_slot:
             return fail(f"slot mismatch for {name}: {slot}")
 
         profile = fighter.get("motion_profile", {})
@@ -128,6 +139,8 @@ def main() -> int:
         return fail("motion manifest is missing one or more roster IDs")
 
     policy = manifest.get("clip_policy", {})
+    if not isinstance(policy, dict):
+        return fail("clip_policy must be an object")
     if policy.get("authored_png_sheets") is not False:
         return fail("manifest must not claim unauthored PNG sheets")
     if policy.get("right_left_limbs") != "separate clip IDs and independently tracked attack-side state":
