@@ -133,7 +133,16 @@ class Game{
  XFontStruct* fontForSize(int size) const { return size>=18 && titleFont ? titleFont : (font ? font : titleFont); }
  void text(int x,int y,const std::string&s,Color c,int size=14){if(c.r+c.g+c.b<360)c={235,238,242};set(c);XFontStruct* selected=fontForSize(size);if(selected)XSetFont(d,gc,selected->fid);XDrawString(d,w,gc,x,y,s.c_str(),(int)s.size());}
  void center(int y,const std::string&s,Color c,int size=14){XFontStruct* selected=fontForSize(size);int width=selected?XTextWidth(selected,s.c_str(),(int)s.size()):(int)s.size()*8;text((W-width)/2,y,s,c,size);}
- void panel(int x,int y,int ww,int hh){rect(x+ui::panelShadowOffset,y+ui::panelShadowOffset,ww,hh,ui::panelShadow);rect(x,y,ww,hh,ui::panelSurface);rect(x,y,ww,hh,ui::panelOutline,false);line(x+ui::panelCornerInset,y+1,x+ww-ui::panelCornerInset,y+1,ui::signalYellow,2);}
+ void panel(int x,int y,int ww,int hh){
+  rect(x+ui::panelShadowOffset,y+ui::panelShadowOffset,ww,hh,ui::panelShadow);
+  rect(x,y,ww,hh,ui::panelSurface);
+  rect(x,y,ww,hh,ui::panelOutline,false);
+  line(x+2,y+2,x+ww-3,y+2,ui::panelSurfaceRaised,1);
+  line(x+2,y+hh-2,x+ww-3,y+hh-2,ui::panelShadow,1);
+  line(x+1,y+ui::panelCornerInset,x+1,y+hh-ui::panelCornerInset,ui::panelSurfaceRaised,1);
+  line(x+ww-2,y+ui::panelCornerInset,x+ww-2,y+hh-ui::panelCornerInset,ui::panelShadow,1);
+  line(x+ui::panelCornerInset,y+1,x+ww-ui::panelCornerInset,y+1,ui::signalYellow,2);
+ }
  void label(int x,int y,const std::string&s){text(x,y,s,{255,230,0});}
  void loadPortraitAtlas(){
   std::filesystem::path path;
