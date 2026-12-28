@@ -1,0 +1,67 @@
+name: Potreby Pull Request Gate
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review]
+  merge_group:
+    types: [checks_requested]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: potreby-fast-gate-${{ github.event.pull_request.number || github.event.merge_group.head_sha || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Potreby Fast Gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Configure SHA-256 Git object format
+        run: git config --global init.defaultObjectFormat sha256
+
+      - name: Check out the exact candidate revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify exact checkout identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse --show-object-format)" = "sha256"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+
+      - name: Install native build and test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake libx11-dev libpng-dev xvfb ffmpeg
+
+      - name: Configure optimized candidate build
+        run: cmake -S . -B build-fast -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+
+      - name: Build native targets
+        run: cmake --build build-fast --config Release --parallel
+
+      - name: Run native and registered Python tests
+        run: ctest --test-dir build-fast --build-config Release --output-on-failure --no-tests=error
+
+      - name: Validate authoritative data and asset manifests
+        run: |
+          python tools/validate_data.py
+          python tools/validate_assets.py --sprite-manifest Manifests/sprite-atlas-manifest.v1.json --audio-manifest Manifests/audio-source-library.v1.json --layer-manifest Manifests/presentation-layers.v1.json --moveset Manifests/default-moveset.v1.json --asset-root .
+
+      - name: Validate cross-repository calibration contracts
+        run: python tools/validate_ecosystem_calibration.py
