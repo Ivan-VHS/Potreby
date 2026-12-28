@@ -76,7 +76,7 @@ The `Opt-in Potreby Auto-Merge` workflow:
 - runs without checking out or executing PR source;
 - accepts only same-repository PRs targeting `main`;
 - requires the `automerge` label and a successful fast-gate run for the current head SHA;
-- refuses draft PRs, blocking labels and latest `CHANGES_REQUESTED` reviews;
+- refuses draft PRs, `full-ci` PRs, blocking labels, unresolved review threads and latest `CHANGES_REQUESTED` reviews;
 - requests GitHub squash auto-merge but does not bypass rulesets, status checks, review-thread resolution or other repository policy.
 
 Auto-merge is not enabled by default for every PR. Apply the label only after checking the diff and deciding that the change is small, reversible and safe to merge automatically.
@@ -92,7 +92,7 @@ Auto-merge is not enabled by default for every PR. Apply the label only after ch
 ## Rollout sequence
 
 1. Merge this PR without enabling auto-merge on the rollout PR itself.
-2. Create `automerge` and `full-ci` labels.
+2. Confirm the label-bootstrap workflow has created `automerge` and `full-ci`.
 3. Apply the proposed ruleset payload and verify the live result.
 4. Open a small test PR, confirm `Potreby Fast Gate` is a stable check name, and merge it manually.
 5. Add `automerge` to a second low-risk PR and confirm GitHub merges only after the required gate passes.
