@@ -10,7 +10,7 @@ Potreby is a native tactical fighting-game prototype whose roster, combat data, 
 
 ## 2. ⚔️ SOVEREIGNTY DECLARATION
 
-The active target is Linux x86_64 with C++20 and X11. Build and gameplay depend on the local compiler, X11 environment, and packaged assets. No cloud service is required for the native game path; this does not imply cross-platform or hardware independence.
+The active target is Linux x86_64 with C++20 and X11. The repository root builds one native `potreby` application from `02-Current-Source/v0.4.0`; its combat, animation, asset and presentation modules are parts of that application, not separately shipped products. Build and gameplay depend on the local compiler, X11 environment, and packaged assets. No cloud service is required for the native game path; this does not imply cross-platform or hardware independence.
 
 ## 3. 🩸 BLOOD PACT SPEC
 
