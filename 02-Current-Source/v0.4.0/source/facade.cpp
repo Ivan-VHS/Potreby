@@ -10,7 +10,7 @@ CombatFacadeResponse executeCombat(const CombatFacadeRequest& request) {
     if (request.operation == CombatFacadeOperation::DescribeAction) {
         response.actionName = ProceduralCombat::action_name(request.action);
         response.actionCode = ProceduralCombat::action_code(request.action);
-        response.success = response.actionName != "unknown" && response.actionCode != '?';
+        response.success = response.actionName != "UNKNOWN" && response.actionCode != '?';
         if (!response.success) response.error = "unsupported combat action";
         return response;
     }
@@ -43,6 +43,9 @@ CombatFacadeResponse executeCombat(const CombatFacadeRequest& request) {
 
     case CombatFacadeOperation::DescribeAction:
         break;
+    default:
+        response.error = "unsupported combat facade operation";
+        return response;
     }
 
     response.active = request.combat->active();
