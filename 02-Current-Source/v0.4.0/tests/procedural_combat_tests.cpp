@@ -201,6 +201,31 @@ void test_seed_replays_the_same_outcome()
             first.current_cell() == second.current_cell() &&
             first.current_procedure() == second.current_procedure(),
             "Identical seeds and plans must produce identical simulation states");
+    require(first.events().size() == second.events().size(),
+            "Identical seeds and plans must emit the same event count");
+    for (std::size_t index = 0; index < first.events().size(); ++index) {
+        const auto& left = first.events()[index];
+        const auto& right = second.events()[index];
+        require(left.sequence == right.sequence && left.type == right.type &&
+                left.cell == right.cell && left.procedure == right.procedure &&
+                left.actor == right.actor && left.damage == right.damage &&
+                left.message == right.message,
+                "Replay event stream must be identical for the same seed and input plan");
+    }
+}
+
+void test_realtime_advance_is_fixed_step_and_capped_after_stalls()
+{
+    ProceduralCombat combat;
+    combat.start(config(300, 950), all(CombatAction::Guard), all(CombatAction::Guard));
+    combat.advance(10.0);
+    require(combat.current_cell_elapsed_ticks() == 15,
+            "A stalled host frame must catch up no more than 250 ms / fifteen 60 Hz ticks");
+    const int before = combat.current_cell_elapsed_ticks();
+    combat.advance(std::numeric_limits<double>::infinity());
+    combat.advance(std::numeric_limits<double>::quiet_NaN());
+    require(combat.current_cell_elapsed_ticks() == before,
+            "Non-finite elapsed time must not advance the authoritative simulation");
 }
 
 void test_invalid_fighter_stats_and_actions_are_rejected()
@@ -299,6 +324,7 @@ int main()
         test_pushboxes_prevent_fighter_body_overlap();
         test_eight_cells_end_the_round();
         test_seed_replays_the_same_outcome();
+    test_realtime_advance_is_fixed_step_and_capped_after_stalls();
         test_invalid_fighter_stats_and_actions_are_rejected();
         test_advance_caps_catch_up_and_ignores_invalid_time();
         test_block_contact_freezes_fighter_state_for_hitstop();
