@@ -34,12 +34,23 @@ def load_json(path: Path) -> dict[str, Any]:
 
 def resolve_source_path(relative_path: str, label: str) -> Path:
     candidate = Path(relative_path)
-    require(not candidate.is_absolute(), f"{label} must be repository-relative: {relative_path}")
-    require(".." not in candidate.parts, f"{label} must not escape the source package: {relative_path}")
+    require(not candidate.is_absolute(), f"{label} must be a relative path: {relative_path}")
 
     resolved = (SOURCE_ROOT / candidate).resolve()
     source_root = SOURCE_ROOT.resolve()
-    require(resolved.is_relative_to(source_root), f"{label} escapes the source package: {relative_path}")
+    shared_manifests_root = (REPOSITORY_ROOT / "Manifests").resolve()
+
+    # One canonical project reference intentionally points to the shared
+    # repository-level manifest. Keep this exception exact; all other source
+    # references must remain inside the versioned source package.
+    is_shared_audio_manifest = (
+        relative_path == "../../Manifests/audio-source-library.v1.json"
+        and resolved == (shared_manifests_root / "audio-source-library.v1.json")
+    )
+    require(
+        resolved.is_relative_to(source_root) or is_shared_audio_manifest,
+        f"{label} escapes the approved source roots: {relative_path}",
+    )
     require(resolved.is_file(), f"{label} points to a missing file: {relative_path}")
     return resolved
 
