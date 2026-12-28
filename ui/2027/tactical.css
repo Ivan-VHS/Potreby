@@ -29,3 +29,22 @@
   .match-summary { flex-wrap:wrap; gap:12px; }
   .sequence-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
+
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}
+@media(forced-colors:active) {
+  .app,.top,.side,.work,.card,.metric,.btn,.pill,.console {
+    forced-color-adjust:auto;
+    border:1px solid CanvasText;
+  }
+  .nav button.active,.tactical-cell:focus-visible {
+    outline:2px solid Highlight;
+    outline-offset:2px;
+  }
+}
