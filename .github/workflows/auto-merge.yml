@@ -1,0 +1,169 @@
+name: Opt-in Potreby Auto-Merge
+
+on:
+  workflow_run:
+    workflows: ["Potreby Pull Request Gate"]
+    types: [completed]
+  pull_request_target:
+    types: [labeled, ready_for_review, reopened]
+
+permissions:
+  actions: read
+  checks: read
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: potreby-auto-merge-${{ github.event.pull_request.number || github.event.workflow_run.id }}
+  cancel-in-progress: true
+
+jobs:
+  enable-auto-merge:
+    if: github.event_name == 'pull_request_target' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Enable squash auto-merge only after the fast gate passes
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const blockedLabels = new Set([
+              "do-not-merge",
+              "wip",
+              "hold",
+              "security-review-pending",
+              "release-blocker"
+            ]);
+
+            let numbers = [];
+            let completedHeadSha = null;
+
+            if (context.eventName === "pull_request_target") {
+              numbers = [context.payload.pull_request.number];
+            } else {
+              const run = context.payload.workflow_run;
+              if (run.conclusion !== "success") {
+                core.info("Fast gate did not succeed; auto-merge was not enabled.");
+                return;
+              }
+
+              completedHeadSha = run.head_sha;
+              numbers = (run.pull_requests || []).map(item => item.number);
+
+              if (numbers.length === 0) {
+                const response = await github.rest.pulls.list({
+                  owner,
+                  repo,
+                  state: "open",
+                  base: "main",
+                  head: `${owner}:${run.head_branch}`,
+                  per_page: 100
+                });
+                numbers = response.data
+                  .filter(item => item.head.sha === completedHeadSha)
+                  .map(item => item.number);
+              }
+            }
+
+            for (const number of [...new Set(numbers)]) {
+              const { data: pr } = await github.rest.pulls.get({
+                owner,
+                repo,
+                pull_number: number
+              });
+
+              if (pr.state !== "open" || pr.base.ref !== "main" || pr.draft) {
+                core.info(`PR #${number}: not an open, ready PR targeting main.`);
+                continue;
+              }
+
+              if (!pr.head.repo || pr.head.repo.full_name !== `${owner}/${repo}`) {
+                core.info(`PR #${number}: fork-origin PRs are not auto-merged by this policy.`);
+                continue;
+              }
+
+              if (completedHeadSha && pr.head.sha !== completedHeadSha) {
+                core.info(`PR #${number}: head changed after the successful gate; waiting for the new run.`);
+                continue;
+              }
+
+              const labels = new Set(pr.labels.map(label => label.name.toLowerCase()));
+              if (!labels.has("automerge")) {
+                core.info(`PR #${number}: add the automerge label to opt in.`);
+                continue;
+              }
+
+              const blocked = [...blockedLabels].find(label => labels.has(label));
+              if (blocked) {
+                core.info(`PR #${number}: blocked by label ${blocked}.`);
+                continue;
+              }
+
+              if (context.eventName === "pull_request_target") {
+                const runs = await github.rest.actions.listWorkflowRunsForRepo({
+                  owner,
+                  repo,
+                  head_sha: pr.head.sha,
+                  event: "pull_request",
+                  per_page: 100
+                });
+                const gatePassed = runs.data.workflow_runs.some(run =>
+                  run.path && run.path.includes(".github/workflows/pr-fast-gate.yml") &&
+                  run.name === "Potreby Pull Request Gate" &&
+                  run.head_sha === pr.head.sha &&
+                  run.conclusion === "success"
+                );
+
+                if (!gatePassed) {
+                  core.info(`PR #${number}: no successful fast-gate run for the current head SHA yet.`);
+                  continue;
+                }
+              }
+
+              const { data: reviews } = await github.rest.pulls.listReviews({
+                owner,
+                repo,
+                pull_number: number,
+                per_page: 100
+              });
+              const latestReviewByUser = new Map();
+              for (const review of reviews) {
+                const login = review.user && review.user.login;
+                if (!login) continue;
+                const previous = latestReviewByUser.get(login);
+                if (!previous || new Date(review.submitted_at) > new Date(previous.submitted_at)) {
+                  latestReviewByUser.set(login, review);
+                }
+              }
+
+              const changesRequested = [...latestReviewByUser.values()]
+                .some(review => review.state === "CHANGES_REQUESTED");
+              if (changesRequested) {
+                core.info(`PR #${number}: latest review state contains CHANGES_REQUESTED.`);
+                continue;
+              }
+
+              if (pr.auto_merge) {
+                core.info(`PR #${number}: auto-merge is already enabled.`);
+                continue;
+              }
+
+              await github.graphql(
+                `mutation($pullRequestId: ID!) {
+                  enablePullRequestAutoMerge(input: {
+                    pullRequestId: $pullRequestId,
+                    mergeMethod: SQUASH
+                  }) {
+                    pullRequest {
+                      number
+                      autoMergeRequest { enabledAt }
+                    }
+                  }
+                }`,
+                { pullRequestId: pr.node_id }
+              );
+
+              core.info(`PR #${number}: squash auto-merge enabled. GitHub still enforces every active ruleset requirement.`);
+            }
