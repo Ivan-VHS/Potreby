@@ -38,3 +38,5 @@
 <!-- DESIGN_REVIEW_CHECKLIST:END -->
 
 See [DESIGN_REVIEW.md](../DESIGN_REVIEW.md) and [UI_NON_REGRESSION_POLICY_V1.md](../docs/UI_NON_REGRESSION_POLICY_V1.md).
+
+**Independent reviewer:** for visible UI changes, require an APPROVED review from someone other than the PR author on the current PR head commit. Approvals on earlier commits do not count.
