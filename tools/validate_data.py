@@ -105,10 +105,13 @@ def main() -> int:
     require(is_integer(project.get("stage_count")) and project["stage_count"] == len(arenas),
             "project stage_count does not match arena data")
 
-    runtime = project.get("canonical_runtime", {})
-    require(runtime.get("simulation_rate_hz") == 60, "canonical simulation rate must remain 60 Hz")
+    runtime = project.get("canonical_runtime")
+    require(isinstance(runtime, dict), "canonical_runtime must be an object")
+    require(is_integer(runtime.get("simulation_rate_hz")) and runtime["simulation_rate_hz"] == 60,
+            "canonical simulation rate must remain the integer 60 Hz")
 
-    content_policy = project.get("content_policy", {})
+    content_policy = project.get("content_policy")
+    require(isinstance(content_policy, dict), "content_policy must be an object")
     require(content_policy.get("allow_audio_production_modules") is False,
             "Potreby must not declare an audio production module")
     require(content_policy.get("online_pvp_claimed") is False,
