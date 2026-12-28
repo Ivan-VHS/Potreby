@@ -4,7 +4,9 @@
 from __future__ import annotations
 
 import json
+import struct
 import sys
+import zlib
 from pathlib import Path, PureWindowsPath
 from typing import Any
 
@@ -56,6 +58,28 @@ def resolve_source_path(relative_path: str, label: str) -> Path:
     return resolved
 
 
+def png_dimensions(path: Path, label: str) -> tuple[int, int]:
+    """Read and CRC-check the PNG signature and IHDR without loading image data."""
+    try:
+        with path.open("rb") as stream:
+            header = stream.read(33)
+    except OSError as error:
+        raise ValidationError(f"cannot read {label}: {error}") from error
+    require(len(header) == 33, f"{label} has a truncated PNG header")
+    require(
+        header[:8] == b"\x89PNG\r\n\x1a\n"
+        and header[8:12] == b"\x00\x00\x00\r"
+        and header[12:16] == b"IHDR",
+        f"{label} is not a canonical PNG with an IHDR chunk",
+    )
+    width, height = struct.unpack(">II", header[16:24])
+    expected_crc = struct.unpack(">I", header[29:33])[0]
+    actual_crc = zlib.crc32(header[12:29]) & 0xFFFFFFFF
+    require(width > 0 and height > 0, f"{label} has zero dimensions")
+    require(expected_crc == actual_crc, f"{label} has an invalid PNG IHDR checksum")
+    return width, height
+
+
 def main() -> int:
     project = load_json(SOURCE_ROOT / "project.json")
     fighters_data = load_json(SOURCE_ROOT / "data" / "fighters.v1.json")
@@ -79,6 +103,30 @@ def main() -> int:
     require(all(isinstance(arena, dict) for arena in arenas),
             "every arena entry must be an object")
 
+    artwork = project.get("artwork")
+    require(isinstance(artwork, dict), "artwork descriptor must be an object")
+    atlas_relative = artwork.get("portrait_atlas")
+    require(isinstance(atlas_relative, str) and atlas_relative,
+            "artwork portrait_atlas must be a non-empty path")
+    require(fighters_data.get("portrait_atlas") == atlas_relative,
+            "project and fighter data must reference the same portrait atlas")
+    tile_size = artwork.get("tile_size")
+    require(isinstance(tile_size, list) and len(tile_size) == 2
+            and all(is_integer(value) and value > 0 for value in tile_size),
+            "artwork tile_size must contain two positive integer dimensions")
+    tile_width, tile_height = tile_size
+    atlas_file = resolve_source_path(atlas_relative, "artwork portrait_atlas")
+    atlas_width, atlas_height = png_dimensions(atlas_file, "portrait atlas")
+    require(atlas_width % tile_width == 0 and atlas_height % tile_height == 0,
+            "portrait atlas dimensions must be exact multiples of tile_size")
+    atlas_capacity = (atlas_width // tile_width) * (atlas_height // tile_height)
+    require(is_integer(artwork.get("portrait_count"))
+            and artwork["portrait_count"] == len(fighters),
+            "artwork portrait_count must match the named fighter roster")
+    require(is_integer(artwork.get("portrait_count"))
+            and artwork["portrait_count"] <= atlas_capacity,
+            "portrait atlas does not contain enough cells for the roster")
+
     fighter_ids = [fighter.get("id") for fighter in fighters]
     require(all(isinstance(item, str) and item for item in fighter_ids), "every fighter needs a stable string ID")
     require(len(fighter_ids) == len(set(fighter_ids)), "fighter data contains duplicate IDs")
@@ -93,13 +141,14 @@ def main() -> int:
         portrait = fighter.get("portrait")
         require(isinstance(portrait, dict), f"{fighter['id']} is missing its portrait descriptor")
         atlas_path = portrait.get("atlas")
-        require(isinstance(atlas_path, str) and atlas_path, f"{fighter['id']} has no atlas path")
-        resolve_source_path(atlas_path, f"{fighter['id']} portrait atlas")
-
+        require(atlas_path == atlas_relative,
+                f"{fighter['id']} portrait must use the canonical project atlas")
         index = portrait.get("index")
         cell = portrait.get("cell")
-        require(is_integer(index) and index >= 0, f"{fighter['id']} has an invalid portrait index")
-        require(is_integer(cell) and cell > 0, f"{fighter['id']} has an invalid portrait cell size")
+        require(is_integer(index) and 0 <= index < atlas_capacity,
+                f"{fighter['id']} portrait index is outside the atlas")
+        require(is_integer(cell) and cell == tile_width == tile_height,
+                f"{fighter['id']} portrait cell must match the square project tile_size")
         portrait_indices.append(index)
 
     require(len(portrait_indices) == len(set(portrait_indices)), "portrait atlas indices must be unique")
