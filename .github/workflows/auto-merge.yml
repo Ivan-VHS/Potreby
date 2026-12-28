@@ -95,6 +95,11 @@ jobs:
                 continue;
               }
 
+              if (labels.has("full-ci")) {
+                core.info(`PR #${number}: full-ci requires a manual merge after the deep validation lane.`);
+                continue;
+              }
+
               const blocked = [...blockedLabels].find(label => labels.has(label));
               if (blocked) {
                 core.info(`PR #${number}: blocked by label ${blocked}.`);
@@ -142,6 +147,34 @@ jobs:
                 .some(review => review.state === "CHANGES_REQUESTED");
               if (changesRequested) {
                 core.info(`PR #${number}: latest review state contains CHANGES_REQUESTED.`);
+                continue;
+              }
+
+              let cursor = null;
+              let unresolvedThread = false;
+              let hasNextPage = true;
+              while (hasNextPage) {
+                const threadPage = await github.graphql(
+                  `query($owner: String!, $repo: String!, $number: Int!, $after: String) {
+                    repository(owner: $owner, name: $repo) {
+                      pullRequest(number: $number) {
+                        reviewThreads(first: 100, after: $after) {
+                          nodes { isResolved }
+                          pageInfo { hasNextPage endCursor }
+                        }
+                      }
+                    }
+                  }`,
+                  { owner, repo, number, after: cursor }
+                );
+                const page = threadPage.repository.pullRequest.reviewThreads;
+                unresolvedThread = unresolvedThread || page.nodes.some(thread => !thread.isResolved);
+                hasNextPage = page.pageInfo.hasNextPage;
+                cursor = page.pageInfo.endCursor;
+              }
+
+              if (unresolvedThread) {
+                core.info(`PR #${number}: unresolved review threads prevent auto-merge.`);
                 continue;
               }
 
