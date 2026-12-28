@@ -48,21 +48,16 @@ jobs:
                 return;
               }
 
-              completedHeadSha = run.head_sha;
-              numbers = (run.pull_requests || []).map(item => item.number);
+              if (run.event !== "pull_request") {
+                core.info(`Ignoring Fast Gate run from event ${run.event}; only PR runs can opt into auto-merge.`);
+                return;
+              }
 
+              const associatedPullRequests = run.pull_requests || [];
+              numbers = associatedPullRequests.map(item => item.number);
               if (numbers.length === 0) {
-                const response = await github.rest.pulls.list({
-                  owner,
-                  repo,
-                  state: "open",
-                  base: "main",
-                  head: `${owner}:${run.head_branch}`,
-                  per_page: 100
-                });
-                numbers = response.data
-                  .filter(item => item.head.sha === completedHeadSha)
-                  .map(item => item.number);
+                core.info("Fast Gate run has no associated pull request; auto-merge was not enabled.");
+                return;
               }
             }
 
@@ -83,8 +78,10 @@ jobs:
                 continue;
               }
 
-              if (completedHeadSha && pr.head.sha !== completedHeadSha) {
-                core.info(`PR #${number}: head changed after the successful gate; waiting for the new run.`);
+              const associatedPullRequest = associatedPullRequests.find(item => item.number === number);
+              const completedSourceHeadSha = associatedPullRequest?.head?.sha;
+              if (!completedSourceHeadSha || pr.head.sha !== completedSourceHeadSha) {
+                core.info(`PR #${number}: source head changed after the successful gate or the run lacks source-head evidence.`);
                 continue;
               }
 
@@ -109,14 +106,16 @@ jobs:
                 const runs = await github.rest.actions.listWorkflowRunsForRepo({
                   owner,
                   repo,
-                  head_sha: pr.head.sha,
+                  branch: pr.head.ref,
                   event: "pull_request",
                   per_page: 100
                 });
                 const gatePassed = runs.data.workflow_runs.some(run =>
-                  run.path && run.path.includes(".github/workflows/pr-fast-gate.yml") &&
+                  run.path && run.path.startsWith(".github/workflows/pr-fast-gate.yml") &&
                   run.name === "Potreby Pull Request Gate" &&
-                  run.head_sha === pr.head.sha &&
+                  run.pull_requests?.some(associated =>
+                    associated.number === number && associated.head?.sha === pr.head.sha
+                  ) &&
                   run.conclusion === "success"
                 );
 
