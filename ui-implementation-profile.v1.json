@@ -1,0 +1,70 @@
+{
+  "schema": "ivhs.ui-implementation-profile.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/Potreby",
+  "product": "Potreby Fighting Game",
+  "status": "native-game-ui-needs-source-validation",
+  "primary_surface": "Potreby/02-Current-Source/v0.4.0 (active-source contract); root CMake target is an older combat-core prototype",
+  "renderer": {
+    "framework": "SDL3 native window/input/gamepad proposed; custom game renderer; Dear ImGui developer overlay only",
+    "language": "C++20",
+    "platform": "Linux/X11-first native game client",
+    "maturity": "proposed"
+  },
+  "supporting_stack": [
+    "C++20",
+    "CMake",
+    "SDL3",
+    "custom sprite/atlas renderer",
+    "gamepad input",
+    "Dear ImGui developer diagnostics (optional)"
+  ],
+  "shared_contracts": [
+    "Ivan-VHS/Reaper:docs/UI_ECOSYSTEM_REWORK_V1.md",
+    "Ivan-VHS/Reaper:schemas/ivhs-ui-implementation-profile.v1.schema.json",
+    "Manifests/sprite-atlas-manifest.v1.json",
+    "versioned fighter and arena data"
+  ],
+  "reuse_from": [
+    {
+      "repository": "Ivan-VHS/VentuSample",
+      "contract": "approved game-audio packs and export manifests",
+      "mode": "asset"
+    },
+    {
+      "repository": "Ivan-VHS/DAK",
+      "contract": "DuckBridge application-launch manifest",
+      "mode": "host-capability"
+    },
+    {
+      "repository": "Ivan-VHS/Builder-UPT",
+      "contract": "native build/package receipts",
+      "mode": "tooling"
+    }
+  ],
+  "owned_surfaces": [
+    "fighter roster",
+    "arena presentation",
+    "combat HUD",
+    "eight-cell combat planner",
+    "training/replay panels",
+    "controller navigation"
+  ],
+  "guardrails": [
+    "Keep combat simulation deterministic at the declared 60 Hz target.",
+    "Presentation time must not alter game-rule timing.",
+    "Preserve the 29-fighter roster and sprite-atlas slot mapping.",
+    "Missing optional frames use the documented fallback; never show stale textures."
+  ],
+  "next_steps": [
+    "Locate and qualify the active v0.4.0 window/render source before adding SDL3 to the build graph.",
+    "Implement the game shell around existing asset and combat contracts only after source qualification.",
+    "Use Dear ImGui only for developer profiling, never as the shipping game interface."
+  ],
+  "validation": [
+    "Run the active v0.4.0 build and game simulation tests.",
+    "Verify deterministic replay before and after UI changes.",
+    "Validate fighter/arena manifests and every referenced sprite atlas slot.",
+    "Test keyboard/gamepad focus, controller disconnect and missing-asset fallback."
+  ]
+}
