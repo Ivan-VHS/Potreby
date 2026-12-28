@@ -22,6 +22,11 @@ def require(condition: bool, message: str) -> None:
         raise ValidationError(message)
 
 
+def is_integer(value: Any) -> bool:
+    """Return true only for JSON integer values, not Python booleans."""
+    return type(value) is int
+
+
 def load_json(path: Path) -> dict[str, Any]:
     require(path.is_file(), f"required file is missing: {path.relative_to(REPOSITORY_ROOT)}")
     try:
@@ -59,7 +64,13 @@ def main() -> int:
     require(isinstance(roster, list) and roster, "project roster must be a non-empty array")
     require(isinstance(fighters, list) and fighters, "fighters must be a non-empty array")
     require(isinstance(arenas, list) and arenas, "arenas must be a non-empty array")
+    require(all(isinstance(item, str) and item for item in roster),
+            "project roster must contain non-empty string IDs")
     require(len(roster) == len(set(roster)), "project roster contains duplicate IDs")
+    require(all(isinstance(fighter, dict) for fighter in fighters),
+            "every fighter entry must be an object")
+    require(all(isinstance(arena, dict) for arena in arenas),
+            "every arena entry must be an object")
 
     fighter_ids = [fighter.get("id") for fighter in fighters]
     require(all(isinstance(item, str) and item for item in fighter_ids), "every fighter needs a stable string ID")
@@ -67,7 +78,7 @@ def main() -> int:
     require(fighter_ids == roster, "fighter data order/IDs do not match project.json roster")
 
     numeric_ids = [fighter.get("fighter_id") for fighter in fighters]
-    require(all(isinstance(item, int) and item > 0 for item in numeric_ids), "fighter_id values must be positive integers")
+    require(all(is_integer(item) and item > 0 for item in numeric_ids), "fighter_id values must be positive integers")
     require(len(numeric_ids) == len(set(numeric_ids)), "fighter_id values must be unique")
 
     portrait_indices: list[int] = []
@@ -80,17 +91,19 @@ def main() -> int:
 
         index = portrait.get("index")
         cell = portrait.get("cell")
-        require(isinstance(index, int) and index >= 0, f"{fighter['id']} has an invalid portrait index")
-        require(isinstance(cell, int) and cell > 0, f"{fighter['id']} has an invalid portrait cell size")
+        require(is_integer(index) and index >= 0, f"{fighter['id']} has an invalid portrait index")
+        require(is_integer(cell) and cell > 0, f"{fighter['id']} has an invalid portrait cell size")
         portrait_indices.append(index)
 
     require(len(portrait_indices) == len(set(portrait_indices)), "portrait atlas indices must be unique")
 
     arena_ids = [arena.get("id") for arena in arenas]
-    require(all(isinstance(item, int) and item > 0 for item in arena_ids), "arena IDs must be positive integers")
+    require(all(is_integer(item) and item > 0 for item in arena_ids), "arena IDs must be positive integers")
     require(len(arena_ids) == len(set(arena_ids)), "arena IDs must be unique")
-    require(arenas_data.get("count") == len(arenas), "arenas.v1.json count does not match its records")
-    require(project.get("stage_count") == len(arenas), "project stage_count does not match arena data")
+    require(is_integer(arenas_data.get("count")) and arenas_data["count"] == len(arenas),
+            "arenas.v1.json count does not match its records")
+    require(is_integer(project.get("stage_count")) and project["stage_count"] == len(arenas),
+            "project stage_count does not match arena data")
 
     runtime = project.get("canonical_runtime", {})
     require(runtime.get("simulation_rate_hz") == 60, "canonical simulation rate must remain 60 Hz")
