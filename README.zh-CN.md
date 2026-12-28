@@ -1,66 +1,102 @@
-# Potreby
+# 原生 C++20 / Linux X11 / 格斗游戏
 
-<p align="center"><strong>具有 29 名角色阵容文档的原生战术格斗游戏原型。</strong></p>
-<p align="center">[English (US)](README.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md)</p>
+<p align="center"><strong>Potreby 是原生战术格斗游戏原型；角色阵容、战斗数据、精灵资源和动画契约均作为带版本的制作记录管理，而非装饰内容。</strong></p>
+<p align="center">[English (US)](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)</p>
+<p align="center"><sub>SOVEREIGN EDITION 2027 · NATIVE FIGHTING GAME</sub></p>
 
-<p align="center"><img src="in_game_character_archive.png" alt="Potreby in-game character archive preview" width="100%"></p>
+## 1. 🜏 本体契约
 
-[Project Atlas](https://cdn.jsdelivr.net/gh/Ivan-VHS/Potreby@main/PROJECT_ATLAS.html) · [Manifest](project-atlas/atlas.json) · [Atlas builder](tools/project_atlas.py)
+当前目标平台为 Linux x86_64，使用 C++20 和 X11。构建与玩法依赖本地编译器、X11 环境和打包资源。原生游戏路径不需要云服务；这不代表跨平台或硬件无关。
 
-## 项目概览
+## 2. ⚔️ 主权宣言
 
-Potreby 是面向 Linux x86_64 的 C++20/X11 格斗游戏项目。当前产品位于 `02-Current-Source/v0.4.0`；早期原型和集成材料保持独立，以免将当前可玩路径与历史实验混淆。仓库管理角色数据、精灵资源、动画契约、验证工具和可复现构建检查。
+- 在阵容、战斗数据和资源清单中保持稳定 fighter ID。
+- 验证每个精灵和资源路径。
+- 将 60 Hz 视为模拟时序契约，而非所有显示器的 FPS 保证。
+- 区分制作完成的动画与 placeholder/fallback 美术。
+- 保留资源许可证和作者署名。
 
-## 活动构建包含哪些内容
+## 3. 🩸 血契规范
 
-- 29 名角色阵容以及原生 Character Archive / Atlas Library。
-- 带版本的战斗数据、精灵清单和资源验证。
-- 文档化的 60 Hz 战斗模拟契约。
-- 原生 Linux/X11 构建配置和发布质量检查。
-- 当前源代码、历史原型和集成资源分别记录。
+当前：29 名具名角色、原生 archive/library、战斗数据和精灵清单。15 格姿态图集对应新增的 15 名角色；最初的 14 名使用肖像图集和矢量回退。下一阶段：补齐动画覆盖、战斗验证和打包内容检查。Ω：形成确定性战斗运行时，并为每名角色验证动作和资源来源。
 
-## 推荐开发循环
+## 4. 🔮 Ω 阶段路线图
 
-从 `02-Current-Source/v0.4.0` 中的活动源代码树开始。启用测试配置 CMake，编译原生目标，运行 CTest，并执行数据验证器。修改角色时，应同时更新规范角色/数据记录以及相关精灵或动画清单。检查资源标识符是否稳定，以及打包后的目录结构能否解析预期资源。
+活动源代码位于 `02-Current-Source/v0.4.0`。使用 CMake 和目标 Linux 工具链构建。历史原型和集成目录不是活动运行时；不宣称 C89 自举链。
 
-1. 打开活动源代码树，而不是历史原型。
-2. 启用测试进行构建，并运行完整验证流程。
-3. 同时更新角色数据和资源清单。
-4. 验证打包目录中资源能否正确解析。
+## 5. ⚙️ 自举链
 
-## 架构与运行时契约
-
-当前游戏使用 C++20 和 X11，目标平台为 Linux x86_64。战斗数据和精灵清单采用版本管理，使游戏与验证工具能够对角色身份和资源引用达成一致。文档化的 60 Hz 模拟契约是确定性游戏逻辑的时间目标，并不保证每种显示器、GPU 或主机都具有固定帧率。历史原型和集成目录不等同于当前活动产品。
-
-## 构建与测试
-
-~~~sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 cmake --build build --config Release --parallel
 ctest --test-dir build --build-config Release --output-on-failure --no-tests=error
 python tools/validate_data.py
+
+~~~sh
+| 资源伪造 / 路径遍历 | 验证 manifest 路径、资源 ID 和打包目录。 | 验证范围仅覆盖已检查的 schema 和路径。 |
+| 阵容 / 资源漂移 | 同步 fighter ID 和清单，并验证引用文件存在。 | 角色条目不等于动画完成。 |
+| 夸大模拟时序 | 根据 60 Hz 契约测试确定性更新逻辑。 | 显示刷新率和实际 FPS 取决于主机。 |
+| 第三方美术权利 | 保留来源、许可证和署名。 | 文件存在于仓库不代表有再分发权。 |
 ~~~
 
-## 资源验证
+## 6. 🛡️ 威胁模型矩阵
 
-将游戏数据和视觉资源视为相互关联但彼此独立的交付物。验证 JSON/schema 变更、稳定的角色标识符、引用文件、尺寸、透明度、动画帧数和回退行为。从干净的 checkout 运行构建和数据验证器。角色档案截图只能证明界面预览已生成，不能证明动画、碰撞、平衡或完整玩法覆盖。
+| 威胁面 | 控制 / 响应 | 边界 |
+|---|---|---|
+运行活动源代码的 CMake 构建、CTest 和 `tools/validate_data.py`。检查游戏中真实资源是否成功加载。不宣称所有角色动画或玩法平衡均已覆盖。
 
-可复现的问题报告应包含活动源代码路径、commit、编译器、CMake 版本、Linux 发行版、X11 环境和确切的测试输出。对于视觉缺陷，请附上最小截图或资源引用，并说明预期和实际结果。性能观察应与模拟器实测行为分开记录。
+## 7. 📐 一致性向量
 
-## 成熟度与限制
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build --config Release --parallel
+ctest --test-dir build --build-config Release --output-on-failure --no-tests=error
+python tools/validate_data.py
 
-当前状态文档记录了 29 名具名角色。透明的 15 格战斗姿态图集对应新增的 15 名角色；最初的 14 名角色使用肖像图集和矢量回退资源。Atlas Library 提供美术来源和动作片段契约，但并非所有动画片段都已制作完成。在真实资源和游戏内行为验证之前，不能把角色条目、精灵占位图或动作契约描述成完整的动画角色。
+~~~sh
+保留 fighter ID、资源路径、验证规则和原生诊断输出。不要将 asset-missing、schema-invalid、load-failed 和战斗运行时状态混为一类错误。
+~~~
 
-仅使用项目拥有分发权的资源。保护原创美术、授权字体、音频文件和第三方 SDK 材料。不要把占位内容描述成完成的角色，也不要暗示每个阵容角色都拥有完整动画。新增战斗数据时，应保持 schema 兼容，或明确记录迁移过程。
+命令定义验证路径，并非通用通过率承诺。请针对精确 commit 查看 CI。
 
-## 参与贡献
+## 8. 🗣️ 错误方言
 
-除非明确处理历史分支，否则应围绕活动产品 `v0.4.0` 进行修改。提交问题时提供可复现案例、Linux 发行版/工具链信息、构建输出和验证器结果。新增数据字段和资源引用时应添加验证。遵守资源许可证和作者署名；未经授权不要导入精灵、音频、字体或角色设计。不要提交构建目录或私人资源。
+当前源码区分角色身份、战斗数据、sprite/pose 清单、motion-clip 契约和回退美术。60 Hz 是模拟契约，不是显示时间或硬件 ABI 保证。
 
-## 文档
+保留角色 ID、资源路径、验证规则和原生诊断输出。不虚构数字化战斗错误注册表。
 
-[精灵动画契约](02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md) · [活动源代码](02-Current-Source/v0.4.0/) · [Project Atlas](https://cdn.jsdelivr.net/gh/Ivan-VHS/Potreby@main/PROJECT_ATLAS.html) · [Reaper 动作资源审计](reaper-ops/motion_asset_audit.rpr) · [发行版本](https://github.com/Ivan-VHS/Potreby/releases) · [许可证](LICENSE) · [许可与协作](LICENSING_AND_COLLABORATION.md)
+## 9. 🧬 ABI / 类型代数
+
+Dark Architect / Arena Terminal：黑色战场、锐利白色字体、克制的信号红、高对比角色剪影和网格化角色库。美术风格不能掩盖动作资源尚未完成。
+
+## 10. ⏳ 时间锚点
+
+- Anchor date: **2026-12-28**
+- Baseline commit: `b1ac57e97c40bd3679cf7871015afa784223fcaf18985512049b273a85f89485`
+- Git tree object: `a1f631d6925b70f221bbefada0bf108c2425b2df7bc5f41e4e7ac4a9cfdb49ac`
+
+Commit 和 Git tree ID 标识精确基线快照，是原生 Git 对象 ID，不是虚构的 SHA-3 摘要。
+
+## 11. 🎭 美学原型
+
+Potreby 可以使用经过审核的媒体流程资源，但仍是原生游戏目标。DIND production plan 和 Reaper 资源审计不能替代游戏运行时验证。
+
+## 12. 🔄 生态共生
+
+不把占位图描述成完整动画。不保证所有显示器都达到 60 Hz。没有证据不宣称支持 Linux/X11 以外的平台。不使用无权分发的美术。不将角色数量当作品质分数。
+
+## 13. 🪦 反模式墓园
+
+Apache License 2.0。保留 LICENSE、NOTICE 和作者署名。角色美术、字体、音乐、音效和其他第三方资源可能有单独许可证；再分发前核实权利。
+
+## 14. 📜 许可证即契约
+
+[精灵动画契约](02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md) · [活动源代码](02-Current-Source/v0.4.0/) · [Reaper 动作资源审计](reaper-ops/motion_asset_audit.rpr) · [Project Atlas](PROJECT_ATLAS.html)
+
+## 15. ✍️ 作者签名
+
+仓库所有者 / 维护者标识：`Ivan-VHS`。本文不声明个人 GPG 指纹；请通过 GitHub 元数据验证提交签名。
+
+**Maintainer seal:** Ivan-VHS · Potreby · Sovereign Edition 2027
 
 ---
 
-<p align="center"><sub>Potreby · Native C++20 / Linux X11 · Fighting-game prototype · Four languages</sub></p>
+<p align="center"><sub>Frame by frame. Asset by asset. No placeholder promoted to finished work.</sub></p>
