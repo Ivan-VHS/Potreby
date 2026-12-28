@@ -16,5 +16,13 @@ int main()
     if (panelOutlineActive.r != signalYellow.r || panelOutlineActive.g != signalYellow.g
         || panelOutlineActive.b != signalYellow.b) return 9;
 
+
+    if (spatialUiContract != "reaper.ui-spatial.v1") return 10;
+    if (!spatialMaterialCatalogValid() || spatialMaterialCatalog.size() != 4) return 11;
+    if (!spatialRendererRequiresCapabilitySnapshot) return 12;
+    if (spatialRendererFallback != "x11-native-presentation") return 13;
+    if (spatialMaterialCatalog[1].metallic < 0.9F) return 14;
+    if (spatialMaterialCatalog[1].roughness >= 0.3F) return 15;
+
     return 0;
 }
