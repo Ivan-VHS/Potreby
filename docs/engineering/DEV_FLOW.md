@@ -64,7 +64,7 @@ Confirm the response includes `Potreby Fast Gate`, `required_review_thread_resol
 
 ## Opt-in automation
 
-Create these repository labels:
+The `Bootstrap development labels` workflow creates these labels on the first push to main after rollout (or through workflow_dispatch):
 
 | Label | Meaning |
 |---|---|
