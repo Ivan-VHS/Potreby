@@ -9,6 +9,7 @@ on:
 
 permissions:
   actions: read
+  checks: read
   contents: read
   pull-requests: write
 
@@ -37,7 +38,6 @@ jobs:
             ]);
 
             let numbers = [];
-            let completedHeadSha = null;
 
             if (context.eventName === "pull_request_target") {
               numbers = [context.payload.pull_request.number];
@@ -53,8 +53,7 @@ jobs:
                 return;
               }
 
-              const associatedPullRequests = run.pull_requests || [];
-              numbers = associatedPullRequests.map(item => item.number);
+              numbers = (run.pull_requests || []).map(item => item.number);
               if (numbers.length === 0) {
                 core.info("Fast Gate run has no associated pull request; auto-merge was not enabled.");
                 return;
@@ -78,13 +77,6 @@ jobs:
                 continue;
               }
 
-              const associatedPullRequest = associatedPullRequests.find(item => item.number === number);
-              const completedSourceHeadSha = associatedPullRequest?.head?.sha;
-              if (!completedSourceHeadSha || pr.head.sha !== completedSourceHeadSha) {
-                core.info(`PR #${number}: source head changed after the successful gate or the run lacks source-head evidence.`);
-                continue;
-              }
-
               const labels = new Set(pr.labels.map(label => label.name.toLowerCase()));
               if (!labels.has("automerge")) {
                 core.info(`PR #${number}: add the automerge label to opt in.`);
@@ -102,27 +94,22 @@ jobs:
                 continue;
               }
 
-              if (context.eventName === "pull_request_target") {
-                const runs = await github.rest.actions.listWorkflowRunsForRepo({
-                  owner,
-                  repo,
-                  branch: pr.head.ref,
-                  event: "pull_request",
-                  per_page: 100
-                });
-                const gatePassed = runs.data.workflow_runs.some(run =>
-                  run.path && run.path.startsWith(".github/workflows/pr-fast-gate.yml") &&
-                  run.name === "Potreby Pull Request Gate" &&
-                  run.pull_requests?.some(associated =>
-                    associated.number === number && associated.head?.sha === pr.head.sha
-                  ) &&
-                  run.conclusion === "success"
-                );
+              const headChecks = await github.rest.checks.listForRef({
+                owner,
+                repo,
+                ref: pr.head.sha,
+                per_page: 100
+              });
+              const gatePassed = headChecks.data.check_runs.some(check =>
+                check.name === "Potreby Fast Gate" &&
+                check.head_sha === pr.head.sha &&
+                check.status === "completed" &&
+                check.conclusion === "success"
+              );
 
-                if (!gatePassed) {
-                  core.info(`PR #${number}: no successful fast-gate run for the current head SHA yet.`);
-                  continue;
-                }
+              if (!gatePassed) {
+                core.info(`PR #${number}: no successful Potreby Fast Gate check exists for current source SHA ${pr.head.sha}.`);
+                continue;
               }
 
               const { data: reviews } = await github.rest.pulls.listReviews({
