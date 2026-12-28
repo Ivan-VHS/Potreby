@@ -17,6 +17,7 @@ export craft replay_matches(expected_digest, actual_digest) {
 export craft simulation_qualification(tick_rate_hz, expected_tick_rate_hz, replay_digest_matches, frame_loss_bp, maximum_frame_loss_bp, regression_count) {
     yield tick_rate_hz == expected_tick_rate_hz and
         replay_digest_matches == true and
+        maximum_frame_loss_bp >= 0 and maximum_frame_loss_bp <= 10000 and
         frame_loss_bp >= 0 and frame_loss_bp <= maximum_frame_loss_bp and
         regression_count == 0
 }
