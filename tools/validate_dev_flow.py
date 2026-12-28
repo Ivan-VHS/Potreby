@@ -56,6 +56,19 @@ def main() -> int:
         raise SystemExit("opt-in auto-merge must be explicit")
     if "actions/checkout" in auto_merge:
         raise SystemExit("auto-merge workflow must never check out or execute PR source")
+    if "checks.listForRef" not in auto_merge or "check.head_sha === pr.head.sha" not in auto_merge:
+        raise SystemExit("auto-merge must require a successful check on the exact current PR head SHA")
+    if 'labels.has("full-ci")' not in auto_merge:
+        raise SystemExit("deep-CI PRs must require manual merge")
+    if "unresolvedThread" not in auto_merge:
+        raise SystemExit("unresolved review threads must block auto-merge")
+    if "contents: write" in auto_merge:
+        raise SystemExit("auto-merge token must not have contents:write")
+
+    labels = json.loads(read_text(".github/labels.json"))
+    label_names = {item.get("name") for item in labels}
+    if not {"automerge", "full-ci"}.issubset(label_names):
+        raise SystemExit("automerge and full-ci opt-in labels must be defined")
 
     full_ci = read_text(".github/workflows/ci.yml")
     if "full-ci" not in full_ci:
