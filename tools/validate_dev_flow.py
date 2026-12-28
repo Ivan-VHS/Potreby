@@ -30,6 +30,8 @@ def main() -> int:
     required = status.get("required_status_checks", [])
     if [item.get("context") for item in required] != ["Potreby Fast Gate"]:
         raise SystemExit("Potreby Fast Gate must be the single required status check")
+    if required[0].get("integration_id") != 15368:
+        raise SystemExit("required status check must be issued by the GitHub Actions app (15368)")
     if status.get("strict_required_status_checks_policy") is not True:
         raise SystemExit("main must require an up-to-date fast-gate result")
     if "required_deployments" in by_type:
@@ -58,6 +60,8 @@ def main() -> int:
         raise SystemExit("auto-merge workflow must never check out or execute PR source")
     if "checks.listForRef" not in auto_merge or "check.head_sha === pr.head.sha" not in auto_merge:
         raise SystemExit("auto-merge must require a successful check on the exact current PR head SHA")
+    if "check.app?.id === 15368" not in auto_merge:
+        raise SystemExit("auto-merge must require a check published by GitHub Actions")
     if 'labels.has("full-ci")' not in auto_merge:
         raise SystemExit("deep-CI PRs must require manual merge")
     if "unresolvedThread" not in auto_merge:
