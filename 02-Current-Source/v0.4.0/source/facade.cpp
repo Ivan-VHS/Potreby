@@ -1,8 +1,13 @@
 #include "facade.hpp"
 
 #include <cmath>
+#include <stdexcept>
 
 namespace potreby {
+namespace {
+constexpr std::size_t kMaxFacadeTicks =
+    kCombatCellCount * 15u * static_cast<std::size_t>(kCombatTicksPerSecond);
+}
 
 CombatFacadeResponse executeCombat(const CombatFacadeRequest& request) {
     CombatFacadeResponse response;
@@ -22,8 +27,13 @@ CombatFacadeResponse executeCombat(const CombatFacadeRequest& request) {
 
     switch (request.operation) {
     case CombatFacadeOperation::Start:
-        request.combat->start(
-            request.config, request.playerOnePlan, request.playerTwoPlan);
+        try {
+            request.combat->start(
+                request.config, request.playerOnePlan, request.playerTwoPlan);
+        } catch (const std::invalid_argument& error) {
+            response.error = error.what();
+            return response;
+        }
         break;
 
     case CombatFacadeOperation::Advance:
@@ -35,6 +45,10 @@ CombatFacadeResponse executeCombat(const CombatFacadeRequest& request) {
         break;
 
     case CombatFacadeOperation::StepTicks:
+        if (request.ticks > kMaxFacadeTicks) {
+            response.error = "tick request exceeds the maximum bounded match duration";
+            return response;
+        }
         request.combat->step_ticks(request.ticks);
         break;
 
