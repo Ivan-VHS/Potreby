@@ -24,6 +24,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
+      - name: Configure SHA-256 Git object format
+        run: git config --global init.defaultObjectFormat sha256
       - name: Check out the proposed revision
         uses: actions/checkout@v4
         with:
@@ -39,6 +41,18 @@ jobs:
           ref: ${{ github.event.pull_request.base.ref || inputs.base_ref || 'main' }}
           path: baseline
           persist-credentials: false
+
+      - name: Verify candidate and baseline object formats
+        shell: bash
+        run: |
+          set -euo pipefail
+          for directory in candidate baseline; do
+            format="$(git -C "$directory" rev-parse --show-object-format)"
+            test "$format" = sha256 || {
+              echo "::error::$directory uses Git object format $format, expected sha256" >&2
+              exit 1
+            }
+          done
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
