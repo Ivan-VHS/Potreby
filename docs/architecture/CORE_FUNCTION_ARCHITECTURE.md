@@ -1,8 +1,8 @@
 # Potreby: core function compression architecture
 
-**Version:** 1.0  
-**Status:** target architecture / migration blueprint  
-**Target public domain operations:** **12** (within the portfolio standard of 4–40)  
+**Version:** 1.0
+**Status:** target architecture / migration blueprint
+**Target public domain operations:** **12** (within the portfolio standard of 4–40)
 **Primary implementation:** C++20 deterministic simulation core with native presentation and audio adapters
 
 ## 1. Objective and scope
