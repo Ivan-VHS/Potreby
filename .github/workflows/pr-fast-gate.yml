@@ -44,6 +44,9 @@ jobs:
         with:
           python-version: "3.x"
 
+      - name: Validate checked-in ruleset and automation policy
+        run: python tools/validate_dev_flow.py
+
       - name: Install native build and test dependencies
         run: |
           sudo apt-get update
