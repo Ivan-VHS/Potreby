@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -12,6 +13,14 @@ from pathlib import Path
 def fail(message: str) -> int:
     print(f"[FAIL] {message}", file=sys.stderr)
     return 1
+
+
+def finite_profile_value(value: object) -> bool:
+    return type(value) in (int, float) and math.isfinite(value) and 0.2 <= value <= 2.0
+
+
+def valid_frame_count(value: object) -> bool:
+    return type(value) is int and 4 <= value <= 16
 
 
 def main() -> int:
@@ -26,6 +35,8 @@ def main() -> int:
     except (OSError, json.JSONDecodeError) as exc:
         return fail(f"cannot read motion inputs: {exc}")
 
+    if not isinstance(manifest, dict) or not isinstance(roster, dict):
+        return fail("motion manifest and roster roots must be JSON objects")
     if manifest.get("schema") != "potreby.fighter-motion-library.v1":
         return fail("unexpected motion manifest schema")
     if manifest.get("runtime") != "deterministic-60hz-skeletal-pose-frames":
@@ -35,11 +46,23 @@ def main() -> int:
     if manifest.get("reserved_slot") != 30:
         return fail("slot 30 must remain reserved")
 
-    expected_fighters = roster.get("original_fighters", []) + roster.get("added_fighters", [])
+    original_fighters = roster.get("original_fighters", [])
+    added_fighters = roster.get("added_fighters", [])
     fighters = manifest.get("profiles", [])
+    if (not isinstance(original_fighters, list) or not isinstance(added_fighters, list)
+            or not isinstance(fighters, list)):
+        return fail("roster fighter lists and motion profiles must be arrays")
+    expected_fighters = original_fighters + added_fighters
+    if (not all(isinstance(fighter, dict) for fighter in expected_fighters)
+            or not all(isinstance(fighter, dict) for fighter in fighters)):
+        return fail("every roster and motion profile entry must be an object")
     if len(expected_fighters) != 29 or len(fighters) != 29:
         return fail("both roster and motion library must contain exactly 29 fighters")
 
+    expected_ids = [fighter.get("id") for fighter in expected_fighters]
+    if (not all(isinstance(fighter_id, str) and fighter_id for fighter_id in expected_ids)
+            or len(expected_ids) != len(set(expected_ids))):
+        return fail("roster IDs must be non-empty and unique")
     expected_by_id = {fighter.get("id"): fighter for fighter in expected_fighters}
     seen_ids: set[str] = set()
     seen_names: set[str] = set()
@@ -69,26 +92,34 @@ def main() -> int:
             return fail(f"slot mismatch for {name}: {slot}")
 
         profile = fighter.get("motion_profile", {})
+        if not isinstance(profile, dict):
+            return fail(f"motion profile for {name} must be an object")
         required_profile = (
             "stride", "reach", "kick_lift", "forward_lean",
             "idle_bob", "cadence", "guard_height", "weight",
         )
         for key in required_profile:
             value = profile.get(key)
-            if not isinstance(value, (int, float)) or not 0.2 <= value <= 2.0:
+            if not finite_profile_value(value):
                 return fail(f"invalid {key} motion profile for {name}")
 
         clips = fighter.get("clips", [])
+        if not isinstance(clips, list):
+            return fail(f"{name} clips must be an array")
         if len(clips) != len(global_clips):
             return fail(f"{name} does not declare all 33 motion clips")
+        if not all(isinstance(clip, dict) for clip in clips):
+            return fail(f"{name} clip entries must be objects")
         fighter_clip_names = [clip.get("name") for clip in clips]
         if fighter_clip_names != clip_names:
             return fail(f"{name} clip order differs from the global contract")
         for clip in clips:
             global_clip = clip_lookup.get(clip.get("name"))
-            if global_clip is None or clip.get("frame_count") != global_clip.get("frame_count"):
+            if global_clip is None or not valid_frame_count(clip.get("frame_count")):
+                return fail(f"invalid frame count in {name}/{clip.get('name')}")
+            if clip.get("frame_count") != global_clip.get("frame_count"):
                 return fail(f"frame count mismatch in {name}/{clip.get('name')}")
-            if not 4 <= int(clip.get("frame_count", 0)) <= 16:
+            if not 4 <= clip["frame_count"] <= 16:
                 return fail(f"invalid frame count in {name}/{clip.get('name')}")
             if clip.get("source") != "runtime-skeletal":
                 return fail(f"unexpected frame source for {name}/{clip.get('name')}")
