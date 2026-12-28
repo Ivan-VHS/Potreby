@@ -16,7 +16,7 @@ inline constexpr Color panelSurfaceRaised{34, 30, 39};
 inline constexpr Color panelOutline{78, 71, 90};
 inline constexpr Color panelOutlineActive{255, 218, 52};
 inline constexpr Color textPrimary{255, 255, 255};
-inline constexpr Color textSecondary{218, 219, 230};
+inline constexpr Color textSecondary{224, 225, 235};
 inline constexpr Color signalYellow{255, 218, 52};
 inline constexpr Color panelSurfaceInteractive{48, 43, 55};
 inline constexpr Color textMuted{177, 180, 196};
