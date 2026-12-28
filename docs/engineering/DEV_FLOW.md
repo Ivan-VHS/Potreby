@@ -91,9 +91,9 @@ Auto-merge is not enabled by default for every PR. Apply the label only after ch
 
 ## Rollout sequence
 
-1. Merge this PR without enabling auto-merge on the rollout PR itself.
-2. Confirm the label-bootstrap workflow has created `automerge` and `full-ci`.
-3. Apply the proposed ruleset payload and verify the live result.
+1. Check out this feature branch and apply `.github/rulesets/potreby-main.json` before merging; verify that the live ruleset no longer requires the post-merge `github-pages` deployment.
+2. Merge this rollout PR manually. Do not add `automerge` to the rollout PR itself.
+3. Confirm the label-bootstrap workflow has created `automerge` and `full-ci`.
 4. Open a small test PR, confirm `Potreby Fast Gate` is a stable check name, and merge it manually.
 5. Add `automerge` to a second low-risk PR and confirm GitHub merges only after the required gate passes.
 6. Use `full-ci` for the first high-risk change and inspect the deep-lane results.
