@@ -74,6 +74,9 @@ public:
     [[nodiscard]] bool productionReady() const noexcept;
     [[nodiscard]] bool shouldUseProceduralFallback() const noexcept;
     [[nodiscard]] std::size_t frameIndex() const noexcept;
+    [[nodiscard]] bool transitioning() const noexcept;
+    [[nodiscard]] float transitionProgress() const noexcept;
+    [[nodiscard]] const SpriteFrame* previousFrame() const noexcept;
 private:
     const AnimationCatalog* catalog_ = nullptr;
     std::size_t fighter_index_ = 0;
@@ -81,6 +84,10 @@ private:
     AnimationClip active_clip_ = AnimationClip::ReadyPose;
     std::size_t frame_index_ = 0;
     std::uint32_t frame_elapsed_ticks_ = 0;
+    AnimationClip transition_source_clip_ = AnimationClip::ReadyPose;
+    std::size_t transition_source_frame_index_ = 0;
+    std::uint32_t transition_elapsed_ticks_ = 8;
+    static constexpr std::uint32_t kTransitionDurationTicks = 8;
     bool using_fallback_ = false;
     bool finished_ = false;
 };

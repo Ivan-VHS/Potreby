@@ -95,6 +95,9 @@ void AnimationPlayer::bind(const AnimationCatalog& catalog, std::size_t fighter_
     active_clip_ = AnimationClip::ReadyPose;
     frame_index_ = 0;
     frame_elapsed_ticks_ = 0;
+    transition_source_clip_ = AnimationClip::ReadyPose;
+    transition_source_frame_index_ = 0;
+    transition_elapsed_ticks_ = kTransitionDurationTicks;
     using_fallback_ = false;
     finished_ = false;
     (void)play(AnimationClip::ReadyPose, true);
@@ -118,6 +121,17 @@ bool AnimationPlayer::play(AnimationClip clip, bool restart_if_same) noexcept
     }
     if (!restart_if_same && same_request && active_clip_ == resolved && !finished_)
         return true;
+    const bool can_blend = hasFrame() &&
+        (active_clip_ != resolved || restart_if_same || finished_);
+    if (can_blend) {
+        transition_source_clip_ = active_clip_;
+        transition_source_frame_index_ = frame_index_;
+        transition_elapsed_ticks_ = 0;
+    } else {
+        transition_source_clip_ = resolved;
+        transition_source_frame_index_ = 0;
+        transition_elapsed_ticks_ = kTransitionDurationTicks;
+    }
     requested_clip_ = clip;
     active_clip_ = resolved;
     frame_index_ = 0;
@@ -128,7 +142,12 @@ bool AnimationPlayer::play(AnimationClip clip, bool restart_if_same) noexcept
 
 void AnimationPlayer::advance(std::uint32_t ticks) noexcept
 {
-    if (!catalog_ || ticks == 0 || finished_) return;
+    if (!catalog_ || ticks == 0) return;
+    if (transition_elapsed_ticks_ < kTransitionDurationTicks) {
+        transition_elapsed_ticks_ = std::min(kTransitionDurationTicks,
+            transition_elapsed_ticks_ + ticks);
+    }
+    if (finished_) return;
     const auto* set = catalog_->fighter(fighter_index_);
     if (!set) return;
     const auto& sequence = set->clips[clipIndex(active_clip_)];
@@ -170,6 +189,29 @@ AnimationClip AnimationPlayer::activeClip() const noexcept { return active_clip_
 bool AnimationPlayer::usingFallback() const noexcept { return using_fallback_; }
 bool AnimationPlayer::finished() const noexcept { return finished_; }
 std::size_t AnimationPlayer::frameIndex() const noexcept { return frame_index_; }
+
+bool AnimationPlayer::transitioning() const noexcept
+{
+    if (!catalog_ || transition_elapsed_ticks_ >= kTransitionDurationTicks) return false;
+    const auto* set = catalog_->fighter(fighter_index_);
+    if (!set) return false;
+    const auto& frames = set->clips[clipIndex(transition_source_clip_)].frames;
+    return transition_source_frame_index_ < frames.size();
+}
+
+float AnimationPlayer::transitionProgress() const noexcept
+{
+    return std::clamp(static_cast<float>(transition_elapsed_ticks_) /
+                      static_cast<float>(kTransitionDurationTicks), 0.0f, 1.0f);
+}
+
+const SpriteFrame* AnimationPlayer::previousFrame() const noexcept
+{
+    if (!transitioning()) return nullptr;
+    const auto* set = catalog_->fighter(fighter_index_);
+    const auto& frames = set->clips[clipIndex(transition_source_clip_)].frames;
+    return &frames[transition_source_frame_index_];
+}
 
 bool AnimationPlayer::productionReady() const noexcept
 {
