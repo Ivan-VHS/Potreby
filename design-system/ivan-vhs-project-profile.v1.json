@@ -15,10 +15,10 @@
     "Versioned fighter, arena, replay and sprite data"
   ],
   "visual_contract": {
-    "structure_dark": "#0F1116",
-    "editorial_light": "#F5F2E9",
+    "structure_dark": "#111116",
+    "editorial_light": "#F6F5F9",
     "signal_yellow": "#FFE600",
-    "product_accent": "#E5B545",
+    "product_accent": "#FF755B",
     "material": [
       "layered surfaces",
       "glass edge highlights",
@@ -50,7 +50,13 @@
         260,
         380
       ]
-    }
+    },
+    "default_appearance": "dark",
+    "rules": [
+      "Preserve the product's existing palette and default appearance as the canonical visual identity.",
+      "Signal yellow is a shared Ivan-VHS semantic and must not replace the product accent.",
+      "Never recolor measured, diagnostic, waveform, proof or game-state data as brand chrome."
+    ]
   },
   "product_focus": [
     "Deterministic 60 Hz combat resolution",
