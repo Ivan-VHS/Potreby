@@ -7,7 +7,7 @@
     "kind": "Native fighting-game prototype",
     "subtitle": "Roster · Combat · Motion · Atlas · Validation"
   },
-  "summary": "Potreby joins stable fighter identity, deterministic combat simulation, runtime-generated motion and asset validation into one native game product. Its atlas makes the difference between runtime pose tracks and authored raster art explicit.",
+  "summary": "Potreby joins stable fighter identity, deterministic combat simulation, runtime-generated motion, procedural presentation effects and asset validation into one native game product.",
   "flow": [
     {
       "label": "Select",
@@ -24,6 +24,10 @@
     {
       "label": "Render",
       "detail": "Draw the sampled pose through the native renderer."
+    },
+    {
+      "label": "Present effects",
+      "detail": "Advance seeded particles, camera impulses and secondary motion at fixed ticks; sample stable world-space weathering."
     },
     {
       "label": "Catalog",
@@ -69,6 +73,13 @@
       "layer": "Quality",
       "description": "Versioned data, sprite manifests and release-quality checks.",
       "path": "README.md"
+    },
+    {
+      "id": "effects",
+      "title": "Procedural effects runtime",
+      "layer": "Presentation",
+      "description": "Fixed-tick PCG32 particles, camera impulses, secondary motion and seeded surface weathering; no combat-state authority.",
+      "path": "02-Current-Source/v0.4.0/docs/PROCEDURAL_EFFECTS.md"
     }
   ],
   "sources": [
@@ -95,6 +106,12 @@
       "path": "tools/validate_data.py",
       "kind": "tool",
       "note": "Repository data validation entry point."
+    },
+    {
+      "label": "Procedural effects contract",
+      "path": "02-Current-Source/v0.4.0/docs/PROCEDURAL_EFFECTS.md",
+      "kind": "contract",
+      "note": "Deterministic particles, presentation impulses, secondary motion, spatial weathering and validation boundaries."
     }
   ],
   "verification": [
@@ -131,6 +148,14 @@
     {
       "title": "One active product path",
       "detail": "The README identifies 02-Current-Source/v0.4.0 as the active product; historical prototypes remain separate."
+    },
+    {
+      "title": "Presentation effects do not change combat",
+      "detail": "Effects consume combat events and fighter state only. They cannot change the locked eight-cell plans, hit resolution or round outcomes."
+    },
+    {
+      "title": "Native renderer boundary",
+      "detail": "The active effects integration uses the repository's C++20 native presentation path. No unimplemented Vulkan or GPU-compute backend is claimed."
     }
   ],
   "ecosystem": [
