@@ -690,6 +690,12 @@ private:
                                       : Color{20,25,32};
         rounded(graphics, rect, 9.0F, surface,
             active ? ui::signalYellow : ui::panelOutline, active ? 2.0F : 1.0F);
+        Pen bevel(gdip({255,255,255}, enabled ? (active ? 76 : 34) : 16), 1.0F);
+        graphics.DrawLine(&bevel, rect.x + 8.0F, rect.y + 2.0F,
+            rect.x + rect.w - 8.0F, rect.y + 2.0F);
+        Pen lowerEdge(gdip({0,0,0}, 110), 1.0F);
+        graphics.DrawLine(&lowerEdge, rect.x + 8.0F, rect.y + rect.h - 2.0F,
+            rect.x + rect.w - 8.0F, rect.y + rect.h - 2.0F);
         if (active) {
             Pen edge(gdip(ui::signalYellow), 2.0F);
             graphics.DrawLine(&edge, rect.x + 18.0F, rect.y + 3.0F,
@@ -704,6 +710,12 @@ private:
         rounded(graphics, {rect.x + 3.0F, rect.y + 4.0F, rect.w, rect.h},
             12.0F, ui::panelShadow, ui::panelShadow, 0.0F);
         rounded(graphics, rect, 12.0F, ui::panelSurface, ui::panelOutline, 1.0F);
+        Pen glassEdge(gdip({255,255,255}, 38), 1.0F);
+        graphics.DrawLine(&glassEdge, rect.x + 8.0F, rect.y + 5.0F,
+            rect.x + rect.w - 8.0F, rect.y + 5.0F);
+        Pen insetEdge(gdip({0,0,0}, 76), 1.0F);
+        graphics.DrawLine(&insetEdge, rect.x + 8.0F, rect.y + rect.h - 4.0F,
+            rect.x + rect.w - 8.0F, rect.y + rect.h - 4.0F);
         Pen accent(gdip(ui::signalYellow), 2.0F);
         graphics.DrawLine(&accent, rect.x + 18.0F, rect.y + 2.0F,
             rect.x + rect.w - 18.0F, rect.y + 2.0F);
