@@ -718,7 +718,32 @@ class Game{
   }
   text(x,y+92,"LOCK ALL 8 CELLS",{96,86,72});
  }
- void drawArenaBackground(){drawScene(0,0,W,H,arena);if(arenaDamageStage>0){for(int i=0;i<arenaDamageStage*3;i++){int x=180+(i*137)%900;int y=515+(i*23)%145;line(x,y,x+18+(i%3)*8,y-9-(i%2)*8,{38,35,38},2);}if(arenaDamageStage>=2){for(int i=0;i<arenaDamageStage;i++)circle(260+i*370,535+i*11,12+i*4,{27,27,30},false);}}}
+ void drawArenaBackground(){
+  const auto& fx=arcadeFx.frame();
+  const float zoom=fx.camera_zoom;
+  const int stageWidth=std::max(1,static_cast<int>(std::lround(static_cast<float>(W)*zoom)));
+  const int stageHeight=std::max(1,static_cast<int>(std::lround(static_cast<float>(H)*zoom)));
+  const int stageX=(W-stageWidth)/2+static_cast<int>(std::lround(fx.camera_offset_x));
+  const int stageY=(H-stageHeight)/2+static_cast<int>(std::lround(fx.camera_offset_y));
+  drawScene(stageX,stageY,stageWidth,stageHeight,arena);
+  if(arenaDamageStage>0){
+   for(int i=0;i<arenaDamageStage*3;i++){
+    const int baseX=180+(i*137)%900;
+    const int baseY=515+(i*23)%145;
+    const int x=stageX+static_cast<int>(std::lround(static_cast<float>(baseX)*zoom));
+    const int y=stageY+static_cast<int>(std::lround(static_cast<float>(baseY)*zoom));
+    line(x,y,x+static_cast<int>(std::lround(static_cast<float>(18+(i%3)*8)*zoom)),
+         y-static_cast<int>(std::lround(static_cast<float>(9+(i%2)*8)*zoom)),{38,35,38},2);
+   }
+   if(arenaDamageStage>=2){
+    for(int i=0;i<arenaDamageStage;i++){
+     const int x=stageX+static_cast<int>(std::lround(static_cast<float>(260+i*370)*zoom));
+     const int y=stageY+static_cast<int>(std::lround(static_cast<float>(535+i*11)*zoom));
+     circle(x,y,static_cast<int>(std::lround(static_cast<float>(12+i*4)*zoom)),{27,27,30},false);
+    }
+   }
+  }
+ }
  void drawScene(int x,int y,int ww,int hh,int id){
   const Arena&a=ARENAS[id];Color sky=a.sky,ground=a.ground,glow=a.glow;
   if(nightPreset){
@@ -952,17 +977,17 @@ class Game{
  void drawArcadeFx(const ArcadeFxFrame& frame){
   for(const auto& ring:frame.rings){
    if(!ring.active)continue;
-   const int x=static_cast<int>(std::lround(ring.x));
-   const int y=static_cast<int>(std::lround(ring.y));
-   const int radius=std::max(1,static_cast<int>(std::lround(ring.radius)));
+   const int x=static_cast<int>(std::lround(static_cast<float>(W)*0.5F+(ring.x-static_cast<float>(W)*0.5F)*frame.camera_zoom+frame.camera_offset_x));
+   const int y=static_cast<int>(std::lround(static_cast<float>(H)*0.5F+(ring.y-static_cast<float>(H)*0.5F)*frame.camera_zoom+frame.camera_offset_y));
+   const int radius=std::max(1,static_cast<int>(std::lround(ring.radius*frame.camera_zoom)));
    const Color tint{ring.color.red,ring.color.green,ring.color.blue};
    circle(x,y,radius,tint,false);
    if(ring.thickness>1.5F)circle(x,y,std::max(1,radius-3),{245,245,245},false);
   }
   for(const auto& particle:frame.particles){
    if(!particle.active)continue;
-   const int x=static_cast<int>(std::lround(particle.x));
-   const int y=static_cast<int>(std::lround(particle.y));
+   const int x=static_cast<int>(std::lround(static_cast<float>(W)*0.5F+(particle.x-static_cast<float>(W)*0.5F)*frame.camera_zoom+frame.camera_offset_x));
+   const int y=static_cast<int>(std::lround(static_cast<float>(H)*0.5F+(particle.y-static_cast<float>(H)*0.5F)*frame.camera_zoom+frame.camera_offset_y));
    const float fade=std::clamp(particle.life_seconds/
        std::max(0.001F,particle.total_life_seconds),0.0F,1.0F);
    const Color tint{
@@ -975,6 +1000,19 @@ class Game{
         std::clamp(static_cast<int>(std::lround(particle.size)),1,4));
    circle(x,y,particle.kind==ArcadeFxParticleKind::Shard?2:1,tint);
   }
+   if(frame.hit_flash>0.025F){
+    const int flashX=static_cast<int>(std::lround(static_cast<float>(W)*0.5F+
+        (frame.flash_x-static_cast<float>(W)*0.5F)*frame.camera_zoom+frame.camera_offset_x));
+    const int flashY=static_cast<int>(std::lround(static_cast<float>(H)*0.5F+
+        (frame.flash_y-static_cast<float>(H)*0.5F)*frame.camera_zoom+frame.camera_offset_y));
+    const int flashRadius=18+static_cast<int>(std::lround((1.0F-frame.hit_flash)*38.0F));
+    const Color flashColor{
+        static_cast<int>(std::lround(255.0F*frame.hit_flash)),
+        static_cast<int>(std::lround(248.0F*frame.hit_flash)),
+        static_cast<int>(std::lround(220.0F*frame.hit_flash))};
+    circle(flashX,flashY,flashRadius,flashColor,false);
+    line(flashX-flashRadius*2,flashY,flashX+flashRadius*2,flashY,flashColor,1);
+   }
   // X11 has no programmable fragment shader in this host. Keep the CPU
   // approximation local to the arena and low contrast; never stripe the HUD.
   if(frame.scanline_strength>0.08F){
@@ -1007,15 +1045,26 @@ class Game{
   const auto& one=proceduralCombat.player_one();
   const auto& two=proceduralCombat.player_two();
   const auto& fxFrame=arcadeFx.frame();
-  const int cameraX=static_cast<int>(std::lround(fxFrame.camera_offset_x));
-  const int cameraY=static_cast<int>(std::lround(fxFrame.camera_offset_y));
+  const auto projectCameraPoint=[&](float worldX,float worldY){
+   return std::pair<int,int>{
+       static_cast<int>(std::lround(static_cast<float>(W)*0.5F+
+           (worldX-static_cast<float>(W)*0.5F)*fxFrame.camera_zoom+
+           fxFrame.camera_offset_x)),
+       static_cast<int>(std::lround(static_cast<float>(H)*0.5F+
+           (worldY-static_cast<float>(H)*0.5F)*fxFrame.camera_zoom+
+           fxFrame.camera_offset_y))};
+  };
+  const auto oneScreen=projectCameraPoint(static_cast<float>(one.x),
+                                            505.0F-static_cast<float>(one.jump_height));
+  const auto twoScreen=projectCameraPoint(static_cast<float>(two.x),
+                                            505.0F-static_cast<float>(two.jump_height));
   const float cameraScale=2.15F*fxFrame.camera_zoom;
   const int renderCell=std::clamp(proceduralCombat.current_cell(),0,7);
   const auto renderCellIndex=static_cast<std::size_t>(renderCell);
   const std::uint8_t comboOne=one.motion==CombatMotion::Attacking?plannedComboLength(combatPlanOne,renderCell):std::uint8_t{0};
   const std::uint8_t comboTwo=two.motion==CombatMotion::Attacking?plannedComboLength(combatPlanTwo,renderCell):std::uint8_t{0};
-  drawCombatFighter(one.x+cameraX+(int)(shake*((cell%2)?1:-1)),505-one.jump_height+cameraY,p1,one.facing>0,one,combatPlanOne[renderCellIndex],comboOne,combatSpritePlayerOne,proceduralPosePlayerOne.pose(),cameraScale);
-  drawCombatFighter(two.x+cameraX+(int)(shake*((cell%2)?-1:1)),505-two.jump_height+cameraY,p2,two.facing>0,two,combatPlanTwo[renderCellIndex],comboTwo,combatSpritePlayerTwo,proceduralPosePlayerTwo.pose(),cameraScale);
+  drawCombatFighter(oneScreen.first+(int)(shake*((cell%2)?1:-1)),oneScreen.second,p1,one.facing>0,one,combatPlanOne[renderCellIndex],comboOne,combatSpritePlayerOne,proceduralPosePlayerOne.pose(),cameraScale);
+  drawCombatFighter(twoScreen.first+(int)(shake*((cell%2)?-1:1)),twoScreen.second,p2,two.facing>0,two,combatPlanTwo[renderCellIndex],comboTwo,combatSpritePlayerTwo,proceduralPosePlayerTwo.pose(),cameraScale);
   drawArcadeFx(fxFrame);
   if(hitFlash>0){rect(0,0,W,H,{255,246,224},false);hitFlash*=.78f;}
   float particleScale=Clock::now()<slowMoUntil?0.15f:1.0f;

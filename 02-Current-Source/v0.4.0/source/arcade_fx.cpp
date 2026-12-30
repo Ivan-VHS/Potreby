@@ -266,6 +266,8 @@ bool ArcadePresentationFx::trigger(std::uint64_t event_sequence,
     zoom_kick_ = std::min(0.12F, std::max(zoom_kick_, profile.zoom * intensity));
     frame_.hit_flash = std::max(frame_.hit_flash,
                                 std::min(0.72F, profile.flash * intensity));
+    frame_.flash_x = x;
+    frame_.flash_y = y;
     frame_.chromatic_shift = std::max(
         frame_.chromatic_shift,
         std::min(5.0F, profile.chromatic * intensity));

@@ -64,6 +64,8 @@ struct ArcadeFxFrame {
     float camera_offset_x = 0.0F;
     float camera_offset_y = 0.0F;
     float camera_zoom = 1.0F;
+    float flash_x = 0.0F;
+    float flash_y = 0.0F;
     float chromatic_shift = 0.0F;
     float hit_flash = 0.0F;
     float vignette = 0.0F;
