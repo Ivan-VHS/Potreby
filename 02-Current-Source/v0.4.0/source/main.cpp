@@ -972,7 +972,8 @@ class Game{
   };
   for(const auto& fighter:snapshot.fighters){
    drawBox(fighter.pushbox,{255,205,65});
-   drawBox(fighter.hurtbox,{65,215,245});
+   for(const auto& hurtbox:fighter.hurtboxes)
+    drawBox(hurtbox,{65,215,245});
    if(fighter.hitbox_active)drawBox(fighter.hitbox,{255,82,75});
   }
 
@@ -1003,7 +1004,7 @@ class Game{
        " / "+phaseName(second.attack_phase)+" / "+motionName(second.motion)+
        "   HP "+std::to_string(second.health)+"/"+std::to_string(second.max_health),
        {246,246,246},11);
-  text(42,274,"HITBOX  /  HURTBOX  /  PUSHBOX",{255,100,90},9);
+  text(42,274,"HITBOX  /  HEAD-TORSO-LEGS HURTBOXES  /  PUSHBOX",{255,100,90},9);
  }
  void drawFight(){
   drawArenaBackground();
