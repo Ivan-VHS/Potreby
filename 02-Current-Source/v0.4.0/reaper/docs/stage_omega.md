@@ -53,9 +53,9 @@ Commits require the next logical tick and unchanged fighter identities. A reject
 
 ### Signal Vault
 
-`[schema, capacity, next_sequence, sealed, events]`
+`[schema, capacity, next_sequence, sealed, dispatch_cursor, events]`
 
-The append operation rejects malformed/out-of-order events and all writes while sealed. The ring buffer retains the newest events without resetting the sequence. Dispatch reads a sealed snapshot; finishing a fully consumed batch opens an empty appendable journal.
+The append operation rejects malformed/out-of-order events and all writes while sealed. The ring buffer retains the newest events without resetting the sequence. Sealing freezes the batch and initializes its cursor; each dispatch call returns the next event together with a new vault whose cursor has advanced. Finishing requires the cursor to equal the batch length, then opens an empty appendable journal.
 
 ## Verification
 
