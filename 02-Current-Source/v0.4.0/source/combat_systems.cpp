@@ -145,9 +145,9 @@ std::uint64_t CombatInputBuffer::digest() const noexcept
     return hash;
 }
 
-void CombatTelemetry::reset() noexcept { data_ = {}; }
+void CombatRuntimeTelemetry::reset() noexcept { data_ = {}; }
 
-void CombatTelemetry::record_frame(int distance_units) noexcept
+void CombatRuntimeTelemetry::record_frame(int distance_units) noexcept
 {
     if (distance_units < 0) return;
     if (data_.frames == 0) {
@@ -162,7 +162,7 @@ void CombatTelemetry::record_frame(int distance_units) noexcept
     data_.average_distance = static_cast<int>(data_.distance_sum / data_.frames);
 }
 
-void CombatTelemetry::record_event(CombatTelemetryEvent event, int damage) noexcept
+void CombatRuntimeTelemetry::record_event(CombatTelemetryEvent event, int damage) noexcept
 {
     switch (event) {
     case CombatTelemetryEvent::AttackStarted:
@@ -194,7 +194,7 @@ void CombatTelemetry::record_event(CombatTelemetryEvent event, int damage) noexc
     }
 }
 
-void CombatTelemetry::record_input_delay(std::uint64_t ticks) noexcept
+void CombatRuntimeTelemetry::record_input_delay(std::uint64_t ticks) noexcept
 {
     if (data_.input_delay_ticks <= std::numeric_limits<std::uint64_t>::max() - ticks) {
         data_.input_delay_ticks += ticks;
@@ -203,7 +203,7 @@ void CombatTelemetry::record_input_delay(std::uint64_t ticks) noexcept
     data_.maximum_input_delay_ticks = std::max(data_.maximum_input_delay_ticks, ticks);
 }
 
-CombatTelemetrySnapshot CombatTelemetry::snapshot() const noexcept { return data_; }
+CombatTelemetrySnapshot CombatRuntimeTelemetry::snapshot() const noexcept { return data_; }
 
 void CombatFrameJournal::reset() noexcept
 {
