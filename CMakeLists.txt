@@ -53,4 +53,8 @@ set(CPACK_PACKAGE_FILE_NAME "Potreby-${PROJECT_VERSION}-${CMAKE_SYSTEM_NAME}-${P
 # the archive root, without CPack's default top-level wrapper directory.
 set(CPACK_INCLUDE_TOPLEVEL_DIRECTORY FALSE)
 set(CPACK_PACKAGING_INSTALL_PREFIX "/")
+if(WIN32)
+    # Keep the Windows ZIP beside the configured build tree for CI upload.
+    set(CPACK_PACKAGE_DIRECTORY "${CMAKE_BINARY_DIR}")
+endif()
 include(CPack)
