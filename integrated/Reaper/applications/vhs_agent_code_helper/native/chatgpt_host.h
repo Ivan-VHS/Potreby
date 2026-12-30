@@ -1,5 +1,5 @@
-#ifndef REAPER_VHS_AGENT_HOST_H
-#define REAPER_VHS_AGENT_HOST_H
+#ifndef REAPER_CHATGPT_HOST_H
+#define REAPER_CHATGPT_HOST_H
 
 #ifdef _WIN32
 #  if defined(REAPER_CHATGPT_HOST_BUILD)
@@ -16,7 +16,9 @@ extern "C" {
 #endif
 
 /*
- * Trusted host boundary for the Reaper-native Code Helper.
+ * Frozen compatibility ABI for the checked-in compressed C17 host adapter.
+ * The product and application identity is VHS Agent; the exported symbol
+ * names below remain stable until the adapter source is migrated atomically.
  * The endpoint is fixed to api.openai.com over verified HTTPS.
  * OPENAI_API_KEY is read from the process environment and is never returned.
  */
@@ -34,7 +36,6 @@ REAPER_CHATGPT_API int reaper_chatgpt_last_http_status(void);
 REAPER_CHATGPT_API unsigned long long reaper_chatgpt_last_elapsed_ms(void);
 REAPER_CHATGPT_API unsigned long long reaper_chatgpt_epoch_seconds(void);
 
-/* Atomic text replacement for a path relative to an explicit workspace root. */
 REAPER_CHATGPT_API int reaper_chatgpt_write_text_under(
     const char *workspace_root,
     const char *relative_path,
