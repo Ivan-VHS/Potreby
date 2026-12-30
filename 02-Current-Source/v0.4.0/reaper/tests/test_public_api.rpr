@@ -32,6 +32,25 @@ assert(game["stage_omega_state_vault_valid"](
 assert(game["stage_omega_plan_valid"]([0, 1, 2, 0, 1, 2, 0, 1]),
        "public plan validator exposes Hand/Foot/Guard")
 
+make public_signals := game["stage_omega_make_signal_vault"](2)
+make public_event := [1, 0, 0, 0, -1, -1, 0]
+assert(game["stage_omega_signal_vault_valid"](public_signals) and
+       game["stage_omega_event_valid"](public_event),
+       "public API exports typed Signal Vault validation")
+make public_append := game["stage_omega_signal_append"](public_signals, public_event)
+make public_sealed := game["stage_omega_signal_seal"](public_append[1])
+make public_dispatch := game["stage_omega_signal_next"](public_sealed)
+assert(public_dispatch[0] and public_dispatch[1][0] == 1,
+       "public API exports ordered signal dispatch")
+make public_finished := game["stage_omega_signal_finish_dispatch"](public_dispatch[2])
+assert(not public_finished[3],
+       "public API completes a sealed dispatch exactly once")
+
+make public_clock := game["stage_omega_make_execution_clock"]()
+make public_advance := game["stage_omega_advance_host_clock"](public_clock, 16667, config)
+assert(public_advance[0] == "ok" and public_advance[2] == 1,
+       "public API advances the integer 60 Hz clock")
+
 make legacy_header := game["replay_header"](7331, 1, 1, 2)
 assert(legacy_header[1] == 60,
        "legacy replay API must resolve through the imported replay module")
