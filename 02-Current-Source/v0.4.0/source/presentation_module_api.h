@@ -19,8 +19,6 @@ typedef struct {
     char module_id[POTREBY_PRESENTATION_MODULE_ID_CAPACITY];
     uint8_t accent_rgb[3];
     uint8_t impact_rgb[3];
-    uint8_t reserved[2];
-    uint16_t maximum_screen_shake_pixels;
 } PotrebyPresentationProfileV1;
 
 #ifdef __cplusplus
