@@ -417,8 +417,10 @@ void ProceduralCombat::update_fighter(int index)
     const int direction = sign(opponent.state.x - state.x);
     state.guarding = action == CombatAction::Guard;
     const int gap = distance(state, opponent.state);
+    // Treat the full startup window as a readable threat. Waiting until the
+    // active window lets a Guard cell retreat before its first real block.
     const bool opponent_threatening = opponent.state.attacking &&
-        opponent.state.attack_elapsed_ticks >= opponent.attack_startup_ticks - 2;
+        opponent.state.attack_elapsed_ticks >= 0;
 
     if (action == CombatAction::Guard) {
         // A committed Guard cell must hold its defensive posture when an attack
