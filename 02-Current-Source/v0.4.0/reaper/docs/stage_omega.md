@@ -64,6 +64,7 @@ Install the Reaper package/runtime using the Reaper repository's documented work
 ```sh
 reaper --check reaper/source/potreby_stage_omega.rpr
 reaper reaper/tests/test_stage_omega.rpr
+reaper reaper/tests/test_public_api.rpr
 ```
 
 The Potreby CMake project auto-registers the Stage Omega acceptance test when the `reaper` executable is available on `PATH`. No Reaper dependency is added to the default native game build.
