@@ -9,6 +9,7 @@
 #include "fighter_motion.hpp"
 #include "match_series.hpp"
 #include "procedural_combat.hpp"
+#include "procedural_effects.hpp"
 #include "windows_data.hpp"
 
 #include <algorithm>
@@ -258,7 +259,9 @@ public:
         ++presentation_ticks_;
 
         if (screen_ == Screen::Fight && !paused_) {
-            series_.advance(std::min(elapsed.count(), 0.25));
+            const double frame_seconds = std::min(elapsed.count(), 0.25);
+            series_.advance(frame_seconds);
+            updateProceduralEffects(frame_seconds);
             if (series_.phase() == MatchPhase::RoundResult)
                 screen_ = Screen::RoundResult;
             else if (series_.phase() == MatchPhase::MatchResult)
@@ -424,10 +427,119 @@ private:
     std::uint32_t match_seed_ = 0x20261230u;
     std::uint64_t presentation_ticks_ = 0;
     std::chrono::steady_clock::time_point last_frame_{};
+    ProceduralEffects effects_{};
+    std::array<SecondaryMotionChain, kPlayerCount> secondary_motion_{};
+    std::uint64_t last_fx_event_sequence_ = 0U;
 
     void invalidate()
     {
         if (window) InvalidateRect(window, nullptr, FALSE);
+    }
+
+    void updateProceduralEffects(double elapsed_seconds)
+    {
+        const std::uint64_t previous_tick = effects_.simulation_tick();
+        effects_.advance(elapsed_seconds);
+        const std::uint64_t elapsed_ticks = effects_.simulation_tick() - previous_tick;
+        const auto& combat = series_.combat();
+        const auto& first = combat.player_one();
+        const auto& second = combat.player_two();
+
+        for (const auto& event : combat.events()) {
+            if (event.sequence <= last_fx_event_sequence_) continue;
+            last_fx_event_sequence_ = event.sequence;
+            const bool has_actor = event.actor == 0 || event.actor == 1;
+            const auto& actor = event.actor == 0 ? first : second;
+            const auto& target = event.actor == 0 ? second : first;
+            const FxVec2 actor_position{static_cast<float>(actor.x),
+                                        562.0F - static_cast<float>(actor.jump_height)};
+            const FxVec2 target_position{static_cast<float>(target.x),
+                                         562.0F - static_cast<float>(target.jump_height)};
+
+            if (event.type == CombatEventType::HitConnected ||
+                event.type == CombatEventType::CounterConnected) {
+                if (has_actor) {
+                    effects_.emit_burst(target_position,
+                        static_cast<std::uint32_t>(std::clamp(event.damage / 5, 12, 42)),
+                        FxParticleKind::Impact,
+                        std::clamp(static_cast<float>(event.damage) / 110.0F, 0.65F, 1.8F));
+                    effects_.trigger_camera_impulse(
+                        std::clamp(static_cast<float>(event.damage) * 0.075F, 8.0F, 26.0F),
+                        event.damage >= 150 ? 30U : 20U, event.sequence);
+                }
+            } else if (event.type == CombatEventType::AttackBlocked) {
+                if (has_actor) {
+                    effects_.emit_burst(actor_position, 10U, FxParticleKind::GuardSpark);
+                    effects_.trigger_camera_impulse(7.0F, 12U, event.sequence);
+                }
+            } else if (event.type == CombatEventType::GuardBreak) {
+                if (has_actor) {
+                    effects_.emit_burst(actor_position, 26U, FxParticleKind::Debris, 1.15F);
+                    effects_.trigger_camera_impulse(18.0F, 26U, event.sequence);
+                }
+            } else if (event.type == CombatEventType::ComboActivated &&
+                       (event.message.find("SIGNATURE") != std::string::npos ||
+                        event.message.find("DESPERATION") != std::string::npos)) {
+                if (has_actor) {
+                    effects_.emit_burst(actor_position, 18U, FxParticleKind::Debris, 1.1F);
+                    effects_.trigger_camera_impulse(15.0F, 22U, event.sequence);
+                }
+            }
+        }
+
+        const auto update_chain = [](SecondaryMotionChain& chain,
+                                     const FighterCombatState& state,
+                                     std::uint64_t ticks) {
+            const float wind_strength = state.motion == CombatMotion::Dashing ? 115.0F :
+                state.motion == CombatMotion::Running ? 82.0F :
+                state.motion == CombatMotion::Advancing ? 48.0F : 10.0F;
+            const FxVec2 anchor{
+                static_cast<float>(state.x - state.facing * 30),
+                475.0F - static_cast<float>(state.jump_height)};
+            const FxVec2 wind{-static_cast<float>(state.facing) * wind_strength, 0.0F};
+            for (std::uint64_t tick = 0U; tick < ticks; ++tick)
+                chain.step(anchor, wind, {0.0F, 118.0F});
+        };
+        update_chain(secondary_motion_[0], first, elapsed_ticks);
+        update_chain(secondary_motion_[1], second, elapsed_ticks);
+    }
+
+    void drawSecondaryTrail(Graphics& graphics, std::size_t player) const
+    {
+        if (player >= kPlayerCount) return;
+        const auto points = secondary_motion_[player].points();
+        if (points.size() < 2U) return;
+        const auto accent = rgb(kFighters[static_cast<std::size_t>(selected_[player])].accent, 150);
+        for (std::size_t index = 1U; index < points.size(); ++index) {
+            const BYTE alpha = static_cast<BYTE>(std::max(35, 150 - static_cast<int>(index) * 17));
+            Pen strand(Color(alpha, accent.GetR(), accent.GetG(), accent.GetB()),
+                       std::max(1.2F, 5.0F - static_cast<REAL>(index) * 0.55F));
+            strand.SetStartCap(LineCapRound);
+            strand.SetEndCap(LineCapRound);
+            graphics.DrawLine(&strand,
+                points[index - 1U].x, points[index - 1U].y,
+                points[index].x, points[index].y);
+        }
+    }
+
+    void drawProceduralParticles(Graphics& graphics) const
+    {
+        for (const auto& particle : effects_.particles()) {
+            const BYTE alpha = static_cast<BYTE>(
+                std::clamp(particle.alpha, 0.0F, 1.0F) * 230.0F);
+            Color tint( alpha, 190, 177, 147);
+            switch (particle.kind) {
+            case FxParticleKind::Dust: tint = Color(alpha, 179, 164, 137); break;
+            case FxParticleKind::Impact: tint = Color(alpha, 255, 225, 185); break;
+            case FxParticleKind::Debris: tint = Color(alpha, 174, 92, 54); break;
+            case FxParticleKind::GuardSpark: tint = Color(alpha, 160, 211, 255); break;
+            }
+            SolidBrush brush(tint);
+            const REAL radius = std::max(1.0F, particle.radius);
+            graphics.FillEllipse(&brush,
+                particle.position.x - radius, particle.position.y - radius,
+                radius * 2.0F, radius * 2.0F);
+        }
     }
 
     void loadFighterAtlases()
@@ -535,6 +647,8 @@ private:
         config.max_cell_seconds = 15;
         config.seed = match_seed_++;
         series_.begin(config);
+        effects_.reset(config.seed);
+        last_fx_event_sequence_ = 0U;
         prepareDraft();
     }
 
@@ -678,6 +792,15 @@ private:
         if (!readyToFight() || series_.phase() != MatchPhase::Planning) return;
         try {
             series_.start_round(plans_[0], plans_[1]);
+            effects_.reset(static_cast<std::uint64_t>(match_seed_) ^
+                           static_cast<std::uint64_t>(series_.current_round()));
+            last_fx_event_sequence_ = 0U;
+            const auto& first = series_.combat().player_one();
+            const auto& second = series_.combat().player_two();
+            secondary_motion_[0].reset({
+                static_cast<float>(first.x - first.facing * 30), 475.0F}, 6U, 9.0F);
+            secondary_motion_[1].reset({
+                static_cast<float>(second.x - second.facing * 30), 475.0F}, 6U, 9.0F);
             screen_ = Screen::Fight;
             paused_ = false;
         } catch (...) {
@@ -1022,6 +1145,29 @@ private:
             graphics.DrawLine(&perspective, 640.0F, floor_y,
                 static_cast<REAL>(i) * 120.0F, 720.0F);
         }
+        // Deterministic surface wear is sampled in world space, not regenerated per frame.
+        for (int mark = 0; mark < 34; ++mark) {
+            const REAL mark_x = static_cast<REAL>((mark * 173 +
+                static_cast<int>(arena_index_) * 41) % kCanvasWidth);
+            const REAL mark_y = floor_y + 8.0F +
+                static_cast<REAL>((mark * 29 + static_cast<int>(arena_index_) * 13) % 145);
+            const auto wear = sample_surface_weathering(
+                {mark_x, mark_y},
+                0x504F5452U ^ static_cast<std::uint32_t>(
+                    static_cast<int>(arena_index_) * 131 + mark));
+            if (wear.rust > 0.38F) {
+                Pen rust(Color(static_cast<BYTE>(65.0F + wear.rust * 85.0F),
+                    static_cast<BYTE>(94.0F + wear.rust * 72.0F),
+                    static_cast<BYTE>(42.0F + wear.rust * 26.0F), 20), 1.4F);
+                graphics.DrawLine(&rust, mark_x, mark_y,
+                    mark_x + 8.0F + wear.rust * 13.0F, mark_y - 2.0F);
+            }
+            if (wear.scratches > 0.34F) {
+                Pen scratch(Color(85, 112, 105, 91), 1.0F);
+                graphics.DrawLine(&scratch, mark_x + 2.0F, mark_y + 2.0F,
+                                  mark_x + 11.0F, mark_y - 3.0F);
+            }
+        }
         drawText(graphics, widen(arena.name), 470.0F, 92.0F, 340.0F, 35.0F,
                  14.0F, Color(190, 208, 219, 229), true, StringAlignmentCenter);
     }
@@ -1062,8 +1208,9 @@ private:
         const FighterMotionPose pose = sampleFighterMotion(
             fighter_index, clip, frame, state.facing);
 
-        const REAL center_x = static_cast<REAL>(state.x);
-        const REAL ground_y = floor_y - static_cast<REAL>(state.jump_height);
+        const FxVec2 camera = effects_.camera_offset();
+        const REAL center_x = static_cast<REAL>(state.x) + camera.x;
+        const REAL ground_y = floor_y - static_cast<REAL>(state.jump_height) + camera.y;
         const REAL scale = 1.18F + motionProfileForFighter(fighter_index).weight * 0.05F;
         const REAL origin_x = center_x + pose.body_lean * 1.2F;
         const REAL origin_y = ground_y - 66.0F + pose.body_bob * scale;
@@ -1232,8 +1379,11 @@ private:
                  StringAlignmentCenter);
 
         const REAL floor_y = 562.0F;
+        drawSecondaryTrail(graphics, 0U);
+        drawSecondaryTrail(graphics, 1U);
         drawFighter(graphics, 0, floor_y);
         drawFighter(graphics, 1, floor_y);
+        drawProceduralParticles(graphics);
 
         const int cell = std::clamp(series_.combat().current_cell(), 0, 7);
         const int duration = std::max(1, series_.combat().current_cell_duration_ticks());
