@@ -26,6 +26,7 @@
 #include <filesystem>
 #include <fstream>
 #include <memory>
+#include <limits>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -574,7 +575,10 @@ private:
             series_.combat().debug_snapshot().authoritative_tick;
         auto& previous_tick =
             animation_simulation_ticks_[static_cast<std::size_t>(player)];
-        if (simulation_tick > previous_tick) {
+        if (simulation_tick < previous_tick) {
+            // A new round/match may restart the local combat tick counter.
+            previous_tick = simulation_tick;
+        } else if (simulation_tick > previous_tick) {
             const std::uint64_t elapsed = simulation_tick - previous_tick;
             animation.advance(static_cast<std::uint32_t>(
                 std::min<std::uint64_t>(elapsed,
