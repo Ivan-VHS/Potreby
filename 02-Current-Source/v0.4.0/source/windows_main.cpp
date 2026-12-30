@@ -16,6 +16,8 @@
 #include <chrono>
 #include <cmath>
 #include <cstdint>
+#include <filesystem>
+#include <memory>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -239,6 +241,7 @@ public:
     void initialize(HWND hwnd)
     {
         window = hwnd;
+        loadFighterAtlases();
         last_frame_ = std::chrono::steady_clock::now();
     }
 
@@ -318,13 +321,19 @@ public:
         }
 
         if (screen_ == Screen::FighterSelect) {
-            const int column = static_cast<int>((x - 80.0F) / 188.0F);
             const int row = static_cast<int>((y - 194.0F) / 90.0F);
-            if (column >= 0 && column < 6 && row >= 0 && row < 5 &&
-                x >= 80.0F && y >= 194.0F) {
-                const int index = row * 6 + column;
-                if (index < static_cast<int>(kFighters.size()))
-                    selected_[0] = index;
+            if (row >= 0 && row < 5 && y >= 194.0F) {
+                const int row_count = row == 4 ? 5 : 6;
+                const REAL row_start = row == 4 ? 174.0F : 80.0F;
+                const int column = static_cast<int>(
+                    (x - row_start) / 188.0F);
+                if (column >= 0 && column < row_count &&
+                    x >= row_start && x < row_start +
+                        static_cast<REAL>(row_count - 1) * 188.0F + 180.0F) {
+                    const int index = row * 6 + column;
+                    if (index < static_cast<int>(kFighters.size()))
+                        selected_[0] = index;
+                }
             }
             if (y > 640.0F && y < 700.0F) confirmFighters();
             invalidate();
@@ -396,6 +405,8 @@ public:
 private:
     Screen screen_ = Screen::Title;
     GameMode mode_ = GameMode::Arcade;
+    std::unique_ptr<Image> original_portrait_atlas_;
+    std::unique_ptr<Image> expanded_pose_atlas_;
     std::array<int, 2> selected_{{0, 19}};
     std::size_t arena_index_ = 0;
     MatchSeries series_{};
@@ -412,6 +423,61 @@ private:
     void invalidate()
     {
         if (window) InvalidateRect(window, nullptr, FALSE);
+    }
+
+    void loadFighterAtlases()
+    {
+        std::array<wchar_t, 32768> executable{};
+        const DWORD length = GetModuleFileNameW(
+            nullptr, executable.data(), static_cast<DWORD>(executable.size()));
+        if (length == 0 || length >= executable.size()) return;
+
+        const std::filesystem::path directory(
+            std::wstring(executable.data(), static_cast<std::size_t>(length)));
+        const auto load_image = [](const std::filesystem::path& path) {
+            auto image = std::make_unique<Image>(path.c_str());
+            if (image->GetLastStatus() != Ok) return std::unique_ptr<Image>{};
+            return image;
+        };
+
+        const auto asset_directory = directory.parent_path() /
+            L"assets" / L"fighters";
+        original_portrait_atlas_ = load_image(
+            asset_directory / L"fighters_atlas.png");
+        expanded_pose_atlas_ = load_image(
+            asset_directory / L"combat_pose_atlas.png");
+    }
+
+    void drawFighterPortrait(Graphics& graphics, std::size_t index,
+                             const RectF& destination) const
+    {
+        if (index >= kFighters.size()) return;
+        const auto& fighter = kFighters[index];
+        Image* atlas = fighter.expanded_portrait
+            ? expanded_pose_atlas_.get() : original_portrait_atlas_.get();
+        const int cell_size = fighter.expanded_portrait ? 128 : 64;
+        const int columns = fighter.expanded_portrait ? 5 : 4;
+        const int source_x = (fighter.portrait_index % columns) * cell_size;
+        const int source_y = (fighter.portrait_index / columns) * cell_size;
+
+        if (atlas && atlas->GetLastStatus() == Ok &&
+            atlas->GetWidth() >= static_cast<UINT>(source_x + cell_size) &&
+            atlas->GetHeight() >= static_cast<UINT>(source_y + cell_size)) {
+            graphics.DrawImage(atlas, destination,
+                static_cast<REAL>(source_x), static_cast<REAL>(source_y),
+                static_cast<REAL>(cell_size), static_cast<REAL>(cell_size),
+                UnitPixel);
+        } else {
+            const Color accent = rgb(fighter.accent);
+            fillRound(graphics, destination, 7.0F,
+                Color(230, accent.GetR(), accent.GetG(), accent.GetB()));
+            const std::wstring fallback = widen(fighter.name);
+            drawText(graphics, fallback.empty() ? L"?" : fallback.substr(0, 1),
+                destination.X, destination.Y, destination.Width, destination.Height,
+                22.0F, kText, true, StringAlignmentCenter);
+        }
+        strokeRound(graphics, destination, 7.0F,
+                    Color(165, 217, 228, 238), 1.0F);
     }
 
     void chooseMode(GameMode mode)
@@ -711,7 +777,8 @@ private:
         for (std::size_t index = 0; index < kFighters.size(); ++index) {
             const int column = static_cast<int>(index % 6);
             const int row = static_cast<int>(index / 6);
-            const REAL x = 80.0F + static_cast<REAL>(column) * 188.0F;
+            const REAL row_start = row == 4 ? 174.0F : 80.0F;
+            const REAL x = row_start + static_cast<REAL>(column) * 188.0F;
             const REAL y = 194.0F + static_cast<REAL>(row) * 90.0F;
             const auto& fighter = kFighters[index];
             const Color accent = rgb(fighter.accent);
@@ -725,14 +792,13 @@ private:
                 index == static_cast<std::size_t>(selected_[0]) ||
                 (mode_ == GameMode::Versus &&
                  index == static_cast<std::size_t>(selected_[1])) ? 3.0F : 1.0F);
-            fillRound(graphics, RectF(x + 10.0F, y + 12.0F, 5.0F, 56.0F),
-                      2.0F, accent);
-            drawText(graphics, widen(fighter.name), x + 25.0F, y + 8.0F,
-                     145.0F, 27.0F, 18.0F, kText, true);
-            drawText(graphics, widen(fighter.alias), x + 25.0F, y + 35.0F,
-                     145.0F, 19.0F, 10.5F, accent, true);
-            drawText(graphics, widen(fighter.archetype), x + 25.0F, y + 55.0F,
-                     145.0F, 18.0F, 9.5F, kMuted, false);
+            drawFighterPortrait(graphics, index, RectF(x + 9.0F, y + 14.0F, 52.0F, 52.0F));
+            drawText(graphics, widen(fighter.name), x + 68.0F, y + 7.0F,
+                     104.0F, 25.0F, 16.0F, kText, true);
+            drawText(graphics, widen(fighter.alias), x + 68.0F, y + 32.0F,
+                     104.0F, 20.0F, 8.5F, accent, true);
+            drawText(graphics, widen(fighter.archetype), x + 68.0F, y + 53.0F,
+                     104.0F, 18.0F, 8.0F, kMuted, false);
         }
 
         drawPanel(graphics, RectF(80.0F, 655.0F, 1120.0F, 45.0F));
@@ -1120,13 +1186,17 @@ private:
         const auto& f2 = kFighters[static_cast<std::size_t>(selected_[1])];
         drawPanel(graphics, RectF(36.0F, 32.0F, 540.0F, 88.0F));
         drawPanel(graphics, RectF(704.0F, 32.0F, 540.0F, 88.0F));
-        drawText(graphics, widen(f1.name), 56.0F, 38.0F, 225.0F, 26.0F,
+        drawFighterPortrait(graphics, static_cast<std::size_t>(selected_[0]),
+                            RectF(52.0F, 51.0F, 48.0F, 48.0F));
+        drawFighterPortrait(graphics, static_cast<std::size_t>(selected_[1]),
+                            RectF(1180.0F, 51.0F, 48.0F, 48.0F));
+        drawText(graphics, widen(f1.name), 110.0F, 38.0F, 440.0F, 26.0F,
                  20.0F, kYellow, true);
-        drawText(graphics, widen(f2.name), 999.0F, 38.0F, 225.0F, 26.0F,
+        drawText(graphics, widen(f2.name), 720.0F, 38.0F, 450.0F, 26.0F,
                  20.0F, kCyan, true, StringAlignmentFar);
-        drawHealthBar(graphics, 56.0F, 78.0F, 500.0F, p1.health,
+        drawHealthBar(graphics, 110.0F, 78.0F, 440.0F, p1.health,
                       f1.max_health, kYellow, false);
-        drawHealthBar(graphics, 724.0F, 78.0F, 500.0F, p2.health,
+        drawHealthBar(graphics, 720.0F, 78.0F, 450.0F, p2.health,
                       f2.max_health, kCyan, true);
 
         drawPanel(graphics, RectF(586.0F, 34.0F, 108.0F, 84.0F));
