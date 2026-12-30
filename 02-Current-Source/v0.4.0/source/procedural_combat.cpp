@@ -33,13 +33,28 @@ void ProceduralCombat::start(const ProceduralCombatConfig& config,
                              const Plan& player_one_plan,
                              const Plan& player_two_plan)
 {
-    const auto valid_fighter = [](const FighterCombatDefinition& fighter) {
+    const auto valid_route = [](const std::string& route,
+                                std::size_t minimum, std::size_t maximum) {
+        return route.empty() ||
+            (route.size() >= minimum && route.size() <= maximum &&
+             std::all_of(route.begin(), route.end(), [](char action) {
+                 return action == 'P' || action == 'K' || action == 'G';
+             }));
+    };
+    const auto valid_fighter = [&](const FighterCombatDefinition& fighter) {
+        const bool signature_is_valid = fighter.signature_input.empty()
+            ? fighter.signature_damage == 0
+            : (!fighter.signature_name.empty() &&
+               fighter.signature_damage > 0 &&
+               fighter.signature_damage <= 10000 &&
+               valid_route(fighter.signature_input, 3, 5));
         return !fighter.name.empty() &&
                fighter.max_health > 0 && fighter.max_health <= 100000 &&
                fighter.hand_damage >= 0 && fighter.hand_damage <= 10000 &&
                fighter.foot_damage >= 0 && fighter.foot_damage <= 10000 &&
                fighter.movement_speed >= 0 && fighter.movement_speed <= 100 &&
-               fighter.guard_strength >= 0 && fighter.guard_strength <= 200;
+               fighter.guard_strength >= 0 && fighter.guard_strength <= 200 &&
+               signature_is_valid && valid_route(fighter.desperation_input, 5, 5);
     };
     if (!valid_fighter(config.player_one) || !valid_fighter(config.player_two) ||
         config.arena_width < 400 || config.arena_width > 100000 ||
@@ -226,9 +241,34 @@ ProceduralCombat::Rect ProceduralCombat::make_hitbox(const FighterRuntime& fight
 }
 
 ProceduralCombat::ComboInfo ProceduralCombat::combo_for_cell(int player,
-                                                              std::size_t cell) const noexcept
+                                                              std::size_t cell) const
 {
-    const auto& plan = plans_[static_cast<std::size_t>(player)];
+    const auto player_index = static_cast<std::size_t>(player);
+    const auto& plan = plans_[player_index];
+    const auto& fighter = fighters_[player_index];
+    const auto& definition = fighter.definition;
+
+    const auto route_ends_here = [&](const std::string& route) {
+        if (route.empty() || route.size() > cell + 1) return false;
+        const std::size_t start = cell + 1 - route.size();
+        for (std::size_t offset = 0; offset < route.size(); ++offset) {
+            if (action_code(plan[start + offset]) != route[offset]) return false;
+        }
+        return true;
+    };
+
+    const std::string signature_name = definition.signature_name.empty()
+        ? definition.name : definition.signature_name;
+    if (fighter.state.health * 100 <= definition.max_health * 35 &&
+        route_ends_here(definition.desperation_input)) {
+        return {"DESPERATION — " + signature_name, 100, 0, 280, true};
+    }
+    if (definition.signature_damage > 0 &&
+        route_ends_here(definition.signature_input)) {
+        return {"SIGNATURE — " + signature_name, 100, 0,
+                definition.signature_damage, false};
+    }
+
     const auto previous = plan[(cell + kCombatCellCount - 1) % kCombatCellCount];
     const auto current = plan[cell];
     const auto next = plan[(cell + 1) % kCombatCellCount];
@@ -266,6 +306,9 @@ void ProceduralCombat::begin_cell()
         fighter.combo_active = false;
         fighter.combo_damage_percent = 100;
         fighter.combo_counter_damage = 0;
+        fighter.pending_special_damage = 0;
+        fighter.pending_special_unblockable = false;
+        fighter.pending_special_name.clear();
         fighter.state.guarding = false;
     }
     emit(CombatEventType::CellStarted, -1, 0,
@@ -285,13 +328,18 @@ void ProceduralCombat::begin_procedure(int procedure)
         fighter.tactical_variant = static_cast<int>(random_u32() % 5u);
         if (procedure == 0) {
             const ComboInfo combo = combo_for_cell(player, current_cell_);
-            if (combo.name != nullptr) {
-                fighter.combo_active = true;
-                fighter.combo_damage_percent = combo.damage_percent;
-                fighter.combo_counter_damage = combo.counter_damage;
+            if (!combo.name.empty()) {
+                if (combo.special_damage > 0) {
+                    fighter.pending_special_damage = combo.special_damage;
+                    fighter.pending_special_unblockable = combo.unblockable;
+                    fighter.pending_special_name = combo.name;
+                } else {
+                    fighter.combo_active = true;
+                    fighter.combo_damage_percent = combo.damage_percent;
+                    fighter.combo_counter_damage = combo.counter_damage;
+                }
                 emit(CombatEventType::ComboActivated, player, 0,
-                     std::string("P") + std::to_string(player + 1) +
-                     " COMBO — " + combo.name);
+                     std::string("P") + std::to_string(player + 1) + " " + combo.name);
             }
         }
     }
@@ -407,6 +455,9 @@ void ProceduralCombat::update_fighter(int index)
             state.attack_elapsed_ticks = -1;
             state.attacking = false;
             state.hit_applied = false;
+            state.special_attack = false;
+            state.ultimate_attack = false;
+            fighter.attack_unblockable = false;
             fighter.cooldown_ticks = 8;
             state.motion = fighter.jump_remaining_ticks > 0
                 ? current_jump_motion() : CombatMotion::Idle;
@@ -543,7 +594,21 @@ void ProceduralCombat::start_attack(FighterRuntime& fighter, CombatAction action
     fighter.attack_recovery_ticks = action == CombatAction::Hand ? kHandRecovery : kFootRecovery;
     fighter.attack_damage = action == CombatAction::Hand
         ? fighter.definition.hand_damage : fighter.definition.foot_damage;
-    if (fighter.combo_active) {
+    fighter.attack_unblockable = false;
+    const bool signature_attack = fighter.pending_special_damage > 0;
+    const bool special_is_unblockable = fighter.pending_special_unblockable;
+    std::string special_name;
+    if (signature_attack) {
+        fighter.attack_damage = fighter.pending_special_damage;
+        fighter.attack_unblockable = special_is_unblockable;
+        special_name = fighter.pending_special_name;
+        fighter.attack_startup_ticks = std::max(3, fighter.attack_startup_ticks - 2);
+        fighter.attack_active_ticks += 2;
+        fighter.attack_recovery_ticks += 4;
+        fighter.pending_special_damage = 0;
+        fighter.pending_special_unblockable = false;
+        fighter.pending_special_name.clear();
+    } else if (fighter.combo_active) {
         fighter.attack_damage = fighter.attack_damage * fighter.combo_damage_percent / 100;
         fighter.attack_startup_ticks = std::max(3, fighter.attack_startup_ticks - 2);
     }
@@ -553,11 +618,14 @@ void ProceduralCombat::start_attack(FighterRuntime& fighter, CombatAction action
     fighter.state.attack_elapsed_ticks = 0;
     fighter.state.attacking = true;
     fighter.state.hit_applied = false;
+    fighter.state.special_attack = signature_attack && !special_is_unblockable;
+    fighter.state.ultimate_attack = signature_attack && special_is_unblockable;
     fighter.state.guarding = false;
     fighter.state.motion = CombatMotion::Attacking;
+    std::string attack_message = fighter.definition.name + " STARTS " + action_name(action);
+    if (signature_attack) attack_message += " — " + special_name;
     emit(CombatEventType::AttackStarted,
-         static_cast<int>(&fighter - fighters_.data()), 0,
-         fighter.definition.name + " STARTS " + action_name(action));
+         static_cast<int>(&fighter - fighters_.data()), 0, std::move(attack_message));
 }
 
 void ProceduralCombat::resolve_contacts()
@@ -574,11 +642,13 @@ void ProceduralCombat::resolve_contacts()
         if (!overlaps(make_hitbox(attacker), make_hurtbox(defender))) continue;
 
         const bool blocked = defender.state.guarding &&
-            defender.state.facing == -attacker.state.facing;
+            defender.state.facing == -attacker.state.facing &&
+            !attacker.attack_unblockable;
         const int damage = blocked ? 0 : attacker.attack_damage;
         contacts[contact_count++] = {
             attacker_index, 1 - attacker_index, damage, blocked,
-            blocked && defender.combo_counter_damage > 0
+            blocked && (defender.combo_counter_damage > 0 ||
+                        defender.pending_special_damage > 0)
         };
     }
     // Contacts are collected before either fighter is changed so simultaneous hits trade.
@@ -636,20 +706,35 @@ void ProceduralCombat::apply_contact(const Contact& contact)
         }
 
         if (contact.counter) {
-            const int counter_damage = std::max(1, defender.combo_counter_damage);
+            int counter_damage = std::max(1, defender.combo_counter_damage);
+            std::string counter_name;
+            if (defender.pending_special_damage > 0) {
+                counter_damage = std::max(counter_damage,
+                    std::max(1, defender.pending_special_damage / 5));
+                counter_name = defender.pending_special_name;
+                defender.pending_special_damage = 0;
+                defender.pending_special_unblockable = false;
+                defender.pending_special_name.clear();
+            }
             hitstop_ticks_ = std::max(hitstop_ticks_, 6);
             attacker.state.health = std::max(0, attacker.state.health - counter_damage);
             attacker.state.stun_ticks = kHitStun / 2;
             attacker.state.attack_elapsed_ticks = -1;
             attacker.state.attacking = false;
             attacker.state.hit_applied = false;
+            attacker.state.special_attack = false;
+            attacker.state.ultimate_attack = false;
+            attacker.attack_unblockable = false;
             attacker.state.motion = CombatMotion::Falling;
             attacker.state.recovery_ticks = 5;
             attacker.state.recovery_elapsed_ticks = 0;
             attacker.state.recovery_total_ticks = 5;
             attacker.cooldown_ticks = 8;
+            std::string counter_message = defender_name + " COUNTER — " +
+                std::to_string(counter_damage);
+            if (!counter_name.empty()) counter_message += " — " + counter_name;
             emit(CombatEventType::CounterConnected, contact.defender, counter_damage,
-                 defender_name + " COUNTER — " + std::to_string(counter_damage));
+                 std::move(counter_message));
         }
         return;
     }
@@ -664,6 +749,12 @@ void ProceduralCombat::apply_contact(const Contact& contact)
     defender.state.attack_elapsed_ticks = -1;
     defender.state.attacking = false;
     defender.state.hit_applied = false;
+    defender.state.special_attack = false;
+    defender.state.ultimate_attack = false;
+    defender.attack_unblockable = false;
+    defender.pending_special_damage = 0;
+    defender.pending_special_unblockable = false;
+    defender.pending_special_name.clear();
     defender.cooldown_ticks = 8;
     defender.state.motion = defender.state.health == 0
         ? CombatMotion::Knockout : CombatMotion::Falling;
