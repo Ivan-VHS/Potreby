@@ -41,8 +41,9 @@ Repeat the structure for canonical fighter IDs and supported clips. Each clip.js
 - A clip is imported only when both facing sequences contain the required number of frames and source/license metadata exists. Otherwise that clip stays on the procedural/portrait fallback path.
 - OpenCV is used when installed for an additional decode/alpha QA pass; --require-opencv can make it mandatory on an asset-authoring workstation. OpenCV is not required by the shipped game.
 - The forge creates one lazily loaded atlas page per fighter, a build manifest with provenance and a generated C++ registration function for the existing AnimationCatalog.
-- SpriteFrame now records atlas page and explicit left-facing coordinates. The X11 atlas renderer lazily loads pages and the Linux host draws production-ready AnimationPlayer frames, including clip transitions. Missing frames still fall back to the procedural rig.
-- Enable with -DPOTREBY_ENABLE_AUTHORED_ANIMATIONS=ON. The current authored-page renderer is X11-only. The Win32 GDI+ host continues to use its existing procedural motion rig until a separate parity-checked GDI+ adapter is implemented.
+- SpriteFrame now records atlas page and explicit left-facing coordinates. Both native hosts lazily load the authored atlas pages and draw the shared AnimationPlayer frame: X11 uses XImage/Pixmap, while Win32 uses GDI+ Image/DrawImage. Both hosts render clip transitions and retain their existing procedural rigs as missing-page/missing-clip fallback.
+- Animation time advances from the authoritative combat tick counter; it does not advance or mutate the combat simulation. If a new round resets the local tick counter, the presentation player clock is rebased.
+- Enable with -DPOTREBY_ENABLE_AUTHORED_ANIMATIONS=ON. The Windows build copies authored pages beside the executable; the CPack install path includes the same page list and atlas data.
 - This change adds the pipeline and test fixtures, not a complete set of real authored animation assets for all fighters. A fighter is not labelled production-ready until every required clip and both facing sequences have actual licensed frames.
 
 ### Replay cryptography
