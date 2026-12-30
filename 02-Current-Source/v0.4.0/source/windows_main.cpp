@@ -592,6 +592,8 @@ private:
 
         SolidBrush shadow(Color(115, 0, 0, 0));
         const REAL center_x = static_cast<REAL>(state.x);
+        const REAL sprite_baseline =
+            floor_y - static_cast<REAL>(state.jump_height);
         graphics.FillEllipse(&shadow, center_x - 49.0F,
                              floor_y - 10.0F, 98.0F, 17.0F);
 
@@ -599,13 +601,13 @@ private:
         if (animation.transitioning() && previous) {
             const float progress = animation.transitionProgress();
             (void)drawAuthoredAnimationFrame(
-                graphics, *previous, center_x, floor_y, scale,
+                graphics, *previous, center_x, sprite_baseline, scale,
                 state.facing > 0, 1.0F - progress);
             if (!drawAuthoredAnimationFrame(
-                    graphics, *current, center_x, floor_y, scale,
+                    graphics, *current, center_x, sprite_baseline, scale,
                     state.facing > 0, progress)) return false;
         } else if (!drawAuthoredAnimationFrame(
-                       graphics, *current, center_x, floor_y, scale,
+                       graphics, *current, center_x, sprite_baseline, scale,
                        state.facing > 0, 1.0F)) {
             return false;
         }
