@@ -19,6 +19,7 @@ import json
 import math
 import re
 import sys
+import zlib
 from pathlib import Path
 from typing import Any
 
@@ -475,7 +476,7 @@ def main() -> int:
             args.page_list,
             args.require_opencv,
         )
-    except (OSError, ValueError, json.JSONDecodeError, zlib.error) as error:  # type: ignore[name-defined]
+    except (OSError, ValueError, json.JSONDecodeError, zlib.error) as error:
         print(f"sprite_forge: {error}", file=sys.stderr)
         return 1
 
