@@ -49,7 +49,7 @@ void test_limb_side_sequences_alternate_independently()
     require(nextLimbSide(next_foot_right) == LimbSide::Left,
             "the second kick must use the left leg");
     require(!next_hand_right && next_foot_right,
-            "hand and leg alternators must retain independent next-limb state");
+            "hand and leg alternation state must remain independent");
 }
 
 void test_eight_slots_and_three_action_vocabulary()

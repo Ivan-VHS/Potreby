@@ -1,73 +1,125 @@
 #include "match_series.hpp"
 
+#include <stdexcept>
+
 namespace potreby {
 
-void MatchSeries::reset() noexcept
+void MatchSeries::begin(const ProceduralCombatConfig& config)
 {
+    config_ = config;
+    match_seed_ = config.seed == 0 ? 0x50545242u : config.seed;
+    wins_.fill(0);
     rounds_played_ = 0;
-    wins_[0] = wins_[1] = 0;
-    remaining_health_[0] = remaining_health_[1] = 0;
-    outcome_ = MatchOutcome::Ongoing;
+    last_round_winner_ = -1;
+    match_winner_ = -1;
+    phase_ = MatchPhase::Planning;
+    initialized_ = true;
 }
 
-MatchOutcome MatchSeries::complete_round(
-    int round_winner, int player_one_remaining_health,
-    int player_two_remaining_health) noexcept
+void MatchSeries::start_round(const ProceduralCombat::Plan& player_one_plan,
+                              const ProceduralCombat::Plan& player_two_plan)
 {
-    if (finished() || rounds_played_ >= kMaximumRounds ||
-        round_winner < -1 || round_winner > 1 ||
-        player_one_remaining_health < 0 || player_two_remaining_health < 0) {
-        return outcome_;
+    if (!initialized_) {
+        throw std::logic_error("A match must be initialized before starting a round");
+    }
+    if (phase_ != MatchPhase::Planning || rounds_played_ >= 3) {
+        throw std::logic_error("The match is not accepting a round plan");
     }
 
+    // Round seeds are stable and independent of presentation frame timing.
+    config_.seed = match_seed_ +
+        static_cast<std::uint32_t>(rounds_played_) * 0x9E3779B9u;
+    combat_.start(config_, player_one_plan, player_two_plan);
+    phase_ = MatchPhase::Fighting;
+}
+
+void MatchSeries::prepare_next_round()
+{
+    if (phase_ != MatchPhase::RoundResult || rounds_played_ >= 3) {
+        throw std::logic_error("There is no next round to prepare");
+    }
+    phase_ = MatchPhase::Planning;
+    last_round_winner_ = -1;
+}
+
+void MatchSeries::advance(double elapsed_seconds)
+{
+    if (phase_ != MatchPhase::Fighting) return;
+    combat_.advance(elapsed_seconds);
+    if (combat_.finished()) collect_round_result();
+}
+
+void MatchSeries::step_ticks(std::size_t ticks)
+{
+    if (phase_ != MatchPhase::Fighting) return;
+    combat_.step_ticks(ticks);
+    if (combat_.finished()) collect_round_result();
+}
+
+void MatchSeries::collect_round_result()
+{
+    if (phase_ != MatchPhase::Fighting || !combat_.finished()) return;
+
+    last_round_winner_ = combat_.winner();
     ++rounds_played_;
-    remaining_health_[0] += player_one_remaining_health;
-    remaining_health_[1] += player_two_remaining_health;
-    if (round_winner >= 0) ++wins_[round_winner];
-
-    if (wins_[0] >= kWinsToTakeMatch) {
-        outcome_ = MatchOutcome::PlayerOne;
-    } else if (wins_[1] >= kWinsToTakeMatch) {
-        outcome_ = MatchOutcome::PlayerTwo;
-    } else if (rounds_played_ == kMaximumRounds) {
-        if (wins_[0] > wins_[1]) {
-            outcome_ = MatchOutcome::PlayerOne;
-        } else if (wins_[1] > wins_[0]) {
-            outcome_ = MatchOutcome::PlayerTwo;
-        } else if (remaining_health_[0] > remaining_health_[1]) {
-            outcome_ = MatchOutcome::PlayerOne;
-        } else if (remaining_health_[1] > remaining_health_[0]) {
-            outcome_ = MatchOutcome::PlayerTwo;
-        } else {
-            outcome_ = MatchOutcome::Draw;
-        }
+    if (last_round_winner_ >= 0 && last_round_winner_ < 2) {
+        ++wins_[static_cast<std::size_t>(last_round_winner_)];
     }
 
-    return outcome_;
+    if (wins_[0] >= 2) {
+        match_winner_ = 0;
+        phase_ = MatchPhase::MatchResult;
+    } else if (wins_[1] >= 2) {
+        match_winner_ = 1;
+        phase_ = MatchPhase::MatchResult;
+    } else if (rounds_played_ >= 3) {
+        match_winner_ = wins_[0] == wins_[1]
+            ? -1 : (wins_[0] > wins_[1] ? 0 : 1);
+        phase_ = MatchPhase::MatchResult;
+    } else {
+        phase_ = MatchPhase::RoundResult;
+    }
 }
 
-bool MatchSeries::finished() const noexcept
+MatchPhase MatchSeries::phase() const noexcept { return phase_; }
+
+int MatchSeries::current_round() const noexcept
 {
-    return outcome_ != MatchOutcome::Ongoing;
+    if (phase_ == MatchPhase::Planning || phase_ == MatchPhase::Fighting)
+        return rounds_played_ + 1;
+    return rounds_played_;
 }
 
 int MatchSeries::rounds_played() const noexcept { return rounds_played_; }
 
-int MatchSeries::current_round() const noexcept
-{
-    return rounds_played_ < kMaximumRounds ? rounds_played_ + 1 : kMaximumRounds;
-}
-
 int MatchSeries::wins(int player) const noexcept
 {
-    return player >= 0 && player < 2 ? wins_[player] : 0;
+    return player >= 0 && player < 2 ? wins_[static_cast<std::size_t>(player)] : 0;
 }
 
-int MatchSeries::remaining_health_total(int player) const noexcept
+int MatchSeries::last_round_winner() const noexcept { return last_round_winner_; }
+
+int MatchSeries::winner() const noexcept
 {
-    return player >= 0 && player < 2 ? remaining_health_[player] : 0;
+    return phase_ == MatchPhase::MatchResult ? match_winner_ : -1;
 }
 
-MatchOutcome MatchSeries::outcome() const noexcept { return outcome_; }
+bool MatchSeries::match_finished() const noexcept
+{
+    return phase_ == MatchPhase::MatchResult;
+}
+
+bool MatchSeries::is_draw() const noexcept
+{
+    return match_finished() && match_winner_ < 0;
+}
+
+bool MatchSeries::round_active() const noexcept
+{
+    return phase_ == MatchPhase::Fighting && combat_.active();
+}
+
+const ProceduralCombat& MatchSeries::combat() const noexcept { return combat_; }
+ProceduralCombat& MatchSeries::combat() noexcept { return combat_; }
 
 } // namespace potreby

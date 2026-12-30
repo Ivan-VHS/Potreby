@@ -74,9 +74,9 @@ The original fourteen use `assets/fighters/fighters_atlas.png`; the fifteen addi
 
 ## Reaper and DAK status
 
-The native C++ host now uses `source/procedural_combat.cpp` as its active 60 Hz procedural runtime. The Reaper source remains a separate deterministic simulation prototype, not the shipped host runtime. Both native hosts use the same C++20 combat core. Alongside the existing timed v2 controller, it now includes a strict eight-slot hop/contact/recovery mode: both players lock eight `Punch`/`Kick`/`Guard` actions, hop toward one another, and resolve each attack only when its own reach check touches the opponent. The strict mode includes a six-tick Recover phase, 28-unit pushback, a cursor constrained to `0..7`, and KO/eighth-contact termination. See `reaper/docs/round_8slots.md` and run `reaper/tests/test_potreby_round_8slots.rpr` with the pinned Reaper v1 reference runtime. It is exposed through `new_eight_slot_contact_round`, `begin_eight_slot_contact_round`, and `tick_eight_slot_contact_round` in `reaper/source/potreby.rpr`; the earlier timed v2 functions remain available unchanged. The Reaper modes remain separate from the native procedural runtime.
+The native Windows and Linux hosts use `source/procedural_combat.cpp` as their shared active 60 Hz procedural runtime. The Reaper source remains a separate deterministic simulation prototype, not the shipped host runtime. Alongside the existing timed v2 controller, it now includes a strict eight-slot hop/contact/recovery mode: both players lock eight `Punch`/`Kick`/`Guard` actions, hop toward one another, and resolve each attack only when its own reach check touches the opponent. The strict mode includes a six-tick Recover phase, 28-unit pushback, a cursor constrained to `0..7`, and KO/eighth-contact termination. See `reaper/docs/round_8slots.md` and run `reaper/tests/test_potreby_round_8slots.rpr` with the pinned Reaper v1 reference runtime. It is exposed through `new_eight_slot_contact_round`, `begin_eight_slot_contact_round`, and `tick_eight_slot_contact_round` in `reaper/source/potreby.rpr`; the earlier timed v2 functions remain available unchanged. The Reaper modes remain separate from the native procedural runtime.
 
-DAK adapter material lives in `03-DAK-Integration/` and requires the corresponding DAK source tree. The current Linux/X11 host is not a DAK desktop certification.
+DAK adapter material lives in `03-DAK-Integration/` and requires the corresponding DAK source tree. Neither native host is a DAK desktop certification.
 
 No online PvP, rollback, final sprite animation library, full audio backend or production campaign persistence is claimed. Potreby remains free of audio-production modules.
 
@@ -93,19 +93,26 @@ These are source contracts. The native host uses its own C++ procedural combat m
  
 ## Combat sprite atlas integration
 
-The native X11 host assembles and loads the 15-slot transparent combat atlas during the CMake build. The compact 640 × 384 image uses a 5 × 3 layout of 128 × 128 cells. Slots 1–14 follow the existing fighter source order; slot 15 is an unassigned reserve. The Gallery displays full-body sprite art, and the match renderer uses the available neutral pose with horizontal mirroring for the opponent.
+The native X11 host assembles and loads the 15-slot transparent combat atlas during the CMake build. The Windows host uses the same generated atlas alongside the original 14-fighter portrait atlas. The compact 640 × 384 image uses a 5 × 3 layout of 128 × 128 cells. Slots 1–14 follow the existing fighter source order; slot 15 is an unassigned reserve. The Gallery displays full-body sprite art, and the match renderer uses the available neutral pose with horizontal mirroring for the opponent.
 
 The supplied artwork contains one pose per fighter, not animation sequences. The animation catalog maps combat states to walk, backstep, jump, hand attack, foot attack, guard, combo (3–10), special, ultimate, hit-reaction and defeat clips. When a clip is missing or incomplete, an articulated procedural pose mixer composes locomotion, attack/guard overlays and hit reactions, then smooths transitions in simulation ticks. The native renderer draws the resulting skeleton with fighter-specific colors and head details, rather than freezing on a single neutral pose. Real atlas clips still take precedence when they meet the frame contract.
 
 Override the texture path with POTREBY_COMBAT_SPRITE_ATLAS. The build assembles the checked-in base64 parts and verifies the PNG SHA-256 before compiling; the runtime atlas is installed under share/potreby/assets/fighters.
 
 
-## Procedural combat and adaptive animation fallback
+## Native Windows host
 
-The authoritative combat remains deterministic at 60 Hz with eight round cells and fifteen decision phases per cell. Hand and Foot hitboxes now live in explicit authored profiles; mirrored hurtboxes share one AABB implementation, and swept AABBs cover fast hitbox movement between ticks without changing the simulation clock. The existing startup, active and recovery windows are preserved.
+Windows 10/11 x64 and Linux/X11 are first-class hosts selected by the same
+repository-root CMake project. From the repository root, configure Windows
+with `cmake -S . -B build/windows -A x64 -DBUILD_TESTING=ON`. The Win32/GDI+
+adapter lives in `source/windows_main.cpp`; it shares the procedural combat
+engine, fighter-motion rig, Best-of-3 match lifecycle and versioned roster with
+the Linux host. No second Windows-only build tree is maintained.
 
-The CPU round planner builds a weighted eight-cell blueprint from fighter attributes, difficulty and current health. At higher difficulty it adapts to the opponent's previous public plan, not hidden input. Plans are reproducible from the match/fighter/round seed and include a checksum and tactical intent.
-
-The production sprite atlas remains the preferred source when a complete clip exists. AnimationPlayer now cross-fades between atlas frames during clip transitions. Missing clips use a procedural joint-pose mixer and vector sprite builder for idle, movement, jump, hand/foot attacks, guard, hit-stun and knockout. This fallback is generated at runtime from each fighter's existing palette and motif; it does not pretend portrait poses are complete authored animation sequences.
-
-Run the focused checks with `ctest --test-dir build --output-on-failure`; the `potreby.procedural-system` target covers hitbox geometry, swept collision, adaptive deterministic planning, animation blending and vector sprite generation.
+The Windows host loads the 14 original portraits from `fighters_atlas.png`
+and the 15 expansion poses from the SHA-256-verified `combat_pose_atlas.png`.
+The generated fighter table retains the corresponding atlas slot for every
+fighter. These are portraits/reference poses, not complete hand-authored
+action sheets; live combat bodies continue to use the deterministic
+per-fighter skeletal motion rig. See
+[the integrated Windows build guide](docs/windows-build.md).

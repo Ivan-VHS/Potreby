@@ -215,7 +215,7 @@ std::string narrow(std::wstring_view value)
 FighterCombatDefinition definitionFor(std::size_t index)
 {
     const auto& fighter = kFighters[std::min(index, kFighters.size() - 1)];
-    FighterCombatDefinition definition{
+    return {
         narrow(fighter.name),
         fighter.max_health,
         fighter.hand_damage,
@@ -223,11 +223,6 @@ FighterCombatDefinition definitionFor(std::size_t index)
         fighter.movement_speed,
         fighter.guard_strength
     };
-    definition.signature_input = narrow(fighter.signature_input);
-    definition.signature_name = narrow(fighter.signature_name);
-    definition.signature_damage = fighter.signature_damage;
-    definition.desperation_input = narrow(fighter.desperation_input);
-    return definition;
 }
 
 std::uint32_t nextRandom(std::uint32_t& state)
@@ -1053,8 +1048,7 @@ private:
             std::clamp(series_.combat().current_cell(), 0, 7));
         const CombatAction action = plans_[static_cast<std::size_t>(player)][cell];
         const MotionClip clip = motionClipForCombat(
-            state.motion, action, state.attack_side, 0,
-            state.special_attack, state.ultimate_attack);
+            state.motion, action, state.attack_side);
         const std::size_t frame_count = std::max<std::size_t>(
             1U, motionFrameCount(clip));
         const std::size_t frame = static_cast<std::size_t>(
@@ -1204,25 +1198,6 @@ private:
                       f1.max_health, kYellow, false);
         drawHealthBar(graphics, 720.0F, 78.0F, 450.0F, p2.health,
                       f2.max_health, kCyan, true);
-        const REAL p1_guard = static_cast<REAL>(std::clamp(
-            p1.guard_pressure, 0, p1.guard_pressure_limit)) /
-            static_cast<REAL>(std::max(1, p1.guard_pressure_limit));
-        const REAL p2_guard = static_cast<REAL>(std::clamp(
-            p2.guard_pressure, 0, p2.guard_pressure_limit)) /
-            static_cast<REAL>(std::max(1, p2.guard_pressure_limit));
-        fillRound(graphics, RectF(110.0F, 103.0F, 440.0F, 4.0F), 2.0F,
-                  Color(255, 44, 49, 58));
-        fillRound(graphics, RectF(110.0F, 103.0F, 440.0F * p1_guard, 4.0F),
-                  2.0F, kYellow);
-        fillRound(graphics, RectF(720.0F, 103.0F, 450.0F, 4.0F), 2.0F,
-                  Color(255, 44, 49, 58));
-        fillRound(graphics, RectF(720.0F + 450.0F * (1.0F - p2_guard),
-                                  103.0F, 450.0F * p2_guard, 4.0F),
-                  2.0F, kCyan);
-        drawText(graphics, L"GUARD PRESSURE", 110.0F, 106.0F, 160.0F,
-                 11.0F, 8.0F, kMuted, true);
-        drawText(graphics, L"GUARD PRESSURE", 1010.0F, 106.0F, 160.0F,
-                 11.0F, 8.0F, kMuted, true, StringAlignmentFar);
 
         drawPanel(graphics, RectF(586.0F, 34.0F, 108.0F, 84.0F));
         drawText(graphics, L"ROUND", 594.0F, 39.0F, 92.0F, 20.0F,

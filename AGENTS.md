@@ -2,13 +2,13 @@
 
 ## Product identity and source boundaries
 
-Potreby is a native C++20 fighting-game project with Linux/X11 and Windows/Win32-GDI+ desktop hosts. The active product is **02-Current-Source/v0.4.0**. The historical C++0.1.0 project under **Potreby/** is an isolated compatibility and conformance target; do not merge its source files, generated data or build outputs into v0.4.0.
+Potreby is a native C++20 fighting-game project with Win32/GDI+ and Linux/X11 hosts. The active product is **02-Current-Source/v0.4.0**. The historical C++0.1.0 project under **Potreby/** is an isolated compatibility and conformance target; do not merge its source files, generated data or build outputs into v0.4.0.
 
 Preserve the public game contracts: the 29-fighter roster, the eight-cell combat planner, the deterministic 60 Hz simulation target, versioned fighter/arena data, sprite manifests, atlas slot mapping and release-package identity. Do not claim every motion clip is authored or every animation route is fully populated unless asset validation proves it.
 
 ## Native code rules
 
-- Keep the application C++20. Preserve the Linux/X11 host and the native Windows Win32/GDI+ host as separate presentation adapters over the same portable combat rules. Use declared CMake targets and existing source-module boundaries.
+- Keep the shared game engine C++20 and platform-neutral. The repository-root CMake project selects the native Win32/GDI+ host on Windows and X11 host on Linux. Keep platform APIs inside each host adapter and reuse the same combat, fighter-motion, roster and arena modules.
 - Keep game rules and simulation deterministic; wall-clock time is for presentation scheduling only.
 - Treat asset loading as fallible. A missing optional atlas frame must use the documented portrait/vector fallback rather than leave stale or undefined rendering.
 - Keep file-system operations error-code aware and use explicit, unambiguous helper names. Avoid helper names that collide with std::filesystem through argument-dependent lookup.

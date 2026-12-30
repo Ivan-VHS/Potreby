@@ -29,8 +29,8 @@ def collect_fighters(fighters_doc: dict[str, Any],
     originals = roster_doc.get("original_fighters")
     additions = roster_doc.get("added_fighters")
 
-    if not isinstance(source_entries, list) or len(source_entries) not in (14, 29):
-        raise ValueError("fighters.v1.json must contain either 14 original or all 29 active fighters")
+    if not isinstance(source_entries, list) or len(source_entries) != 14:
+        raise ValueError("fighters.v1.json must contain the 14 original gameplay fighters")
     if not isinstance(originals, list) or len(originals) != 14:
         raise ValueError("fighter_roster_30.json must contain 14 original fighters")
     if not isinstance(additions, list) or len(additions) != 15:
@@ -38,54 +38,26 @@ def collect_fighters(fighters_doc: dict[str, Any],
     if roster_doc.get("active_named_fighters") != 29:
         raise ValueError("fighter_roster_30.json must declare exactly 29 active fighters")
 
-    source_by_id = {
-        str(entry.get("id", "")).strip(): entry
-        for entry in source_entries
-    }
     source_by_name = {
         str(entry.get("display_name_en") or entry.get("name") or "").strip().casefold(): entry
         for entry in source_entries
     }
-    if "" in source_by_id or len(source_by_id) != len(source_entries):
-        raise ValueError("fighter data contains missing or duplicate stable IDs")
     if "" in source_by_name or len(source_by_name) != len(source_entries):
-        raise ValueError("fighter display names are missing or duplicated")
+        raise ValueError("original fighter display names are missing or duplicated")
 
-    roster_entries = originals + additions
-    roster_ids = [str(entry.get("id", "")).strip() for entry in roster_entries]
-    roster_names = [
-        str(entry.get("display_name") or entry.get("name") or "").strip()
-        for entry in roster_entries
-    ]
-    if len(set(roster_ids)) != 29 or any(not value for value in roster_ids):
-        raise ValueError("the roster contains missing or duplicate stable IDs")
-    if len(set(name.casefold() for name in roster_names)) != 29 or any(not name for name in roster_names):
-        raise ValueError("the roster contains missing or duplicate display names")
-
-    if len(source_entries) == 14:
-        original_ids = [str(entry.get("id", "")).strip() for entry in originals]
-        if set(source_by_id) != set(original_ids):
-            raise ValueError("the 14-entry fighter manifest must match the original roster identities")
-    else:
-        source_ids = [str(entry.get("id", "")).strip() for entry in source_entries]
-        if source_ids != roster_ids:
-            raise ValueError("the 29-entry fighter manifest must match the complete roster order")
-        source_names = [
-            str(entry.get("display_name_en") or entry.get("name") or "").strip()
-            for entry in source_entries
-        ]
-        if [name.casefold() for name in source_names] != [name.casefold() for name in roster_names]:
-            raise ValueError("the 29-entry fighter manifest display names must match the roster")
+    roster_original_names = {
+        str(entry.get("display_name") or entry.get("name") or "").strip().casefold()
+        for entry in originals
+    }
+    if roster_original_names != set(source_by_name):
+        raise ValueError("the original roster identities do not match fighters.v1.json")
 
     ordered: list[dict[str, Any]] = []
     for roster_entry in originals:
-        fighter_id = str(roster_entry.get("id", "")).strip()
         display_name = str(
             roster_entry.get("display_name") or roster_entry.get("name") or ""
         ).strip()
-        source = dict(source_by_id.get(fighter_id) or source_by_name.get(display_name.casefold()) or {})
-        if not source:
-            raise ValueError(f"{display_name}: original gameplay stats are missing")
+        source = dict(source_by_name[display_name.casefold()])
         source["display_name_en"] = display_name
         source["portrait_index"] = int(source.get("portrait", {}).get("index", 0))
         source["expanded_portrait"] = False
@@ -94,28 +66,6 @@ def collect_fighters(fighters_doc: dict[str, Any],
     for entry in additions:
         fighter_id = str(entry.get("id", "")).strip()
         name = str(entry.get("display_name") or entry.get("name") or "").strip()
-        source = source_by_id.get(fighter_id)
-        if source is not None:
-            source = dict(source)
-            tactical = source.get("native_tactical")
-            portrait = source.get("portrait")
-            required_stats = ("hp", "punch", "kick", "speed_rating", "guard")
-            if not isinstance(tactical, dict) or any(key not in tactical for key in required_stats):
-                raise ValueError(f"{name}: the expanded fighter gameplay stats are incomplete")
-            expected_index = int(entry.get("atlas_slot", 0)) - 1
-            if expected_index < 0:
-                raise ValueError(f"{name}: the expanded fighter atlas slot is invalid")
-            if not isinstance(portrait, dict) or portrait.get("atlas") != "assets/fighters/combat_pose_atlas.png":
-                raise ValueError(f"{name}: the expanded fighter must use the generated combat-pose atlas")
-            portrait_index = int(portrait.get("index", -1))
-            if portrait_index != expected_index:
-                raise ValueError(f"{name}: expanded fighter atlas index does not match fighter_roster_30.json")
-            source["display_name_en"] = name
-            source["portrait_index"] = portrait_index
-            source["expanded_portrait"] = True
-            ordered.append(source)
-            continue
-
         required_stats = ("hp", "punch", "kick", "speed", "guard")
         if not fighter_id or not name:
             raise ValueError("an added fighter is missing its id or display name")
@@ -128,6 +78,8 @@ def collect_fighters(fighters_doc: dict[str, Any],
             "display_name_en": name,
             "alias": entry.get("alias", ""),
             "archetype": entry.get("archetype", "balanced"),
+            # Expansion entries do not yet define identity accent tokens.
+            # Keep the approved black / white / yellow interface palette.
             "identity_accent": entry.get("identity_accent", "#FFE600"),
             "portrait_index": int(entry.get("atlas_slot", 1)) - 1,
             "expanded_portrait": True,
@@ -149,6 +101,7 @@ def collect_fighters(fighters_doc: dict[str, Any],
         raise ValueError("the merged 29-fighter roster contains missing or duplicate identities")
 
     return ordered
+
 
 def build_header(fighters_doc: dict[str, Any],
                  roster_doc: dict[str, Any],
@@ -175,24 +128,6 @@ def build_header(fighters_doc: dict[str, Any],
             raise ValueError(f"{name}: combat stats are outside the supported range")
         alias = str(entry.get("alias") or "")
         archetype = str(entry.get("archetype") or "balanced")
-        signature_input = str(tactical.get("signature_input") or "")
-        signature_name = str(tactical.get("signature_name") or "")
-        signature_damage = int(tactical.get("signature_damage", 0))
-        desperation_input = str(tactical.get("desperation_input") or "")
-        valid_symbols = set("PKG")
-        if signature_input and (
-            not 3 <= len(signature_input) <= 5 or
-            not set(signature_input).issubset(valid_symbols) or
-            not signature_name or not 1 <= signature_damage <= 10000
-        ):
-            raise ValueError(f"{name}: signature route data is invalid")
-        if not signature_input and (signature_name or signature_damage):
-            raise ValueError(f"{name}: signature name/damage require a signature input")
-        if desperation_input and (
-            len(desperation_input) != 5 or
-            not set(desperation_input).issubset(valid_symbols)
-        ):
-            raise ValueError(f"{name}: desperation route must be exactly five P/K/G cells")
         color = accent_value(entry.get("identity_accent", "#FFE600"))
         portrait_index = int(entry.get("portrait_index", 0))
         expanded_portrait = bool(entry.get("expanded_portrait", False))
@@ -202,10 +137,7 @@ def build_header(fighters_doc: dict[str, Any],
             "    {" + ", ".join([
                 cpp_string(name), cpp_string(alias), cpp_string(archetype),
                 str(portrait_index), "true" if expanded_portrait else "false",
-                *[str(value) for value in values],
-                cpp_string(signature_input), cpp_string(signature_name),
-                str(signature_damage), cpp_string(desperation_input),
-                f"0x{color:06X}u"
+                *[str(value) for value in values], f"0x{color:06X}u"
             ]) + "}"
         )
 
@@ -245,10 +177,6 @@ struct FighterEntry {
     int foot_damage;
     int movement_speed;
     int guard_strength;
-    const wchar_t* signature_input;
-    const wchar_t* signature_name;
-    int signature_damage;
-    const wchar_t* desperation_input;
     std::uint32_t accent;
 };
 
