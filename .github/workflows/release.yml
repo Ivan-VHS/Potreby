@@ -188,7 +188,7 @@ jobs:
           python tools/verify_release.py --archive "release-assets/Potreby-$VERSION-Linux-x86_64.tar.gz" --binary release-assets/potreby-linux-x86_64 --version "$VERSION" --source-ref "$GITHUB_REF" --source-sha "$GITHUB_SHA" --manifest "$RUNNER_TEMP/published-package-integrity.json" --checksums "$RUNNER_TEMP/published-package-integrity.SHA256SUMS"
 
       - name: Publish verified assets
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ github.ref_name }}
           name: Potreby ${{ github.ref_name }}
