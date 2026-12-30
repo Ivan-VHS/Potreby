@@ -1,0 +1,512 @@
+{
+  "schema": "potreby.native-game-ecosystem.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/Potreby",
+  "branch_intent": "feat/native-game-ecosystem-v1",
+  "source_boundary": "02-Current-Source/v0.4.0",
+  "language_catalog_count": 50,
+  "policy": {
+    "authoritative_runtime": "C++20",
+    "game_rules_and_tactics": "Reaper DSL as an existing project-owned source surface; it is not one of the third-party language candidates",
+    "native_interop": "C ABI only where a measured boundary requires it",
+    "offline_tooling": "Python is allowed for build-time asset authoring, validation and model training; never required by the shipped executable",
+    "web_runtime": "forbidden for game UI, presentation and gameplay runtime",
+    "all_other_languages": "catalogued options, not enabled runtimes; add only after a concrete use case, ownership, compiler pin, license audit and CI lane",
+    "deterministic_simulation": "AI, graphics, crypto, tools and external runtimes must not mutate the authoritative fixed-step simulation outside validated game commands",
+    "no_dependency_fanout": "prefer existing modules and one selected implementation per responsibility; do not combine overlapping inference, rendering or crypto libraries without measured need"
+  },
+  "languages": [
+    {
+      "id": "c",
+      "name": "C",
+      "free_implementation": "GCC / Clang",
+      "proposed_role": "native ABI, memory-safe boundaries",
+      "adoption": "interop_candidate"
+    },
+    {
+      "id": "cpp",
+      "name": "C++",
+      "free_implementation": "GCC / Clang / MSVC",
+      "proposed_role": "authoritative gameplay, rendering and runtime",
+      "adoption": "current_core"
+    },
+    {
+      "id": "objective-c",
+      "name": "Objective-C",
+      "free_implementation": "Clang / GCC",
+      "proposed_role": "Apple-host adapter only if Apple support becomes a target",
+      "adoption": "research_only"
+    },
+    {
+      "id": "rust",
+      "name": "Rust",
+      "free_implementation": "rustc / Cargo",
+      "proposed_role": "optional isolated systems or inference adapter",
+      "adoption": "research_only"
+    },
+    {
+      "id": "zig",
+      "name": "Zig",
+      "free_implementation": "Zig compiler",
+      "proposed_role": "cross-compilation and standalone native utilities",
+      "adoption": "research_only"
+    },
+    {
+      "id": "swift",
+      "name": "Swift",
+      "free_implementation": "swiftc",
+      "proposed_role": "Apple platform tooling only",
+      "adoption": "research_only"
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "free_implementation": "Go toolchain",
+      "proposed_role": "standalone developer and release tools",
+      "adoption": "tooling_only"
+    },
+    {
+      "id": "csharp",
+      "name": "C#",
+      "free_implementation": "Microsoft .NET SDK",
+      "proposed_role": "existing presentation-contract/conformance lane; never duplicate simulation",
+      "adoption": "existing_non_core"
+    },
+    {
+      "id": "fsharp",
+      "name": "F#",
+      "free_implementation": "Microsoft .NET SDK",
+      "proposed_role": "offline data analysis and validation experiments",
+      "adoption": "research_only"
+    },
+    {
+      "id": "java",
+      "name": "Java",
+      "free_implementation": "OpenJDK",
+      "proposed_role": "offline tooling or external content pipelines only",
+      "adoption": "research_only"
+    },
+    {
+      "id": "kotlin",
+      "name": "Kotlin",
+      "free_implementation": "Kotlin compiler / JVM",
+      "proposed_role": "offline tooling only",
+      "adoption": "research_only"
+    },
+    {
+      "id": "d",
+      "name": "D",
+      "free_implementation": "LDC / GDC",
+      "proposed_role": "native utility experiments",
+      "adoption": "research_only"
+    },
+    {
+      "id": "nim",
+      "name": "Nim",
+      "free_implementation": "Nim compiler",
+      "proposed_role": "offline asset/build utilities",
+      "adoption": "research_only"
+    },
+    {
+      "id": "odin",
+      "name": "Odin",
+      "free_implementation": "Odin compiler",
+      "proposed_role": "performance-oriented native prototypes",
+      "adoption": "research_only"
+    },
+    {
+      "id": "fortran",
+      "name": "Fortran",
+      "free_implementation": "GNU Fortran",
+      "proposed_role": "numerical research, not gameplay runtime",
+      "adoption": "research_only"
+    },
+    {
+      "id": "ada",
+      "name": "Ada",
+      "free_implementation": "GNAT",
+      "proposed_role": "high-assurance tools experiments",
+      "adoption": "research_only"
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "free_implementation": "CPython",
+      "proposed_role": "offline sprite/asset processing, data validation, model training and CI",
+      "adoption": "offline_tooling"
+    },
+    {
+      "id": "julia",
+      "name": "Julia",
+      "free_implementation": "Julia runtime/compiler",
+      "proposed_role": "offline numerical experiments and model analysis",
+      "adoption": "research_only"
+    },
+    {
+      "id": "r",
+      "name": "R",
+      "free_implementation": "GNU R",
+      "proposed_role": "offline balancing/statistical analysis",
+      "adoption": "research_only"
+    },
+    {
+      "id": "haskell",
+      "name": "Haskell",
+      "free_implementation": "GHC",
+      "proposed_role": "formal modelling and offline simulations",
+      "adoption": "research_only"
+    },
+    {
+      "id": "ocaml",
+      "name": "OCaml",
+      "free_implementation": "OCaml compiler",
+      "proposed_role": "data/schema tooling experiments",
+      "adoption": "research_only"
+    },
+    {
+      "id": "scala",
+      "name": "Scala",
+      "free_implementation": "Scala 3 compiler",
+      "proposed_role": "offline data processing only",
+      "adoption": "research_only"
+    },
+    {
+      "id": "futhark",
+      "name": "Futhark",
+      "free_implementation": "Futhark compiler",
+      "proposed_role": "parallel numerical kernels research; no runtime dependency",
+      "adoption": "research_only"
+    },
+    {
+      "id": "lua",
+      "name": "Lua",
+      "free_implementation": "Lua interpreter / LuaJIT",
+      "proposed_role": "possible future sandboxed mod/config scripting only",
+      "adoption": "research_only"
+    },
+    {
+      "id": "ruby",
+      "name": "Ruby",
+      "free_implementation": "CRuby",
+      "proposed_role": "release/documentation tooling only",
+      "adoption": "tooling_only"
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "free_implementation": "V8 / QuickJS",
+      "proposed_role": "developer tooling only; excluded from game runtime/UI",
+      "adoption": "tooling_only"
+    },
+    {
+      "id": "typescript",
+      "name": "TypeScript",
+      "free_implementation": "TypeScript compiler",
+      "proposed_role": "developer tooling only; excluded from game runtime/UI",
+      "adoption": "tooling_only"
+    },
+    {
+      "id": "php",
+      "name": "PHP",
+      "free_implementation": "PHP interpreter",
+      "proposed_role": "website tooling only; excluded from the game",
+      "adoption": "research_only"
+    },
+    {
+      "id": "perl",
+      "name": "Perl",
+      "free_implementation": "Perl interpreter",
+      "proposed_role": "legacy text-processing utilities only",
+      "adoption": "research_only"
+    },
+    {
+      "id": "tcl",
+      "name": "Tcl",
+      "free_implementation": "Tcl interpreter",
+      "proposed_role": "toolchain/test harness experiments",
+      "adoption": "research_only"
+    },
+    {
+      "id": "bash",
+      "name": "Bash",
+      "free_implementation": "GNU Bash",
+      "proposed_role": "thin developer launch scripts only",
+      "adoption": "tooling_only"
+    },
+    {
+      "id": "powershell",
+      "name": "PowerShell",
+      "free_implementation": "PowerShell",
+      "proposed_role": "Windows build/release automation only",
+      "adoption": "tooling_only"
+    },
+    {
+      "id": "elixir",
+      "name": "Elixir",
+      "free_implementation": "Elixir / BEAM",
+      "proposed_role": "offline orchestration experiments only",
+      "adoption": "research_only"
+    },
+    {
+      "id": "erlang",
+      "name": "Erlang",
+      "free_implementation": "Erlang/OTP",
+      "proposed_role": "offline concurrency research only",
+      "adoption": "research_only"
+    },
+    {
+      "id": "clojure",
+      "name": "Clojure",
+      "free_implementation": "Clojure CLI / JVM",
+      "proposed_role": "offline rules/data experiments only",
+      "adoption": "research_only"
+    },
+    {
+      "id": "common-lisp",
+      "name": "Common Lisp",
+      "free_implementation": "SBCL",
+      "proposed_role": "AI/rule research and offline experiments",
+      "adoption": "research_only"
+    },
+    {
+      "id": "scheme",
+      "name": "Scheme",
+      "free_implementation": "GNU Guile",
+      "proposed_role": "language tooling research only",
+      "adoption": "research_only"
+    },
+    {
+      "id": "racket",
+      "name": "Racket",
+      "free_implementation": "Racket runtime",
+      "proposed_role": "DSL prototyping and offline analysis",
+      "adoption": "research_only"
+    },
+    {
+      "id": "prolog",
+      "name": "Prolog",
+      "free_implementation": "SWI-Prolog",
+      "proposed_role": "constraint/rule exploration for training tools",
+      "adoption": "research_only"
+    },
+    {
+      "id": "smalltalk",
+      "name": "Smalltalk",
+      "free_implementation": "Pharo",
+      "proposed_role": "visual tooling experiments only",
+      "adoption": "research_only"
+    },
+    {
+      "id": "pascal",
+      "name": "Pascal",
+      "free_implementation": "Free Pascal",
+      "proposed_role": "legacy tools interoperability only",
+      "adoption": "research_only"
+    },
+    {
+      "id": "cobol",
+      "name": "COBOL",
+      "free_implementation": "GnuCOBOL",
+      "proposed_role": "not relevant to game runtime; included as a free compiler option",
+      "adoption": "research_only"
+    },
+    {
+      "id": "sql",
+      "name": "SQL",
+      "free_implementation": "SQLite",
+      "proposed_role": "local settings/catalog/replay metadata only; no network database",
+      "adoption": "existing_non_core"
+    },
+    {
+      "id": "glsl",
+      "name": "GLSL",
+      "free_implementation": "glslang",
+      "proposed_role": "shader source if/when a GPU renderer is qualified",
+      "adoption": "shader_candidate"
+    },
+    {
+      "id": "hlsl",
+      "name": "HLSL",
+      "free_implementation": "DirectX Shader Compiler (DXC)",
+      "proposed_role": "Windows shader backend only if Direct3D is selected",
+      "adoption": "research_only"
+    },
+    {
+      "id": "wgsl",
+      "name": "WGSL",
+      "free_implementation": "Naga / Tint",
+      "proposed_role": "shader experiments; no WebGPU runtime assumption",
+      "adoption": "research_only"
+    },
+    {
+      "id": "opencl-c",
+      "name": "OpenCL C",
+      "free_implementation": "PoCL / conformant OpenCL implementation",
+      "proposed_role": "optional compute experiments; CPU fallback required",
+      "adoption": "research_only"
+    },
+    {
+      "id": "ispc",
+      "name": "ISPC",
+      "free_implementation": "Intel ISPC",
+      "proposed_role": "offline SIMD kernels or profiled batch workloads",
+      "adoption": "research_only"
+    },
+    {
+      "id": "chapel",
+      "name": "Chapel",
+      "free_implementation": "Chapel compiler",
+      "proposed_role": "parallel offline processing experiments",
+      "adoption": "research_only"
+    },
+    {
+      "id": "v",
+      "name": "V",
+      "free_implementation": "V compiler",
+      "proposed_role": "standalone tool experiments only",
+      "adoption": "research_only"
+    }
+  ],
+  "native_technology_candidates": [
+    {
+      "id": "sdl3",
+      "name": "SDL3",
+      "role": "native window/input/gamepad and platform abstraction; potential replacement for duplicated Win32/X11 host plumbing after parity tests",
+      "license": "zlib",
+      "status": "candidate_not_integrated",
+      "runtime_required": false,
+      "url": "https://github.com/libsdl-org/SDL"
+    },
+    {
+      "id": "bgfx",
+      "name": "bgfx",
+      "role": "optional cross-platform GPU renderer backend; only after CPU/native renderer parity and frame-time benchmark",
+      "license": "BSD-2-Clause",
+      "status": "candidate_not_integrated",
+      "runtime_required": false,
+      "url": "https://github.com/bkaradzic/bgfx"
+    },
+    {
+      "id": "onnxruntime",
+      "name": "ONNX Runtime",
+      "role": "preferred optional in-process CPU inference backend for small quantized opponent/training models",
+      "license": "MIT",
+      "status": "candidate_not_integrated",
+      "runtime_required": false,
+      "url": "https://github.com/microsoft/onnxruntime"
+    },
+    {
+      "id": "llama-cpp",
+      "name": "llama.cpp",
+      "role": "optional local commentary/coach model; worker thread only, never authoritative gameplay",
+      "license": "MIT",
+      "status": "candidate_not_integrated",
+      "runtime_required": false,
+      "url": "https://github.com/ggml-org/llama.cpp"
+    },
+    {
+      "id": "opencv",
+      "name": "OpenCV",
+      "role": "offline sprite/reference image analysis and QA; not a mandatory game runtime dependency",
+      "license": "Apache-2.0",
+      "status": "candidate_offline_tooling",
+      "runtime_required": false,
+      "url": "https://github.com/opencv/opencv"
+    },
+    {
+      "id": "libsodium",
+      "name": "libsodium",
+      "role": "optional signatures or authenticated local data only when a concrete replay/save threat model is specified",
+      "license": "ISC",
+      "status": "candidate_not_integrated",
+      "runtime_required": false,
+      "url": "https://github.com/jedisct1/libsodium"
+    },
+    {
+      "id": "libresprite",
+      "name": "LibreSprite",
+      "role": "sprite authoring, onion-skinning and frame export; editor stays outside the shipped runtime",
+      "license": "GPL-2.0-only",
+      "status": "approved_authoring_tool",
+      "runtime_required": false,
+      "url": "https://github.com/LibreSprite/LibreSprite"
+    },
+    {
+      "id": "pixelorama",
+      "name": "Pixelorama",
+      "role": "MIT-licensed sprite and animation authoring alternative; editor stays outside the shipped runtime",
+      "license": "MIT",
+      "status": "approved_authoring_tool",
+      "runtime_required": false,
+      "url": "https://github.com/Orama-Interactive/Pixelorama"
+    },
+    {
+      "id": "glslang",
+      "name": "glslang",
+      "role": "GLSL/HLSL shader compilation and validation for a future qualified GPU renderer",
+      "license": "BSD-3-Clause",
+      "status": "candidate_build_tool",
+      "runtime_required": false,
+      "url": "https://github.com/KhronosGroup/glslang"
+    },
+    {
+      "id": "spirv-tools",
+      "name": "SPIRV-Tools",
+      "role": "SPIR-V validation/optimization when Vulkan is actually enabled",
+      "license": "Apache-2.0",
+      "status": "candidate_build_tool",
+      "runtime_required": false,
+      "url": "https://github.com/KhronosGroup/SPIRV-Tools"
+    },
+    {
+      "id": "cmake",
+      "name": "CMake",
+      "role": "existing cross-platform build graph and packaging authority",
+      "license": "BSD-3-Clause",
+      "status": "already_used",
+      "runtime_required": false,
+      "url": "https://github.com/Kitware/CMake"
+    },
+    {
+      "id": "ninja",
+      "name": "Ninja",
+      "role": "optional fast build executor behind existing CMake presets",
+      "license": "Apache-2.0",
+      "status": "candidate_build_tool",
+      "runtime_required": false,
+      "url": "https://github.com/ninja-build/ninja"
+    },
+    {
+      "id": "openvino",
+      "name": "OpenVINO",
+      "role": "alternative inference execution provider for compatible Intel hardware; do not ship beside ONNX Runtime without benchmark justification",
+      "license": "Apache-2.0",
+      "status": "alternative_not_selected",
+      "runtime_required": false,
+      "url": "https://github.com/openvinotoolkit/openvino"
+    },
+    {
+      "id": "ncnn",
+      "name": "ncnn",
+      "role": "alternative lightweight inference runtime for constrained/mobile targets; not selected for desktop baseline",
+      "license": "BSD-3-Clause",
+      "status": "alternative_not_selected",
+      "runtime_required": false,
+      "url": "https://github.com/Tencent/ncnn"
+    }
+  ],
+  "game_contracts": {
+    "fixed_step_hz": 60,
+    "combat_plan_slots": 8,
+    "combat_actions": [
+      "Hand",
+      "Foot",
+      "Guard"
+    ],
+    "fighter_catalog_size": 29,
+    "render_and_inference_must_not_advance_simulation": true,
+    "missing_frame_fallback": "existing portrait/vector/procedural fallback",
+    "asset_pipeline_output": "versioned PNG atlas plus JSON animation manifest",
+    "replay_integrity": "existing deterministic digest is not a cryptographic signature"
+  }
+}
