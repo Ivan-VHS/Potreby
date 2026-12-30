@@ -1,10 +1,10 @@
 # Potreby — Project Atlas
 
-> Roster · Combat · Motion · Atlas · Validation
+> Roster · Combat · Motion · Effects · Atlas · Validation
 
 **Repository:** [Ivan-VHS/Potreby](https://github.com/Ivan-VHS/Potreby)  
 **Type:** Native fighting-game prototype  
-**Mission:** Potreby joins stable fighter identity, deterministic combat simulation, runtime-generated motion and asset validation into one native game product. Its atlas makes the difference between runtime pose tracks and authored raster art explicit.
+**Mission:** Potreby joins stable fighter identity, deterministic combat simulation, runtime-generated motion, procedural presentation effects and asset validation into one native game product. Its atlas makes the difference between runtime pose tracks and authored raster art explicit.
 
 ## System flow
 
@@ -12,8 +12,9 @@
 02. **Simulate** — Advance the authoritative combat model at the documented 60 Hz tick.
 03. **Sample motion** — Choose a deterministic clip/frame from fighter, action and facing state.
 04. **Render** — Draw the sampled pose through the native renderer.
-05. **Catalog** — Expose portraits, reference poses, roster metadata and motion contracts.
-06. **Validate** — Check data, manifest bindings and build/test invariants.
+05. **Present effects** — Advance seeded particles, camera impulses and secondary motion at fixed ticks; sample stable world-space weathering.
+06. **Catalog** — Expose portraits, reference poses, roster metadata and motion contracts.
+07. **Validate** — Check data, manifest bindings and build/test invariants.
 
 ## Native product modules
 
