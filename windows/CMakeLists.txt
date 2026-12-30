@@ -13,11 +13,13 @@ add_custom_command(
     COMMAND "${Python3_EXECUTABLE}"
         "${POTREBY_SOURCE_ROOT}/tools/generate_windows_data.py"
         --fighters "${POTREBY_SOURCE_ROOT}/data/fighters.v1.json"
+        --roster "${POTREBY_SOURCE_ROOT}/assets/fighters/fighter_roster_30.json"
         --arenas "${POTREBY_SOURCE_ROOT}/data/arenas.v1.json"
         --output "${POTREBY_GENERATED_DATA}"
     DEPENDS
         "${POTREBY_SOURCE_ROOT}/tools/generate_windows_data.py"
         "${POTREBY_SOURCE_ROOT}/data/fighters.v1.json"
+        "${POTREBY_SOURCE_ROOT}/assets/fighters/fighter_roster_30.json"
         "${POTREBY_SOURCE_ROOT}/data/arenas.v1.json"
     VERBATIM
 )
