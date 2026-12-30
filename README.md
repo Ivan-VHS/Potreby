@@ -8,11 +8,13 @@
 
 ## Features
 
-- Native Linux/X11 application built with C++20, CMake and libpng.\n- Native Windows x64 application built with C++20 and Win32/GDI; no X11, SDL, browser, Python, or separate Visual C++ runtime is required to run the Windows executable.
+- Native Linux/X11 application built with C++20, CMake and libpng.
+- Native Windows x64 application built with C++20 and Win32/GDI; no X11, SDL, browser, Python, or separate Visual C++ runtime is required to run the Windows executable.
 - 29 named fighters in the roster catalog. The 30th roster slot is reserved and is not selectable.
 - 15 added fighter entries have pose-atlas material; the original 14 use the portrait atlas and vector/procedural fallbacks while animation work continues.
 - Round planning uses eight action slots per fighter: Hand, Foot and Guard.
-- Combat simulation follows a fixed 60 Hz timing contract, with fifteen procedural decision phases per action cell.\n- Matches use a best-of-three series: the first fighter to two round wins takes the match.
+- Combat simulation follows a fixed 60 Hz timing contract, with fifteen procedural decision phases per action cell.
+- Matches use a best-of-three series: the first fighter to two round wins takes the match.
 - Fighter data, arena definitions and sprite/resource manifests are versioned with the source.
 
 ## Project status
