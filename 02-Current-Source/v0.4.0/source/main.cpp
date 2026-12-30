@@ -1148,6 +1148,8 @@ class Game{
   // Never let a window stall turn into an unbounded simulation catch-up.
   const double frameDt=std::clamp(rawDt,0.0,0.25);
   anim+=static_cast<float>(frameDt);
+  shake*=std::exp(-8.0F*static_cast<float>(frameDt));
+  if(shake<0.1F)shake=0.0F;
   if(screen==Screen::Fight&&!paused){
    proceduralCombat.advance(frameDt);
    syncProceduralCombat();
@@ -1157,9 +1159,8 @@ class Game{
    const auto& one=proceduralCombat.player_one();
    const auto& two=proceduralCombat.player_two();
    const auto windFor=[](const FighterCombatState& state){
-    const float strength=state.motion==CombatMotion::Dashing?115.0F:
-                         state.motion==CombatMotion::Running?82.0F:
-                         state.motion==CombatMotion::Advancing?48.0F:10.0F;
+    const float strength=state.motion==CombatMotion::Advancing?68.0F:
+                         state.motion==CombatMotion::Retreating?42.0F:10.0F;
     return FxVec2{-static_cast<float>(state.facing)*strength,0.0F};
    };
    for(std::uint64_t fxTick=0U;fxTick<steppedTicks;++fxTick){
@@ -1168,12 +1169,10 @@ class Game{
     capeTwo.step({static_cast<float>(two.x-two.facing*30),475.0F-static_cast<float>(two.jump_height)},
                  windFor(two),{0.0F,118.0F});
     if((proceduralEffects.simulation_tick()-steppedTicks+fxTick+1U)%9U==0U){
-     if(one.motion==CombatMotion::Advancing||one.motion==CombatMotion::Running||
-        one.motion==CombatMotion::Dashing)
+     if(one.motion==CombatMotion::Advancing||one.motion==CombatMotion::Retreating)
       proceduralEffects.emit_burst({static_cast<float>(one.x),495.0F-static_cast<float>(one.jump_height)},
                                     2U,FxParticleKind::Dust,0.55F);
-     if(two.motion==CombatMotion::Advancing||two.motion==CombatMotion::Running||
-        two.motion==CombatMotion::Dashing)
+     if(two.motion==CombatMotion::Advancing||two.motion==CombatMotion::Retreating)
       proceduralEffects.emit_burst({static_cast<float>(two.x),495.0F-static_cast<float>(two.jump_height)},
                                     2U,FxParticleKind::Dust,0.55F);
     }
