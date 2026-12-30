@@ -191,7 +191,7 @@ The ceilings are hard limits, not targets that must always be filled.
 
 `reduced_motion` disables afterimages, camera movement and camera zoom, and turns on flash reduction. `reduce_flashes` independently lowers the maximum flash and chromatic values. `camera_shake`, `motion_trails` and `scanlines` are explicit controls so the front-end settings UI can expose them without changing the runtime API.
 
-Accessibility settings are clamped inside the runtime. A UI control cannot accidentally push an effect above its defined range.
+Accessibility settings are clamped inside the runtime. A UI control cannot accidentally push an effect above its defined range. Raw user preferences are preserved independently: reduced-motion suppresses the effective camera/trail/flash output without overwriting the stored shake, trail or flash toggles, and those preferences survive round resets.
 
 The renderer should continue to provide readable combat cues when the effects are disabled. Health, guard pressure, active cell, procedure counter and event text remain independent of the FX pass.
 

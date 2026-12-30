@@ -228,6 +228,47 @@ void test_stale_snapshot_does_not_underflow()
             "a stale host snapshot must not create an unsigned catch-up loop");
 }
 
+void test_settings_survive_round_reset_and_motion_toggle()
+{
+    ArcadePresentation presentation;
+    presentation.reset(0x5151U);
+
+    ArcadePresentationSettings settings{};
+    settings.quality = ArcadeEffectQuality::Economy;
+    settings.camera_shake = true;
+    settings.motion_trails = true;
+    settings.reduce_flashes = false;
+    settings.reduced_motion = true;
+    presentation.set_settings(settings);
+
+    require(presentation.settings().camera_shake &&
+            presentation.settings().motion_trails &&
+            !presentation.settings().reduce_flashes,
+            "reduced-motion must not overwrite the user's independent FX preferences");
+
+    presentation.reset(0x5252U);
+    require(presentation.settings().quality == ArcadeEffectQuality::Economy &&
+            presentation.settings().reduced_motion,
+            "round reset must preserve quality and accessibility settings");
+
+    settings = presentation.settings();
+    settings.reduced_motion = false;
+    presentation.set_settings(settings);
+    require(presentation.settings().camera_shake &&
+            presentation.settings().motion_trails &&
+            !presentation.settings().reduce_flashes,
+            "disabling reduced-motion must restore the user's original FX preferences");
+
+    const std::vector<CombatEvent> events{
+        event_with(1, CombatEventType::HitConnected, 120)
+    };
+    presentation.synchronize(snapshot_at(1), events);
+    require(presentation.frame().camera_zoom > 1.0F,
+            "camera shake must become available again after reduced-motion is disabled");
+    require(presentation.frame().impact_flash > 0.12F,
+            "flash intensity must return to the independent flash preference");
+}
+
 } // namespace
 
 int main()
@@ -240,6 +281,7 @@ int main()
         test_accessibility_and_quality_budget();
         test_fixed_capacity_and_expiry();
         test_stale_snapshot_does_not_underflow();
+        test_settings_survive_round_reset_and_motion_toggle();
     } catch (const std::exception& error) {
         std::cerr << "[FAIL] " << error.what() << '\n';
         return 1;

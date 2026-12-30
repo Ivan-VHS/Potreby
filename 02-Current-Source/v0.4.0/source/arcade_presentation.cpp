@@ -41,7 +41,6 @@ float ArcadeImpactRing::opacity() const noexcept
 
 void ArcadePresentation::reset(std::uint32_t seed) noexcept
 {
-    settings_ = {};
     frame_ = {};
     random_state_ = seed == 0 ? 0x50545242u : seed;
     last_event_sequence_ = 0;
@@ -68,23 +67,20 @@ void ArcadePresentation::set_settings(ArcadePresentationSettings settings) noexc
     }
 
     settings_ = settings;
-    if (settings_.reduced_motion) {
-        settings_.motion_trails = false;
-        settings_.camera_shake = false;
-        settings_.reduce_flashes = true;
-    }
-    if (settings_.reduce_flashes) {
+    const bool restrained_motion = settings_.reduced_motion;
+    const bool restrained_flashes = settings_.reduce_flashes || restrained_motion;
+    if (restrained_flashes) {
         frame_.impact_flash = std::min(frame_.impact_flash, 0.12F);
         frame_.chromatic_offset = std::min(frame_.chromatic_offset, 0.35F);
     }
-    if (!settings_.camera_shake) {
+    if (!settings_.camera_shake || restrained_motion) {
         shake_impulse_ = 0.0F;
         zoom_impulse_ = 0.0F;
         frame_.camera_offset_x = 0.0F;
         frame_.camera_offset_y = 0.0F;
         frame_.camera_zoom = 1.0F;
     }
-    if (!settings_.motion_trails) {
+    if (!settings_.motion_trails || restrained_motion) {
         for (auto& image : frame_.afterimages) image.active = false;
         frame_.afterimage_count = 0;
     }
@@ -259,6 +255,8 @@ void ArcadePresentation::process_event(
     const int bounded_damage = std::clamp(event.damage, 0, 600);
     const float intensity = 1.0F +
         static_cast<float>(bounded_damage) / 240.0F;
+    const bool restrained_flashes = settings_.reduce_flashes ||
+                                    settings_.reduced_motion;
 
     switch (event.type) {
     case CombatEventType::HitConnected:
@@ -269,9 +267,9 @@ void ArcadePresentation::process_event(
         shake_impulse_ = std::max(shake_impulse_, 4.0F + intensity * 3.0F);
         zoom_impulse_ = std::max(zoom_impulse_, std::min(0.035F, intensity * 0.009F));
         frame_.impact_flash = std::max(frame_.impact_flash,
-            settings_.reduce_flashes ? 0.07F : 0.16F + intensity * 0.035F);
+            restrained_flashes ? 0.07F : 0.16F + intensity * 0.035F);
         frame_.chromatic_offset = std::max(frame_.chromatic_offset,
-            settings_.reduce_flashes ? 0.08F : 0.4F + intensity * 0.3F);
+            restrained_flashes ? 0.08F : 0.4F + intensity * 0.3F);
         frame_.motion_blur_strength = std::max(frame_.motion_blur_strength, 0.32F);
         break;
 
@@ -284,9 +282,9 @@ void ArcadePresentation::process_event(
         shake_impulse_ = std::max(shake_impulse_, 9.0F + intensity * 4.0F);
         zoom_impulse_ = std::max(zoom_impulse_, 0.045F);
         frame_.impact_flash = std::max(frame_.impact_flash,
-            settings_.reduce_flashes ? 0.09F : 0.28F);
+            restrained_flashes ? 0.09F : 0.28F);
         frame_.chromatic_offset = std::max(frame_.chromatic_offset,
-            settings_.reduce_flashes ? 0.1F : 1.1F);
+            restrained_flashes ? 0.1F : 1.1F);
         frame_.motion_blur_strength = std::max(frame_.motion_blur_strength, 0.62F);
         break;
 
@@ -303,9 +301,9 @@ void ArcadePresentation::process_event(
         shake_impulse_ = std::max(shake_impulse_, 13.0F);
         zoom_impulse_ = std::max(zoom_impulse_, 0.052F);
         frame_.impact_flash = std::max(frame_.impact_flash,
-            settings_.reduce_flashes ? 0.1F : 0.34F);
+            restrained_flashes ? 0.1F : 0.34F);
         frame_.chromatic_offset = std::max(frame_.chromatic_offset,
-            settings_.reduce_flashes ? 0.12F : 1.35F);
+            restrained_flashes ? 0.12F : 1.35F);
         frame_.vignette = std::max(frame_.vignette, 0.6F);
         frame_.motion_blur_strength = std::max(frame_.motion_blur_strength, 0.74F);
         break;
@@ -393,7 +391,7 @@ void ArcadePresentation::update_effects() noexcept
         frame_.camera_zoom = 1.0F;
     }
 
-    frame_.impact_flash *= settings_.reduce_flashes ? 0.68F : 0.76F;
+    frame_.impact_flash *= restrained_flashes ? 0.68F : 0.76F;
     frame_.chromatic_offset *= 0.79F;
     frame_.vignette *= 0.965F;
     frame_.motion_blur_strength *= 0.82F;
