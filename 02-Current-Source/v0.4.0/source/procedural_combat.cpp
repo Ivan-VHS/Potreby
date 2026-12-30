@@ -440,12 +440,11 @@ void ProceduralCombat::update_fighter(int index)
             move_toward(fighter, direction, dash ? 3 : (run ? 2 : 0));
             if (dash) state.motion = CombatMotion::Dashing;
             else if (run) state.motion = CombatMotion::Running;
-        } else if (gap < 142) {
-            if (fighter.tactical_variant == 4) {
-                state.motion = CombatMotion::Crouching;
-                return;
-            }
-            move_away(fighter, direction);
+        } else if (gap < 142 && fighter.tactical_variant == 4) {
+            // A low guard is a presentation variation, not an automatic retreat.
+            // Pushbox resolution already keeps fighter bodies from overlapping.
+            state.motion = CombatMotion::Crouching;
+            return;
         }
         if (fighter.jump_remaining_ticks > 0) state.motion = current_jump_motion();
         else if (state.motion != CombatMotion::Dashing &&
