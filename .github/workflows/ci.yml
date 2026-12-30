@@ -40,6 +40,13 @@ jobs:
         with:
           python-version: "3.x"
 
+      - name: Enforce native-only application surfaces
+        run: |
+          python tools/native_surface_gate.py
+          python tools/project_atlas.py validate
+          python tools/project_atlas.py check
+          python growth/search_visibility_audit.py --strict
+
       - name: Install native build and X11 test dependencies
         run: |
           sudo apt-get update
