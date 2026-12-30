@@ -1,0 +1,31 @@
+# Contributing to Potreby
+
+Potreby is a native C++20/X11 fighting-game project. The active product source is under `02-Current-Source/v0.4.0`; historical prototypes and integration material must remain clearly separated from the active product.
+
+## Development requirements
+- CMake 3.20 or newer.
+- C++20 compiler.
+- X11 and libpng development headers.
+- Python 3 for repository validation.
+- Node.js 20 or newer for the sprite runtime checks.
+
+## Build and verify
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build --config Release --parallel
+ctest --test-dir build --build-config Release --output-on-failure --no-tests=error
+python tools/validate_data.py
+npm test
+npm run check
+```
+
+## Engineering expectations
+- Keep combat simulation deterministic and preserve the documented 60 Hz simulation contract.
+- Keep fighter identity, roster slots, sprite manifests, and motion clips versioned and validated.
+- Do not claim an animation or asset is authored when only a placeholder, atlas, or contract exists.
+- Preserve third-party notices and verify redistribution rights for artwork, audio, fonts, and other assets.
+- Add regression tests for combat logic, data validation, serialization, and platform-sensitive behavior.
+- Update docs and changelog entries when user-visible behavior changes.
+
+## Pull requests
+Explain the gameplay or tooling impact, include acceptance criteria, list exact tests run, and attach screenshots or clips only when they contain no private or unlicensed material.
