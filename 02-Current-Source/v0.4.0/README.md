@@ -37,6 +37,8 @@ A source checkout can load `assets/fighters/fighters_atlas.png` and its provenan
 
 ## Reaper and DAK status
 
-The Reaper `.rpr` sources and acceptance materials are preserved as a separate engineering prototype. They are not connected to the native host's tactical loop and are not claimed as the shipped combat runtime. DAK adapter material lives in `03-DAK-Integration/` and requires the corresponding DAK source tree. The current Linux/X11 host is not a DAK desktop certification.
+The Reaper source remains a separate deterministic simulation prototype, not the shipped C++ host runtime. It now includes an independently callable eight-slot round mode: both players lock eight `Punch`/`Kick`/`Guard` actions, hop toward contact, and resolve only confirmed hitbox/body contact. See `reaper/docs/round_8slots.md` and run `reaper/tests/test_potreby_round_8slots.rpr` with the pinned Reaper v1 reference runtime. The mode is exposed through `reaper/source/potreby.rpr`; it is not yet wired into the default native game loop.
+
+DAK adapter material lives in `03-DAK-Integration/` and requires the corresponding DAK source tree. The current Linux/X11 host is not a DAK desktop certification.
 
 No online PvP, rollback, final sprite animation library, full audio backend or production campaign persistence is claimed. Potreby remains free of audio-production modules.

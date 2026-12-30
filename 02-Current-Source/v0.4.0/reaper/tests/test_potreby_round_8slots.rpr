@@ -135,10 +135,10 @@ assert(eight_round[3][1] == 7 and eight_round[4][1] == 7,
 # The same mode is reachable through Potreby's public Reaper API.
 make api_p1 := round8["make_fighter_body"](11, 100, 300.0, 20.0, 24.0, 40.0)
 make api_p2 := round8["make_fighter_body"](12, 100, 700.0, 20.0, 24.0, 40.0)
-make api_draft := game["new_eight_slot_contact_round"](api_p1, api_p2, 2.0)
-make api_round := game["begin_eight_slot_contact_round"](api_draft, punch_slots, guard_slots)
-make api_tick := game["tick_eight_slot_contact_round"](api_round, 1.0 / 60.0)
+make api_draft := game["new_eight_slot_round"](api_p1, api_p2, 2.0)
+make api_round := game["begin_eight_slot_round"](api_draft, punch_slots, guard_slots)
+make api_tick := game["tick_eight_slot_round"](api_round, 1.0 / 60.0)
 assert(api_tick[1] == "HopMove" and api_tick[0] == 1,
-    "public contact/recovery API must advance the strict eight-slot simulation")
+    "public Potreby API must advance the eight-slot simulation")
 
 emit "POTREBY_ROUND_8SLOTS_REAPER_TESTS: PASS"
