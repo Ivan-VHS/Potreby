@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <cstdlib>
 #include <limits>
 #include <new>
 #include <utility>
@@ -298,7 +299,7 @@ bool ArcadePresentationDirector::advance_to(std::uint64_t tick) noexcept
         chromatic_ = 0.0F;
         bloom_ = 0.0F;
         tick_ = tick;
-        return;
+        return true;
     }
     while (tick_ < tick) {
         ++tick_;
