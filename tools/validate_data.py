@@ -70,7 +70,7 @@ def main() -> int:
     require(all(isinstance(item, int) and item > 0 for item in numeric_ids), "fighter_id values must be positive integers")
     require(len(numeric_ids) == len(set(numeric_ids)), "fighter_id values must be unique")
 
-    portrait_indices: list[int] = []
+    portrait_keys: list[tuple[str, int]] = []
     for fighter in fighters:
         portrait = fighter.get("portrait")
         require(isinstance(portrait, dict), f"{fighter['id']} is missing its portrait descriptor")
@@ -82,9 +82,10 @@ def main() -> int:
         cell = portrait.get("cell")
         require(isinstance(index, int) and index >= 0, f"{fighter['id']} has an invalid portrait index")
         require(isinstance(cell, int) and cell > 0, f"{fighter['id']} has an invalid portrait cell size")
-        portrait_indices.append(index)
+        portrait_keys.append((atlas_path, index))
 
-    require(len(portrait_indices) == len(set(portrait_indices)), "portrait atlas indices must be unique")
+    require(len(portrait_keys) == len(set(portrait_keys)),
+            "portrait indices must be unique within each atlas")
 
     arena_ids = [arena.get("id") for arena in arenas]
     require(all(isinstance(item, int) and item > 0 for item in arena_ids), "arena IDs must be positive integers")
