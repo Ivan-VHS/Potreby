@@ -238,7 +238,89 @@ const CombatEvent* ProceduralCombat::latest_event() const noexcept
 {
     return events_.empty() ? nullptr : &events_.back();
 }
-const CombatTelemetry& ProceduralCombat::telemetry() const noexcept { return telemetry_; }
+CombatTelemetrySnapshot ProceduralCombat::telemetry() const noexcept
+{
+    return telemetry_.snapshot();
+}
+std::uint64_t ProceduralCombat::replay_digest() const noexcept
+{
+    return frame_journal_.digest();
+}
+std::uint64_t ProceduralCombat::journaled_frames() const noexcept
+{
+    return frame_journal_.total_records();
+}
+
+std::uint64_t ProceduralCombat::state_hash() const noexcept
+{
+    std::uint64_t hash = 14695981039346656037ull;
+    const auto add_int = [&hash](int value) {
+        hash_u64(hash, static_cast<std::uint64_t>(static_cast<std::int64_t>(value)));
+    };
+
+    hash_u64(hash, static_cast<std::uint64_t>(total_ticks_));
+    hash_u64(hash, static_cast<std::uint64_t>(current_cell_));
+    add_int(current_procedure_);
+    add_int(cell_elapsed_ticks_);
+    add_int(hitstop_ticks_);
+    hash_u64(hash, random_state_);
+    hash_u64(hash, event_sequence_);
+    hash_u64(hash, active_ ? 1u : 0u);
+    hash_u64(hash, finished_ ? 1u : 0u);
+    add_int(winner_);
+    add_int(config_.arena_width);
+    add_int(config_.min_cell_seconds);
+    add_int(config_.max_cell_seconds);
+
+    for (std::size_t index = 0; index < fighters_.size(); ++index) {
+        const auto& fighter = fighters_[index];
+        const auto& state = fighter.state;
+        hash_string(hash, fighter.definition.name);
+        add_int(fighter.definition.max_health);
+        add_int(fighter.definition.hand_damage);
+        add_int(fighter.definition.foot_damage);
+        add_int(fighter.definition.movement_speed);
+        add_int(fighter.definition.guard_strength);
+        hash_string(hash, state.name);
+        add_int(state.health);
+        add_int(state.x);
+        add_int(state.jump_height);
+        add_int(state.facing);
+        add_int(state.stun_ticks);
+        add_int(state.attack_elapsed_ticks);
+        hash_u64(hash, state.guarding ? 1u : 0u);
+        hash_u64(hash, state.attacking ? 1u : 0u);
+        hash_u64(hash, state.hit_applied ? 1u : 0u);
+        hash_u64(hash, static_cast<std::uint64_t>(state.motion));
+        add_int(fighter.cooldown_ticks);
+        add_int(fighter.jump_remaining_ticks);
+        add_int(fighter.jump_total_ticks);
+        add_int(fighter.jump_apex);
+        add_int(fighter.attack_startup_ticks);
+        add_int(fighter.attack_active_ticks);
+        add_int(fighter.attack_recovery_ticks);
+        add_int(fighter.attack_damage);
+        add_int(fighter.knockback);
+        add_int(fighter.tactical_variant);
+        add_int(fighter.combo_damage_percent);
+        add_int(fighter.combo_counter_damage);
+        hash_u64(hash, static_cast<std::uint64_t>(fighter.attack_action));
+        hash_u64(hash, fighter.combo_active ? 1u : 0u);
+        hash_u64(hash, fighter.action_override.has_value() ? 1u : 0u);
+        if (fighter.action_override.has_value()) {
+            hash_u64(hash, static_cast<std::uint64_t>(*fighter.action_override));
+        }
+        hash_u64(hash, input_buffers_[index].digest());
+        for (const auto action : plans_[index]) {
+            hash_u64(hash, static_cast<std::uint64_t>(action));
+        }
+    }
+    for (std::size_t index = 0; index < cell_duration_ticks_.size(); ++index) {
+        add_int(cell_duration_ticks_[index]);
+        add_int(procedure_counts_[index]);
+    }
+    return hash;
+}
 
 const char* ProceduralCombat::action_name(CombatAction action) noexcept
 {
@@ -366,8 +448,8 @@ void ProceduralCombat::begin_cell()
     }
     cell_elapsed_ticks_ = 0;
     current_procedure_ = -1;
-    for (std::size_t player = 0; player < fighters_.size(); ++player) {
-        auto& fighter = fighters_[player];
+    for (auto& fighter : fighters_) {
+        fighter.action_override.reset();
         fighter.combo_active = false;
         fighter.combo_damage_percent = 100;
         fighter.combo_counter_damage = 0;

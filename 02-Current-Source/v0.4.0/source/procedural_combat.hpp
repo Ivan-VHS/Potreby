@@ -80,10 +80,8 @@ public:
     void start(const ProceduralCombatConfig& config,
                const Plan& player_one_plan,
                const Plan& player_two_plan);
-    void start(const ProceduralCombatConfig& config,
-               const PlannedRound& player_one_round,
-               const PlannedRound& player_two_round);
-    [[nodiscard]] bool try_cancel_recovery(int fighter_index, CombatAction next_action);
+    [[nodiscard]] bool queue_input(int player, CombatAction action,
+                                    InputPriority priority = InputPriority::Normal) noexcept;
     void advance(double elapsed_seconds);
     void step_ticks(std::size_t ticks);
 
@@ -103,7 +101,10 @@ public:
     [[nodiscard]] const FighterCombatState& player_two() const noexcept;
     [[nodiscard]] const std::vector<CombatEvent>& events() const noexcept;
     [[nodiscard]] const CombatEvent* latest_event() const noexcept;
-    [[nodiscard]] const CombatTelemetry& telemetry() const noexcept;
+    [[nodiscard]] CombatTelemetrySnapshot telemetry() const noexcept;
+    [[nodiscard]] std::uint64_t state_hash() const noexcept;
+    [[nodiscard]] std::uint64_t replay_digest() const noexcept;
+    [[nodiscard]] std::uint64_t journaled_frames() const noexcept;
     [[nodiscard]] static const char* action_name(CombatAction action) noexcept;
     [[nodiscard]] static char action_code(CombatAction action) noexcept;
 
@@ -124,11 +125,7 @@ private:
         int combo_damage_percent = 100;
         int combo_counter_damage = 0;
         CombatAction attack_action = CombatAction::Hand;
-        int previous_hitbox_left = 0;
-        int previous_hitbox_right = 0;
-        int previous_hitbox_bottom = 0;
-        int previous_hitbox_top = 0;
-        bool previous_hitbox_valid = false;
+        std::optional<CombatAction> action_override;
         bool combo_active = false;
         std::uint8_t cancel_window_ticks = 0;
         bool forced_reversal = false;
