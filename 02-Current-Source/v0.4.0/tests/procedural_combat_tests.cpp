@@ -14,6 +14,28 @@ void require(bool condition, const std::string& message)
     if (!condition) throw std::runtime_error(message);
 }
 
+class RecordingSignalSink final : public ICombatEventSink {
+public:
+    std::vector<CombatEvent> received;
+
+    void on_combat_event(const CombatEvent& event) noexcept override
+    {
+        received.push_back(event);
+    }
+};
+
+class RebindingSignalSink final : public ICombatEventSink {
+public:
+    ProceduralCombat* combat = nullptr;
+    ICombatEventSink* late_sink = nullptr;
+    bool last_bind_result = true;
+
+    void on_combat_event(const CombatEvent& event) noexcept override
+    {
+        last_bind_result = combat->bind_signal(event.type, *late_sink);
+    }
+};
+
 ProceduralCombatConfig config(int first_x = 400, int second_x = 470)
 {
     ProceduralCombatConfig value{};
@@ -485,7 +507,48 @@ void test_repeated_blocks_break_guard_without_changing_the_action_vocabulary()
     require(combat.player_two().guard_pressure <= combat.player_two().guard_pressure_limit,
             "Guard pressure must remain bounded after a break");
 }
-} // namespace
+
+void test_signal_vault_routes_tick_stamped_events_and_rejects_mutation_during_dispatch()
+{
+    ProceduralCombat combat;
+    RecordingSignalSink first;
+    RecordingSignalSink second;
+    RecordingSignalSink late;
+    RebindingSignalSink rebinding;
+    rebinding.combat = &combat;
+    rebinding.late_sink = &late;
+
+    require(combat.bind_signal(CombatEventType::ProcedureStarted, rebinding),
+            "The first typed event receptor should bind");
+    require(combat.bind_signal(CombatEventType::ProcedureStarted, first),
+            "A second typed event receptor should bind");
+    require(combat.bind_signal(CombatEventType::ProcedureStarted, second),
+            "A third typed event receptor should bind");
+    require(!combat.bind_signal(CombatEventType::ProcedureStarted, first),
+            "Binding the same receptor twice must not create duplicate delivery");
+    require(!combat.bind_signal(static_cast<CombatEventType>(255), late),
+            "Unknown event types must be rejected");
+
+    combat.start(config(), all(CombatAction::Hand), all(CombatAction::Guard));
+    combat.step_ticks(1);
+
+    require(!first.received.empty(),
+            "The live combat runtime must publish procedure events to typed receptors");
+    require(first.received.size() == second.received.size(),
+            "Every receptor bound to one event type must receive the same event count");
+    for (std::size_t index = 0; index < first.received.size(); ++index) {
+        const auto& lhs = first.received[index];
+        const auto& rhs = second.received[index];
+        require(lhs.type == CombatEventType::ProcedureStarted &&
+                lhs.type == rhs.type && lhs.sequence == rhs.sequence && lhs.tick == rhs.tick,
+                "Typed receptors must observe the same ordered event identity");
+        require(lhs.tick > 0 && lhs.tick <= combat.debug_snapshot().authoritative_tick,
+                "Published events must carry their authoritative simulation tick");
+    }
+    require(!rebinding.last_bind_result && late.received.empty(),
+            "Subscription changes during dispatch must be rejected without changing the active pass");
+}
+ } // namespace
 
 int main()
 {
@@ -513,6 +576,7 @@ int main()
         test_advance_matches_fixed_tick_partition();
         test_debug_snapshot_exposes_authoritative_plan_phase_and_geometry();
         test_one_hundred_headless_rounds_complete_all_cells();
+        test_signal_vault_routes_tick_stamped_events_and_rejects_mutation_during_dispatch();
     } catch (const std::exception& error) {
         std::cerr << "[FAIL] " << error.what() << '\n';
         return 1;
