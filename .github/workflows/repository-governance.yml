@@ -12,21 +12,15 @@ permissions:
 
 jobs:
   governance:
-    name: Mainline ruleset manifest audit
+    name: Repository Governance
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Check out exact SHA-256 source
-        shell: bash
-        run: |
-          set -euo pipefail
-          git init --quiet --object-format=sha256 .
-          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
-          git fetch --no-tags --depth=1 origin "+${GITHUB_REF}:refs/remotes/origin/ci-source"
-          git checkout --quiet --detach refs/remotes/origin/ci-source
-          test "$(git rev-parse --show-object-format)" = "sha256"
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-      - name: Validate mainline ruleset snapshot
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate protected default-branch ruleset
         shell: bash
         run: |
           set -euo pipefail
@@ -39,24 +33,21 @@ jobs:
           for manifest in "${manifests[@]}"; do
             jq -e '
               .target == "branch" and
-              (.enforcement == "active" or .enforcement == "disabled") and
+              .enforcement == "active" and
               (.conditions.ref_name.include | index("~DEFAULT_BRANCH") != null) and
               (.rules | any(.type == "deletion")) and
               (.rules | any(.type == "non_fast_forward")) and
               (.rules | any(.type == "required_linear_history")) and
+              (.rules | any(.type == "required_signatures")) and
               (.rules | any(.type == "pull_request" and
-                .parameters.allowed_merge_methods == ["squash", "rebase"] and
-                .parameters.required_approving_review_count == 0 and
-                .parameters.require_last_push_approval == false and
-                .parameters.dismiss_stale_reviews_on_push == true and
-                .parameters.required_review_thread_resolution == true)) and
-              ([.rules[].type] | index("required_signatures") == null) and
-              ([.rules[].type] | index("required_status_checks") == null)
+                .parameters.allowed_merge_methods == ["squash"] and
+                .parameters.required_approving_review_count >= 1 and
+                .parameters.require_last_push_approval == true and
+                .parameters.dismiss_stale_reviews_on_push == true)) and
+              (.rules | any(.type == "required_status_checks" and
+                (.parameters.required_status_checks | any(.context == "Repository Governance")) and
+                (.parameters.required_status_checks | any(.context == "design-review-gate")) and
+                .parameters.strict_required_status_checks_policy == true))
             ' "$manifest" >/dev/null
           done
-          for manifest in "${manifests[@]}"; do
-            if jq -e '.enforcement == "disabled"' "$manifest" >/dev/null; then
-              echo "::warning::GitHub ruleset is disabled; main is not protected by this ruleset."
-            fi
-          done
-          echo "Repository ruleset snapshot is structurally valid."
+          echo "Repository governance manifests are valid."

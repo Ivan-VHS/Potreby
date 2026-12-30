@@ -1,7 +1,7 @@
 {
-  "name": "Potreby main — fast safe delivery",
+  "name": "VHS Repository Standard - Potreby main",
   "target": "branch",
-  "enforcement": "disabled",
+  "enforcement": "active",
   "conditions": {
     "ref_name": {
       "include": [
@@ -21,17 +21,35 @@
       "type": "required_linear_history"
     },
     {
+      "type": "required_signatures"
+    },
+    {
       "type": "pull_request",
       "parameters": {
         "allowed_merge_methods": [
-          "squash",
-          "rebase"
+          "squash"
         ],
         "dismiss_stale_reviews_on_push": true,
         "require_code_owner_review": false,
-        "require_last_push_approval": false,
-        "required_approving_review_count": 0,
+        "require_last_push_approval": true,
+        "required_approving_review_count": 1,
         "required_review_thread_resolution": true
+      }
+    },
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "required_status_checks": [
+          {
+            "context": "Repository Governance",
+            "integration_id": 15368
+          },
+          {
+            "context": "design-review-gate",
+            "integration_id": 15368
+          }
+        ],
+        "strict_required_status_checks_policy": true
       }
     }
   ],
