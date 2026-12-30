@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 2,
   "configurePresets": [
     {
       "name": "linux-release",
@@ -26,13 +26,11 @@
     {
       "name": "linux-release",
       "configurePreset": "linux-release",
-      "jobs": 0
     },
     {
       "name": "windows-release",
       "configurePreset": "windows-release",
-      "configuration": "Release",
-      "jobs": 0
+      "configuration": "Release"
     }
   ],
   "testPresets": [
