@@ -26,7 +26,7 @@
     {
       "id": "cpp",
       "name": "C++",
-      "free_implementation": "GCC / Clang / MSVC",
+      "free_implementation": "GCC / Clang (LLVM) / MinGW-w64",
       "proposed_role": "authoritative gameplay, rendering and runtime",
       "adoption": "current_core"
     },
