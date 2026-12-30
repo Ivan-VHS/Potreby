@@ -1,0 +1,38 @@
+name: Continuity Doctrine Ledger
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: continuity-doctrine-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: Validate the 100-control evidence ledger
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up the repository's existing Python toolchain
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile the validator and its tests
+        run: python -m py_compile tools/validate_continuity_doctrine.py tests/test_continuity_doctrine.py
+      - name: Test positive and negative ledger behavior
+        run: python -m unittest discover -s tests -p "test_continuity_doctrine.py" -v
+      - name: Audit the repository ledger
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python tools/validate_continuity_doctrine.py
