@@ -60,6 +60,15 @@ jobs:
       - name: Smoke-test Windows executable
         run: .\build\windows\bin\Release\Potreby.exe --self-test
 
+      - name: Sign Potreby.exe when publisher identity is configured
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        shell: pwsh
+        env:
+          WINDOWS_SIGNING_CERT_BASE64: ${{ secrets.WINDOWS_SIGNING_CERT_BASE64 }}
+          WINDOWS_SIGNING_CERT_PASSWORD: ${{ secrets.WINDOWS_SIGNING_CERT_PASSWORD }}
+          WINDOWS_SIGNING_TIMESTAMP_URL: ${{ vars.WINDOWS_SIGNING_TIMESTAMP_URL }}
+        run: ./.github/scripts/sign_windows_artifacts.ps1 -Paths 'build/windows/bin/Release/Potreby.exe'
+
       - name: Validate authoritative roster and data manifests
         run: python tools/validate_data.py
 
