@@ -1,3 +1,5 @@
+> **Historical compatibility snapshot — 2026-12-25.** This document describes an earlier two-fighter/Reaper-host prototype and is not the status of the active game. The active source is `02-Current-Source/v0.4.0`; its current model is a 29-fighter, nine-arena game with eight planned cells (Hand / Foot / Guard) and automatic 60 Hz procedural round resolution. See `02-Current-Source/v0.4.0/docs/status.md` for the authoritative status.
+
 # Potreby — implementation status
 
 Date: 2026-12-25. Patch version: 0.4.0.
