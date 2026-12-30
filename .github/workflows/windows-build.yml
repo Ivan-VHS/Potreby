@@ -59,6 +59,43 @@ jobs:
       - name: Assemble portable Windows ZIP
         run: cpack --config build/windows/CPackConfig.cmake -C Release -B build/windows
 
+      - name: Verify Windows package layout and PE architecture
+        shell: pwsh
+        run: |
+          $archive = "build/windows/Potreby-0.5.0-Windows-x86_64.zip"
+          if (-not (Test-Path $archive)) { throw "Portable ZIP was not created." }
+          $destination = Join-Path $env:RUNNER_TEMP "potreby-package-check"
+          Expand-Archive -LiteralPath $archive -DestinationPath $destination -Force
+
+          $required = @(
+            "Potreby.exe",
+            "assets/fighters/fighters_atlas.png",
+            "assets/fighters/combat_pose_atlas.png",
+            "README.md",
+            "README.ru.md",
+            "LICENSE"
+          )
+          foreach ($relative in $required) {
+            $file = Join-Path $destination $relative
+            if (-not (Test-Path $file -PathType Leaf)) {
+              throw "Package is missing required file: $relative"
+            }
+          }
+
+          $binary = [System.IO.File]::ReadAllBytes((Join-Path $destination "Potreby.exe"))
+          if ($binary.Length -lt 512 -or $binary[0] -ne 0x4d -or $binary[1] -ne 0x5a) {
+            throw "Potreby.exe does not have a valid DOS/PE header."
+          }
+          $peOffset = [BitConverter]::ToInt32($binary, 0x3c)
+          if ($peOffset -lt 64 -or $peOffset + 6 -gt $binary.Length) {
+            throw "Potreby.exe has an invalid PE header offset."
+          }
+          $signature = [System.Text.Encoding]::ASCII.GetString($binary, $peOffset, 4)
+          $machine = [BitConverter]::ToUInt16($binary, $peOffset + 4)
+          if ($signature -ne ("PE" + [char]0 + [char]0) -or $machine -ne 0x8664) {
+            throw "Potreby.exe is not a valid x86-64 PE executable."
+          }
+
       - name: Upload portable game
         uses: actions/upload-artifact@v4
         with:
