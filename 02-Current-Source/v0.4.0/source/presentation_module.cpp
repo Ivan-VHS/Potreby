@@ -107,8 +107,7 @@ bool PresentationModule::load(
         || descriptor->abi_version != POTREBY_PRESENTATION_ABI_VERSION
         || descriptor->struct_size < sizeof(PotrebyPresentationProfileV1)
         || descriptor->flags != POTREBY_PRESENTATION_FLAG_ONLY
-        || !validModuleId(descriptor->module_id)
-        || descriptor->maximum_screen_shake_pixels > 12u) {
+        || !validModuleId(descriptor->module_id)) {
         (void)reaper_native_module_close(&candidate->module);
         setError(error, "DLL must provide the presentation-only ABI v1 profile with a valid bounded descriptor");
         return false;
