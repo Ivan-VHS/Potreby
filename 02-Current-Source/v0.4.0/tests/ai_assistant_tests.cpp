@@ -125,7 +125,7 @@ void test_client_rejects_missing_model_and_bad_limits()
     bool unsafe_limit_rejected = false;
     try {
         potreby::ai::ClientConfig config;
-        config.base_url = "https://api.openai.com/v1";
+        config.base_url = "http://127.0.0.1:8765/v1";
         config.model = "test-model";
         config.max_response_bytes = 64u * 1024u * 1024u;
         (void)potreby::ai::Client{config};
@@ -138,7 +138,7 @@ void test_client_rejects_missing_model_and_bad_limits()
 void test_empty_prompt_fails_without_network_access()
 {
     potreby::ai::ClientConfig config;
-    config.base_url = "https://api.openai.com/v1";
+    config.base_url = "http://127.0.0.1:8765/v1";
     config.model = "test-model";
 
     const potreby::ai::Client client{config};
