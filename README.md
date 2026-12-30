@@ -17,6 +17,7 @@
 - 15 added fighter entries have pose-atlas material; the original 14 use the portrait atlas and vector/procedural fallbacks while animation work continues.
 - Before each round, both sides commit to exactly eight ordered cells, each set to Hand, Foot or Guard.
 - Once plans are locked, the full round resolves automatically in a deterministic 60 Hz simulation. No manual movement or attacks are accepted during resolution.
+- Seeded particles, camera impulses, secondary motion and spatial surface weathering run in a bounded native effects module at a fixed 60 Hz tick. See [Procedural Effects Runtime](02-Current-Source/v0.4.0/docs/PROCEDURAL_EFFECTS.md).
 - Fighter data, arena definitions and sprite/resource manifests are versioned with the source.
 
 ## Project status
