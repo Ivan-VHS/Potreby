@@ -65,6 +65,7 @@ if(WIN32)
     add_executable(Potreby WIN32
         "${POTREBY_SOURCE_DIR}/windows_main.cpp"
         "${POTREBY_SOURCE_DIR}/procedural_combat.cpp"
+        "${POTREBY_SOURCE_DIR}/combat_planner.cpp"
         "${POTREBY_SOURCE_DIR}/fighter_motion.cpp"
         "${POTREBY_SOURCE_DIR}/match_series.cpp"
         "${POTREBY_GENERATED_DATA}"
