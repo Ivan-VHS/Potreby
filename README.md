@@ -1,6 +1,6 @@
 # Potreby: Native 2D Arcade Fighting Game
 
-**Potreby** is a tactical fighting game for **DAK**. The repository has one default product build: the native C++20/X11 game in `02-Current-Source/v0.4.0`.
+**Potreby** is a tactical fighting game for **DAK**. The repository has one default product build: the native C++20/X11 game in 02-Current-Source/v0.4.0.
 
 ## The playable game
 
@@ -17,35 +17,69 @@ The native game includes:
 
 This is a playable tactical prototype. It is not a claim of finished production art, online PvP, rollback netcode, final sprite animation or DAK release certification.
 
-## Build on Linux
+## Install a published release (Linux x86_64)
+
+The normal user path is the prebuilt release installer; it does not compile the source tree.
+
+From a Potreby checkout:
+
+    python3 tools/install_potreby.py
+
+The installer selects the newest stable GitHub Release containing both the Linux x86_64 TGZ package and SHA256SUMS. It verifies the archive before extraction and rejects unsafe archive entries.
+
+Installed files go to ~/.local/opt/potreby/<release-tag>/. The launcher is placed at ~/.local/bin/potreby; add ~/.local/bin to PATH when needed. To install a specific preview or tagged release, pass --release <tag>.
+
+**Availability:** the current GitHub Releases page does not yet contain a compatible install package. The installer reports this clearly until a tagged release publishes the package and checksum. Windows and macOS packages are not claimed.
+
+## Developer build on Linux
 
 Requirements: CMake 3.20+, a C++20 compiler, X11 development headers and libpng.
 
 On Ubuntu/Debian:
 
-```sh
-sudo apt-get update
-sudo apt-get install -y build-essential cmake libx11-dev libpng-dev pkg-config libsdl2-dev
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build build --parallel
-ctest --test-dir build --output-on-failure
-```
+    sudo apt-get update
+    sudo apt-get install -y build-essential cmake libx11-dev libpng-dev
+    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+    cmake --build build --parallel
+    ctest --test-dir build --output-on-failure
 
 Run the game from a graphical X11 desktop:
 
-```sh
-./build/bin/potreby
-```
+    ./build/bin/potreby
 
 CLI checks:
 
-```sh
-./build/bin/potreby --help
-./build/bin/potreby --version
-./build/bin/potreby --self-test
-```
+    ./build/bin/potreby --help
+    ./build/bin/potreby --version
+    ./build/bin/potreby --self-test
 
 The interactive window needs an X11 display. The automated self-test and CLI checks do not.
+
+## Deterministic reference tools
+
+The root C++ reference core is built as a supporting static library; it is not a second game executable. The build also provides:
+
+    ./build/verify_replay <file.rply>
+    ./build/potreby_replay_to_json <input.rply> [output.json]
+    ./build/potreby_replay_diff <left.rply> <right.rply>
+    ./build/potreby_tournament --matches 10000 --seed 42 --max-ticks 1800
+
+The replay verifier re-simulates each normalized input frame and compares the recorded state hash. The JSON exporter produces a readable frame log. The tournament runner is a deterministic, headless CPU-vs-CPU reference-core workload; its output is not a balance certification for the active tactical game.
+
+The reference core uses Q24.8 fixed-point positions, a 60 Hz fixed-step accumulator, explicit replay versions and FNV-1a state hashes. FrameSnapshot save/load and rollback resimulation are covered by C++ acceptance tests. These guarantees apply to the reference core, not automatically to the separate native tactical mode or the external Reaper runtime.
+
+## Repository audit and pre-commit
+
+Run the read-only repository audit:
+
+    python tools/repository_audit.py --check
+
+Install the optional staged-file guard:
+
+    python -m pip install pre-commit
+    pre-commit install
+
+The audit reports repository history/hotspots, local stash and reflog visibility, large files, duplicate content, similar source files, encoding issues, conflict markers and suspicious credential patterns. It does not rewrite Git history, delete archives or modify local backups.
 
 ## Controls
 
@@ -59,11 +93,12 @@ The portable package excludes the historical portrait atlas until its redistribu
 
 ## Repository map
 
-- `02-Current-Source/v0.4.0/` — the one active native game, roster data, Reaper source material and native self-tests.
-- `01-Product-Canon/` — product decisions, identity, visual contract and asset provenance.
-- `03-DAK-Integration/` — DAK adapter contracts; these require the corresponding DAK source tree and are not standalone builds.
-- `Art/`, `Manifests/`, `2026-12-22-23/`, `Project-Source-Snapshots/` and dated archives — preserved source/reference material, not extra game executables.
-- root `src/`, `include/`, `tests/` and `tools/` — retained deterministic runtime/replay research foundation; they are not built as a second game target.
+- 02-Current-Source/v0.4.0/ — the one active native game, roster data, Reaper source material and native self-tests.
+- include/potreby/, src/, tests/ — deterministic reference library, replay code and acceptance tests.
+- tools/ — installers, project-data validators, replay utilities and repository audit.
+- 01-Product-Canon/ — product decisions, identity, visual contract and asset provenance.
+- 03-DAK-Integration/ — DAK adapter contracts; these require the corresponding DAK source tree and are not standalone builds.
+- Art/, Manifests/, 2026-12-22-23/, Project-Source-Snapshots/ and dated archives — preserved source/reference material, not extra game executables.
 
 Historical prototypes and input archives are preserved for provenance, not presented as active competing products.
 
@@ -73,46 +108,13 @@ The code distribution includes the repository's Apache License 2.0. Third-party 
 
 ## Polyglot Native
 
-Optional native interop module: [ABI, build instructions and project-specific boundaries](modules/polyglot-native/README.md) · [C ABI header](modules/polyglot-native/include/ivhs_polyglot.h) · [smoke test](modules/polyglot-native/tests/polyglot_smoke.c).
+Optional native interop module: ABI, build instructions and project-specific boundaries are documented in modules/polyglot-native/README.md. The C ABI header is modules/polyglot-native/include/ivhs_polyglot.h and the smoke test is modules/polyglot-native/tests/polyglot_smoke.c.
 
 ## Engineering workflow
 
-The repository also includes issue and pull-request templates, a security policy, editor and Git attributes, and a machine-checked repository profile. Validate the versioned game data with:
+The repository also includes issue and pull-request templates, a security policy, editor and Git attributes, and a machine-checked repository profile. Validate project data with:
 
-```sh
-python tools/validate_data.py
-```
+    python tools/validate_data.py
+    python tools/validate_assets.py
 
-See [the repository engineering profile](docs/REPOSITORY_PROFILE.md) for contribution boundaries and validation requirements.
-
-
-## Procedural Combat 2027
-
-The native eight-cell combat runtime is documented in [Russian — Eight-Cell Protocol 2027](docs/PROCEDURAL_COMBAT_2027_RU.md) and [English — Procedural Combat 2027](docs/PROCEDURAL_COMBAT_2027.md).
-
-Build the native target and run the focused contract suite from the repository root:
-
-```sh
-sudo apt-get install -y cmake g++ libx11-dev libpng-dev pkg-config libsdl2-dev
-cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build build/potreby --parallel
-ctest --test-dir build/potreby --output-on-failure
-./build/potreby/bin/potreby --self-test
-```
-
-The native host now edits eight-cell plans directly in Arcade, Versus and Training, advances the procedural combat runtime at fixed 60 Hz, renders combat state and submits actual combat events to the SDL2 live SFX engine. The CPU builds its counter-plan at lock-in. Full cinematic combo-specific animation variants and gamepad/touch input remain future presentation work.
-
-The native combat runtime exposes its event journal through `write_audio_request_json`; the resulting request can be passed directly to the standalone VentuSample renderer.
-
-
-### Eight-cell gameplay controls
-
-The native match flow now uses the procedural runtime directly. Player 1 selects one of eight cells with arrows/A-D (or keys 1–8) and assigns HAND with Z, FOOT with X, GUARD with C. In local Versus, Player 2 selects with [ / ] or U/O (F1–F8 direct) and assigns HAND with N, FOOT with M, GUARD with comma. Enter locks the plans. Backspace/Delete reset the selected cell; Escape returns to fighter select.
-
-The native host uses SDL2 for low-latency live sound effects. A full match event tape is written to `~/.local/share/potreby/last_combat_audio.json`; VentuSample can render that exact 60 Hz event stream to PCM16 WAV.
-
-From a VentuSample checkout, render the exported match tape with:
-
-```sh
-dotnet run --project engines/Ventu.PotrebyAudio -- --request ~/.local/share/potreby/last_combat_audio.json --output ./potreby-round.wav
-```
+See docs/REPOSITORY_PROFILE.md, docs/REPO_MAP.md and docs/AUDIT_REPORT.md for repository conventions and current limits.
