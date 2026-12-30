@@ -1,6 +1,6 @@
-# Potreby: Native C++20 Fighting Game for Linux
+# Potreby: Native C++20 2D Fighting Game for Linux and Windows
 
-> An open-source 2D fighting game prototype for Linux x86_64 and X11, with a 29-fighter roster catalog and deterministic round-based combat.
+> An open-source 2D tactical fighting game with 29 selectable fighters, nine arenas, eight-cell action planning, deterministic 60 Hz combat, and native Linux/X11 and Windows x64 hosts.
 
 **English** · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
@@ -8,18 +8,38 @@
 
 ## Features
 
-- Native Linux application built with C++20, CMake and X11; no cloud service is required.
+- Native Linux/X11 application built with C++20, CMake and libpng.\n- Native Windows x64 application built with C++20 and Win32/GDI; no X11, SDL, browser, Python, or separate Visual C++ runtime is required to run the Windows executable.
 - 29 named fighters in the roster catalog. The 30th roster slot is reserved and is not selectable.
 - 15 added fighter entries have pose-atlas material; the original 14 use the portrait atlas and vector/procedural fallbacks while animation work continues.
 - Round planning uses eight action slots per fighter: Hand, Foot and Guard.
-- Combat simulation follows a fixed 60 Hz timing contract.
+- Combat simulation follows a fixed 60 Hz timing contract, with fifteen procedural decision phases per action cell.\n- Matches use a best-of-three series: the first fighter to two round wins takes the match.
 - Fighter data, arena definitions and sprite/resource manifests are versioned with the source.
 
 ## Project status
 
 **Prototype.** The repository records 29 named fighters, but that does not mean every fighter has a finished frame-by-frame animation set. Pose-atlas coverage and the original portrait/vector fallback path are both represented in the current content. Animation completion, combat tuning and broader gameplay validation remain in progress.
 
-The game currently targets Linux x86_64 with X11. Windows and macOS builds are not claimed. Online PvP, rollback networking and spectator mode are not represented as released features.
+The existing Linux/X11 host remains supported. A separate native Win32/GDI host and Windows x64 CMake packaging path are included; the Windows workflow builds the executable, runs the portable combat/motion/series tests, and publishes a ZIP artifact. macOS is not a supported target. Online PvP, rollback networking and spectator mode are not represented as released features.
+
+## Windows x64
+
+The Windows build produces a native `Potreby.exe` with a Win32/GDI renderer. It
+shares the deterministic C++ combat runtime and 29-fighter motion library with
+the Linux build and does not need external graphics libraries.
+
+Requirements: Windows 10/11 x64, Visual Studio 2022 with the Desktop development
+with C++ workload, and CMake 3.20 or newer.
+
+~~~powershell
+cmake -S . -B build -A x64 -DBUILD_TESTING=ON
+cmake --build build --config Release --parallel
+ctest --test-dir build -C Release --output-on-failure --no-tests=error
+cpack --config build/CPackConfig.cmake -C Release
+~~~
+
+Run `build/bin/potreby.exe`. The package is
+`Potreby-0.4.0-Windows-x64.zip`. See
+[Windows build and game controls](02-Current-Source/v0.4.0/docs/windows.md).
 
 ## Requirements
 
@@ -68,7 +88,7 @@ These commands describe the repository's verification route; check the CI run fo
 
 ## Controls
 
-See the [Potreby 0.4.0 controls guide](02-Current-Source/v0.4.0/docs/controls.md) for menu navigation, fighter and arena selection, the eight-slot round plan, and in-match controls.
+See the [Potreby 0.4.0 controls guide](02-Current-Source/v0.4.0/docs/controls.md) for Linux/X11, and the [Windows build and controls guide](02-Current-Source/v0.4.0/docs/windows.md) for Win32 keyboard controls.
 
 ## Project layout
 
@@ -84,7 +104,7 @@ See the [Potreby 0.4.0 controls guide](02-Current-Source/v0.4.0/docs/controls.md
 
 ### Does Potreby run on Windows or macOS?
 
-The current supported target described by this repository is Linux x86_64 with X11. Windows and macOS support are not claimed.
+Potreby has native Linux/X11 and Windows x64 hosts. macOS is not currently supported.
 
 ### Is the game finished?
 
