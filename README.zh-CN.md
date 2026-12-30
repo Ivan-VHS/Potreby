@@ -1,102 +1,103 @@
-# 原生 C++20 / Linux X11 / 格斗游戏
+# Potreby：面向 Linux 的原生 C++20 格斗游戏
 
-<p align="center"><strong>Potreby 是原生战术格斗游戏原型；角色阵容、战斗数据、精灵资源和动画契约均作为带版本的制作记录管理，而非装饰内容。</strong></p>
-<p align="center">[English (US)](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)</p>
-<p align="center"><sub>SOVEREIGN EDITION 2027 · NATIVE FIGHTING GAME</sub></p>
+> 面向 Linux x86_64 和 X11 的开源 2D 格斗游戏原型，包含 29 名角色的阵容目录和确定性的回合制战斗模型。
 
-## 1. 🜏 本体契约
+[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · **简体中文**
 
-当前目标平台为 Linux x86_64，使用 C++20 和 X11。构建与玩法依赖本地编译器、X11 环境和打包资源。原生游戏路径不需要云服务；这不代表跨平台或硬件无关。
+![Potreby 演示预览：Illidia 对战 Blob](POTREBY_Impact_03_Illidia_vs_Blob.gif)
 
-## 2. ⚔️ 主权宣言
+## 功能
 
-- 在阵容、战斗数据和资源清单中保持稳定 fighter ID。
-- 验证每个精灵和资源路径。
-- 将 60 Hz 视为模拟时序契约，而非所有显示器的 FPS 保证。
-- 区分制作完成的动画与 placeholder/fallback 美术。
-- 保留资源许可证和作者署名。
+- 使用 C++20、CMake 和 X11 构建的原生 Linux 应用；无需云服务。
+- 阵容目录包含 29 名有名角色。第 30 个阵容槽位已保留，不可选择。
+- 新增的 15 名角色具有姿态图集素材；最初的 14 名角色在动画制作期间使用肖像图集和矢量/程序化备用画面。
+- 每名角色每回合规划八个动作槽位：手部攻击、腿部攻击和防御。
+- 战斗模拟采用固定的 60 Hz 时间步长。
+- 角色数据、竞技场定义以及精灵和资源清单均与源代码一起进行版本管理。
 
-## 3. 🩸 血契规范
+## 项目状态
 
-当前：29 名具名角色、原生 archive/library、战斗数据和精灵清单。15 格姿态图集对应新增的 15 名角色；最初的 14 名使用肖像图集和矢量回退。下一阶段：补齐动画覆盖、战斗验证和打包内容检查。Ω：形成确定性战斗运行时，并为每名角色验证动作和资源来源。
+**原型阶段。** 仓库记录了 29 名有名角色，但这并不表示每名角色都已经拥有完整的逐帧动画。当前内容同时包含新增角色的姿态图集素材，以及原始角色阵容使用的肖像/矢量备用显示方案。动画完善、战斗参数调整和更全面的游戏验证仍在进行中。
 
-## 4. 🔮 Ω 阶段路线图
+当前目标平台为 Linux x86_64 和 X11。尚未声明支持 Windows 或 macOS。在线 PvP、回滚网络和观战模式均未作为已发布功能提供。
 
-活动源代码位于 `02-Current-Source/v0.4.0`。使用 CMake 和目标 Linux 工具链构建。历史原型和集成目录不是活动运行时；不宣称 C89 自举链。
+## 环境要求
 
-## 5. ⚙️ 自举链
+- 配备 X11 图形会话的 Linux x86_64。
+- C++20 编译器和 CMake 3.20 或更高版本。
+- X11 和 libpng 开发包。
+- 用于资源组装和项目数据验证的 Python 3。
+- FFmpeg 中的 FFplay 是可选组件；可用于本地播放游戏音乐。
 
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build build --config Release --parallel
-ctest --test-dir build --build-config Release --output-on-failure --no-tests=error
-python tools/validate_data.py
+在 Debian 或 Ubuntu 上，可以这样安装构建依赖：
 
-~~~sh
-| 资源伪造 / 路径遍历 | 验证 manifest 路径、资源 ID 和打包目录。 | 验证范围仅覆盖已检查的 schema 和路径。 |
-| 阵容 / 资源漂移 | 同步 fighter ID 和清单，并验证引用文件存在。 | 角色条目不等于动画完成。 |
-| 夸大模拟时序 | 根据 60 Hz 契约测试确定性更新逻辑。 | 显示刷新率和实际 FPS 取决于主机。 |
-| 第三方美术权利 | 保留来源、许可证和署名。 | 文件存在于仓库不代表有再分发权。 |
+~~~bash
+sudo apt update
+sudo apt install build-essential cmake libx11-dev libpng-dev python3
 ~~~
 
-## 6. 🛡️ 威胁模型矩阵
+其他 Linux 发行版的包名称可能不同。
 
-| 威胁面 | 控制 / 响应 | 边界 |
-|---|---|---|
-运行活动源代码的 CMake 构建、CTest 和 `tools/validate_data.py`。检查游戏中真实资源是否成功加载。不宣称所有角色动画或玩法平衡均已覆盖。
+## 快速开始
 
-## 7. 📐 一致性向量
-
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build build --config Release --parallel
-ctest --test-dir build --build-config Release --output-on-failure --no-tests=error
-python tools/validate_data.py
-
-~~~sh
-保留 fighter ID、资源路径、验证规则和原生诊断输出。不要将 asset-missing、schema-invalid、load-failed 和战斗运行时状态混为一类错误。
+~~~bash
+git clone https://github.com/Ivan-VHS/Potreby.git
+cd Potreby
+bash run-potreby.sh
 ~~~
 
-命令定义验证路径，并非通用通过率承诺。请针对精确 commit 查看 CI。
+启动脚本会配置 CMake 构建、编译原生游戏并运行生成的应用程序。运行游戏需要可用的 X11 显示环境。
 
-## 8. 🗣️ 错误方言
+## 构建与测试
 
-当前源码区分角色身份、战斗数据、sprite/pose 清单、motion-clip 契约和回退美术。60 Hz 是模拟契约，不是显示时间或硬件 ABI 保证。
+配置并构建项目：
 
-保留角色 ID、资源路径、验证规则和原生诊断输出。不虚构数字化战斗错误注册表。
+~~~bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build --parallel
+~~~
 
-## 9. 🧬 ABI / 类型代数
+运行已注册的原生测试，并验证版本化项目数据：
 
-Dark Architect / Arena Terminal：黑色战场、锐利白色字体、克制的信号红、高对比角色剪影和网格化角色库。美术风格不能掩盖动作资源尚未完成。
+~~~bash
+ctest --test-dir build --output-on-failure --no-tests=error
+python3 tools/validate_data.py
+~~~
 
-## 10. ⏳ 时间锚点
+这些命令说明了仓库的验证流程。评估某个具体版本时，请查看对应 commit 的 CI 运行结果。
 
-- Anchor date: **2026-12-28**
-- Baseline commit: `b1ac57e97c40bd3679cf7871015afa784223fcaf18985512049b273a85f89485`
-- Git tree object: `a1f631d6925b70f221bbefada0bf108c2425b2df7bc5f41e4e7ac4a9cfdb49ac`
+## 操作说明
 
-Commit 和 Git tree ID 标识精确基线快照，是原生 Git 对象 ID，不是虚构的 SHA-3 摘要。
+请参阅 [Potreby 0.4.0 操作指南](02-Current-Source/v0.4.0/docs/controls.md)，其中介绍菜单导航、角色与竞技场选择、八格回合行动计划以及比赛中的操作方式。
 
-## 11. 🎭 美学原型
+## 项目结构
 
-Potreby 可以使用经过审核的媒体流程资源，但仍是原生游戏目标。DIND production plan 和 Reaper 资源审计不能替代游戏运行时验证。
+| 路径 | 用途 |
+|---|---|
+| 02-Current-Source/v0.4.0/ | 当前原生游戏源码、角色数据、资源和产品文档 |
+| docs/ | 仓库架构与项目文档 |
+| tests/ | 原生测试和项目级测试 |
+| tools/ | 数据、资源和发布工具 |
+| run-potreby.sh | 配置、构建并启动 Linux 应用程序 |
 
-## 12. 🔄 生态共生
+## 常见问题
 
-不把占位图描述成完整动画。不保证所有显示器都达到 60 Hz。没有证据不宣称支持 Linux/X11 以外的平台。不使用无权分发的美术。不将角色数量当作品质分数。
+### Potreby 能在 Windows 或 macOS 上运行吗？
 
-## 13. 🪦 反模式墓园
+仓库当前声明的目标平台是 Linux x86_64 和 X11。尚未声明支持 Windows 或 macOS。
 
-Apache License 2.0。保留 LICENSE、NOTICE 和作者署名。角色美术、字体、音乐、音效和其他第三方资源可能有单独许可证；再分发前核实权利。
+### 游戏已经完成了吗？
 
-## 14. 📜 许可证即契约
+没有。Potreby 仍处于原型阶段。角色表现、动画覆盖率、战斗平衡和游戏验证仍在开发中。
 
-[精灵动画契约](02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md) · [活动源代码](02-Current-Source/v0.4.0/) · [Reaper 动作资源审计](reaper-ops/motion_asset_audit.rpr) · [Project Atlas](PROJECT_ATLAS.html)
+### 29 名角色都已经拥有完整动画了吗？
 
-## 15. ✍️ 作者签名
+没有。阵容目录包含 29 个有名角色条目。新增的 15 名角色具有姿态图集素材；最初的 14 名角色使用肖像图集和矢量/程序化备用画面。角色出现在阵容目录中，并不代表其完整动画集已经完成。
 
-仓库所有者 / 维护者标识：`Ivan-VHS`。本文不声明个人 GPG 指纹；请通过 GitHub 元数据验证提交签名。
+## 参与贡献
 
-**Maintainer seal:** Ivan-VHS · Potreby · Sovereign Edition 2027
+请参阅 [CONTRIBUTING.md](CONTRIBUTING.md)。安全问题请按照 [SECURITY.md](SECURITY.md) 中的说明报告。
 
----
+## 许可证
 
-<p align="center"><sub>Frame by frame. Asset by asset. No placeholder promoted to finished work.</sub></p>
+Potreby 使用 [Apache License 2.0](LICENSE) 发布。角色美术、字体、音乐、音效和其他第三方资源可能适用单独的权利或许可条款；重新分发前请确认相关授权。
