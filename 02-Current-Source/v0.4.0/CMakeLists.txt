@@ -217,7 +217,7 @@ else()
         POTREBY_HAS_LIBSODIUM=0)
 endif()
 
-target_link_libraries(\${POTREBY_APP_TARGET} PRIVATE potreby-replay-signature)
+target_link_libraries(${POTREBY_APP_TARGET} PRIVATE potreby-replay-signature)
 
 if(POTREBY_ENABLE_AUTHORED_ANIMATIONS)
     if(WIN32)
@@ -227,60 +227,60 @@ if(POTREBY_ENABLE_AUTHORED_ANIMATIONS)
     endif()
 
     set(POTREBY_AUTHORED_ANIMATION_SOURCE_ROOT
-        "\${POTREBY_ASSET_DIR}/animation-source"
+        "${POTREBY_ASSET_DIR}/animation-source"
         CACHE PATH "Root of licensed fighter/clip/right|left PNG sequences")
     set(POTREBY_AUTHORED_ANIMATION_ATLAS_DIR
-        "\${CMAKE_CURRENT_BINARY_DIR}/authored-animation-atlases")
+        "${CMAKE_CURRENT_BINARY_DIR}/authored-animation-atlases")
     set(POTREBY_AUTHORED_ANIMATION_GENERATED_DIR
-        "\${CMAKE_CURRENT_BINARY_DIR}/generated")
+        "${CMAKE_CURRENT_BINARY_DIR}/generated")
     set(POTREBY_AUTHORED_ANIMATION_CPP
-        "\${POTREBY_AUTHORED_ANIMATION_GENERATED_DIR}/authored_animation_content.cpp")
+        "${POTREBY_AUTHORED_ANIMATION_GENERATED_DIR}/authored_animation_content.cpp")
     set(POTREBY_AUTHORED_ANIMATION_PAGE_LIST
-        "\${POTREBY_AUTHORED_ANIMATION_ATLAS_DIR}/atlas-pages.txt")
+        "${POTREBY_AUTHORED_ANIMATION_ATLAS_DIR}/atlas-pages.txt")
     set(POTREBY_AUTHORED_ANIMATION_MANIFEST
-        "\${POTREBY_AUTHORED_ANIMATION_ATLAS_DIR}/sprite-forge-build.v1.json")
+        "${POTREBY_AUTHORED_ANIMATION_ATLAS_DIR}/sprite-forge-build.v1.json")
 
     file(GLOB_RECURSE POTREBY_AUTHORED_ANIMATION_INPUTS CONFIGURE_DEPENDS
-        "\${POTREBY_AUTHORED_ANIMATION_SOURCE_ROOT}/*.png"
-        "\${POTREBY_AUTHORED_ANIMATION_SOURCE_ROOT}/clip.json")
+        "${POTREBY_AUTHORED_ANIMATION_SOURCE_ROOT}/*.png"
+        "${POTREBY_AUTHORED_ANIMATION_SOURCE_ROOT}/clip.json")
 
     add_custom_command(
         OUTPUT
-            "\${POTREBY_AUTHORED_ANIMATION_CPP}"
-            "\${POTREBY_AUTHORED_ANIMATION_PAGE_LIST}"
-            "\${POTREBY_AUTHORED_ANIMATION_MANIFEST}"
-        COMMAND "\${CMAKE_COMMAND}" -E make_directory
-            "\${POTREBY_AUTHORED_ANIMATION_ATLAS_DIR}"
-            "\${POTREBY_AUTHORED_ANIMATION_GENERATED_DIR}"
-        COMMAND "\${Python3_EXECUTABLE}"
-            "\${CMAKE_CURRENT_SOURCE_DIR}/tools/sprite_forge.py"
-            --source-root "\${POTREBY_AUTHORED_ANIMATION_SOURCE_ROOT}"
-            --roster "\${POTREBY_ASSET_DIR}/fighter_roster_30.json"
-            --contract "\${POTREBY_ASSET_DIR}/fighter_animation_manifest.json"
-            --output-dir "\${POTREBY_AUTHORED_ANIMATION_ATLAS_DIR}"
-            --generated-cpp "\${POTREBY_AUTHORED_ANIMATION_CPP}"
-            --page-list "\${POTREBY_AUTHORED_ANIMATION_PAGE_LIST}"
+            "${POTREBY_AUTHORED_ANIMATION_CPP}"
+            "${POTREBY_AUTHORED_ANIMATION_PAGE_LIST}"
+            "${POTREBY_AUTHORED_ANIMATION_MANIFEST}"
+        COMMAND "${CMAKE_COMMAND}" -E make_directory
+            "${POTREBY_AUTHORED_ANIMATION_ATLAS_DIR}"
+            "${POTREBY_AUTHORED_ANIMATION_GENERATED_DIR}"
+        COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/sprite_forge.py"
+            --source-root "${POTREBY_AUTHORED_ANIMATION_SOURCE_ROOT}"
+            --roster "${POTREBY_ASSET_DIR}/fighter_roster_30.json"
+            --contract "${POTREBY_ASSET_DIR}/fighter_animation_manifest.json"
+            --output-dir "${POTREBY_AUTHORED_ANIMATION_ATLAS_DIR}"
+            --generated-cpp "${POTREBY_AUTHORED_ANIMATION_CPP}"
+            --page-list "${POTREBY_AUTHORED_ANIMATION_PAGE_LIST}"
         DEPENDS
-            "\${CMAKE_CURRENT_SOURCE_DIR}/tools/sprite_forge.py"
-            "\${CMAKE_CURRENT_SOURCE_DIR}/tools/build_directional_fighter_atlases.py"
-            "\${POTREBY_ASSET_DIR}/fighter_roster_30.json"
-            "\${POTREBY_ASSET_DIR}/fighter_animation_manifest.json"
-            \${POTREBY_AUTHORED_ANIMATION_INPUTS}
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/sprite_forge.py"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/build_directional_fighter_atlases.py"
+            "${POTREBY_ASSET_DIR}/fighter_roster_30.json"
+            "${POTREBY_ASSET_DIR}/fighter_animation_manifest.json"
+            ${POTREBY_AUTHORED_ANIMATION_INPUTS}
         VERBATIM
         COMMENT "Forge authored sprite atlases and AnimationPlayer catalog bindings"
     )
     add_custom_target(potreby-authored-animation-assets DEPENDS
-        "\${POTREBY_AUTHORED_ANIMATION_CPP}"
-        "\${POTREBY_AUTHORED_ANIMATION_PAGE_LIST}"
-        "\${POTREBY_AUTHORED_ANIMATION_MANIFEST}")
-    add_dependencies(\${POTREBY_APP_TARGET} potreby-authored-animation-assets)
-    target_sources(\${POTREBY_APP_TARGET} PRIVATE
-        "\${POTREBY_AUTHORED_ANIMATION_CPP}")
-    target_compile_definitions(\${POTREBY_APP_TARGET} PRIVATE
+        "${POTREBY_AUTHORED_ANIMATION_CPP}"
+        "${POTREBY_AUTHORED_ANIMATION_PAGE_LIST}"
+        "${POTREBY_AUTHORED_ANIMATION_MANIFEST}")
+    add_dependencies(${POTREBY_APP_TARGET} potreby-authored-animation-assets)
+    target_sources(${POTREBY_APP_TARGET} PRIVATE
+        "${POTREBY_AUTHORED_ANIMATION_CPP}")
+    target_compile_definitions(${POTREBY_APP_TARGET} PRIVATE
         POTREBY_ENABLE_AUTHORED_ANIMATIONS=1
-        POTREBY_AUTHORED_ANIMATION_PAGE_LIST="\${POTREBY_AUTHORED_ANIMATION_PAGE_LIST}")
-    install(DIRECTORY "\${POTREBY_AUTHORED_ANIMATION_ATLAS_DIR}/"
-        DESTINATION "\${CMAKE_INSTALL_DATADIR}/potreby/assets/fighters/authored-atlases")
+        POTREBY_AUTHORED_ANIMATION_PAGE_LIST="${POTREBY_AUTHORED_ANIMATION_PAGE_LIST}")
+    install(DIRECTORY "${POTREBY_AUTHORED_ANIMATION_ATLAS_DIR}/"
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/potreby/assets/fighters/authored-atlases")
 endif()
 
 if(POTREBY_BUILD_SDL3_HOST_PROBE)
