@@ -65,6 +65,7 @@ Potreby — тактический процедурный 2D-файтинг. Э�
 
 - Добавлен POTREBY_MANIFEST.md с продуктовыми инвариантами, anti-patterns и границами Core/Host.
 - Публичный Reaper API теперь явно импортирует используемые модули time/replay/scene и экспортирует Stage Omega фасад.
+- Контрактный слой содержит схему snapshot из нативного CombatDebugSnapshot, включая hitbox/hurtbox/pushbox. Прямая передача живых snapshot/event записей из C++ host в Reaper остаётся отдельным release gate.
 - potreby_stage_omega.rpr реализует fail-fast Configuration Vault, последовательный State Vault, ограниченный типизированный Signal Vault с seal/dispatch, execution frame, integer host clock, replay headers/checkpoints и seeded fixture RNG.
 - reaper/tests/test_stage_omega.rpr проверяет положительные, отрицательные и граничные контракты. test_public_api.rpr проверяет фасад.
 - CMake автоматически регистрирует Reaper acceptance tests, если исполняемый reaper найден в PATH. Если CLI отсутствует, native build остаётся независимым.
