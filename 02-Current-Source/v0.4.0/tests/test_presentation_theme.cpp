@@ -6,7 +6,7 @@ int main()
 
     if (panelShadowOffset < 0 || panelShadowOffset > 8) return 1;
     if (minimumControlTarget < 44) return 2;
-    if (spacingUnit != 4) return 3;
+    if (spacingUnit != 8) return 3;
 
     if (signalYellow.r != 255 || signalYellow.g != 214 || signalYellow.b != 0) return 4;
     if (panelSurface.r != 14 || panelSurface.g != 14 || panelSurface.b != 14) return 5;
