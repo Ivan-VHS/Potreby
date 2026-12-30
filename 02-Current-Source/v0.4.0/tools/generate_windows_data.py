@@ -38,25 +38,27 @@ def collect_fighters(fighters_doc: dict[str, Any],
     if roster_doc.get("active_named_fighters") != 29:
         raise ValueError("fighter_roster_30.json must declare exactly 29 active fighters")
 
-    source_by_id = {
-        str(entry.get("id", "")): entry
+    source_by_name = {
+        str(entry.get("display_name_en") or entry.get("name") or "").strip().casefold(): entry
         for entry in source_entries
     }
-    if "" in source_by_id or len(source_by_id) != len(source_entries):
-        raise ValueError("original fighter ids are missing or duplicated")
+    if "" in source_by_name or len(source_by_name) != len(source_entries):
+        raise ValueError("original fighter display names are missing or duplicated")
 
-    original_ids = {str(entry.get("id", "")) for entry in originals}
-    if original_ids != set(source_by_id):
-        raise ValueError("the original roster does not match fighters.v1.json")
+    roster_original_names = {
+        str(entry.get("display_name") or entry.get("name") or "").strip().casefold()
+        for entry in originals
+    }
+    if roster_original_names != set(source_by_name):
+        raise ValueError("the original roster identities do not match fighters.v1.json")
 
     ordered: list[dict[str, Any]] = []
     for roster_entry in originals:
-        fighter_id = str(roster_entry["id"])
-        source = dict(source_by_id[fighter_id])
-        source["name"] = roster_entry.get("name") or source.get("name")
-        source["display_name_en"] = (
-            roster_entry.get("display_name") or source.get("display_name_en")
-        )
+        display_name = str(
+            roster_entry.get("display_name") or roster_entry.get("name") or ""
+        ).strip()
+        source = dict(source_by_name[display_name.casefold()])
+        source["display_name_en"] = display_name
         ordered.append(source)
 
     for entry in additions:
