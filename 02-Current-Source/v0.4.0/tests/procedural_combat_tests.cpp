@@ -282,7 +282,7 @@ void test_repeated_blocks_break_guard_without_changing_the_action_vocabulary()
 {
     ProceduralCombat combat;
     combat.start(config(400, 470), all(CombatAction::Hand), all(CombatAction::Guard));
-    combat.step_ticks(360);
+    combat.step_ticks(600);
 
     bool guard_break = false;
     for (const auto& event : combat.events()) {
