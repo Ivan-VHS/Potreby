@@ -420,6 +420,17 @@ public:
         }
     }
 
+    void releaseGraphicsResources() noexcept
+    {
+#ifdef POTREBY_ENABLE_AUTHORED_ANIMATIONS
+        for (auto& page : authored_animation_pages_) page.reset();
+        authored_animation_pages_.clear();
+        authored_animation_page_paths_.clear();
+#endif
+        original_portrait_atlas_.reset();
+        expanded_pose_atlas_.reset();
+    }
+
 private:
     Screen screen_ = Screen::Title;
     GameMode mode_ = GameMode::Arcade;
@@ -1677,6 +1688,7 @@ int runWindow(HINSTANCE instance, int show_command)
         TranslateMessage(&message);
         DispatchMessageW(&message);
     }
+    app.releaseGraphicsResources();
     GdiplusShutdown(gdiplus_token);
     return static_cast<int>(message.wParam);
 }
