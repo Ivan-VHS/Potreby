@@ -58,6 +58,7 @@ if(WIN32)
     add_executable(Potreby WIN32
         "${POTREBY_SOURCE_DIR}/windows_main.cpp"
         "${POTREBY_SOURCE_DIR}/procedural_combat.cpp"
+        "${POTREBY_SOURCE_DIR}/arcade_presentation.cpp"
         "${POTREBY_SOURCE_DIR}/fighter_motion.cpp"
         "${POTREBY_SOURCE_DIR}/match_series.cpp"
         "${POTREBY_GENERATED_DATA}"
@@ -92,6 +93,7 @@ else()
     add_executable(potreby
         "${POTREBY_SOURCE_DIR}/main.cpp"
         "${POTREBY_SOURCE_DIR}/procedural_combat.cpp"
+        "${POTREBY_SOURCE_DIR}/arcade_presentation.cpp"
         "${POTREBY_SOURCE_DIR}/fighter_animation.cpp"
         "${POTREBY_SOURCE_DIR}/fighter_motion.cpp"
         "${POTREBY_SOURCE_DIR}/fighter_sprite_atlas_x11.cpp"
@@ -142,6 +144,14 @@ else()
 endif()
 
 if(BUILD_TESTING)
+    add_executable(potreby.arcade-presentation-tests
+        "${POTREBY_TEST_DIR}/arcade_presentation_tests.cpp"
+        "${POTREBY_SOURCE_DIR}/arcade_presentation.cpp")
+    target_include_directories(potreby.arcade-presentation-tests PRIVATE "${POTREBY_SOURCE_DIR}")
+    target_compile_features(potreby.arcade-presentation-tests PRIVATE cxx_std_20)
+    potreby_enable_warnings(potreby.arcade-presentation-tests)
+    add_test(NAME potreby.arcade-presentation COMMAND potreby.arcade-presentation-tests)
+
     add_executable(potreby.procedural-combat-tests "${POTREBY_TEST_DIR}/procedural_combat_tests.cpp" "${POTREBY_SOURCE_DIR}/procedural_combat.cpp")
     target_include_directories(potreby.procedural-combat-tests PRIVATE "${POTREBY_SOURCE_DIR}")
     target_compile_features(potreby.procedural-combat-tests PRIVATE cxx_std_20)

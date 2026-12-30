@@ -25,7 +25,8 @@ enum class ArcadeEventKind : std::uint8_t {
     WallSplat,
     Knockout,
     Victory,
-    Defeat
+    Defeat,
+    Count
 };
 
 enum class ArcadeColorRole : std::uint8_t {

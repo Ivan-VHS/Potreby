@@ -283,9 +283,9 @@ bool ArcadePresentationDirector::emit(const ArcadePresentationEvent& event) noex
     return true;
 }
 
-void ArcadePresentationDirector::advance_to(std::uint64_t tick) noexcept
+bool ArcadePresentationDirector::advance_to(std::uint64_t tick) noexcept
 {
-    if (tick <= tick_) return;
+    if (tick <= tick_) return false;
     const std::uint64_t delta = tick - tick_;
     if (delta > 3600U) {
         for (auto& particle : particles_) particle.active = false;
@@ -305,6 +305,7 @@ void ArcadePresentationDirector::advance_to(std::uint64_t tick) noexcept
         ++tick_;
         tick_effects();
     }
+    return true;
 }
 
 void ArcadePresentationDirector::tick_effects() noexcept

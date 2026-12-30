@@ -28,6 +28,7 @@
 #include "combat_planner.hpp"
 #include "fighter_animation.hpp"
 #include "fighter_sprite_atlas_x11.hpp"
+#include "arcade_presentation.hpp"
 
 #ifndef POTREBY_VERSION
 #define POTREBY_VERSION "0.4.0"
@@ -118,6 +119,8 @@ class Game{
  LensProfile activeLensProfile=make_lens_profile(LensProfileKind::Helios);
  ImpactOpticsCue lastOpticsCue{};
  ProceduralCombat proceduralCombat;
+ ArcadePresentationDirector arcadePresentation;
+ std::uint64_t presentationTick=0;
  std::uint64_t lastCombatEventSequence=0;
  int lastPlanner=1;
  std::vector<Move> moves1,moves2; std::vector<Particle> particles; std::vector<std::string> log;
@@ -413,6 +416,8 @@ class Game{
   activeLensProfile=make_lens_profile(
       (arena==0||arena==3||arena==8)?LensProfileKind::Industar:LensProfileKind::Helios);
   lastOpticsCue={};
+  presentationTick=0;
+  arcadePresentation.begin_match(config.seed);
   proceduralCombat.start(config,plannedRoundOne,plannedRoundTwo);
   cell=0;screen=Screen::Fight;fightClock=Clock::now();log.clear();lastCombatEventSequence=0;
   addLog("ROUND "+std::to_string(round)+" — PROCEDURAL FIGHT!");
@@ -429,6 +434,40 @@ class Game{
    if(event.sequence<=lastCombatEventSequence)continue;
    lastCombatEventSequence=event.sequence;
    addLog(event.message);
+   ArcadePresentationEvent visual{};
+   visual.sequence=event.sequence;
+   visual.tick=presentationTick;
+   visual.actor=event.actor;
+   visual.facing=event.actor==0?one.facing:event.actor==1?two.facing:1;
+   visual.intensity=static_cast<std::uint16_t>(std::clamp(event.damage*5,0,1000));
+   visual.combo_length=static_cast<std::uint8_t>(std::clamp(event.procedure,0,10));
+   const bool target_event=event.type==CombatEventType::HitConnected||
+       event.type==CombatEventType::CounterConnected||
+       event.type==CombatEventType::AttackBlocked||
+       event.type==CombatEventType::GuardBreak;
+   visual.center_x=event.actor==0?(target_event?p2X:p1X):
+       event.actor==1?(target_event?p1X:p2X):(p1X+p2X)/2;
+   visual.center_y=430;
+   bool emit_visual=true;
+   if(event.type==CombatEventType::CellStarted) visual.kind=ArcadeEventKind::CellStart;
+   else if(event.type==CombatEventType::AttackStarted) visual.kind=ArcadeEventKind::AttackStart;
+   else if(event.type==CombatEventType::HitConnected) visual.kind=ArcadeEventKind::Impact;
+   else if(event.type==CombatEventType::CounterConnected) visual.kind=ArcadeEventKind::Counter;
+   else if(event.type==CombatEventType::AttackBlocked) visual.kind=ArcadeEventKind::Block;
+   else if(event.type==CombatEventType::GuardBreak) visual.kind=ArcadeEventKind::GuardBreak;
+   else if(event.type==CombatEventType::ComboActivated){
+    if(event.message.find("ULTIMATE")!=std::string::npos||
+       event.message.find("DESPERATION")!=std::string::npos)
+     visual.kind=ArcadeEventKind::Ultimate;
+    else if(event.message.find("SIGNATURE")!=std::string::npos)
+     visual.kind=ArcadeEventKind::Signature;
+    else visual.kind=ArcadeEventKind::Combo;
+   }else if(event.message.find("WALL-SPLAT")!=std::string::npos)
+    visual.kind=ArcadeEventKind::WallSplat;
+   else if(event.type==CombatEventType::RoundCompleted)
+    visual.kind=proceduralCombat.winner()==0?ArcadeEventKind::Victory:ArcadeEventKind::Defeat;
+   else emit_visual=false;
+   if(emit_visual)(void)arcadePresentation.emit(visual);
    if(event.type==CombatEventType::HitConnected||event.type==CombatEventType::CounterConnected){
     const auto severity=static_cast<std::uint16_t>(std::clamp(event.damage*5,0,1000));
     lastOpticsCue=make_impact_optics_cue(activeLensProfile,severity,event.damage>=150);
@@ -965,8 +1004,50 @@ class Game{
   const auto renderCellIndex=static_cast<std::size_t>(renderCell);
   const std::uint8_t comboOne=one.motion==CombatMotion::Attacking?plannedComboLength(combatPlanOne,renderCell):std::uint8_t{0};
   const std::uint8_t comboTwo=two.motion==CombatMotion::Attacking?plannedComboLength(combatPlanTwo,renderCell):std::uint8_t{0};
-  drawCombatFighter(one.x+(int)(shake*((cell%2)?1:-1)),505-one.jump_height,p1,one.facing>0,one,combatPlanOne[renderCellIndex],comboOne,combatSpritePlayerOne,proceduralPosePlayerOne.pose(),2.15f);
-  drawCombatFighter(two.x+(int)(shake*((cell%2)?-1:1)),505-two.jump_height,p2,two.facing>0,two,combatPlanTwo[renderCellIndex],comboTwo,combatSpritePlayerTwo,proceduralPosePlayerTwo.pose(),2.15f);
+  const auto arcadeFrame=arcadePresentation.sample();
+  const int cameraX=static_cast<int>(std::lround(arcadeFrame.camera.offset_x));
+  const int cameraY=static_cast<int>(std::lround(arcadeFrame.camera.offset_y));
+  drawCombatFighter(one.x+cameraX+(int)(shake*((cell%2)?1:-1)),505-one.jump_height+cameraY,p1,one.facing>0,one,combatPlanOne[renderCellIndex],comboOne,combatSpritePlayerOne,proceduralPosePlayerOne.pose(),2.15f*arcadeFrame.camera.zoom);
+  drawCombatFighter(two.x+cameraX+(int)(shake*((cell%2)?-1:1)),505-two.jump_height+cameraY,p2,two.facing>0,two,combatPlanTwo[renderCellIndex],comboTwo,combatSpritePlayerTwo,proceduralPosePlayerTwo.pose(),2.15f*arcadeFrame.camera.zoom);
+  const auto arcadeColor=[](ArcadeColorRole role)->Color{
+   switch(role){
+    case ArcadeColorRole::Warm:return {255,186,112};
+    case ArcadeColorRole::SignalYellow:return {255,224,54};
+    case ArcadeColorRole::Cyan:return {81,220,245};
+    case ArcadeColorRole::Violet:return {172,139,255};
+    case ArcadeColorRole::White:return {245,249,255};
+    case ArcadeColorRole::Ember:return {255,104,62};
+    case ArcadeColorRole::Count:break;
+   }
+   return {235,238,242};
+  };
+  for(std::size_t i=0;i<arcadeFrame.ring_count;++i){
+   const auto& ring=arcadeFrame.rings[i];
+   circle(ring.x+cameraX,ring.y+cameraY,
+          std::max(2,(int)std::lround(ring.radius)),arcadeColor(ring.color),false);
+  }
+  for(std::size_t i=0;i<arcadeFrame.particle_count;++i){
+   const auto& spark=arcadeFrame.particles[i];
+   circle((int)std::lround(spark.x)+cameraX,(int)std::lround(spark.y)+cameraY,
+          std::max(1,(int)std::lround(spark.size)),arcadeColor(spark.color));
+  }
+  for(std::size_t i=0;i<arcadeFrame.afterimage_count;++i){
+   const auto& echo=arcadeFrame.afterimages[i];
+   const int echoX=echo.x+cameraX;
+   const int echoY=echo.y+cameraY;
+   const Color glow=arcadeColor(echo.color);
+   line(echoX-18,echoY-34,echoX+18,echoY-34,glow,2);
+   line(echoX-13,echoY-12,echoX+13,echoY-12,glow,2);
+  }
+  if(arcadeFrame.flash_strength>0.34F){
+   const int flash=(int)std::lround(arcadeFrame.flash_strength*115.0F);
+   rect(2,2,SW-4,SH-4,{(unsigned char)flash,(unsigned char)(flash*0.88),(unsigned char)(flash*0.68)},false);
+  }
+  if(arcadeFrame.vignette_strength>0.22F){
+   const int edge=(int)std::lround(arcadeFrame.vignette_strength*18.0F);
+   rect(3,3,SW-6,SH-6,{(unsigned char)edge,(unsigned char)(edge/2),(unsigned char)(edge/2)},false);
+   rect(9,9,SW-18,SH-18,{(unsigned char)(edge/2),0,0},false);
+  }
   if(hitFlash>0){rect(0,0,W,H,{255,246,224},false);hitFlash*=.78f;}
   float particleScale=Clock::now()<slowMoUntil?0.15f:1.0f;
   for(auto &particle:particles){
@@ -1098,6 +1179,8 @@ class Game{
   const double frameDt=std::clamp(rawDt,0.0,0.25);
   anim+=static_cast<float>(frameDt);
   if(screen==Screen::Fight&&!paused){
+   ++presentationTick;
+   (void)arcadePresentation.advance_to(presentationTick);
    proceduralCombat.advance(frameDt);
    syncProceduralCombat();
    updateCombatSpritePlayers(frameDt);

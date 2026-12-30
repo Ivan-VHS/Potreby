@@ -10,6 +10,7 @@
 #include "match_series.hpp"
 #include "procedural_combat.hpp"
 #include "windows_data.hpp"
+#include "arcade_presentation.hpp"
 
 #include <algorithm>
 #include <array>
@@ -259,6 +260,8 @@ public:
 
         if (screen_ == Screen::Fight && !paused_) {
             series_.advance(std::min(elapsed.count(), 0.25));
+            (void)arcade_presentation_.advance_to(presentation_ticks_);
+            syncArcadeEvents();
             if (series_.phase() == MatchPhase::RoundResult)
                 screen_ = Screen::RoundResult;
             else if (series_.phase() == MatchPhase::MatchResult)
@@ -415,6 +418,8 @@ private:
     std::array<int, 2> selected_{{0, 19}};
     std::size_t arena_index_ = 0;
     MatchSeries series_{};
+    ArcadePresentationDirector arcade_presentation_{};
+    std::uint64_t last_arcade_event_sequence_ = 0;
     std::array<ProceduralCombat::Plan, kPlayerCount> plans_{};
     std::array<std::array<bool, kCombatCellCount>, kPlayerCount> filled_{};
     std::array<int, kPlayerCount> filled_count_{{0, 0}};
@@ -677,7 +682,11 @@ private:
     {
         if (!readyToFight() || series_.phase() != MatchPhase::Planning) return;
         try {
+            arcade_presentation_.begin_match(match_seed_);
+            last_arcade_event_sequence_ = 0;
+            presentation_ticks_ = 0;
             series_.start_round(plans_[0], plans_[1]);
+            syncArcadeEvents();
             screen_ = Screen::Fight;
             paused_ = false;
         } catch (...) {
@@ -1042,6 +1051,67 @@ private:
                       8.0F, accent);
     }
 
+    void syncArcadeEvents()
+    {
+        const auto& combat = series_.combat();
+        const auto& one = combat.player_one();
+        const auto& two = combat.player_two();
+        for (const auto& event : combat.events()) {
+            if (event.sequence <= last_arcade_event_sequence_) continue;
+            last_arcade_event_sequence_ = event.sequence;
+            ArcadePresentationEvent visual{};
+            visual.sequence = event.sequence;
+            visual.tick = arcade_presentation_.current_tick();
+            visual.actor = event.actor;
+            visual.facing = event.actor == 0 ? one.facing :
+                            event.actor == 1 ? two.facing : 1;
+            visual.intensity = static_cast<std::uint16_t>(
+                std::clamp(event.damage * 5, 0, 1000));
+            visual.combo_length = static_cast<std::uint8_t>(
+                std::clamp(event.procedure, 0, 10));
+            const bool target_event =
+                event.type == CombatEventType::HitConnected ||
+                event.type == CombatEventType::CounterConnected ||
+                event.type == CombatEventType::AttackBlocked ||
+                event.type == CombatEventType::GuardBreak;
+            visual.center_x = event.actor == 0
+                ? (target_event ? two.x : one.x)
+                : event.actor == 1 ? (target_event ? one.x : two.x)
+                                   : (one.x + two.x) / 2;
+            visual.center_y = 470 - (event.actor == 0 ? two.jump_height :
+                                      event.actor == 1 ? one.jump_height : 0);
+            bool emit_visual = true;
+            if (event.type == CombatEventType::CellStarted)
+                visual.kind = ArcadeEventKind::CellStart;
+            else if (event.type == CombatEventType::AttackStarted)
+                visual.kind = ArcadeEventKind::AttackStart;
+            else if (event.type == CombatEventType::HitConnected)
+                visual.kind = ArcadeEventKind::Impact;
+            else if (event.type == CombatEventType::CounterConnected)
+                visual.kind = ArcadeEventKind::Counter;
+            else if (event.type == CombatEventType::AttackBlocked)
+                visual.kind = ArcadeEventKind::Block;
+            else if (event.type == CombatEventType::GuardBreak)
+                visual.kind = ArcadeEventKind::GuardBreak;
+            else if (event.type == CombatEventType::ComboActivated) {
+                if (event.message.find("ULTIMATE") != std::string::npos ||
+                    event.message.find("DESPERATION") != std::string::npos)
+                    visual.kind = ArcadeEventKind::Ultimate;
+                else if (event.message.find("SIGNATURE") != std::string::npos)
+                    visual.kind = ArcadeEventKind::Signature;
+                else
+                    visual.kind = ArcadeEventKind::Combo;
+            } else if (event.message.find("WALL-SPLAT") != std::string::npos)
+                visual.kind = ArcadeEventKind::WallSplat;
+            else if (event.type == CombatEventType::RoundCompleted)
+                visual.kind = combat.winner() == 0
+                    ? ArcadeEventKind::Victory : ArcadeEventKind::Defeat;
+            else
+                emit_visual = false;
+            if (emit_visual) (void)arcade_presentation_.emit(visual);
+        }
+    }
+
     void drawFighter(Graphics& graphics, int player, REAL floor_y)
     {
         const auto& state = player == 0 ? series_.combat().player_one()
@@ -1062,9 +1132,10 @@ private:
         const FighterMotionPose pose = sampleFighterMotion(
             fighter_index, clip, frame, state.facing);
 
-        const REAL center_x = static_cast<REAL>(state.x);
-        const REAL ground_y = floor_y - static_cast<REAL>(state.jump_height);
-        const REAL scale = 1.18F + motionProfileForFighter(fighter_index).weight * 0.05F;
+        const auto visual = arcade_presentation_.sample();
+        const REAL center_x = static_cast<REAL>(state.x) + visual.camera.offset_x;
+        const REAL ground_y = floor_y - static_cast<REAL>(state.jump_height) + visual.camera.offset_y;
+        const REAL scale = (1.18F + motionProfileForFighter(fighter_index).weight * 0.05F) * visual.camera.zoom;
         const REAL origin_x = center_x + pose.body_lean * 1.2F;
         const REAL origin_y = ground_y - 66.0F + pose.body_bob * scale;
 
@@ -1183,6 +1254,63 @@ private:
                  12.0F, accent, true, StringAlignmentCenter);
     }
 
+    void drawArcadeEffects(Graphics& graphics) const
+    {
+        const auto frame = arcade_presentation_.sample();
+        const auto color_for = [](ArcadeColorRole role) {
+            switch (role) {
+            case ArcadeColorRole::Warm: return Color(255, 255, 186, 112);
+            case ArcadeColorRole::SignalYellow: return Color(255, 255, 224, 54);
+            case ArcadeColorRole::Cyan: return Color(255, 81, 220, 245);
+            case ArcadeColorRole::Violet: return Color(255, 172, 139, 255);
+            case ArcadeColorRole::White: return Color(255, 245, 249, 255);
+            case ArcadeColorRole::Ember: return Color(255, 255, 104, 62);
+            case ArcadeColorRole::Count: break;
+            }
+            return Color(255, 235, 238, 242);
+        };
+
+        for (std::size_t index = 0; index < frame.ring_count; ++index) {
+            const auto& ring = frame.rings[index];
+            const REAL radius = std::max(2.0F, ring.radius);
+            Pen outline(color_for(ring.color), 2.0F);
+            graphics.DrawEllipse(&outline, static_cast<REAL>(ring.x) - radius,
+                static_cast<REAL>(ring.y) - radius, radius * 2.0F, radius * 2.0F);
+        }
+        for (std::size_t index = 0; index < frame.particle_count; ++index) {
+            const auto& particle = frame.particles[index];
+            const REAL size = std::clamp(particle.size, 1.0F, 6.0F);
+            SolidBrush spark(color_for(particle.color));
+            graphics.FillEllipse(&spark, particle.x - size, particle.y - size,
+                                 size * 2.0F, size * 2.0F);
+        }
+        for (std::size_t index = 0; index < frame.afterimage_count; ++index) {
+            const auto& echo = frame.afterimages[index];
+            const REAL x = static_cast<REAL>(echo.x);
+            const REAL y = static_cast<REAL>(echo.y);
+            Pen echo_pen(color_for(echo.color), 2.0F);
+            graphics.DrawLine(&echo_pen, x - 21.0F, y - 34.0F,
+                              x + 21.0F, y - 34.0F);
+            graphics.DrawLine(&echo_pen, x - 15.0F, y - 12.0F,
+                              x + 15.0F, y - 12.0F);
+        }
+        if (!paused_ && frame.flash_strength > 0.34F) {
+            const BYTE alpha = static_cast<BYTE>(
+                std::clamp(frame.flash_strength * 52.0F, 0.0F, 52.0F));
+            SolidBrush flash(Color(alpha, 255, 239, 202));
+            graphics.FillRectangle(&flash, 4.0F, 132.0F, 1272.0F, 476.0F);
+        }
+        if (!paused_ && frame.vignette_strength > 0.18F) {
+            const BYTE alpha = static_cast<BYTE>(
+                std::clamp(frame.vignette_strength * 58.0F, 0.0F, 58.0F));
+            SolidBrush vignette(Color(alpha, 5, 8, 15));
+            graphics.FillRectangle(&vignette, 0.0F, 126.0F, 1280.0F, 9.0F);
+            graphics.FillRectangle(&vignette, 0.0F, 600.0F, 1280.0F, 15.0F);
+            graphics.FillRectangle(&vignette, 0.0F, 126.0F, 12.0F, 489.0F);
+            graphics.FillRectangle(&vignette, 1268.0F, 126.0F, 12.0F, 489.0F);
+        }
+    }
+
     void drawFight(Graphics& graphics)
     {
         drawArena(graphics, 562.0F);
@@ -1234,6 +1362,7 @@ private:
         const REAL floor_y = 562.0F;
         drawFighter(graphics, 0, floor_y);
         drawFighter(graphics, 1, floor_y);
+        drawArcadeEffects(graphics);
 
         const int cell = std::clamp(series_.combat().current_cell(), 0, 7);
         const int duration = std::max(1, series_.combat().current_cell_duration_ticks());
