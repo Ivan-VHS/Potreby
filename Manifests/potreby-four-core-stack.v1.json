@@ -1,0 +1,464 @@
+{
+  "schema": "potreby.four-core-polyglot-stack.v1",
+  "version": "1.0.0",
+  "date": "2026-12-30",
+  "source_tool_count": 50,
+  "core_count": 4,
+  "supersedes_tool_selection_in": "ADR/0006-selective-reaper-toolchain.md",
+  "execution_profile": "Manifests/potreby-four-core-fabric.v1.json",
+  "csharp_entrypoint": "tools/polyglot-host/Potreby.PolyglotHost.csproj",
+  "orchestration_engine": {
+    "path": "tools/polyglot_fabric.py",
+    "scheduler": "bounded dependency-DAG worker pool",
+    "default_parallel_workers": 4,
+    "process_isolation": true,
+    "shell_execution": false,
+    "result_schema": "vhs.polyglot-fabric.report.v1",
+    "role": "existing orchestration infrastructure; not a fifth product runtime core"
+  },
+  "cores": [
+    {
+      "id": "csharp_dotnet",
+      "rank": 1,
+      "technology": "C# / .NET 10",
+      "role": "managed control entrypoint and presentation layer",
+      "source_of_truth": [
+        "tools/polyglot-host/Program.cs",
+        "csharp/PresentationRuntime.cs",
+        "csharp/HostAdapter.cs"
+      ],
+      "responsibilities": [
+        "Launch the existing Polyglot Fabric with a fixed four-core profile.",
+        "Validate and summarize the versioned execution report.",
+        "Convert already-confirmed native combat events into deterministic presentation cues."
+      ],
+      "authority_boundary": "No combat collision, damage, frame timing or replay authority."
+    },
+    {
+      "id": "cpp20_native",
+      "rank": 2,
+      "technology": "C++20",
+      "role": "canonical native Potreby application and gameplay host",
+      "source_of_truth": [
+        "02-Current-Source/v0.4.0/CMakeLists.txt",
+        "02-Current-Source/v0.4.0/source/",
+        "02-Current-Source/v0.4.0/docs/COMBAT_ENGINE_V1.md"
+      ],
+      "responsibilities": [
+        "Own the active native executable, platform host and current native simulation path.",
+        "Preserve the existing Windows and Linux adapters and shared combat modules.",
+        "Keep the product's current CMake, asset and release contracts."
+      ],
+      "authority_boundary": "Canonical shipped native product runtime; do not silently replace with the Reaper prototype."
+    },
+    {
+      "id": "reaper_runtime",
+      "rank": 3,
+      "technology": "Reaper",
+      "role": "deterministic source-language prototype and gameplay contract",
+      "source_of_truth": [
+        "02-Current-Source/v0.4.0/reaper/source/",
+        "02-Current-Source/v0.4.0/reaper/tests/",
+        "integrated/Reaper/reaper/"
+      ],
+      "responsibilities": [
+        "Own its .rpr source-level combat/data/AI/replay contracts.",
+        "Execute through the Reaper reference runtime.",
+        "Run independently beside native and tensor conformance checks."
+      ],
+      "authority_boundary": "Separate prototype and conformance lane; not a second authority in the shipped match loop."
+    },
+    {
+      "id": "tensor_compute_c17",
+      "rank": 4,
+      "technology": "C17 TensorCompute",
+      "role": "bounded native tensor arithmetic and quantization kernel",
+      "source_of_truth": [
+        "integrated/Reaper/include/reaper/tensor_compute.h",
+        "integrated/Reaper/src/tensor_compute.c",
+        "integrated/Reaper/tests/test_tensor_compute.c",
+        "integrated/Reaper/CMakeLists.txt"
+      ],
+      "responsibilities": [
+        "Allocation-free tensor matrix multiplication, addition and ReLU operations.",
+        "Caller-owned tensor views with shape, stride and capacity validation.",
+        "FP16, symmetric INT8 and FP8 E4M3FN quantize/dequantize operations."
+      ],
+      "authority_boundary": "Numeric kernel only; not an ONNX model runtime, neural training system or gameplay decision authority."
+    }
+  ],
+  "concurrency_contract": {
+    "model": "four independent technology lanes start concurrently; each lane's configure/build/test steps follow explicit dependency edges",
+    "process_boundary": "argv-based local subprocess workers; shell disabled",
+    "data_exchange": "versioned JSON lane report; native module calls use explicit versioned C ABI",
+    "safety": "runs with the current user's OS permissions; this is not a sandbox",
+    "single_gameplay_authority": true,
+    "no_runtime_dependency_added_by_this_consolidation": true
+  },
+  "tool_disposition_counts": {
+    "folded": 6,
+    "deferred": 25,
+    "reuse_existing": 5,
+    "excluded": 14
+  },
+  "tool_disposition": [
+    {
+      "id": 1,
+      "name": "Zig",
+      "core_id": "cpp20_native",
+      "disposition": "folded",
+      "reason": "No second systems language is needed beside the current C++20 host; retain only capabilities justified by measured native requirements."
+    },
+    {
+      "id": 2,
+      "name": "Odin",
+      "core_id": "reaper_runtime",
+      "disposition": "folded",
+      "reason": "Reaper remains the separate gameplay-language prototype; do not create a second Odin gameplay implementation."
+    },
+    {
+      "id": 3,
+      "name": "Rust",
+      "core_id": "csharp_dotnet",
+      "disposition": "deferred",
+      "reason": "No current network or cryptographic subsystem requires a Rust library."
+    },
+    {
+      "id": 4,
+      "name": "C17 (ISO C)",
+      "core_id": "tensor_compute_c17",
+      "disposition": "reuse_existing",
+      "reason": "C17 is already the implementation language of the allocation-free Reaper TensorCompute static library."
+    },
+    {
+      "id": 5,
+      "name": "LuaJIT",
+      "core_id": "reaper_runtime",
+      "disposition": "folded",
+      "reason": "Keep game content tables in the existing Reaper data modules instead of adding another embedded scripting runtime."
+    },
+    {
+      "id": 6,
+      "name": "WASM",
+      "core_id": "reaper_runtime",
+      "disposition": "deferred",
+      "reason": "Reopen only for an approved untrusted-mod sandbox with a concrete capability and resource policy."
+    },
+    {
+      "id": 7,
+      "name": "Forth",
+      "core_id": "reaper_runtime",
+      "disposition": "deferred",
+      "reason": "A debug REPL is not a production dependency and is not needed for the current combat API."
+    },
+    {
+      "id": 8,
+      "name": "Pony",
+      "core_id": "csharp_dotnet",
+      "disposition": "folded",
+      "reason": "Bounded process concurrency is already provided by the repository Polyglot Fabric; .NET remains the managed control surface."
+    },
+    {
+      "id": 9,
+      "name": "Nim",
+      "core_id": "csharp_dotnet",
+      "disposition": "deferred",
+      "reason": "Keep the existing code-generation and validation tools until a concrete bottleneck justifies a new generator."
+    },
+    {
+      "id": 10,
+      "name": "V (Vlang)",
+      "core_id": "csharp_dotnet",
+      "disposition": "deferred",
+      "reason": "Do not replace the current repository tooling with another CLI language."
+    },
+    {
+      "id": 11,
+      "name": "ONNX Runtime",
+      "core_id": "tensor_compute_c17",
+      "disposition": "deferred",
+      "reason": "TensorCompute provides tensor primitives and quantization, not ONNX model loading or inference; no ONNX runtime is claimed."
+    },
+    {
+      "id": 12,
+      "name": "GGML / llama.cpp",
+      "core_id": "tensor_compute_c17",
+      "disposition": "deferred",
+      "reason": "No local LLM is required for authoritative gameplay or the four-core smoke profile."
+    },
+    {
+      "id": 13,
+      "name": "Micrograd",
+      "core_id": "tensor_compute_c17",
+      "disposition": "deferred",
+      "reason": "Online neural training is not part of the deterministic combat loop."
+    },
+    {
+      "id": 14,
+      "name": "BehaviorTree.CPP",
+      "core_id": "reaper_runtime",
+      "disposition": "folded",
+      "reason": "Reuse the existing deterministic Reaper CPU decision module instead of adding a second AI framework."
+    },
+    {
+      "id": 15,
+      "name": "Custom Utility AI",
+      "core_id": "reaper_runtime",
+      "disposition": "reuse_existing",
+      "reason": "The current Reaper opponent policy remains the gameplay decision implementation."
+    },
+    {
+      "id": 16,
+      "name": "FastNoise2",
+      "core_id": "cpp20_native",
+      "disposition": "deferred",
+      "reason": "The current 2D sprite path has no measured need for another procedural-noise dependency."
+    },
+    {
+      "id": 17,
+      "name": "EnTT",
+      "core_id": "cpp20_native",
+      "disposition": "excluded",
+      "reason": "The current combat/data model does not justify a second ECS or a duplicate entity authority."
+    },
+    {
+      "id": 18,
+      "name": "Recast / Detour",
+      "core_id": "cpp20_native",
+      "disposition": "excluded",
+      "reason": "The 2D fighting-game rules do not require navigation meshes or 3D pathfinding."
+    },
+    {
+      "id": 19,
+      "name": "OpenCV Core",
+      "core_id": "cpp20_native",
+      "disposition": "excluded",
+      "reason": "No camera, gesture-recognition or computer-vision input feature is in scope."
+    },
+    {
+      "id": 20,
+      "name": "TensorFlow Lite Micro",
+      "core_id": "tensor_compute_c17",
+      "disposition": "deferred",
+      "reason": "There is no embedded or microcontroller target in the active Potreby product."
+    },
+    {
+      "id": 21,
+      "name": "SDL3",
+      "core_id": "cpp20_native",
+      "disposition": "deferred",
+      "reason": "Keep the existing Windows and Linux host adapters; do not replace them without a platform decision."
+    },
+    {
+      "id": 22,
+      "name": "bgfx",
+      "core_id": "cpp20_native",
+      "disposition": "deferred",
+      "reason": "Retain the current native presentation pipeline until a GPU-backend migration is explicitly required."
+    },
+    {
+      "id": 23,
+      "name": "Dear ImGui",
+      "core_id": "csharp_dotnet",
+      "disposition": "deferred",
+      "reason": "Do not add a second release UI; an isolated developer tool can be reconsidered later."
+    },
+    {
+      "id": 24,
+      "name": "stb_image / stb_truetype",
+      "core_id": "cpp20_native",
+      "disposition": "excluded",
+      "reason": "Avoid duplicate image/font decoders beside the current libpng and native text paths."
+    },
+    {
+      "id": 25,
+      "name": "libpng",
+      "core_id": "cpp20_native",
+      "disposition": "reuse_existing",
+      "reason": "Keep the existing libpng dependency for the native image/atlas path."
+    },
+    {
+      "id": 26,
+      "name": "Aseprite CLI",
+      "core_id": "cpp20_native",
+      "disposition": "deferred",
+      "reason": "An offline authoring tool may be added only after its source, license and asset provenance are verified."
+    },
+    {
+      "id": 27,
+      "name": "FreeTexPackerCore",
+      "core_id": "cpp20_native",
+      "disposition": "folded",
+      "reason": "Reuse the existing atlas manifests, packing pipeline and validation tools; do not add a second packer."
+    },
+    {
+      "id": 28,
+      "name": "Spine Runtime (C)",
+      "core_id": "cpp20_native",
+      "disposition": "deferred",
+      "reason": "Reopen only if Spine-authored and properly licensed animation assets are selected."
+    },
+    {
+      "id": 29,
+      "name": "DragonBones Runtime",
+      "core_id": "cpp20_native",
+      "disposition": "excluded",
+      "reason": "Do not introduce a second skeletal animation runtime."
+    },
+    {
+      "id": 30,
+      "name": "Custom Frame Animation (Odin proposal)",
+      "core_id": "cpp20_native",
+      "disposition": "reuse_existing",
+      "reason": "Reuse the existing C++ fighter motion/animation implementation and versioned motion manifests."
+    },
+    {
+      "id": 31,
+      "name": "ShaderC / glslang",
+      "core_id": "cpp20_native",
+      "disposition": "deferred",
+      "reason": "There is no adopted GPU shader pipeline in the current host."
+    },
+    {
+      "id": 32,
+      "name": "MeshOptimizer",
+      "core_id": "cpp20_native",
+      "disposition": "excluded",
+      "reason": "A 3D mesh pipeline is outside the current 2D sprite game."
+    },
+    {
+      "id": 33,
+      "name": "KTX2 / Basis Universal",
+      "core_id": "cpp20_native",
+      "disposition": "deferred",
+      "reason": "Reopen only with a concrete GPU texture-upload backend and target format matrix."
+    },
+    {
+      "id": 34,
+      "name": "Custom ColorQuantizer",
+      "core_id": "cpp20_native",
+      "disposition": "deferred",
+      "reason": "Palette quantization remains an asset-pipeline concern; TensorCompute FP16/INT8/FP8 quantization is not a palette quantizer."
+    },
+    {
+      "id": 35,
+      "name": "FFmpeg libavcodec",
+      "core_id": "cpp20_native",
+      "disposition": "deferred",
+      "reason": "No video-cutscene decoding feature is currently required."
+    },
+    {
+      "id": 36,
+      "name": "miniaudio",
+      "core_id": "cpp20_native",
+      "disposition": "excluded",
+      "reason": "Do not create a general-purpose audio engine; preserve only the existing narrow soundtrack playback feature."
+    },
+    {
+      "id": 37,
+      "name": "libsamplerate",
+      "core_id": "cpp20_native",
+      "disposition": "excluded",
+      "reason": "No real-time DSP/resampling subsystem is required."
+    },
+    {
+      "id": 38,
+      "name": "FluidSynth Lite",
+      "core_id": "cpp20_native",
+      "disposition": "excluded",
+      "reason": "Procedural MIDI synthesis is outside the game's audio scope."
+    },
+    {
+      "id": 39,
+      "name": "KFR",
+      "core_id": "tensor_compute_c17",
+      "disposition": "excluded",
+      "reason": "DSP primitives are not needed by the tensor math contract and would create an unrelated audio subsystem."
+    },
+    {
+      "id": 40,
+      "name": "Ogg Vorbis",
+      "core_id": "cpp20_native",
+      "disposition": "deferred",
+      "reason": "Do not add another streaming codec without a defined playback requirement."
+    },
+    {
+      "id": 41,
+      "name": "Opus",
+      "core_id": "cpp20_native",
+      "disposition": "deferred",
+      "reason": "Reopen only with a real online voice or low-latency network-audio feature."
+    },
+    {
+      "id": 42,
+      "name": "FMOD / Custom Mixer",
+      "core_id": "cpp20_native",
+      "disposition": "excluded",
+      "reason": "No middleware or general mixer is added to the game."
+    },
+    {
+      "id": 43,
+      "name": "SoundTouch",
+      "core_id": "cpp20_native",
+      "disposition": "excluded",
+      "reason": "No time-stretch or pitch-shift feature is planned."
+    },
+    {
+      "id": 44,
+      "name": "BS1770GAN Loudness Metering",
+      "core_id": "cpp20_native",
+      "disposition": "excluded",
+      "reason": "A runtime mastering/normalization pipeline is not part of the game."
+    },
+    {
+      "id": 45,
+      "name": "PortAudio",
+      "core_id": "cpp20_native",
+      "disposition": "excluded",
+      "reason": "No capture or general audio-device abstraction is required."
+    },
+    {
+      "id": 46,
+      "name": "libsodium",
+      "core_id": "csharp_dotnet",
+      "disposition": "deferred",
+      "reason": "Defer cryptographic package signing/authentication until a concrete trusted-mod or network feature is approved."
+    },
+    {
+      "id": 47,
+      "name": "mbedTLS",
+      "core_id": "csharp_dotnet",
+      "disposition": "deferred",
+      "reason": "There is no shipped online transport; do not add TLS to a local-only product."
+    },
+    {
+      "id": 48,
+      "name": "SQLite Amalgamation",
+      "core_id": "csharp_dotnet",
+      "disposition": "deferred",
+      "reason": "Use the existing versioned local data contracts until a concrete transactional save/profile model requires a database."
+    },
+    {
+      "id": 49,
+      "name": "xxHash",
+      "core_id": "reaper_runtime",
+      "disposition": "reuse_existing",
+      "reason": "Keep the current versioned replay checksum contract; do not silently change replay hashes or introduce a second digest."
+    },
+    {
+      "id": 50,
+      "name": "Cap'n Proto / FlatBuffers",
+      "core_id": "csharp_dotnet",
+      "disposition": "deferred",
+      "reason": "The current process fabric uses versioned JSON results; binary serialization is unnecessary until a measured IPC need appears."
+    }
+  ],
+  "non_goals": [
+    "Adding all 50 original tools as runtime dependencies.",
+    "Migrating the active C++20 native product to Zig, Odin or another gameplay implementation.",
+    "Promoting Reaper prototype tests to a second authoritative shipped game runtime.",
+    "Claiming ONNX inference, LLM inference, neural training or GPU tensor execution is implemented.",
+    "Creating parallel polyglot schedulers or a new package manager.",
+    "Adding general-purpose audio/DSP middleware."
+  ]
+}

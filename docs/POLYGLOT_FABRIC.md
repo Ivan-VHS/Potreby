@@ -6,12 +6,31 @@ Polyglot Fabric runs the repository's declared language/toolchain lanes concurre
 
 From the repository root:
 
-```sh
+~~~sh
 python tools/polyglot_fabric.py --dry-run --json
 python tools/polyglot_fabric.py --jobs 4
-```
+~~~
 
 The first command validates the manifest and prints the execution plan without starting project commands. The second executes the plan with at most four concurrent lanes. Use `--jobs 1` for serial execution or `--timeout 2400` to raise the per-lane timeout cap.
+
+## Potreby four-core profile
+
+The 50-tool catalogue is consolidated into four technology cores:
+
+1. **C# / .NET 10** — managed command entrypoint and presentation runtime.
+2. **C++20** — canonical native Potreby application.
+3. **Reaper** — separate deterministic .rpr prototype and acceptance contract.
+4. **C17 TensorCompute** — existing allocation-free tensor arithmetic and FP16/INT8/FP8 quantization.
+
+C# delegates scheduling to the existing Polyglot Fabric. It does not introduce another scheduler.
+
+~~~sh
+dotnet run --project tools/polyglot-host/Potreby.PolyglotHost.csproj --configuration Release -- --self-test
+dotnet run --project tools/polyglot-host/Potreby.PolyglotHost.csproj --configuration Release -- --dry-run
+dotnet run --project tools/polyglot-host/Potreby.PolyglotHost.csproj --configuration Release -- --jobs 4
+~~~
+
+The profile in `Manifests/potreby-four-core-fabric.v1.json` starts independent C++20, Reaper, C# and TensorCompute lanes concurrently. Configure/build/test steps inside each native lane remain ordered by dependency edges. The active C++20 product and Reaper prototype are tested separately; they are not simultaneous gameplay authorities. TensorCompute is a numeric kernel, not ONNX or LLM inference. See [ADR-0007](../ADR/0007-four-core-polyglot-runtime.md).
 
 ## Execution model
 

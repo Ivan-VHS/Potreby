@@ -1,0 +1,61 @@
+name: Potreby Four-Core Polyglot
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/potreby-four-core-polyglot.yml"
+      - "ADR/**"
+      - "Manifests/potreby-four-core-*.json"
+      - "tools/polyglot-host/**"
+      - "tools/polyglot_fabric.py"
+      - "integrated/Reaper/**"
+      - "02-Current-Source/v0.4.0/**"
+      - "csharp/**"
+      - "docs/POLYGLOT_FABRIC.md"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/potreby-four-core-polyglot.yml"
+      - "ADR/**"
+      - "Manifests/potreby-four-core-*.json"
+      - "tools/polyglot-host/**"
+      - "tools/polyglot_fabric.py"
+      - "integrated/Reaper/**"
+      - "02-Current-Source/v0.4.0/**"
+      - "csharp/**"
+      - "docs/POLYGLOT_FABRIC.md"
+
+permissions:
+  contents: read
+
+jobs:
+  four-core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Install native Potreby build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libx11-dev libpng-dev
+
+      - name: Build C# polyglot host
+        run: dotnet build tools/polyglot-host/Potreby.PolyglotHost.csproj --configuration Release
+
+      - name: Validate four-core contracts
+        run: dotnet run --project tools/polyglot-host/Potreby.PolyglotHost.csproj --configuration Release --no-build -- --self-test
+
+      - name: Validate concurrent execution plan
+        run: dotnet run --project tools/polyglot-host/Potreby.PolyglotHost.csproj --configuration Release --no-build -- --dry-run
+
+      - name: Execute the four technology cores concurrently
+        run: dotnet run --project tools/polyglot-host/Potreby.PolyglotHost.csproj --configuration Release --no-build -- --jobs 4 --timeout 1800

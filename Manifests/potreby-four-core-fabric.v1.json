@@ -1,0 +1,206 @@
+{
+  "schema": "vhs.polyglot-fabric.v1",
+  "id": "Potreby-Four-Core",
+  "name": "Potreby · Four-Core Polyglot Fabric",
+  "description": "Four bounded, parallel technology cores: C++20 native host, Reaper reference runtime, C# presentation/control host and C17 TensorCompute.",
+  "default_parallel_workers": 4,
+  "lanes": [
+    {
+      "id": "cpp20-native-configure",
+      "language": "C++20",
+      "core_id": "cpp20_native",
+      "argv": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "{build_dir}",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DBUILD_TESTING=ON",
+        "-DFETCHCONTENT_FULLY_DISCONNECTED=ON"
+      ],
+      "cwd": ".",
+      "build_key": "potreby-cpp20",
+      "requires": [
+        "cmake"
+      ],
+      "optional": false,
+      "timeout_seconds": 900
+    },
+    {
+      "id": "reaper-game-acceptance",
+      "language": "Reaper",
+      "core_id": "reaper_runtime",
+      "argv": [
+        "{python}",
+        "-m",
+        "reaper",
+        "02-Current-Source/v0.4.0/reaper/tests/test_potreby.rpr",
+        "--json"
+      ],
+      "cwd": ".",
+      "env": {
+        "PYTHONPATH": "integrated/Reaper"
+      },
+      "optional": false,
+      "timeout_seconds": 420
+    },
+    {
+      "id": "csharp-presentation-acceptance",
+      "language": "C# / .NET 10",
+      "core_id": "csharp_dotnet",
+      "argv": [
+        "dotnet",
+        "run",
+        "--project",
+        "csharp/tests/Potreby.Presentation.Tests.csproj",
+        "--configuration",
+        "Release"
+      ],
+      "cwd": ".",
+      "requires": [
+        "dotnet"
+      ],
+      "optional": false,
+      "timeout_seconds": 900
+    },
+    {
+      "id": "tensor-c17-configure",
+      "language": "C17 / TensorCompute",
+      "core_id": "tensor_compute_c17",
+      "argv": [
+        "cmake",
+        "-S",
+        "integrated/Reaper",
+        "-B",
+        "{build_dir}",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DREAPER_BUILD_TESTS=ON"
+      ],
+      "cwd": ".",
+      "build_key": "reaper-tensor-c17",
+      "requires": [
+        "cmake"
+      ],
+      "optional": false,
+      "timeout_seconds": 900
+    },
+    {
+      "id": "cpp20-native-build",
+      "language": "C++20",
+      "core_id": "cpp20_native",
+      "argv": [
+        "cmake",
+        "--build",
+        "{build_dir}",
+        "--config",
+        "Release",
+        "--parallel",
+        "2"
+      ],
+      "cwd": ".",
+      "build_key": "potreby-cpp20",
+      "depends_on": [
+        "cpp20-native-configure"
+      ],
+      "requires": [
+        "cmake"
+      ],
+      "optional": false,
+      "timeout_seconds": 1800
+    },
+    {
+      "id": "reaper-replay-acceptance",
+      "language": "Reaper",
+      "core_id": "reaper_runtime",
+      "argv": [
+        "{python}",
+        "-m",
+        "reaper",
+        "02-Current-Source/v0.4.0/reaper/tests/test_replay.rpr",
+        "--json"
+      ],
+      "cwd": ".",
+      "env": {
+        "PYTHONPATH": "integrated/Reaper"
+      },
+      "optional": false,
+      "timeout_seconds": 420
+    },
+    {
+      "id": "tensor-c17-build",
+      "language": "C17 / TensorCompute",
+      "core_id": "tensor_compute_c17",
+      "argv": [
+        "cmake",
+        "--build",
+        "{build_dir}",
+        "--config",
+        "Release",
+        "--target",
+        "reaper-tensor-compute-tests",
+        "--parallel",
+        "2"
+      ],
+      "cwd": ".",
+      "build_key": "reaper-tensor-c17",
+      "depends_on": [
+        "tensor-c17-configure"
+      ],
+      "requires": [
+        "cmake"
+      ],
+      "optional": false,
+      "timeout_seconds": 900
+    },
+    {
+      "id": "cpp20-native-tests",
+      "language": "C++20",
+      "core_id": "cpp20_native",
+      "argv": [
+        "ctest",
+        "--test-dir",
+        "{build_dir}",
+        "-C",
+        "Release",
+        "--output-on-failure",
+        "--no-tests=error"
+      ],
+      "cwd": ".",
+      "build_key": "potreby-cpp20",
+      "depends_on": [
+        "cpp20-native-build"
+      ],
+      "requires": [
+        "ctest"
+      ],
+      "optional": false,
+      "timeout_seconds": 1200
+    },
+    {
+      "id": "tensor-c17-tests",
+      "language": "C17 / TensorCompute",
+      "core_id": "tensor_compute_c17",
+      "argv": [
+        "ctest",
+        "--test-dir",
+        "{build_dir}",
+        "-C",
+        "Release",
+        "-R",
+        "^native-tensor-compute$",
+        "--output-on-failure"
+      ],
+      "cwd": ".",
+      "build_key": "reaper-tensor-c17",
+      "depends_on": [
+        "tensor-c17-build"
+      ],
+      "requires": [
+        "ctest"
+      ],
+      "optional": false,
+      "timeout_seconds": 300
+    }
+  ]
+}
