@@ -1,0 +1,70 @@
+name: Potreby directional fighter atlases
+
+on:
+  push:
+    paths:
+      - ".github/workflows/potreby-directional-atlases.yml"
+      - "02-Current-Source/v0.4.0/assets/fighters/combat_pose_atlas.b64/**"
+      - "02-Current-Source/v0.4.0/data/fighters.v1.json"
+      - "02-Current-Source/v0.4.0/tools/assemble_fighter_sprite_atlas.py"
+      - "02-Current-Source/v0.4.0/tools/build_directional_fighter_atlases.py"
+  pull_request:
+    paths:
+      - ".github/workflows/potreby-directional-atlases.yml"
+      - "02-Current-Source/v0.4.0/assets/fighters/combat_pose_atlas.b64/**"
+      - "02-Current-Source/v0.4.0/data/fighters.v1.json"
+      - "02-Current-Source/v0.4.0/tools/assemble_fighter_sprite_atlas.py"
+      - "02-Current-Source/v0.4.0/tools/build_directional_fighter_atlases.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-directional-atlases:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Potreby
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Assemble verified source atlas
+        run: |
+          python 02-Current-Source/v0.4.0/tools/assemble_fighter_sprite_atlas.py \
+            --parts-dir 02-Current-Source/v0.4.0/assets/fighters/combat_pose_atlas.b64 \
+            --output build/combat_pose_atlas.png
+      - name: Build per-fighter directional atlases
+        run: |
+          python 02-Current-Source/v0.4.0/tools/build_directional_fighter_atlases.py \
+            --source build/combat_pose_atlas.png \
+            --roster 02-Current-Source/v0.4.0/data/fighters.v1.json \
+            --output-dir build/directional-atlases
+      - name: Verify exported atlases
+        run: |
+          python 02-Current-Source/v0.4.0/tools/build_directional_fighter_atlases.py \
+            --source build/combat_pose_atlas.png \
+            --roster 02-Current-Source/v0.4.0/data/fighters.v1.json \
+            --output-dir build/directional-atlases \
+            --verify
+      - name: Package all character atlases
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZIP_DEFLATED, ZipFile
+          root = Path("build/directional-atlases")
+          with ZipFile("Potreby-Directional-Fighter-Atlases.zip", "w", ZIP_DEFLATED) as archive:
+              for path in sorted(root.rglob("*")):
+                  if path.is_file():
+                      archive.write(path, path.relative_to(root))
+          PY
+      - name: Upload atlas bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: potreby-directional-fighter-atlases
+          path: |
+            build/directional-atlases/
+            Potreby-Directional-Fighter-Atlases.zip
+          if-no-files-found: error
+          retention-days: 30
