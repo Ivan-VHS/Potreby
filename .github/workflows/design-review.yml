@@ -17,10 +17,16 @@ jobs:
     name: design-review-gate
     runs-on: ubuntu-latest
     steps:
-      - name: Check out pull request
-        uses: actions/checkout@v4
-        with:
-          persist-credentials: false
+      - name: Check out exact SHA-256 source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init --quiet --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "+${GITHUB_REF}:refs/remotes/origin/ci-source"
+          git checkout --quiet --detach refs/remotes/origin/ci-source
+          test "$(git rev-parse --show-object-format)" = "sha256"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
 
       - name: Self-test fail-closed UI quality gate
         run: python3 .github/scripts/ui_quality_gate.py --self-test
