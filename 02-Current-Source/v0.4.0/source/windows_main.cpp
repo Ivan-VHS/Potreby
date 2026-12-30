@@ -490,9 +490,8 @@ private:
         const auto update_chain = [](SecondaryMotionChain& chain,
                                      const FighterCombatState& state,
                                      std::uint64_t ticks) {
-            const float wind_strength = state.motion == CombatMotion::Dashing ? 115.0F :
-                state.motion == CombatMotion::Running ? 82.0F :
-                state.motion == CombatMotion::Advancing ? 48.0F : 10.0F;
+            const float wind_strength = state.motion == CombatMotion::Advancing ? 68.0F :
+                state.motion == CombatMotion::Retreating ? 42.0F : 10.0F;
             const FxVec2 anchor{
                 static_cast<float>(state.x - state.facing * 30),
                 475.0F - static_cast<float>(state.jump_height)};
