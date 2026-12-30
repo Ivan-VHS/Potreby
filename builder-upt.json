@@ -1,0 +1,58 @@
+{
+  "schema": "builder-upt.project.v1",
+  "project_id": "potreby",
+  "name": "Potreby",
+  "version": "development",
+  "description": "Builder-UPT plan for the shared native C++20 Potreby game build and test path. Partial until executed on supported Windows/Linux hosts.",
+  "targets": [
+    {
+      "target_id": "native-game",
+      "maturity": "partial",
+      "steps": [
+        {
+          "step_id": "configure",
+          "dependencies": [],
+          "toolchain": "cmake",
+          "argv": [
+            "cmake",
+            "-S",
+            ".",
+            "-B",
+            "{output}/build",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DBUILD_TESTING=ON"
+          ],
+          "timeout_seconds": 1800
+        },
+        {
+          "step_id": "compile",
+          "dependencies": [
+            "configure"
+          ],
+          "toolchain": "cmake",
+          "argv": [
+            "cmake",
+            "--build",
+            "{output}/build",
+            "--parallel"
+          ],
+          "timeout_seconds": 3600
+        },
+        {
+          "step_id": "test",
+          "dependencies": [
+            "compile"
+          ],
+          "toolchain": "cmake",
+          "argv": [
+            "ctest",
+            "--test-dir",
+            "{output}/build",
+            "--output-on-failure"
+          ],
+          "timeout_seconds": 3600
+        }
+      ]
+    }
+  ]
+}
