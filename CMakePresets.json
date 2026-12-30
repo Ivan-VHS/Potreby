@@ -25,7 +25,7 @@
   "buildPresets": [
     {
       "name": "linux-release",
-      "configurePreset": "linux-release",
+      "configurePreset": "linux-release"
     },
     {
       "name": "windows-release",
