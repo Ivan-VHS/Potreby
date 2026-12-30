@@ -95,6 +95,12 @@ if(BUILD_TESTING)
                 --output-dir "\${POTREBY_DIRECTIONAL_ATLAS_DIR}"
                 --verify)
 
+    add_test(NAME potreby.sprite-atlas-production-manifest
+        COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/validate_sprite_atlas_production.py"
+            --manifest "${CMAKE_CURRENT_SOURCE_DIR}/assets/fighters/production-sprite-atlas-manifest.v1.json"
+            --root "${CMAKE_CURRENT_SOURCE_DIR}")
+
     add_executable(potreby.sprite-atlas-x11-tests
         tests/sprite_atlas_x11_smoke.cpp
         source/fighter_animation.cpp
