@@ -52,6 +52,12 @@ class ContinuityLedgerTests(unittest.TestCase):
         self.assertTrue(any("promoted status requires an assigned verification command" in error for error in errors))
         self.assertTrue(any("promoted status requires reviewed evidence references" in error for error in errors))
 
+    def test_non_string_status_is_rejected(self) -> None:
+        data = copy.deepcopy(self.ledger)
+        data["controls"][0]["status"] = []
+        errors = validate_ledger(data, ROOT, data["repository"])
+        self.assertTrue(any("unsupported status" in error for error in errors))
+
     def test_unknown_status_is_rejected(self) -> None:
         data = copy.deepcopy(self.ledger)
         data["controls"][0]["status"] = "complete"
