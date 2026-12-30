@@ -75,8 +75,9 @@ def read_project_version(root: Path) -> str:
     except OSError as exc:
         raise QualityError(f"cannot read {runtime_cmake}: {exc}") from exc
     runtime_match = VERSION_RE.search(runtime_text)
-    # The active runtime is added with add_subdirectory(), so CMake inherits
-    # the repository-root PROJECT_VERSION unless this child declares a version.
+    # The active runtime is added with add_subdirectory(), so CMake correctly
+    # inherits the repository-root PROJECT_VERSION unless it explicitly
+    # declares its own project(). Only an explicit child declaration can drift.
     runtime_version = runtime_match.group(1) if runtime_match else root_version
     project = read_json(active / "project.json")
     require(project.get("schema") == "potreby.project.v1", "unexpected project.json schema")
