@@ -9,6 +9,9 @@ ADRs record the constraint, decision and engineering cost at the time of writing
 | [0003](0003-data-driven-move-tables.md) | Move tables outside solver logic; integer-only balance arithmetic | Accepted |
 | [0004](0004-input-replay-checksums.md) | Input-sequence replay with post-step checksums | Accepted as format/API contract |
 | [0005](0005-layered-stage-profiles.md) | Layered stage profiles with fixed-point parallax | Accepted as data contract |
+| [0006](0006-selective-reaper-toolchain.md) | Selective sovereign toolchain and native ABI boundary for Reaper | Accepted as integration policy; bridge pending |
+
+The complete 50-tool disposition for ADR-0006 is recorded in [`Manifests/potreby-reaper-toolchain.v1.json`](../Manifests/potreby-reaper-toolchain.v1.json).
 
 ## Record format
 
