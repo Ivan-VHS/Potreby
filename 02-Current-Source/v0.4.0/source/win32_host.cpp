@@ -10,9 +10,7 @@
 #include <algorithm>
 #include <array>
 #include <chrono>
-#include <cmath>
 #include <cstdint>
-#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <map>
@@ -156,7 +154,7 @@ public:
         RECT outer{0, 0, kCanvasWidth, kCanvasHeight};
         AdjustWindowRect(&outer, WS_OVERLAPPEDWINDOW, FALSE);
         window_ = CreateWindowExW(
-            WS_EX_APPWINDOW, window_class.lpszClassName, L"Potreby — Tactical Arcade Fighting",
+            WS_EX_APPWINDOW, window_class.lpszClassName, L"Potreby - Tactical Arcade Fighting",
             WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT,
             outer.right - outer.left, outer.bottom - outer.top,
             nullptr, nullptr, instance_, this);
@@ -189,7 +187,6 @@ private:
     int fighter_one_ = 0;
     int fighter_two_ = 1;
     int arena_ = 0;
-    bool selecting_second_ = false;
     bool paused_ = false;
     int wins_ = 0;
     int losses_ = 0;
@@ -511,7 +508,7 @@ private:
         text(dc, 1000, 680, "MORVA  /  VIOLET SHIFT", RGB(197,171,255), 14, true);
         text(dc, 1010, 42, "WINS " + std::to_string(wins_) +
              "     LOSSES " + std::to_string(losses_), kPaper, 15, true);
-        text(dc, 40, 692, "ESC  QUIT", kMuted, 13);
+        text(dc, 40, 670, "ESC  QUIT", kMuted, 13);
     }
 
     void draw_select()
@@ -875,7 +872,6 @@ private:
     void start_new_match()
     {
         scene_ = Scene::Select;
-        selecting_second_ = false;
         fighter_one_ = std::clamp(fighter_one_, 0, static_cast<int>(kFighters.size()) - 1);
         fighter_two_ = std::clamp(fighter_two_, 0, static_cast<int>(kFighters.size()) - 1);
     }
