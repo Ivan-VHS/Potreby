@@ -50,3 +50,12 @@ Use small, focused changes with regression coverage. Preserve attribution and as
 - Its generated roster table combines the 14 original gameplay records with the 15 approved expansion records. Keep portrait/pose atlas indices derived from versioned source data; do not hand-maintain a second roster.
 - Both fighter atlases are copied beside the Windows executable and included in the portable package. Missing image files must fall back safely to the existing procedural presentation.
 - Validate with the `Windows native build` GitHub Actions workflow and `02-Current-Source/v0.4.0/docs/windows-build.md`. Do not claim an executable or package is verified until MSVC CI succeeds.
+
+
+## Mandatory maximalist visual direction
+
+For every user-facing visual change—application UI, desktop shell, web surface, illustrations, character art, diagrams, documentation visuals, screenshots and visual assets—follow [Maximalist Art Direction Standard](design-system/MAXIMALIST_ART_DIRECTION_V1.md). Maximalism is normative and overrides conflicting minimalist, flat-placeholder or schematic visual directions.
+
+Do not substitute primitive vectors, stick figures, line-only silhouettes, flat planes or empty abstractions for complete human forms, spatial scenes, real materials and subject-specific imagery. Do not ship skeletal placeholder visuals as finished product work. Vector and SVG remain valid implementation formats when they deliver detailed, meaningful art or precise technical graphics; they must not be used to reduce expressive subjects to primitive geometry.
+
+Preserve the product's identity, task hierarchy, engineering boundaries and native platform conventions. Maximalism means purposeful richness, not random clutter. Keep text readable, status truthful, controls functional, accessibility intact, motion respectful of user preferences, and performance/resource budgets bounded. Preserve APIs, ABIs, serialized formats, deterministic behavior, security boundaries and test contracts. A policy or documentation update alone does not count as a runtime visual migration; update source assets, generated adapters, regression checks and visual evidence together.
