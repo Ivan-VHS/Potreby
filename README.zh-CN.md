@@ -1,47 +1,78 @@
-# Potreby — 2D 格斗游戏精灵运行时
+# Potreby — 原生战术格斗游戏原型
 
 <!-- README_LANGUAGE_SWITCHER -->
 **语言：** [English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Українська](README.uk.md)
 <!-- /README_LANGUAGE_SWITCHER -->
 
-![Potreby — fighter sprite runtime architecture](docs/readme-preview/overview.svg)
+![Potreby — 原生格斗游戏架构与发行流程预览](docs/readme-preview/overview.svg)
 
-> Architecture illustration, not a live game screenshot or approved sprite artwork.
+Potreby 是一个原生战术格斗游戏原型。默认产品目标是 `02-Current-Source/v0.4.0/` 中的 C++20/X11 应用；根目录 CMake 工程负责构建该目标，并打包最小化的 Linux x86_64 runtime。
 
-## 项目概览
+仓库还保留版本化的战斗/数据参考、Reaper 源码契约、DAK 集成材料、表现层参考，以及位于 `Potreby/` 的历史 C++20 核心原型（版本 0.1.0）。这些层具有不同的成熟度和运行边界：文件或 manifest 存在，并不意味着它会进入实际发布的可执行文件。
 
-Potreby 是一个轻量、无外部依赖的运行时和内容契约，用于 15 名角色的街机风格 2D 格斗游戏。它提供逐帧动画播放、图集校验、基于输入缓冲区的连招识别，以及 Canvas 2D 适配器。
+## 构建与测试
 
-## 内容与运行时
+**依赖：** CMake 3.20+、C++20 编译器、X11 开发头文件、libpng 开发头文件，以及用于完整质量测试套件的 Python 3。
 
-- 15 个稳定的角色 ID：`fighter-01` 至 `fighter-15`。
-- 每名角色需要 42 种动画状态，涵盖待机、移动、冲刺、跳跃、不同强度的手脚攻击、防御/招架、连招、终结技、倒地与起身、受击反应、挑衅、问候和随机姿势。
-- 每名角色有 3 个连招定义；单个连招由 3–5 个输入组成，识别器支持 3–10 步输入序列。
-- 核心模块：`SpriteAtlas`、`AnimationPlayer`、`ComboRecognizer` 和 `FighterRuntime`。
-- 提供单元测试、命令行验证器，以及确定性的 PNG 图集打包工具。
-
-## 美术状态与边界
-
-`assets/concept/` 中的图片仅为概念参考，不是已批准的逐帧游戏素材。现有概念图包含不一致的细节，不应直接裁切成游戏帧。8K 图集清单在最终帧素材完成前有意保留空的矩形分配。15 个显示名称也是中性占位符，并非最终角色设定。
-
-目标图集为 8192×8192 RGBA PNG；默认单元格为 128×192 px，间距 4 px，落地动作的枢轴位于底部中央。超出单元格的帧应增大单元格尺寸，不应拉伸图像。
-
-## 检查
-
-```bash
-npm test
-npm run check
-npm run check:atlas
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build --config Release --parallel
+ctest --test-dir build --build-config Release --output-on-failure --no-tests=error
 ```
 
-在最终素材分配完成前，`check:atlas` 报告缺少帧属于预期结果。使用已批准的透明 PNG 帧生成完整图集：
+直接运行数据和集成契约检查：
 
-```bash
-python tools/pack_atlas.py --require-all
+```sh
+python tools/validate_data.py
+python tools/validate_assets.py \
+  --sprite-manifest Manifests/sprite-atlas-manifest.v1.json \
+  --audio-manifest Manifests/audio-source-library.v1.json \
+  --layer-manifest Manifests/presentation-layers.v1.json \
+  --moveset Manifests/default-moveset.v1.json \
+  --asset-root .
+python tools/validate_ecosystem_calibration.py
+python tools/repository_audit.py --check
 ```
 
-## 集成说明
+已注册的 Python CTest 门禁覆盖 release bundle verifier、源码/版本校准、跨仓库策略 manifest 和仓库卫生工具。CI 会安装 Python，并在测试套件为空时失败。
 
-本仓库提供独立的集成层。与游戏本体连接仍需要游戏当前渲染器、输入系统和战斗逻辑的接口。参见 [集成接口](docs/INTEGRATION.md) 与 [美术质量检查](docs/ART_QA.md)。
+## 发布包
 
-本 README 不声称最终角色美术或生产级游戏图集已经完成。
+受支持的发布产物为 `Potreby-<version>-Linux-x86_64.tar.gz`。归档使用相对于包根目录的 `bin/` 与 `share/` 布局，使现有安装器无需解开额外的版本包装目录即可验证和安装。
+
+包中只包含可执行文件、本 README 和项目许可证。历史或候选媒体不会自动打包；只有在其来源和再分发权利逐项获批后才可包含。
+
+发布构建会执行 native build 与 CTest，验证项目数据/素材和八仓库校准 manifest，在 Xvfb 下 smoke-test X11 窗口，生成 TGZ，检查包内 CLI，将包内文档与源码 checkout 对比，验证 ELF64 little-endian x86_64 身份及二进制逐字节一致性，最后写入 `RELEASE-MANIFEST.json` 和 `SHA256SUMS`。
+
+```sh
+python tools/release_quality.py version
+cmake --build build --target package
+```
+
+带标签发布要求精确匹配源码版本（`v<version>`），并在附加到 GitHub Release 前再次验证下载的 release assets。
+
+## 项目边界与成熟度
+
+- **原生产品：** C++20/X11，Linux x86_64 发布目标，60 Hz 战斗模拟契约。
+- **Reaper：** 规范源码契约与参考测试控制面；没有 parity 证据时，它不会替代当前 C++ host。
+- **DAK：** 操作系统和桌面归 DAK 负责。Potreby adapter contract 不代表已通过 DAK desktop certification。
+- **Pytyliki、OPlague、Kaskad、SAM 与 Kungen：** 提供经审阅的工程、验证、证据与文档模式，不是游戏运行时依赖。
+- **VentuSample：** 继续拥有音频制作与 DSP。Potreby 不嵌入音频制作子系统。
+- **美术与媒体：** 归档/候选素材不会自动随包发布。素材存在不等于拥有再分发权，也不证明动画已完整。
+- **当前不声明：** 在线 PvP、rollback、Windows/macOS 构建以及 DAK 原生启动。
+
+架构、证据边界和固定版本的同级仓库审计见 `docs/REPOSITORY_PROFILE.md`、`docs/REPO_MAP.md`、`docs/RELEASE_ENGINEERING_V1.md` 和 `docs/ECOSYSTEM_CALIBRATION_V1.md`。
+
+历史 `Potreby/` 0.1.0 核心仍是独立的 CMake 工程。CI 会单独构建和测试它；它没有链接到当前 0.4.0 游戏，也不包含在根目录 CPack 包中。根目录的 `include/`、`src/` 和 `tests/` 保留为研究材料，不属于默认根构建图。
+
+## 安装已发布的版本
+
+在 Linux x86_64 上，从仓库根目录运行用户态 release installer：
+
+```sh
+python tools/install_potreby.py
+```
+
+安装器会选择同时包含 Linux x86_64 TGZ 和 `SHA256SUMS` 的最新稳定版本，验证归档摘要和精确的最小包目录结构，并将版本激活到 `~/.local/opt/potreby/`。当 launcher 路径可用时，会创建 `~/.local/bin/potreby`。用户数据保留在版本化应用目录之外。
+
+包含 preview release：`python tools/install_potreby.py --include-prereleases`。选择精确 tag：`python tools/install_potreby.py --release v0.4.0`。安装器不会编译源码；如果没有兼容的已发布资产，会给出明确提示并指向 Releases 页面。
