@@ -1,66 +1,59 @@
-# Potreby — текущий статус
+# Potreby — актуальный статус активного игрового ядра
 
-Дата фиксации: 2026-12-18.
+Дата обновления: 2026-12-30.
 
-## Зафиксировано
+## Каноническая игровая модель
 
-- Каноническое расположение: `Ivan-VHS/DAK/projects/potreby/`.
-- Продукт: файтинг для Duck; внутренний ID `potreby`.
-- Ростер версии 0.4.0: 14 именованных бойцов — Иван, Мора, Курт, Вита, R-01, Блоп, Тень, Скеч, Вера, Лея, Марта, Ника, Борис и Макс. Первые восемь берутся из исходной пиксельной линейки, шесть последних — из явно подписанной NEW-линейки.
-- Девять арен из игрового дизайн-комплекта.
-- Целевая логика боя: Reaper `.rpr`, детерминированный шаг 60 Hz.
-- Reaper modules: content tables, core simulation, CPU opponent, arcade route, public API, acceptance suite.
-- Native tactical proof: C++20/X11; updated 14 fighter profiles, signature/comeback routes, 14 portrait tiles sourced from approved artwork, image-backed select/gallery/match HUD, per-fighter vector identifiers, menu/training/arcade/versus, profile and match log.
-- Каталог native host app Duck будет регистрировать Potreby как `Games`; процесс запускается через существующий пакетный QProcess allowlist без shell/elevation.
+Potreby — тактический процедурный 2D-файтинг. Это не обычный real-time fighter с ручным перемещением и отдельными кнопками ударов во время боя.
 
-## Локальная проверка
+Перед каждым раундом оба игрока фиксируют ровно восемь ячеек. Каждая ячейка принимает ровно одно из трёх действий:
 
-| Проверка | Результат |
-|---|---|
-| CMake configure для native target | PASS |
-| C++20 build | PASS |
-| `potreby.self-test` | PASS |
-| `potreby.cli-help` | PASS |
-| `potreby.cli-version` | PASS |
-| Всего native CTest | **3/3 PASS** |
-| Reaper `.rpr` tests | Подготовлены; не запускались: Reaper reference runtime отсутствует в локальном окружении |
-| Native GUI визуальная проверка на реальном Duck desktop | Не подтверждена; окно зависит от X11 host |
+- **Hand** — атака рукой.
+- **Foot** — атака ногой.
+- **Guard** — защита.
 
-## Реальные ограничения, которые не скрываются
+После фиксации последовательностей бой разрешается автоматически. Каждая ячейка длится 5–15 секунд и содержит 15 процедурных фаз. Авторитетная симуляция работает целочисленными тиками 60 Hz. Перемещения, прыжки, сближение, отходы, атаки, попадания, блоки, контратаки, комбо, hitstop, оглушение, wall-splat и исход раунда вычисляются игровым ядром. Во время разрешения раунда ручное управление перемещением/атаками не используется.
 
-1. Native tactical prototype работает по старой схеме 10 вводов / 8 разрешаемых клеток; это не real-time Reaper engine.
-2. Reaper game core пока не подключён к native renderer и физическому input.
-3. Полноразмерные боевые фигуры native-прототипа — stylized vector placeholders; 14 imported portraits are wired into select/gallery/match HUD, but they are not final frame-by-frame sprite sheets.
-4. Portrait atlas imported and visually checked (14 × 64×64). Vera’s five-pose select-screen strip is preserved as concept reference only. Full-body pixel sprite atlases for every fighter, production frame-by-frame animations, camera rig, arena hazards and automated visual-regression capture pipeline are still outstanding.
-5. В native host реализовано theme music playback через FFplay: шесть пользовательских MP3 назначены контекстам арен, планирование/бой/результат сохраняют одну тему, пауза останавливает декодирование, F10 включает/выключает музыку. Audio-production/DSP modules не добавляются; официальная CI-сборка пока не распространяет пользовательские MP3.
-6. Сохранение кампании/прогресса Reaper, replay, spectator, online PvP и rollback не заявлены как реализованные.
-7. Баланс-параметры всех 14 бойцов — initial test baselines, not final tournament values. Reaper action data and tests have been extended to all 14, but the Reaper runtime remains unavailable for execution.
+Ни восемь ячеек, ни три действия не заменяются традиционной схемой управления файтингами.
 
-## Следующая точка интеграции
+## Активная реализация
 
-Подключить Reaper reference runtime к host loop: фиксированный 60 Hz scheduler, edge-normalized input, snapshot/replay API, renderer adapter, затем заменить tactical mode как основной gameplay path. Перед включением этого пути в production обязательны Reaper tests и deterministic replay suite.
+- Канонический исполняемый native target: `02-Current-Source/v0.4.0`.
+- Язык/платформа активного host: C++20, Linux x86_64, X11.
+- Боевой runtime: `source/procedural_combat.cpp`, фиксированный шаг 60 Hz.
+- Презентация: X11 native host в `source/main.cpp`.
+- Отрисовка движений: детерминированные skeletal/vector motion clips из `source/fighter_motion.cpp`.
+- Данные и арены: `data/fighters.v1.json`, `data/arenas.v1.json` и связанные manifests.
+- Режимы: Arcade/story, локальный Versus, Training, Character Archive и Atlas Library.
 
+## Контент
 
-## Verification note — 2026-12-18
-- The native window was launched under Xvfb and its rendered screen was inspected; this verifies the current X11 prototype path, not a native Duck desktop release.
-- The final sprite sheets remain procedural placeholders. The visual standard is documented as the acceptance contract; final pixel-art assets and atlas automation are still open work.
-- The Reaper reference runtime was unavailable in the local environment, so the Reaper `.rpr` acceptance tests are authored but not executed here.
+- 29 именованных бойцов; 30-й слот зарезервирован.
+- Девять арен.
+- Для 29 бойцов определены индивидуальные профили движения и 33 именованных skeletal clips на бойца.
+- Имеющиеся атласы содержат портреты и reference poses, а не завершённые авторские sprite sheets для каждого боевого действия.
+- Полноценные hand-painted RGBA sprite sequences, отдельные слои арен и законченная анимационная библиотека остаются визуальной работой, а не заявленным готовым результатом.
 
-## 0.4.0 implementation update
+## Боевая глубина
 
-- Native fighter roster: 14 named entries with unique signature and comeback strings.
-- Portrait atlas: 14 tiles, 4×4 grid, 64×64 tile size.
-- Native UI: 14-slot selection grid, image-backed gallery and fighter portrait HUD.
-- Reaper content tables and acceptance checks extended to 14; runtime acceptance remains authored-not-run until the Reaper runtime is available.
-- Battle-stage full-body animated sprites remain a separate art-completion gate; current vectors are stylized placeholders. Six newly added portraits use the high-resolution labeled expansion strip.
+- Удары разрешаются только при пересечении hitbox и hurtbox.
+- Pushboxes не дают бойцам занимать одну точку.
+- Действуют startup / active / recovery окна, hitstop, hitstun, knockback и wall-splat.
+- Соседние ячейки могут образовывать именованные комбо-маршруты.
+- Guard strength определяет вместимость давления блока.
+- Повторные блоки накапливают guard pressure; при заполнении шкалы защита ломается на 42 тика. Выбор атакующей ячейки позволяет давлению восстановиться.
+- Маршрут Guard Counter снижает давление и даёт процедурную контратаку.
+- CPU строит адаптивный план из восьми ячеек по последовательности игрока и уровню сложности.
 
+## Границы и известные ограничения
 
+1. Активный native host ориентирован на Linux/X11. Готовый Windows host/executable в этой версии не подтверждён.
+2. Reaper `.rpr`-движок в каталоге исходников остаётся отдельным прототипом и не является подключённым runtime активного C++ host.
+3. Движения отображаются процедурными skeletal/vector poses; утверждённые frame-by-frame sprite sheets для всех персонажей ещё не поставлены.
+4. Онлайн PvP, rollback netcode, spectator mode и полноценное сохранение кампании не заявляются как реализованные.
+5. FFplay используется только для воспроизведения выбранных игровых тем. Аудиопроизводственный/DSP-модуль в Potreby не добавляется.
+6. GitHub Actions workflows удалены по отдельному решению по репозиторию. Автоматический CI-результат для текущей ветки не заявляется.
 
-## Music playback integration — 2026-12-25
+## Принцип дальнейшего развития
 
-- Added one-process FFplay playback with clean track replacement, loop-on-end, pause/resume and F10 mute toggle.
-- Theme routing is deterministic across the title, select, planning, fight, result, training and gallery screens; arena themes are retained from planning through the result screen.
-- Added a focused soundtrack-routing CTest target.
-- Six user-selected original MP3 files are supplied through the Potreby audio overlay and verified against the existing SHA-256 source manifest. The identical duplicate is stored once.
-- Local CMake installs include user-selected themes by default. Official CI package builds explicitly exclude these MP3 payloads pending separate redistribution-rights clearance.
-- Runtime playback uses the system FFplay executable from FFmpeg; missing audio files/player do not block the game.
+Заимствовать у лучших 2D-файтингов качество визуальной подачи, читаемость силуэтов, тайминги startup/active/recovery, выразительность hitstop, столкновений, комбо, арены, HUD и баланс персонажей. Не копировать их традиционную схему управления и не превращать Potreby в обычный real-time fighter. Все новые боевые решения должны работать внутри контракта **8 ячеек × 3 действия × полностью процедурное разрешение раунда**.
