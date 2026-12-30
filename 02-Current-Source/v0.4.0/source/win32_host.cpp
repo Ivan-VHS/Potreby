@@ -93,7 +93,6 @@ constexpr std::array<ArenaInfo, 9> kArenas{{
     {"METRO DEPOT", RGB(21,27,33), RGB(34,40,46), RGB(255,230,0)}
 }};
 
-constexpr COLORREF kInk = RGB(8,10,13);
 constexpr COLORREF kPanel = RGB(20,25,32);
 constexpr COLORREF kPanelRaised = RGB(31,39,49);
 constexpr COLORREF kPaper = RGB(244,244,236);
@@ -101,16 +100,6 @@ constexpr COLORREF kMuted = RGB(166,177,190);
 constexpr COLORREF kYellow = RGB(255,199,20);
 constexpr COLORREF kRed = RGB(220,62,54);
 constexpr COLORREF kGreen = RGB(127,199,136);
-
-const char* action_label(CombatAction action) noexcept
-{
-    switch (action) {
-    case CombatAction::Hand: return "HAND";
-    case CombatAction::Foot: return "FOOT";
-    case CombatAction::Guard: return "GUARD";
-    }
-    return "UNKNOWN";
-}
 
 const char* action_code(CombatAction action) noexcept
 {
@@ -135,6 +124,18 @@ COLORREF blend(COLORREF first, COLORREF second, int amount) noexcept
 
 class WindowsGame {
 public:
+    ~WindowsGame()
+    {
+        for (const auto& entry : fonts_) {
+            DeleteObject(reinterpret_cast<HGDIOBJ>(entry.second));
+        }
+        if (back_dc_) {
+            if (old_bitmap_) SelectObject(back_dc_, reinterpret_cast<HGDIOBJ>(old_bitmap_));
+            if (back_bitmap_) DeleteObject(reinterpret_cast<HGDIOBJ>(back_bitmap_));
+            DeleteDC(back_dc_);
+        }
+    }
+
     int run(HINSTANCE instance)
     {
         instance_ = instance;
@@ -259,7 +260,8 @@ private:
         HDC window_dc = GetDC(window_);
         back_dc_ = CreateCompatibleDC(window_dc);
         back_bitmap_ = CreateCompatibleBitmap(window_dc, kCanvasWidth, kCanvasHeight);
-        old_bitmap_ = static_cast<HBITMAP>(SelectObject(back_dc_, back_bitmap_));
+        old_bitmap_ = reinterpret_cast<HBITMAP>(
+            SelectObject(back_dc_, reinterpret_cast<HGDIOBJ>(back_bitmap_)));
         ReleaseDC(window_, window_dc);
     }
 
@@ -280,7 +282,7 @@ private:
               COLORREF color = kPaper, int size = 16, bool bold = false)
     {
         const HFONT selected = font(size, bold);
-        const HGDIOBJ old = SelectObject(dc, selected);
+        const HGDIOBJ old = SelectObject(dc, reinterpret_cast<HGDIOBJ>(selected));
         SetBkMode(dc, TRANSPARENT);
         SetTextColor(dc, color);
         TextOutA(dc, x, y, value.c_str(), static_cast<int>(value.size()));
@@ -303,19 +305,19 @@ private:
         RECT area{x, y, x + width, y + height};
         HBRUSH brush = CreateSolidBrush(color);
         FillRect(dc, &area, brush);
-        DeleteObject(brush);
+        DeleteObject(reinterpret_cast<HGDIOBJ>(brush));
     }
 
     void outline(HDC dc, int x, int y, int width, int height,
                  COLORREF color, int pen_width = 1)
     {
         HPEN pen = CreatePen(PS_SOLID, pen_width, color);
-        const HGDIOBJ old_pen = SelectObject(dc, pen);
+        const HGDIOBJ old_pen = SelectObject(dc, reinterpret_cast<HGDIOBJ>(pen));
         const HGDIOBJ old_brush = SelectObject(dc, GetStockObject(HOLLOW_BRUSH));
         Rectangle(dc, x, y, x + width, y + height);
         SelectObject(dc, old_brush);
         SelectObject(dc, old_pen);
-        DeleteObject(pen);
+        DeleteObject(reinterpret_cast<HGDIOBJ>(pen));
     }
 
     void stroke(HDC dc, int x1, int y1, int x2, int y2,
@@ -332,12 +334,12 @@ private:
     void disk(HDC dc, int x, int y, int radius, COLORREF color)
     {
         HBRUSH brush = CreateSolidBrush(color);
-        const HGDIOBJ old = SelectObject(dc, brush);
+        const HGDIOBJ old = SelectObject(dc, reinterpret_cast<HGDIOBJ>(brush));
         const HGDIOBJ old_pen = SelectObject(dc, GetStockObject(NULL_PEN));
         Ellipse(dc, x - radius, y - radius, x + radius, y + radius);
         SelectObject(dc, old_pen);
         SelectObject(dc, old);
-        DeleteObject(brush);
+        DeleteObject(reinterpret_cast<HGDIOBJ>(brush));
     }
 
     void panel(HDC dc, int x, int y, int width, int height)
@@ -610,7 +612,7 @@ private:
             outline(dc, sx, y + 58, 112, 62, filled ? accent : RGB(72,82,94), 2);
             const std::string code = filled
                 ? action_code(plans_[static_cast<std::size_t>(player)]
-                    [static_cast<std::size_t>(slot)]) : "—";
+                    [static_cast<std::size_t>(slot)]) : "-";
             text(dc, sx + 42, y + 74, code, filled ? kPaper : kMuted, 24, true);
             text(dc, sx + 48, y + 125, std::to_string(slot + 1), kMuted, 11);
         }
@@ -716,7 +718,7 @@ private:
         HDC dc = BeginPaint(window_, &paint_state);
         RECT client{};
         GetClientRect(window_, &client);
-        FillRect(dc, &client, static_cast<HBRUSH>(GetStockObject(BLACK_BRUSH)));
+        FillRect(dc, &client, reinterpret_cast<HBRUSH>(GetStockObject(BLACK_BRUSH)));
         if (back_dc_) {
             const int client_width = client.right - client.left;
             const int client_height = client.bottom - client.top;
@@ -779,18 +781,28 @@ private:
 
     void create_cpu_plan()
     {
-        const int observed = static_cast<int>(seed_ % 3U);
-        std::array<CombatAction, 3> choices{
-            CombatAction::Hand, CombatAction::Foot, CombatAction::Guard
+        std::array<int, 3> frequency{};
+        for (const CombatAction action : plans_[0]) {
+            ++frequency[static_cast<std::size_t>(action)];
+        }
+        const auto dominant = static_cast<std::size_t>(
+            std::max_element(frequency.begin(), frequency.end()) - frequency.begin());
+        // Counter the player's most-used choice, but mix in seeded variation so
+        // the opponent does not become a deterministic one-button script.
+        constexpr std::array<CombatAction, 3> counters{
+            CombatAction::Guard, CombatAction::Hand, CombatAction::Foot
         };
+        const CombatAction counter = counters[dominant];
         for (std::size_t i = 0; i < kCombatCellCount; ++i) {
             const std::uint32_t roll = random_() % 100U;
-            CombatAction action = roll < 42U ? CombatAction::Hand
-                : roll < 76U ? CombatAction::Foot : CombatAction::Guard;
-            // Rotate a portion of choices with the round seed so repeated plans do not loop.
-            if (observed == 1 && i % 3U == 0U) action = choices[(roll / 17U) % 3U];
-            if (observed == 2 && i > 0 && plans_[0][i - 1] == action)
-                action = action == CombatAction::Hand ? CombatAction::Guard : CombatAction::Hand;
+            CombatAction action = roll < 58U ? counter
+                : roll < 78U ? CombatAction::Hand
+                : roll < 92U ? CombatAction::Foot : CombatAction::Guard;
+            if (i > 0 && action == plans_[1][i - 1] && roll < 76U) {
+                action = action == CombatAction::Hand ? CombatAction::Guard
+                    : action == CombatAction::Foot ? CombatAction::Hand
+                    : CombatAction::Foot;
+            }
             plans_[1][i] = action;
         }
         plan_size_[1] = 8;
