@@ -86,19 +86,27 @@ void test_http_error_message_is_extracted()
             "Structured API errors must preserve the service message");
 }
 
-void test_remote_http_is_rejected_but_https_is_allowed()
+void test_only_numeric_loopback_http_is_allowed()
 {
     using potreby::ai::detail::is_valid_base_url;
-    require(is_valid_base_url("https://api.openai.com/v1"),
-            "HTTPS endpoints must be accepted");
-    require(is_valid_base_url("http://127.0.0.1:8000/v1"),
-            "Local loopback NIM endpoints must be accepted");
-    require(is_valid_base_url("http://localhost:8000/v1"),
-            "Localhost NIM endpoints must be accepted");
+    require(is_valid_base_url("http://127.0.0.1:8765/v1"),
+            "IPv4 loopback host must be accepted");
+    require(is_valid_base_url("http://[::1]:8765/v1"),
+            "IPv6 loopback host must be accepted");
+    require(is_valid_base_url("http://127.0.0.1/v1"),
+            "IPv4 loopback without an explicit port must be accepted");
+    require(!is_valid_base_url("https://api.openai.com/v1"),
+            "Remote HTTPS endpoints must be rejected");
+    require(!is_valid_base_url("http://localhost:8765/v1"),
+            "Hostnames requiring DNS resolution must be rejected");
     require(!is_valid_base_url("http://example.com/v1"),
-            "Unencrypted remote endpoints must be rejected");
-    require(!is_valid_base_url("https://api.example.com/v1?redirect=1"),
-            "Query parameters must not be accepted in the base URL");
+            "Remote HTTP endpoints must be rejected");
+    require(!is_valid_base_url("http://127.0.0.1.evil/v1"),
+            "Lookalike loopback hostnames must be rejected");
+    require(!is_valid_base_url("http://127.0.0.1:65536/v1"),
+            "Out-of-range local ports must be rejected");
+    require(!is_valid_base_url("http://127.0.0.1/v1?redirect=1"),
+            "Query parameters must be rejected");
 }
 
 void test_client_rejects_missing_model_and_bad_limits()
@@ -106,7 +114,7 @@ void test_client_rejects_missing_model_and_bad_limits()
     bool missing_model_rejected = false;
     try {
         potreby::ai::ClientConfig config;
-        config.base_url = "https://api.openai.com/v1";
+        config.base_url = "http://127.0.0.1:8765/v1";
         config.model.clear();
         (void)potreby::ai::Client{config};
     } catch (const std::invalid_argument&) {
@@ -132,13 +140,11 @@ void test_empty_prompt_fails_without_network_access()
     potreby::ai::ClientConfig config;
     config.base_url = "https://api.openai.com/v1";
     config.model = "test-model";
-    config.api_key_environment_variable = "POTREBY_TEST_MISSING_KEY";
-    config.require_api_key = true;
 
     const potreby::ai::Client client{config};
     const auto result = client.generate({});
     require(!result.success && result.error == "AI prompt is empty",
-            "An empty prompt must fail before looking up credentials or starting network I/O");
+            "An empty prompt must fail before starting local inference");
 }
 
 } // namespace
@@ -152,7 +158,7 @@ int main()
         test_chat_completions_segmented_content_is_extracted();
         test_invalid_json_and_tool_only_response_return_empty_text();
         test_http_error_message_is_extracted();
-        test_remote_http_is_rejected_but_https_is_allowed();
+        test_only_numeric_loopback_http_is_allowed();
         test_client_rejects_missing_model_and_bad_limits();
         test_empty_prompt_fails_without_network_access();
         std::cout << "Potreby AI assistant tests passed.\n";
