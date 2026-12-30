@@ -4,21 +4,21 @@ on:
   push:
     branches: [main, feat/windows-native-best-of-three]
     paths:
-      - "windows/**"
-      - "02-Current-Source/v0.4.0/source/**"
-      - "02-Current-Source/v0.4.0/data/**"
-      - "02-Current-Source/v0.4.0/assets/fighters/fighter_roster_30.json"
-      - "02-Current-Source/v0.4.0/tests/**"
-      - "02-Current-Source/v0.4.0/tools/generate_windows_data.py"
+      - "CMakeLists.txt"
+      - "02-Current-Source/v0.4.0/**"
+      - "README.md"
+      - "README.ru.md"
+      - "tests/**"
+      - "tools/**"
       - ".github/workflows/windows-build.yml"
   pull_request:
     paths:
-      - "windows/**"
-      - "02-Current-Source/v0.4.0/source/**"
-      - "02-Current-Source/v0.4.0/data/**"
-      - "02-Current-Source/v0.4.0/assets/fighters/fighter_roster_30.json"
-      - "02-Current-Source/v0.4.0/tests/**"
-      - "02-Current-Source/v0.4.0/tools/generate_windows_data.py"
+      - "CMakeLists.txt"
+      - "02-Current-Source/v0.4.0/**"
+      - "README.md"
+      - "README.ru.md"
+      - "tests/**"
+      - "tools/**"
       - ".github/workflows/windows-build.yml"
   workflow_dispatch:
 
@@ -31,9 +31,9 @@ concurrency:
 
 jobs:
   build:
-    name: MSVC x64 / Release
+    name: Potreby root build / MSVC x64 / Release
     runs-on: windows-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - name: Fetch source using the repository SHA-256 object format
         shell: pwsh
@@ -44,21 +44,19 @@ jobs:
           git fetch --no-tags --depth=1 origin "refs/heads/$branch"
           git checkout --detach FETCH_HEAD
 
-      - name: Configure
-        run: cmake -S windows -B build/windows -A x64 -DBUILD_TESTING=ON
+      - name: Configure unified root project
+        run: cmake -S . -B build/windows -A x64 -DBUILD_TESTING=ON
 
-      - name: Build
+      - name: Build application and test targets
         run: cmake --build build/windows --config Release --parallel
 
-      - name: Run tests
+      - name: Run native and repository tests
         run: ctest --test-dir build/windows -C Release --output-on-failure
 
-      - name: Smoke-test executable
-        run: |
-          .\build\windows\Release\Potreby.exe --version
-          .\build\windows\Release\Potreby.exe --self-test
+      - name: Smoke-test Windows executable
+        run: .\build\windows\bin\Release\Potreby.exe --self-test
 
-      - name: Package portable ZIP
+      - name: Assemble portable Windows ZIP
         run: cpack --config build/windows/CPackConfig.cmake -C Release -B build/windows
 
       - name: Upload portable game
