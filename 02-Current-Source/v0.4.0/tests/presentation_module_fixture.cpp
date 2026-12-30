@@ -14,8 +14,6 @@ const PotrebyPresentationProfileV1 PROFILE{
     "fixture.no-combat",
     {255u, 230u, 0u},
     {255u, 96u, 64u},
-    {0u, 0u},
-    8u
 };
 }
 
