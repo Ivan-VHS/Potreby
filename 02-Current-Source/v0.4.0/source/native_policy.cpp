@@ -100,6 +100,10 @@ struct NativePolicyWorker::Impl {
     explicit Impl(NativePolicyConfig value)
         : config(std::move(value))
     {
+        const auto bounded_deadline = std::clamp(
+            config.deadline.count(), 1LL, 250LL);
+        config.deadline = std::chrono::milliseconds{bounded_deadline};
+        config.intra_op_threads = std::clamp(config.intra_op_threads, 1, 16);
 #if POTREBY_HAS_ONNXRUNTIME
         if (!config.model_path.empty()) {
             worker = std::jthread([this](std::stop_token stop) {
