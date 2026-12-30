@@ -47,10 +47,10 @@ jobs:
           sudo apt-get install -y ninja-build libx11-dev libpng-dev libsodium-dev xvfb
       - name: Configure, build, test and audit (Linux with libsodium)
         if: runner.os == 'Linux'
-        run: python tools/reproducible_build.py --preset linux-release --enable-crypto
+        run: python tools/reproducible_build.py --preset linux-release --enable-crypto --enable-authored-animations
       - name: Configure, build, test and audit (Windows)
         if: runner.os == 'Windows'
-        run: python tools/reproducible_build.py --preset windows-release
+        run: python tools/reproducible_build.py --preset windows-release --enable-authored-animations
       - name: Upload build evidence
         if: always()
         uses: actions/upload-artifact@v4
