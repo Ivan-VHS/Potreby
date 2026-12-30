@@ -293,7 +293,7 @@ private:
                   COLORREF color = kPaper, int size = 16, bool bold = false)
     {
         const HFONT selected = font(size, bold);
-        const HGDIOBJ old = SelectObject(dc, selected);
+        const HGDIOBJ old = SelectObject(dc, reinterpret_cast<HGDIOBJ>(selected));
         SIZE extent{};
         GetTextExtentPoint32A(dc, value.c_str(), static_cast<int>(value.size()), &extent);
         SelectObject(dc, old);
@@ -324,11 +324,11 @@ private:
                 COLORREF color, int width = 2)
     {
         HPEN pen = CreatePen(PS_SOLID, width, color);
-        const HGDIOBJ old = SelectObject(dc, pen);
+        const HGDIOBJ old = SelectObject(dc, reinterpret_cast<HGDIOBJ>(pen));
         MoveToEx(dc, x1, y1, nullptr);
         LineTo(dc, x2, y2);
         SelectObject(dc, old);
-        DeleteObject(pen);
+        DeleteObject(reinterpret_cast<HGDIOBJ>(pen));
     }
 
     void disk(HDC dc, int x, int y, int radius, COLORREF color)
@@ -568,7 +568,7 @@ private:
         draw_backdrop(dc, arena_);
         panel(dc, 45, 35, 1190, 650);
         text(dc, 78, 72, "ROUND " + std::to_string(series_.current_round()) +
-             " / 3   —   TACTICAL PLAN", kPaper, 28, true);
+             " / 3   -   TACTICAL PLAN", kPaper, 28, true);
         text(dc, 80, 111, "FILL ALL EIGHT CELLS. EACH CELL ACCEPTS ONE ACTION.",
              kMuted, 15, true);
 
@@ -589,7 +589,7 @@ private:
              kYellow, 15, true);
         text(dc, 112, 592, "P2  N = HAND     M = FOOT     , = GUARD     DELETE = UNDO",
              RGB(151,184,232), 15, true);
-        text(dc, 112, 622, "Both plans complete at 8/8  →  automatic 60 Hz round simulation",
+        text(dc, 112, 622, "Both plans complete at 8/8  ->  automatic 60 Hz round simulation",
              kMuted, 14);
     }
 
@@ -850,7 +850,7 @@ private:
             ^ static_cast<std::uint32_t>(series_.current_round() * 0xc2b2ae35U);
         combat_.start(config, plans_[0], plans_[1]);
         last_event_sequence_ = 0;
-        last_event_ = "ROUND LIVE — NO MANUAL ATTACK INPUTS.";
+        last_event_ = "ROUND LIVE - NO MANUAL ATTACK INPUTS.";
         paused_ = false;
         scene_ = Scene::Fight;
         previous_frame_ = Clock::now();
@@ -863,7 +863,7 @@ private:
             winner, combat_.player_one().health, combat_.player_two().health);
         if (result == MatchOutcome::Ongoing) {
             start_round_plan();
-            last_event_ = "NEXT ROUND — BUILD A NEW EIGHT-CELL PLAN.";
+            last_event_ = "NEXT ROUND - BUILD A NEW EIGHT-CELL PLAN.";
             return;
         }
         if (result == MatchOutcome::PlayerOne) ++wins_;
@@ -952,10 +952,14 @@ private:
 
     void load_profile()
     {
-        const char* app_data = std::getenv("LOCALAPPDATA");
-        const std::filesystem::path root = app_data && *app_data
-            ? std::filesystem::path(app_data) : std::filesystem::current_path();
-        profile_path_ = root / "Potreby" / "profile.dat";
+        std::array<wchar_t, 32768> app_data{};
+        const DWORD length = GetEnvironmentVariableW(
+            L"LOCALAPPDATA", app_data.data(), static_cast<DWORD>(app_data.size()));
+        const std::filesystem::path root = length > 0 &&
+            static_cast<std::size_t>(length) < app_data.size()
+            ? std::filesystem::path(std::wstring(app_data.data(), length))
+            : std::filesystem::current_path();
+        profile_path_ = root / L"Potreby" / L"profile.dat";
         std::ifstream input(profile_path_);
         if (input) {
             int loaded_wins = 0;
@@ -973,7 +977,8 @@ private:
         std::error_code error;
         std::filesystem::create_directories(profile_path_.parent_path(), error);
         if (error) return;
-        const auto temporary = profile_path_.string() + ".tmp";
+        auto temporary = profile_path_;
+        temporary += L".tmp";
         {
             std::ofstream output(temporary, std::ios::trunc);
             if (!output) return;
