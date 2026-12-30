@@ -123,7 +123,7 @@ def main() -> int:
             ["cmake", "--build", "--preset", args.preset, "--parallel"],
             env, ROOT))
     if steps[-1]["exit_code"] == 0:
-        test_command = ["ctest", "--preset", args.preset]
+        test_command = ["ctest", "--preset", args.preset, "--no-tests=error"]
         if args.preset == "windows-release":
             test_command.extend(["-C", "Release"])
         steps.append(run(test_command, env, ROOT))
