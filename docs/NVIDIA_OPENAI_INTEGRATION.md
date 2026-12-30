@@ -99,6 +99,15 @@ ctest --test-dir build-ai --output-on-failure
 
 Windows builds can enable the same option when CMake can discover CURL and nlohmann_json packages (for example, through the project's chosen package manager). The game itself remains launchable without those packages when the option is OFF.
 
+Enable the optional Nsight Systems self-test profile when the NVIDIA Nsight Systems CLI is installed:
+
+~~~sh
+cmake -S . -B build-nsight -DCMAKE_BUILD_TYPE=Release \
+  -DBUILD_TESTING=ON -DPOTREBY_ENABLE_NVIDIA_NSIGHT_PROFILE=ON
+cmake --build build-nsight --target potreby-nvidia-nsight-profile
+~~~
+
+
 The native library is deliberately UI-agnostic. A future Coach panel should call Client::generate() from a worker thread, pass a bounded and privacy-filtered match summary, and return the result to the native UI thread through the host's existing event/message mechanism. Do not call it from ProceduralCombat::step_ticks(), rendering functions, or the fixed 60 Hz tick.
 
 ## First production integration gate
@@ -123,3 +132,5 @@ Before enabling the Coach panel by default:
 - NVIDIA Nsight Systems: https://developer.nvidia.com/nsight-systems
 - NVIDIA Streamline: https://developer.nvidia.com/rtx/streamline
 - NVIDIA Reflex: https://developer.nvidia.com/performance-rendering-tools/reflex
+
+- ChatGPT and API billing separation: https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform
