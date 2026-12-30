@@ -1,4 +1,4 @@
-# Potreby: Native C++20 Fighting Game for Linux
+# Potreby: Native C++20 Tactical Fighting Game
 
 > **Signature feature:** [Eight-Cell Commit-Then-Resolve Combat — product core](PRODUCT_CORE_V1.md) · [Architecture](ARCHITECTURE.md)
 
@@ -30,7 +30,7 @@
 
 **Prototype.** The repository records 29 named fighters, but that does not mean every fighter has a finished frame-by-frame animation set. Pose-atlas coverage and the original portrait/vector fallback path are both represented in the current content. Animation completion, combat tuning and broader gameplay validation remain in progress.
 
-The game currently targets Linux x86_64 with X11. Windows and macOS builds are not claimed. Online PvP, rollback networking and spectator mode are not represented as released features.
+The primary release target is Linux x86_64 with X11. The CMake graph also defines a Win32 target and the repository has a Windows native-build workflow; Windows release support still depends on the exact CI/build evidence and is not implied by the target alone. macOS support is not claimed. Online PvP, rollback networking and spectator mode are not represented as released features.
 
 ## Requirements
 
@@ -75,7 +75,7 @@ ctest --test-dir build --output-on-failure --no-tests=error
 python3 tools/validate_data.py
 ~~~
 
-These commands run the repository's local verification suite. GitHub Actions workflows are currently absent; no remote CI pass is implied.
+These commands run the repository's local verification suite. GitHub Actions also defines native combat, Linux quality, Windows build, security and repository gates. Check the workflow result for the exact commit; the presence of a workflow does not imply that its run passed.
 
 ## Controls
 
