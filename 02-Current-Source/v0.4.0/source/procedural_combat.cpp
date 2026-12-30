@@ -56,6 +56,26 @@ void ProceduralCombat::start(const ProceduralCombatConfig& config,
                              const Plan& player_one_plan,
                              const Plan& player_two_plan)
 {
+    const PlannedRound player_one_round =
+        CombatPlanDirector::from_actions(player_one_plan, config.seed);
+    const std::uint32_t second_seed = config.seed == UINT32_MAX
+        ? 1u : config.seed + 1u;
+    const PlannedRound player_two_round =
+        CombatPlanDirector::from_actions(player_two_plan, second_seed);
+    start(config, player_one_round, player_two_round);
+}
+
+void ProceduralCombat::start(const ProceduralCombatConfig& config,
+                             const PlannedRound& player_one_round,
+                             const PlannedRound& player_two_round)
+{
+    const Plan player_one_plan = CombatPlanDirector::actions(player_one_round.plan);
+    const Plan player_two_plan = CombatPlanDirector::actions(player_two_round.plan);
+    if (!CombatPlanDirector::valid_round(player_one_round) ||
+        !CombatPlanDirector::valid_round(player_two_round)) {
+        throw std::invalid_argument("A procedural round requires two valid locked plans");
+    }
+
     const auto valid_route = [](const std::string& route,
                                 std::size_t minimum, std::size_t maximum) {
         return route.empty() ||
@@ -112,6 +132,7 @@ void ProceduralCombat::start(const ProceduralCombatConfig& config,
     procedure_counts_.fill(0);
     events_.clear();
     telemetry_.reset();
+    balance_telemetry_ = CombatTelemetry{};
     frame_journal_.reset();
     for (auto& input_buffer : input_buffers_) input_buffer.clear();
 
@@ -245,6 +266,10 @@ const CombatEvent* ProceduralCombat::latest_event() const noexcept
 CombatTelemetrySnapshot ProceduralCombat::telemetry() const noexcept
 {
     return telemetry_.snapshot();
+}
+BalanceReport ProceduralCombat::balance_report() const noexcept
+{
+    return balance_telemetry_.report();
 }
 std::uint64_t ProceduralCombat::replay_digest() const noexcept
 {
@@ -572,7 +597,7 @@ void ProceduralCombat::begin_cell()
         fighter.cancel_window_ticks = slot.cancel_window_ticks;
         fighter.forced_reversal = slot.forced_reversal;
         if (slot.forced_reversal) fighter.combo_counter_damage = 44;
-        telemetry_.record_choice(slot.action);
+        balance_telemetry_.record_choice(slot.action);
         RoundBridge& bridge = detailed_plans_[player].bridge;
         bridge.next_slot = static_cast<std::uint8_t>(current_cell_ + 1);
         if (current_cell_ == 0 || slot.action != detailed_plans_[player].plan.cells[current_cell_ - 1].action)
@@ -787,7 +812,7 @@ void ProceduralCombat::update_fighter(int index)
                                  fighter.attack_active_ticks +
                                  fighter.attack_recovery_ticks;
         if (state.attack_elapsed_ticks >= attack_total) {
-            if (!state.hit_applied) telemetry_.record_whiff(fighter.attack_action);
+            if (!state.hit_applied) balance_telemetry_.record_whiff(fighter.attack_action);
             state.attack_elapsed_ticks = -1;
             state.attack_startup_ticks = 0;
             state.attack_active_ticks = 0;
@@ -1010,7 +1035,7 @@ void ProceduralCombat::apply_contact(const Contact& contact)
     const std::string defender_name = defender.definition.name;
 
     if (contact.blocked) {
-        telemetry_.record_block();
+        balance_telemetry_.record_block();
         hitstop_ticks_ = std::max(hitstop_ticks_, 2);
         defender.state.stun_ticks = std::max(
             1, kBlockStun - defender.definition.guard_strength / 80);
@@ -1094,7 +1119,7 @@ void ProceduralCombat::apply_contact(const Contact& contact)
     }
 
     int damage = std::max(1, contact.damage);
-    telemetry_.record_hit(attacker.attack_action, static_cast<std::uint32_t>(damage));
+    balance_telemetry_.record_hit(attacker.attack_action, static_cast<std::uint32_t>(damage));
     hitstop_ticks_ = std::max(hitstop_ticks_, damage >= 120 ? 6 : 4);
     const bool wall_splat = defender.state.x <= 92 ||
                             defender.state.x >= config_.arena_width - 92;
