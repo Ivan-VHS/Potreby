@@ -95,7 +95,7 @@ export craft plan_valid(plan) {
 }
 
 export craft fighter_snapshot_valid(fighter) {
-    when kind(fighter) != "list" or size(fighter) != 21 { yield false }
+    when kind(fighter) != "list" or size(fighter) != 33 { yield false }
     when not omega_integer(fighter[0]) or fighter[0] < 1 or fighter[0] > 29 {
         yield false
     }
