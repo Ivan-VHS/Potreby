@@ -58,23 +58,51 @@ def source_epoch() -> str:
     return "0"
 
 
-def compiler_identity(env: dict[str, str]) -> dict[str, str]:
-    executable = "cl" if os.name == "nt" else "c++"
-    finder = ["where", executable] if os.name == "nt" else ["which", executable]
-    resolved = subprocess.run(
-        finder, cwd=ROOT, env=env, text=True,
-        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=False
+def compiler_identity(preset: str) -> dict[str, str]:
+    cache_path = ROOT / "build" / "presets" / preset / "CMakeCache.txt"
+    values: dict[str, str] = {}
+    if cache_path.is_file():
+        for line in cache_path.read_text(encoding="utf-8", errors="replace").splitlines():
+            if line.startswith("//") or line.startswith("#") or "=" not in line:
+                continue
+            key, value = line.split("=", 1)
+            key = key.split(":", 1)[0]
+            if key in {
+                "CMAKE_CXX_COMPILER",
+                "CMAKE_CXX_COMPILER_ID",
+                "CMAKE_CXX_COMPILER_VERSION",
+                "CMAKE_GENERATOR",
+            }:
+                values[key] = value
+    return {
+        "name": values.get("CMAKE_CXX_COMPILER_ID", "unknown"),
+        "version": values.get("CMAKE_CXX_COMPILER_VERSION", "unknown"),
+        "path": values.get("CMAKE_CXX_COMPILER", "unknown"),
+        "generator": values.get("CMAKE_GENERATOR", "unknown"),
+    }
+
+
+def git_metadata() -> dict[str, Any]:
+    commit = subprocess.run(
+        ["git", "rev-parse", "HEAD"],
+        cwd=ROOT,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        check=False,
     )
-    if resolved.returncode != 0:
-        return {"name": executable, "path": "not-found", "version": "unknown"}
-    path = resolved.stdout.strip().splitlines()[0]
-    probe_command = ["cl"] if os.name == "nt" else ["c++", "--version"]
-    probe = subprocess.run(
-        probe_command, cwd=ROOT, env=env, text=True,
-        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False
+    status = subprocess.run(
+        ["git", "status", "--porcelain"],
+        cwd=ROOT,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        check=False,
     )
-    first = next((line.strip() for line in probe.stdout.splitlines() if line.strip()), "unknown")
-    return {"name": executable, "path": path, "version": first}
+    return {
+        "commit": commit.stdout.strip() if commit.returncode == 0 else "unknown",
+        "working_tree_dirty": bool(status.stdout.strip()) if status.returncode == 0 else None,
+    }
 
 
 def artifact_hashes(directory: Path) -> list[dict[str, Any]]:
@@ -164,7 +192,8 @@ def main() -> int:
         "platform": platform.platform(),
         "python": sys.version,
         "cmake": run(["cmake", "--version"], env, ROOT),
-        "compiler": compiler_identity(env),
+        "compiler": compiler_identity(args.preset),
+        "git": git_metadata(),
         "steps": steps,
         "success": bool(steps) and all(item["exit_code"] == 0 for item in steps),
         "artifacts": artifact_hashes(ROOT / "build" / "presets" / args.preset),
