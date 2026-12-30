@@ -1,0 +1,136 @@
+/* DAK ANTHEM / BLACKLINE — shared semantic tokens v1.1.0.
+ * This is the single palette source for the mobile shell and its preview pages.
+ * Scope: DAK ANTHEM mobile only; never import into MORA desktop or kernel UI.
+ */
+@layer reset, tokens, base, components, utilities;
+
+@layer tokens {
+  :root, [data-theme="dark"] {
+    color-scheme: dark;
+    --anthem-chassis: #08090A;
+    --anthem-screen: #101112;
+    --anthem-panel: #191A1B;
+    --anthem-panel-raised: #242527;
+    --anthem-border: #414245;
+    --anthem-border-strong: #6A6B6E;
+    --anthem-text: #F0ECE4;
+    --anthem-secondary: #C9C5BC;
+    --anthem-muted: #999791;
+    --anthem-red: #E12C28;
+    --anthem-red-strong: #F13A34;
+    --anthem-olive: #A0A672;
+    --anthem-amber: #D2A34C;
+    --anthem-steel: #A5A7A6;
+    --anthem-success: #A7B27A;
+    --anthem-danger: #E13B35;
+    --anthem-focus: #F2C96D;
+    --anthem-grid: rgba(224, 221, 211, .055);
+    --anthem-glass: rgba(16, 17, 18, .94);
+    --anthem-frame-shadow: 0 22px 60px rgba(0,0,0,.56), inset 0 1px rgba(255,255,255,.07);
+    --anthem-bevel-top: rgba(255,255,255,.22);
+    --anthem-bevel-bottom: rgba(0,0,0,.78);
+    --anthem-radius-frame: 10px;
+    --anthem-radius-panel: 3px;
+    --anthem-radius-control: 2px;
+    --anthem-space-unit: 4px;
+    --anthem-target-min: 44px;
+    --anthem-font-ui: "Segoe UI", "Arial Narrow", Inter, system-ui, sans-serif;
+    --anthem-font-display: "Arial Narrow", "Roboto Condensed", Impact, "Segoe UI", sans-serif;
+    --anthem-font-mono: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+    --anthem-motion-feedback: 120ms;
+    --anthem-motion-panel: 180ms;
+    --anthem-motion-context: 260ms;
+  }
+
+  [data-theme="light"] {
+    color-scheme: light;
+    --anthem-chassis: #C9C6BE;
+    --anthem-screen: #F0EEE8;
+    --anthem-panel: #FBFAF6;
+    --anthem-panel-raised: #E7E4DC;
+    --anthem-border: #C7C3B9;
+    --anthem-border-strong: #89867E;
+    --anthem-text: #202124;
+    --anthem-secondary: #3F4142;
+    --anthem-muted: #666660;
+    --anthem-red: #C92521;
+    --anthem-red-strong: #AE211E;
+    --anthem-olive: #626B3F;
+    --anthem-amber: #875E1D;
+    --anthem-steel: #62676A;
+    --anthem-success: #52633A;
+    --anthem-danger: #B52622;
+    --anthem-focus: #7A4D0C;
+    --anthem-grid: rgba(38, 38, 35, .055);
+    --anthem-glass: rgba(250,249,244,.96);
+    --anthem-frame-shadow: 0 14px 36px rgba(27,27,25,.16), inset 0 1px #fff;
+    --anthem-bevel-top: rgba(255,255,255,.88);
+    --anthem-bevel-bottom: rgba(32,33,36,.18);
+  }
+}
+
+@layer base {
+  * { box-sizing: border-box; }
+  html { min-width: 320px; background: var(--anthem-chassis); }
+  body {
+    margin: 0;
+    color: var(--anthem-text);
+    background: var(--anthem-screen);
+    font-family: var(--anthem-font-ui);
+    font-kerning: normal;
+    text-rendering: optimizeLegibility;
+  }
+  button, input, select, textarea { font: inherit; }
+  button, [role="button"], a, input, select, textarea { touch-action: manipulation; }
+  :focus-visible { outline: 2px solid var(--anthem-focus); outline-offset: 3px; }
+}
+
+@layer components {
+  .anthem-frame {
+    color: var(--anthem-text);
+    background: var(--anthem-panel);
+    border: 1px solid var(--anthem-border-strong);
+    border-radius: var(--anthem-radius-frame);
+    box-shadow: var(--anthem-frame-shadow);
+  }
+  .anthem-panel {
+    background: var(--anthem-panel);
+    border: 1px solid var(--anthem-border);
+    border-radius: var(--anthem-radius-panel);
+  }
+  .anthem-button {
+    min-width: var(--anthem-target-min);
+    min-height: var(--anthem-target-min);
+    color: var(--anthem-text);
+    background: linear-gradient(180deg, var(--anthem-panel-raised), var(--anthem-panel));
+    border: 1px solid var(--anthem-border-strong);
+    border-top-color: var(--anthem-bevel-top);
+    border-bottom-color: var(--anthem-bevel-bottom);
+    border-radius: var(--anthem-radius-control);
+    transition: transform var(--anthem-motion-feedback) ease, border-color var(--anthem-motion-feedback) ease;
+  }
+  .anthem-button:active { transform: translateY(1px); }
+  .anthem-display-title {
+    font-family: var(--anthem-font-display);
+    font-weight: 900;
+    letter-spacing: -.055em;
+    text-transform: uppercase;
+  }
+  .anthem-brand-signal { color: var(--anthem-red); }
+  .anthem-signal-live, .anthem-signal-success { color: var(--anthem-olive); }
+  .anthem-signal-attention { color: var(--anthem-amber); }
+  .anthem-signal-danger { color: var(--anthem-danger); }
+  .anthem-mono { font-family: var(--anthem-font-mono); font-variant-numeric: tabular-nums; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --anthem-motion-feedback: 1ms; --anthem-motion-panel: 1ms; --anthem-motion-context: 1ms; }
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+@media (prefers-contrast: more) {
+  :root { --anthem-border: var(--anthem-border-strong); --anthem-grid: transparent; }
+}
