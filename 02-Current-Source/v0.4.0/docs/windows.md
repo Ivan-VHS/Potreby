@@ -23,7 +23,7 @@ ctest --test-dir build -C Release --output-on-failure --no-tests=error
 cpack --config build/CPackConfig.cmake -C Release
 ```
 
-The executable is written to `build/bin/potreby.exe`. CPack creates an
+The executable is written to `build/bin/Release/potreby.exe`. CPack creates an
 installable ZIP package named `Potreby-0.4.0-Windows-x64.zip` in the build
 directory. The package contains the executable and product documentation.
 
