@@ -1303,6 +1303,12 @@ private:
         const auto& p2 = series_.combat().player_two();
         const auto& f1 = kFighters[static_cast<std::size_t>(selected_[0])];
         const auto& f2 = kFighters[static_cast<std::size_t>(selected_[1])];
+        const REAL floor_y = 562.0F;
+        drawFighter(graphics, 0, floor_y);
+        drawFighter(graphics, 1, floor_y);
+        drawArcadePostFx(graphics, effects);
+        graphics.Restore(world_state);
+
         drawPanel(graphics, RectF(36.0F, 32.0F, 540.0F, 88.0F));
         drawPanel(graphics, RectF(704.0F, 32.0F, 540.0F, 88.0F));
         drawFighterPortrait(graphics, static_cast<std::size_t>(selected_[0]),
@@ -1343,12 +1349,6 @@ private:
         drawText(graphics, std::to_wstring(series_.current_round()) + L" / 3",
                  594.0F, 61.0F, 92.0F, 36.0F, 20.0F, kText, true,
                  StringAlignmentCenter);
-
-        const REAL floor_y = 562.0F;
-        drawFighter(graphics, 0, floor_y);
-        drawFighter(graphics, 1, floor_y);
-        drawArcadePostFx(graphics, effects);
-        graphics.Restore(world_state);
 
         const int cell = std::clamp(series_.combat().current_cell(), 0, 7);
         const int duration = std::max(1, series_.combat().current_cell_duration_ticks());
