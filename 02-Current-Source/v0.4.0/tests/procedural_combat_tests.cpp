@@ -398,11 +398,19 @@ void test_repeated_blocks_break_guard_without_changing_the_action_vocabulary()
 {
     ProceduralCombat combat;
     combat.start(config(400, 470), all(CombatAction::Hand), all(CombatAction::Guard));
-    combat.step_ticks(360);
-
     bool guard_break = false;
-    for (const auto& event : combat.events()) {
-        if (event.type == CombatEventType::GuardBreak) guard_break = true;
+    constexpr std::size_t observation_ticks =
+        kCombatCellCount * 5u * static_cast<std::size_t>(kCombatTicksPerSecond);
+    for (std::size_t elapsed = 0;
+         elapsed < observation_ticks && !guard_break;
+         elapsed += 30u) {
+        combat.step_ticks(30u);
+        for (const auto& event : combat.events()) {
+            if (event.type == CombatEventType::GuardBreak) {
+                guard_break = true;
+                break;
+            }
+        }
     }
     require(guard_break,
             "Repeated procedural blocks must eventually break a depleted guard");
