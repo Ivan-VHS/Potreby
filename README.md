@@ -11,8 +11,8 @@
 - Native Linux application built with C++20, CMake and X11; no cloud service is required.
 - 29 named fighters in the roster catalog. The 30th roster slot is reserved and is not selectable.
 - 15 added fighter entries have pose-atlas material; the original 14 use the portrait atlas and vector/procedural fallbacks while animation work continues.
-- Round planning uses eight action slots per fighter: Hand, Foot and Guard.
-- Combat simulation follows a fixed 60 Hz timing contract.
+- Before each round, both sides commit to exactly eight ordered cells, each set to Hand, Foot or Guard.
+- Once plans are locked, the full round resolves automatically in a deterministic 60 Hz simulation. No manual movement or attacks are accepted during resolution.
 - Fighter data, arena definitions and sprite/resource manifests are versioned with the source.
 
 ## Project status
@@ -64,11 +64,11 @@ ctest --test-dir build --output-on-failure --no-tests=error
 python3 tools/validate_data.py
 ~~~
 
-These commands describe the repository's verification route; check the CI run for the exact commit when evaluating a release.
+These commands run the repository's local verification suite. GitHub Actions workflows are currently absent; no remote CI pass is implied.
 
 ## Controls
 
-See the [Potreby 0.4.0 controls guide](02-Current-Source/v0.4.0/docs/controls.md) for menu navigation, fighter and arena selection, the eight-slot round plan, and in-match controls.
+See the [Potreby 0.4.0 controls guide](02-Current-Source/v0.4.0/docs/controls.md) for menu navigation, fighter and arena selection, and the eight-slot round plan. After both plans are locked, combat resolves automatically; only pause/resume remains available.
 
 ## Project layout
 
