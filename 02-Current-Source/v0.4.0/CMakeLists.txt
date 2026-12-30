@@ -149,25 +149,25 @@ if(POTREBY_ENABLE_AI_ASSISTANT)
     find_package(nlohmann_json 3.11 CONFIG REQUIRED)
 
     add_library(potreby-ai-assistant STATIC
-        "\${POTREBY_SOURCE_DIR}/ai_assistant.cpp"
+        "${POTREBY_SOURCE_DIR}/ai_assistant.cpp"
     )
     target_compile_features(potreby-ai-assistant PUBLIC cxx_std_20)
-    target_include_directories(potreby-ai-assistant PUBLIC "\${POTREBY_SOURCE_DIR}")
+    target_include_directories(potreby-ai-assistant PUBLIC "${POTREBY_SOURCE_DIR}")
     target_link_libraries(potreby-ai-assistant
         PUBLIC CURL::libcurl nlohmann_json::nlohmann_json)
     potreby_enable_warnings(potreby-ai-assistant)
-    target_link_libraries(\${POTREBY_APP_TARGET} PRIVATE potreby-ai-assistant)
+    target_link_libraries(${POTREBY_APP_TARGET} PRIVATE potreby-ai-assistant)
 endif()
 
 if(POTREBY_ENABLE_NVIDIA_NSIGHT_PROFILE)
     find_program(POTREBY_NSYS_EXECUTABLE NAMES nsys REQUIRED)
     add_custom_target(potreby-nvidia-nsight-profile
-        COMMAND "\${CMAKE_COMMAND}" -E make_directory "\${CMAKE_BINARY_DIR}/profiles"
-        COMMAND "\${POTREBY_NSYS_EXECUTABLE}" profile
+        COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_BINARY_DIR}/profiles"
+        COMMAND "${POTREBY_NSYS_EXECUTABLE}" profile
             --force-overwrite=true
             --trace=osrt
-            --output "\${CMAKE_BINARY_DIR}/profiles/potreby-self-test"
-            "$<TARGET_FILE:\${POTREBY_APP_TARGET}>" --self-test
+            --output "${CMAKE_BINARY_DIR}/profiles/potreby-self-test"
+            "$<TARGET_FILE:${POTREBY_APP_TARGET}>" --self-test
         USES_TERMINAL
         COMMENT "Profiling the native Potreby self-test with NVIDIA Nsight Systems"
         VERBATIM
@@ -237,9 +237,9 @@ if(BUILD_TESTING)
 
     if(POTREBY_ENABLE_AI_ASSISTANT)
         add_executable(potreby.ai-assistant-tests
-            "\${POTREBY_TEST_DIR}/ai_assistant_tests.cpp"
-            "\${POTREBY_SOURCE_DIR}/ai_assistant.cpp")
-        target_include_directories(potreby.ai-assistant-tests PRIVATE "\${POTREBY_SOURCE_DIR}")
+            "${POTREBY_TEST_DIR}/ai_assistant_tests.cpp"
+            "${POTREBY_SOURCE_DIR}/ai_assistant.cpp")
+        target_include_directories(potreby.ai-assistant-tests PRIVATE "${POTREBY_SOURCE_DIR}")
         target_compile_features(potreby.ai-assistant-tests PRIVATE cxx_std_20)
         target_link_libraries(potreby.ai-assistant-tests PRIVATE CURL::libcurl nlohmann_json::nlohmann_json)
         potreby_enable_warnings(potreby.ai-assistant-tests)
