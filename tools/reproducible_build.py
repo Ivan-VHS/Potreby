@@ -101,6 +101,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--preset", choices=("linux-release", "windows-release"), required=True)
     parser.add_argument("--skip-repository-audits", action="store_true")
+    parser.add_argument("--enable-crypto", action="store_true",
+                        help="compile and test the libsodium Ed25519 path")
     args = parser.parse_args()
 
     output_dir = REPORT_ROOT / args.preset
@@ -116,7 +118,10 @@ def main() -> int:
         env["LANG"] = "C.UTF-8"
 
     steps = []
-    configure = run(["cmake", "--preset", args.preset], env, ROOT)
+    configure_command = ["cmake", "--preset", args.preset]
+    if args.enable_crypto:
+        configure_command.append("-DPOTREBY_ENABLE_REPLAY_SIGNATURES=ON")
+    configure = run(configure_command, env, ROOT)
     steps.append(configure)
     if configure["exit_code"] == 0:
         steps.append(run(
