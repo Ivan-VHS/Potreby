@@ -6,11 +6,16 @@ if(BUILD_TESTING)
  find_package(Python3 COMPONENTS Interpreter QUIET)
  if(Python3_Interpreter_FOUND)
   set(POTREBY_PYTHON_TESTS
-   "release-quality|tests|test_release_quality.py"
-   "release-artifact-verifier|tools|test_verify_release.py"
    "ecosystem-calibration|tools|test_ecosystem_calibration.py"
-   "repository-audit|tools|test_repository_audit.py"
-   "installer|tests|test_install_potreby.py")
+   "repository-audit|tools|test_repository_audit.py")
+  # The release verifier and installer assert the Linux bin/potreby ELF
+  # payload and POSIX executable bits; they are not Windows package tests.
+  if(NOT WIN32)
+   list(APPEND POTREBY_PYTHON_TESTS
+    "release-quality|tests|test_release_quality.py"
+    "release-artifact-verifier|tools|test_verify_release.py"
+    "installer|tests|test_install_potreby.py")
+  endif()
   foreach(test_spec IN LISTS POTREBY_PYTHON_TESTS)
    string(REPLACE "|" ";" test_parts "${test_spec}")
    list(GET test_parts 0 test_name)

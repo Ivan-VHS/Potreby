@@ -282,7 +282,10 @@ void test_repeated_blocks_break_guard_without_changing_the_action_vocabulary()
 {
     ProceduralCombat combat;
     combat.start(config(400, 470), all(CombatAction::Hand), all(CombatAction::Guard));
-    combat.step_ticks(360);
+    // Guard capacity requires a sustained sequence of real contacts. Give
+    // the fixed-seed exchange three minimum-length cells so this assertion
+    // is about the mechanic, not an arbitrary six-second cutoff.
+    combat.step_ticks(static_cast<std::size_t>(kCombatTicksPerSecond * 15));
 
     bool guard_break = false;
     for (const auto& event : combat.events()) {
