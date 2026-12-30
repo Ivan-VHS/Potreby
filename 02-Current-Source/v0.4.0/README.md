@@ -9,6 +9,14 @@ This source snapshot is the active native game target included by the repository
 - Training mode and fighter Gallery.
 - Procedural match loop: each player locks exactly eight cells, each set to Hand, Foot or Guard; each cell lasts 5–15 seconds and contains fifteen procedural decision phases at a deterministic 60 Hz simulation rate.
 
+## Canonical play model — do not replace
+
+Potreby intentionally keeps its tactical eight-cell input. Before a round, each side locks eight ordered cells; every cell is exactly one of **Hand**, **Foot** or **Guard**. The plan is the player's strategic input, not a placeholder for direct movement keys or a conventional button-combo command list. Do not replace it with a standard real-time fighter control scheme.
+
+After the plans are locked, the entire round is resolved by the deterministic procedural combat simulation at 60 Hz. Each of the eight cells unfolds through fifteen procedural phases; fighters autonomously approach, retreat, jump, attack, defend, recover and react. Startup / active / recovery timing, hitbox–hurtbox contacts, pushboxes, hitstop, knockback, wall splats, combo routes and CPU decisions are resolved by the simulation.
+
+Character-specific signature moves and low-health desperation routes are also read from the same locked eight-cell sequence. A fighter can trigger a signature by completing its authored 3–5-cell P/K/G route; a five-cell desperation route becomes available below 35% health. These are resolved inside the simulation and require no extra buttons, direct-movement controls or alternate input mode. Signature and desperation events also switch to the dedicated special / ultimate motion clips and use the existing impact feedback layers.
+
 ## Roster and arenas
 
 This source contains 29 named fighters: the original fourteen (Ivan, Mora, Kurt, Vita, R-01, Blop, Shadow, Skech, Vera, Leia, Marta, Nika, Boris and Max) plus fifteen atlas fighters (SAMBO, UTKA, KLOZ, ILLIDIA, HELDDUCK, BLOB, REAPER, NUN, SAINTSI, FRAGILE, LUCI, KLIPOT, TOOLNG, REAPERCRIPPLE and OPLAGUE). Roster capacity is 30; slot 30 is reserved and not selectable. Nine arenas remain. Added fighter stats are first-pass tuning defaults.

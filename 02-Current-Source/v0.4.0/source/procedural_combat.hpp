@@ -47,6 +47,10 @@ struct FighterCombatDefinition {
     int foot_damage = 82;
     int movement_speed = 7;
     int guard_strength = 100;
+    std::string signature_input;
+    std::string signature_name;
+    int signature_damage = 0;
+    std::string desperation_input;
 };
 
 struct FighterCombatState {
@@ -69,6 +73,8 @@ struct FighterCombatState {
     bool guarding = false;
     bool attacking = false;
     bool hit_applied = false;
+    bool special_attack = false;
+    bool ultimate_attack = false;
     CombatMotion motion = CombatMotion::Idle;
     CombatAction attack_action = CombatAction::Hand;
     int attack_startup_ticks = 0;
@@ -148,6 +154,10 @@ private:
         int tactical_variant = 0;
         int combo_damage_percent = 100;
         int combo_counter_damage = 0;
+        int pending_special_damage = 0;
+        bool pending_special_unblockable = false;
+        bool attack_unblockable = false;
+        std::string pending_special_name;
         CombatAction attack_action = CombatAction::Hand;
         std::optional<CombatAction> action_override;
         bool combo_active = false;
@@ -155,9 +165,11 @@ private:
         bool forced_reversal = false;
     };
     struct ComboInfo {
-        const char* name = nullptr;
+        std::string name;
         int damage_percent = 100;
         int counter_damage = 0;
+        int special_damage = 0;
+        bool unblockable = false;
     };
     enum class BodyRegion : std::uint8_t { Head, Torso, Legs };
     struct Rect { int left = 0; int right = 0; int bottom = 0; int top = 0; };
@@ -203,7 +215,7 @@ private:
     [[nodiscard]] Rect make_hurtbox(const FighterRuntime& fighter,
                                     BodyRegion region) const noexcept;
     [[nodiscard]] Rect make_hitbox(const FighterRuntime& fighter) const noexcept;
-    [[nodiscard]] ComboInfo combo_for_cell(int player, std::size_t cell) const noexcept;
+    [[nodiscard]] ComboInfo combo_for_cell(int player, std::size_t cell) const;
 
     void emit(CombatEventType type, int actor, int damage, std::string message);
     void record_frame() noexcept;

@@ -414,6 +414,14 @@ class Game{
   ProceduralCombatConfig config{};
   config.player_one={FIGHTERS[p1].name,std::max(1,hp1),FIGHTERS[p1].punch,FIGHTERS[p1].kick,FIGHTERS[p1].speed,FIGHTERS[p1].guard};
   config.player_two={FIGHTERS[p2].name,std::max(1,hp2),FIGHTERS[p2].punch,FIGHTERS[p2].kick,FIGHTERS[p2].speed,FIGHTERS[p2].guard};
+  config.player_one.signature_input=FIGHTERS[p1].signature;
+  config.player_one.signature_name=FIGHTERS[p1].signatureName;
+  config.player_one.signature_damage=FIGHTERS[p1].signatureDamage;
+  config.player_one.desperation_input=FIGHTERS[p1].desperation;
+  config.player_two.signature_input=FIGHTERS[p2].signature;
+  config.player_two.signature_name=FIGHTERS[p2].signatureName;
+  config.player_two.signature_damage=FIGHTERS[p2].signatureDamage;
+  config.player_two.desperation_input=FIGHTERS[p2].desperation;
   config.arena_width=W;config.player_one_start_x=360;config.player_two_start_x=920;
   config.min_cell_seconds=5;config.max_cell_seconds=15;
   config.seed=static_cast<std::uint32_t>(seed)^
@@ -451,6 +459,13 @@ class Game{
     if(lastOpticsCue.enable_bokeh)slowMoUntil=Clock::now()+std::chrono::milliseconds(70);
     const int targetX=event.actor==0?p2X:event.actor==1?p1X:(p1X+p2X)/2;
     makeParticles(static_cast<float>(targetX),430.0f,16,0);
+   }else if(event.type==CombatEventType::ComboActivated&&
+            (event.message.find("SIGNATURE")!=std::string::npos||
+             event.message.find("DESPERATION")!=std::string::npos)){
+    shake=std::max(shake,16.0f);
+    hitFlash=std::max(hitFlash,.45f);
+    const int actorX=event.actor==0?p1X:event.actor==1?p2X:(p1X+p2X)/2;
+    makeParticles(static_cast<float>(actorX),420.0f,22,2);
    }else if(event.type==CombatEventType::AttackBlocked){
     const int targetX=event.actor==0?p1X:event.actor==1?p2X:(p1X+p2X)/2;
     makeParticles(static_cast<float>(targetX),430.0f,8,1);
@@ -909,17 +924,49 @@ class Game{
  }
  void drawCombatFighter(int x,int baseline,int fighterIndex,bool faceRight,
                         const FighterCombatState& state,CombatAction action,
-                        std::uint8_t comboLength,AnimationPlayer& animation,
-                        const ProceduralPose& proceduralPose,float fallbackScale){
-  (void)animation.play(clipForCombatMotion(state.motion,action,comboLength));
-  const SpriteFrame* frame=animation.currentFrame();
-  const bool readyPoseFallback=state.motion==CombatMotion::Idle&&animation.usingFallback()&&
-                               animation.activeClip()==AnimationClip::ReadyPose;
-  if(combatSpriteAtlas.loaded()&&frame&&animation.productionReady()){
-   const SpriteFrame* previous=animation.previousFrame();
-   if(previous&&animation.transitioning()&&combatSpriteAtlas.drawBlended(
-       w,gc,*previous,*frame,x,baseline,240,240,animation.transitionProgress(),!faceRight))return;
-   if(combatSpriteAtlas.drawScaled(w,gc,*frame,x,baseline,240,240,!faceRight))return;
+                        std::uint8_t comboLength,AnimationPlayer& animation,float fallbackScale){
+  (void)animation.play(clipForCombatMotion(
+      state.motion,action,comboLength,state.special_attack,state.ultimate_attack));
+  const MotionClip clip=state.ultimate_attack?MotionClip::Ultimate:
+      state.special_attack?MotionClip::Special:
+      motionClipForCombat(state.motion,state.attack_action,state.attack_side,comboLength);
+  const std::size_t count=std::max<std::size_t>(1U,motionFrameCount(clip));
+  std::size_t frameIndex=0U;
+  if(state.motion==CombatMotion::Attacking&&state.attack_total_ticks>0){
+   const int elapsed=std::clamp(state.attack_elapsed_ticks,0,state.attack_total_ticks-1);
+   frameIndex=std::min(count-1U,
+      static_cast<std::size_t>(elapsed)*count/static_cast<std::size_t>(state.attack_total_ticks));
+  }else if(state.motion==CombatMotion::JumpStarting){
+   const int elapsed=std::max(0,state.jump_elapsed_ticks);
+   frameIndex=std::min(count-1U,static_cast<std::size_t>(elapsed)*count/5U);
+  }else if(state.motion==CombatMotion::Jumping){
+   const int total=std::max(1,state.jump_total_ticks);
+   const int flightStart=5;
+   const int landingStart=std::max(flightStart,total-4);
+   const int flightDuration=std::max(1,landingStart-flightStart);
+   const int elapsed=std::max(0,state.jump_elapsed_ticks-flightStart);
+   frameIndex=std::min(count-1U,static_cast<std::size_t>(elapsed)*count/
+                       static_cast<std::size_t>(flightDuration));
+  }else if(state.motion==CombatMotion::JumpLanding){
+   const int total=std::max(1,state.jump_total_ticks);
+   const int landingStart=std::max(0,total-4);
+   const int elapsed=std::max(0,state.jump_elapsed_ticks-landingStart);
+   frameIndex=std::min(count-1U,static_cast<std::size_t>(elapsed)*count/4U);
+  }else if(state.motion==CombatMotion::Falling||state.motion==CombatMotion::Hitstun){
+   const int recovery=std::max(0,state.stun_ticks);
+   frameIndex=std::min(count-1U,count-1U-
+      std::min(count-1U,static_cast<std::size_t>(recovery/3)));
+  }else if(state.motion==CombatMotion::Recovering){
+   const int total=std::max(1,state.recovery_total_ticks);
+   const int elapsed=std::clamp(state.recovery_elapsed_ticks-1,0,total-1);
+   frameIndex=std::min(count-1U,static_cast<std::size_t>(elapsed)*(count-1U)/
+                       static_cast<std::size_t>(std::max(1,total-1)));
+  }else if(state.motion==CombatMotion::Knockout){
+   frameIndex=count-1U;
+  }else{
+   const float rate=motionProfileForFighter(static_cast<std::size_t>(fighterIndex)).cadence;
+   const float frameClock=std::max(0.0F,anim)*12.0F*rate;
+   frameIndex=static_cast<std::size_t>(frameClock)%count;
   }
   drawProceduralFighter(x,baseline,fighterIndex,faceRight,proceduralPose,fallbackScale);
  }
