@@ -980,12 +980,13 @@ class Game{
 
  void drawSecondaryTrail(const SecondaryMotionChain& chain,Color tint){
   const auto points=chain.points();
+  const FxVec2 camera=proceduralEffects.camera_offset();
   for(std::size_t i=1U;i<points.size();++i){
    const int width=std::max(1,4-static_cast<int>(i/2U));
-   line(static_cast<int>(std::lround(points[i-1U].x)),
-        static_cast<int>(std::lround(points[i-1U].y)),
-        static_cast<int>(std::lround(points[i].x)),
-        static_cast<int>(std::lround(points[i].y)),tint,width);
+   line(static_cast<int>(std::lround(points[i-1U].x+camera.x)),
+        static_cast<int>(std::lround(points[i-1U].y+camera.y)),
+        static_cast<int>(std::lround(points[i].x+camera.x)),
+        static_cast<int>(std::lround(points[i].y+camera.y)),tint,width);
   }
  }
  void drawFight(){
