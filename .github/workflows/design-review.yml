@@ -20,11 +20,26 @@ jobs:
       - name: Configure SHA-256 Git object format
         run: git config --global init.defaultObjectFormat sha256
 
-      - name: Check out pull request head
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          persist-credentials: false
+      - name: Check out exact pull request head with SHA-256 Git objects
+        shell: bash
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          git init --quiet --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            ref="refs/pull/${PR_NUMBER}/head"
+            expected="$PR_HEAD_SHA"
+          else
+            ref="$GITHUB_REF"
+            expected="$GITHUB_SHA"
+          fi
+          git fetch --no-tags --depth=1 origin "+${ref}:refs/remotes/origin/ci-source"
+          git checkout --quiet --detach refs/remotes/origin/ci-source
+          test "$(git rev-parse --show-object-format)" = "sha256"
+          test "$(git rev-parse HEAD)" = "$expected"
 
       - name: Self-test fail-closed UI quality gate
         run: python3 .github/scripts/ui_quality_gate.py --self-test
