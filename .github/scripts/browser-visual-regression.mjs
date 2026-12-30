@@ -157,7 +157,8 @@ async function capture(browser, origin, route, viewport, side) {
     const screenshot = path.join(OUT, side + "-" + slug(route) + "-" + viewport.name + ".png");
     await page.screenshot({
       path: screenshot,
-      fullPage: viewport.fullPage !== false,
+      // Capture the viewport itself; the dimension contract below is viewport-based.
+      fullPage: false,
       animations: "disabled"
     });
 

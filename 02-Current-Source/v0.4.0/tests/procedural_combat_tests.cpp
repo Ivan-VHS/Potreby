@@ -34,6 +34,24 @@ ProceduralCombat::Plan all(CombatAction action)
     return plan;
 }
 
+void test_limb_side_sequences_alternate_independently()
+{
+    bool next_hand_right = true;
+    bool next_foot_right = true;
+    require(nextLimbSide(next_hand_right) == LimbSide::Right,
+            "the first hand strike must use the right hand");
+    require(nextLimbSide(next_hand_right) == LimbSide::Left,
+            "the second hand strike must use the left hand");
+    require(nextLimbSide(next_hand_right) == LimbSide::Right,
+            "hand sequence must alternate back to the right hand");
+    require(nextLimbSide(next_foot_right) == LimbSide::Right,
+            "the first kick must use the right leg");
+    require(nextLimbSide(next_foot_right) == LimbSide::Left,
+            "the second kick must use the left leg");
+    require(!next_hand_right && next_foot_right,
+            "three hand strikes and two kicks must keep independent alternation cursors");
+}
+
 void test_eight_slots_and_three_action_vocabulary()
 {
     ProceduralCombat combat;
