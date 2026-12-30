@@ -97,7 +97,7 @@ void ProceduralCombat::start(const ProceduralCombatConfig& config,
     plans_[1] = player_two_plan;
     detailed_plans_[0] = player_one_round;
     detailed_plans_[1] = player_two_round;
-    telemetry_ = {};
+    balance_telemetry_ = {};
     random_state_ = config.seed == 0 ? 0x50545242u : config.seed;
     event_sequence_ = 0;
     current_cell_ = 0;
@@ -245,6 +245,10 @@ const CombatEvent* ProceduralCombat::latest_event() const noexcept
 CombatTelemetrySnapshot ProceduralCombat::telemetry() const noexcept
 {
     return telemetry_.snapshot();
+}
+BalanceReport ProceduralCombat::balance_report() const noexcept
+{
+    return balance_telemetry_.report();
 }
 std::uint64_t ProceduralCombat::replay_digest() const noexcept
 {
@@ -572,7 +576,7 @@ void ProceduralCombat::begin_cell()
         fighter.cancel_window_ticks = slot.cancel_window_ticks;
         fighter.forced_reversal = slot.forced_reversal;
         if (slot.forced_reversal) fighter.combo_counter_damage = 44;
-        telemetry_.record_choice(slot.action);
+        balance_telemetry_.record_choice(slot.action);
         RoundBridge& bridge = detailed_plans_[player].bridge;
         bridge.next_slot = static_cast<std::uint8_t>(current_cell_ + 1);
         if (current_cell_ == 0 || slot.action != detailed_plans_[player].plan.cells[current_cell_ - 1].action)
@@ -787,7 +791,7 @@ void ProceduralCombat::update_fighter(int index)
                                  fighter.attack_active_ticks +
                                  fighter.attack_recovery_ticks;
         if (state.attack_elapsed_ticks >= attack_total) {
-            if (!state.hit_applied) telemetry_.record_whiff(fighter.attack_action);
+            if (!state.hit_applied) balance_telemetry_.record_whiff(fighter.attack_action);
             state.attack_elapsed_ticks = -1;
             state.attack_startup_ticks = 0;
             state.attack_active_ticks = 0;
@@ -1010,7 +1014,7 @@ void ProceduralCombat::apply_contact(const Contact& contact)
     const std::string defender_name = defender.definition.name;
 
     if (contact.blocked) {
-        telemetry_.record_block();
+        balance_telemetry_.record_block();
         hitstop_ticks_ = std::max(hitstop_ticks_, 2);
         defender.state.stun_ticks = std::max(
             1, kBlockStun - defender.definition.guard_strength / 80);
@@ -1094,7 +1098,7 @@ void ProceduralCombat::apply_contact(const Contact& contact)
     }
 
     int damage = std::max(1, contact.damage);
-    telemetry_.record_hit(attacker.attack_action, static_cast<std::uint32_t>(damage));
+    balance_telemetry_.record_hit(attacker.attack_action, static_cast<std::uint32_t>(damage));
     hitstop_ticks_ = std::max(hitstop_ticks_, damage >= 120 ? 6 : 4);
     const bool wall_splat = defender.state.x <= 92 ||
                             defender.state.x >= config_.arena_width - 92;

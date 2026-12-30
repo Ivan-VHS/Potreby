@@ -449,7 +449,7 @@ class Game{
   f<<"potreby.match.v4\n"<<FIGHTERS[p1].name<<" vs "<<FIGHTERS[p2].name<<"\n"<<ARENAS[arena].name<<"\n";
   for(int i=0;i<8;i++)f<<i+1<<": "<<ProceduralCombat::action_code(combatPlanOne[static_cast<std::size_t>(i)])
      <<" / "<<ProceduralCombat::action_code(combatPlanTwo[static_cast<std::size_t>(i)])<<"\n";
-  const auto balance=proceduralCombat.telemetry().report();
+  const auto balance=proceduralCombat.balance_report();
   f<<"lens="<<(activeLensProfile.kind==LensProfileKind::Helios?"helios":"industar")<<"\n";
   f<<"telemetry.cells="<<balance.selected_cells<<" hits="<<balance.hit_count
    <<" blocks="<<balance.block_count<<" whiffs="<<balance.whiff_count

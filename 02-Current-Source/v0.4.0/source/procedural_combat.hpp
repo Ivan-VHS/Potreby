@@ -14,7 +14,6 @@
 namespace potreby {
 
 inline constexpr int kProceduresPerCell = 15;
-inline constexpr int kCombatTicksPerSecond = 60;
 inline constexpr int kGuardPressureBase = 700;
 inline constexpr int kGuardPressurePerGuard = 3;
 inline constexpr int kGuardBreakDurationTicks = 42;
@@ -23,7 +22,6 @@ inline constexpr int guardPressureLimitFor(int guard_strength) noexcept
     return kGuardPressureBase + guard_strength * kGuardPressurePerGuard;
 }
 
-enum class CombatAction : std::uint8_t { Hand = 0, Foot = 1, Guard = 2 };
 enum class LimbSide : std::uint8_t { Left = 0, Right = 1 };
 inline LimbSide nextLimbSide(bool& next_right) noexcept
 {
@@ -32,7 +30,22 @@ inline LimbSide nextLimbSide(bool& next_right) noexcept
     return side;
 }
 enum class CombatMotion : std::uint8_t {
-    Idle, Advancing, Retreating, Jumping, Attacking, Guarding, Hitstun, Knockout
+    Idle,
+    Advancing,
+    Retreating,
+    Running,
+    JumpStarting,
+    Jumping,
+    JumpLanding,
+    Dashing,
+    Crouching,
+    Attacking,
+    Guarding,
+    Parrying,
+    Falling,
+    Hitstun,
+    Recovering,
+    Knockout
 };
 enum class CombatEventType : std::uint8_t {
     CellStarted, ProcedureStarted, ComboActivated, AttackStarted,
@@ -76,9 +89,6 @@ struct FighterCombatState {
     bool ultimate_attack = false;
     CombatMotion motion = CombatMotion::Idle;
     CombatAction attack_action = CombatAction::Hand;
-    int attack_startup_ticks = 0;
-    int attack_active_ticks = 0;
-    int attack_recovery_ticks = 0;
 };
 
 struct CombatEvent {
@@ -182,6 +192,7 @@ public:
     [[nodiscard]] int current_cell_duration_ticks() const noexcept;
     [[nodiscard]] int current_cell_elapsed_ticks() const noexcept;
     [[nodiscard]] int hitstop_ticks() const noexcept;
+    [[nodiscard]] BalanceReport balance_report() const noexcept;
     [[nodiscard]] int current_cell_duration_seconds() const noexcept;
     [[nodiscard]] int completed_cells() const noexcept;
     [[nodiscard]] int procedures_started(std::size_t cell) const noexcept;
@@ -242,7 +253,7 @@ private:
     ProceduralCombatConfig config_;
     std::array<Plan, 2> plans_{};
     std::array<PlannedRound, 2> detailed_plans_{};
-    CombatTelemetry telemetry_{};
+    CombatBalanceTelemetry balance_telemetry_{};
     std::array<FighterRuntime, 2> fighters_{};
     std::array<int, kCombatCellCount> cell_duration_ticks_{};
     std::array<int, kCombatCellCount> procedure_counts_{};
