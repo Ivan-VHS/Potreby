@@ -722,6 +722,8 @@ class Game{
          {static_cast<unsigned char>(84.0F+wear.rust*72.0F),static_cast<unsigned char>(38.0F+wear.rust*28.0F),20},1);
    if(wear.scratches>0.34F)
     line(markX+2,markY+2,markX+11,markY-3,{112,105,91},1);
+   if(wear.dust>0.56F)
+    circle(markX+3,markY+4,1,{128,122,105});
   }
  }
  void drawFighterArt(int x,int y,int idx,bool faceRight,float scale){
