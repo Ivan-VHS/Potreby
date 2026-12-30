@@ -125,6 +125,7 @@ if(BUILD_TESTING)
                     $<TARGET_FILE:potreby.sprite-atlas-x11-tests>
                     "\${POTREBY_SPRITE_ATLAS_OUTPUT}")
     endif()
+endif()
 
 install(TARGETS potreby RUNTIME DESTINATION bin)
 install(FILES "${POTREBY_SPRITE_ATLAS_OUTPUT}"

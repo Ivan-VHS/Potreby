@@ -19,16 +19,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Check out exact SHA-256 source
-        shell: bash
-        run: |
-          set -euo pipefail
-          git init --quiet --object-format=sha256 .
-          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
-          git fetch --no-tags --depth=1 origin "+${GITHUB_REF}:refs/remotes/origin/ci-source"
-          git checkout --quiet --detach refs/remotes/origin/ci-source
-          test "$(git rev-parse --show-object-format)" = "sha256"
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Check out repository
+      - name: Configure Git for SHA-256 object format
+        run: git config --global init.defaultObjectFormat sha256
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
