@@ -1,6 +1,7 @@
 // Native Windows desktop host for Potreby.
 // The combat rules are shared with the Linux host; only presentation/input differ.
 #include <windows.h>
+#include <objidl.h>
 #include <windowsx.h>
 #include <gdiplus.h>
 #include <shellapi.h>
