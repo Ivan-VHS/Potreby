@@ -156,8 +156,10 @@ endif()
 add_library(potreby-native-policy STATIC
     "${POTREBY_SOURCE_DIR}/native_policy.cpp"
 )
+find_package(Threads REQUIRED)
 target_compile_features(potreby-native-policy PUBLIC cxx_std_20)
 target_include_directories(potreby-native-policy PUBLIC "${POTREBY_SOURCE_DIR}")
+target_link_libraries(potreby-native-policy PUBLIC Threads::Threads)
 potreby_enable_warnings(potreby-native-policy)
 
 if(POTREBY_ENABLE_ONNX_POLICY)
