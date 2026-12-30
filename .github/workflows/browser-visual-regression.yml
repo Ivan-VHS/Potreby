@@ -24,23 +24,37 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
-      - name: Configure SHA-256 Git object format
-        run: git config --global init.defaultObjectFormat sha256
-      - name: Check out the proposed revision
-        uses: actions/checkout@v4
-        with:
-          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
-          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
-          path: candidate
-          persist-credentials: false
+      - name: Prepare SHA-256 candidate and baseline revisions
+        env:
+          CANDIDATE_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          CANDIDATE_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASELINE_REPOSITORY: ${{ github.event.pull_request.base.repo.full_name || github.repository }}
+          BASELINE_REVISION: ${{ github.event.pull_request.base.sha || inputs.base_ref || 'main' }}
+        shell: bash
+        run: |
+          set -euo pipefail
 
-      - name: Check out the visual baseline
-        uses: actions/checkout@v4
-        with:
-          repository: ${{ github.event.pull_request.base.repo.full_name || github.repository }}
-          ref: ${{ github.event.pull_request.base.ref || inputs.base_ref || 'main' }}
-          path: baseline
-          persist-credentials: false
+          checkout_revision() {
+            local repository="$1"
+            local revision="$2"
+            local directory="$3"
+            local fetch_ref
+
+            if [[ "$revision" =~ ^[0-9a-fA-F]{40,64}$ ]]; then
+              fetch_ref="$revision"
+            else
+              git check-ref-format --branch "$revision" >/dev/null
+              fetch_ref="refs/heads/$revision"
+            fi
+
+            git init --quiet --object-format=sha256 "$directory"
+            git -C "$directory" remote add origin "https://github.com/${repository}.git"
+            git -C "$directory" fetch --quiet --no-tags --depth=1 origin "$fetch_ref"
+            git -C "$directory" checkout --quiet --detach FETCH_HEAD
+          }
+
+          checkout_revision "$CANDIDATE_REPOSITORY" "$CANDIDATE_REVISION" candidate
+          checkout_revision "$BASELINE_REPOSITORY" "$BASELINE_REVISION" baseline
 
       - name: Verify candidate and baseline object formats
         shell: bash

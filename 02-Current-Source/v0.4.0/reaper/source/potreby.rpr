@@ -80,3 +80,45 @@ export craft begin_eight_slot_contact_round(state, p1_picks, p2_picks) {
 export craft tick_eight_slot_contact_round(state, dt) {
     yield round8_contact["step_round"](state, dt)
 }
+
+export craft simulation_rate_hz() {
+    yield time["tick_rate_hz"]()
+}
+
+export craft replay_header(seed, stage_id, player1_id, player2_id) {
+    yield replay["make_replay_header"](seed, stage_id, player1_id, player2_id)
+}
+
+export craft replay_frame(tick, player1_input, player2_input, world) {
+    yield replay["make_replay_frame"](tick, player1_input, player2_input, world)
+}
+
+export craft replay_step(world, replay_record) {
+    yield replay["apply_replay_frame"](world, replay_record)
+}
+
+export craft scene_layers(profile_id) {
+    yield scene["scene_layers"](profile_id)
+}
+
+
+# Public performance/replay diagnostics. The fighting simulation remains fixed
+# at 60 Hz; the 730 ms pulse is only for monitoring and never retimes a match.
+export craft performance_telemetry_interval_ms() {
+    yield runtime["potreby_telemetry_interval_ms"]()
+}
+
+export craft performance_frame_band(sample) {
+    yield runtime["potreby_frame_band"](sample)
+}
+
+export craft replay_checkpoint_decision(expected_tick, actual_tick,
+                                        expected_checksum, actual_checksum) {
+    yield runtime["potreby_replay_guard"](
+        expected_tick, actual_tick, expected_checksum, actual_checksum
+    )
+}
+
+export craft performance_history_append(history, sample, capacity) {
+    yield runtime["potreby_frame_history_push"](history, sample, capacity)
+}
