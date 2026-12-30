@@ -10,6 +10,7 @@
 #include "match_series.hpp"
 #include "procedural_combat.hpp"
 #include "windows_data.hpp"
+#include "native_policy.hpp"
 
 #include <algorithm>
 #include <array>
@@ -415,6 +416,7 @@ private:
     std::array<int, 2> selected_{{0, 19}};
     std::size_t arena_index_ = 0;
     MatchSeries series_{};
+    ai::NativePolicyWorker native_policy_{};
     std::array<ProceduralCombat::Plan, kPlayerCount> plans_{};
     std::array<std::array<bool, kCombatCellCount>, kPlayerCount> filled_{};
     std::array<int, kPlayerCount> filled_count_{{0, 0}};
@@ -557,7 +559,7 @@ private:
         screen_ = Screen::Planner;
     }
 
-    ProceduralCombat::Plan makeCpuPlan() const
+    ProceduralCombat::Plan makeCpuPlan()
     {
         ProceduralCombat::Plan result{};
         std::uint32_t random = match_seed_ ^
@@ -577,7 +579,14 @@ private:
                                choice < 82u ? CombatAction::Hand : CombatAction::Guard;
         }
         // The CPU does not reveal its plan before the round starts.
-        return result;
+        ai::NativePolicyObservation observation{};
+        observation.distance_units = 520;
+        observation.own_health_permille = 1000;
+        observation.opponent_health_permille = 1000;
+        observation.difficulty = 1;
+        observation.observed_opponent_plan = plans_[0];
+        const auto prediction = native_policy_.predict(observation);
+        return prediction.succeeded() ? prediction.plan : result;
     }
 
     void handlePlannerKey(WPARAM key)
