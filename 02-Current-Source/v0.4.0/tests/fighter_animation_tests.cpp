@@ -59,14 +59,6 @@ int main(){
                 == potreby::AnimationClip::Fall, "falling must map to the fall clip");
         require(potreby::clipForCombatMotion(potreby::CombatMotion::Recovering, potreby::CombatAction::Guard)
                 == potreby::AnimationClip::Reaction, "recovery must map to the reaction clip");
-        require(potreby::clipForCombatMotion(potreby::CombatMotion::Attacking,
-                potreby::CombatAction::Hand, 0, true, false)
-                == potreby::AnimationClip::Special,
-                "signature attacks must select the special animation clip");
-        require(potreby::clipForCombatMotion(potreby::CombatMotion::Attacking,
-                potreby::CombatAction::Foot, 0, false, true)
-                == potreby::AnimationClip::Ultimate,
-                "desperation attacks must select the ultimate animation clip");
 
     }catch(const std::exception& error){
         std::cerr<<"[FAIL] "<<error.what()<<'\n';

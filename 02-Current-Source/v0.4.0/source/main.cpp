@@ -415,6 +415,13 @@ class Game{
     hitFlash=std::max(hitFlash,.72f);
     const int targetX=event.actor==0?p2X:event.actor==1?p1X:(p1X+p2X)/2;
     makeParticles(static_cast<float>(targetX),430.0f,16,0);
+   }else if(event.type==CombatEventType::ComboActivated&&
+            (event.message.find("SIGNATURE")!=std::string::npos||
+             event.message.find("DESPERATION")!=std::string::npos)){
+    shake=std::max(shake,16.0f);
+    hitFlash=std::max(hitFlash,.45f);
+    const int actorX=event.actor==0?p1X:event.actor==1?p2X:(p1X+p2X)/2;
+    makeParticles(static_cast<float>(actorX),420.0f,22,2);
    }else if(event.type==CombatEventType::AttackBlocked){
     const int targetX=event.actor==0?p1X:event.actor==1?p2X:(p1X+p2X)/2;
     makeParticles(static_cast<float>(targetX),430.0f,8,1);
@@ -815,9 +822,9 @@ class Game{
                         std::uint8_t comboLength,AnimationPlayer& animation,float fallbackScale){
   (void)animation.play(clipForCombatMotion(
       state.motion,action,comboLength,state.special_attack,state.ultimate_attack));
-  const MotionClip clip=motionClipForCombat(
-      state.motion,state.attack_action,state.attack_side,comboLength,
-      state.special_attack,state.ultimate_attack);
+  const MotionClip clip=state.ultimate_attack?MotionClip::Ultimate:
+      state.special_attack?MotionClip::Special:
+      motionClipForCombat(state.motion,state.attack_action,state.attack_side,comboLength);
   const std::size_t count=std::max<std::size_t>(1U,motionFrameCount(clip));
   std::size_t frameIndex=0U;
   if(state.motion==CombatMotion::Attacking&&state.attack_total_ticks>0){

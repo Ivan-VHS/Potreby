@@ -33,19 +33,17 @@ void ProceduralCombat::start(const ProceduralCombatConfig& config,
                              const Plan& player_one_plan,
                              const Plan& player_two_plan)
 {
-    const auto valid_route = [](const std::string& route,
-                                std::size_t minimum, std::size_t maximum) {
-        return route.empty() ||
-            (route.size() >= minimum && route.size() <= maximum &&
-             std::all_of(route.begin(), route.end(), [](char action) {
-                 return action == 'P' || action == 'K' || action == 'G';
-             }));
+    const auto valid_route = [](const std::string& route, std::size_t minimum,
+                                std::size_t maximum) {
+        return route.empty() || (route.size() >= minimum && route.size() <= maximum &&
+            std::all_of(route.begin(), route.end(), [](char action) {
+                return action == 'P' || action == 'K' || action == 'G';
+            }));
     };
     const auto valid_fighter = [&](const FighterCombatDefinition& fighter) {
         const bool signature_is_valid = fighter.signature_input.empty()
             ? fighter.signature_damage == 0
-            : (!fighter.signature_name.empty() &&
-               fighter.signature_damage > 0 &&
+            : (!fighter.signature_name.empty() && fighter.signature_damage > 0 &&
                fighter.signature_damage <= 10000 &&
                valid_route(fighter.signature_input, 3, 5));
         return !fighter.name.empty() &&
