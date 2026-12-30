@@ -279,7 +279,7 @@ FxVec2 ProceduralEffects::camera_offset() const noexcept
                            static_cast<float>(camera_duration_ticks_);
     const float envelope = (1.0F - progress) * (1.0F - progress);
     const float phase = static_cast<float>(simulation_tick_) * 0.83F + camera_phase_;
-    const float fine = std::sin(phase * 3.7F) * 0.24F;
+    const float fine = std::sin(phase * 3.7F) * 0.24F * envelope;
     return {
         std::sin(phase) * camera_intensity_ * envelope + fine,
         std::cos(phase * 1.13F) * camera_intensity_ * envelope * 0.42F
@@ -362,6 +362,8 @@ SurfaceWeathering sample_surface_weathering(FxVec2 world_position,
                                              std::uint32_t object_seed) noexcept
 {
     if (!std::isfinite(world_position.x) || !std::isfinite(world_position.y)) return {};
+    world_position.x = std::clamp(world_position.x, -1000000.0F, 1000000.0F);
+    world_position.y = std::clamp(world_position.y, -1000000.0F, 1000000.0F);
     const float coarse = value_noise(world_position.x * 0.018F,
                                      world_position.y * 0.018F,
                                      object_seed ^ 0xA341316CU);
