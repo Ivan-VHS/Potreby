@@ -1,8 +1,8 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "project": "Potreby",
   "asset_type": "combat_sprite_pose_atlas",
-  "source": "User-supplied fifteen-character transparent sprite sheet, extracted into independent cells and reduced to 128x128 for runtime.",
+  "source": "User-supplied 15-fighter transparent sprite atlas: SAMBO, UTKA, KLOZ, ILLIDIA, HELDDUCK, BLOB, REAPER, NUN, SAINTSI, FRAGILE, LUCI, KLIPOT, TOOLNG, REAPERCRIPPLE and OPLAGUE.",
   "runtime_atlas": {
     "file": "combat_pose_atlas.png",
     "width": 640,
@@ -17,28 +17,53 @@
     "embedded_source": "assets/fighters/combat_pose_atlas.b64/part-01.txt ... part-08.txt"
   },
   "roster_binding": {
-    "current_game_fighters": 14,
-    "binding_order": [
-      "ivan",
-      "mora",
-      "kurt",
-      "vita",
-      "r-01",
-      "blop",
-      "shadow",
-      "skech",
-      "vera",
-      "leia",
-      "marta",
-      "nika",
-      "boris",
-      "max"
+    "original_game_fighters": 14,
+    "added_game_fighters": 15,
+    "active_named_fighters": 29,
+    "roster_capacity": 30,
+    "reserved_game_slot": 30,
+    "original_roster": [
+      "Ivan",
+      "Mora",
+      "Kurt",
+      "Vita",
+      "R-01",
+      "Blop",
+      "Shadow",
+      "Skech",
+      "Vera",
+      "Leia",
+      "Marta",
+      "Nika",
+      "Boris",
+      "Max"
     ],
-    "note": "Slots 1-14 bind in existing FIGHTERS array order. Slot 15 remains an unassigned reserve; no identity, moves or stats are invented."
+    "atlas_roster_order": [
+      "sambo",
+      "utka",
+      "kloz",
+      "illidia",
+      "hellduck",
+      "blob",
+      "reaper",
+      "nun",
+      "saintsi",
+      "fragile",
+      "luci",
+      "klipot",
+      "toolng",
+      "reapercripple",
+      "oplague"
+    ],
+    "game_slot_start": 15,
+    "game_slot_end": 29,
+    "zero_based_fighter_index_start": 14,
+    "zero_based_fighter_index_end": 28,
+    "note": "Atlas cells 1-15 map only to new fighters in roster slots 15-29. The original fourteen retain their previous portrait art and procedural renderer. Slot 30 remains a non-selectable reserve."
   },
   "animation_status": {
-    "ready_pose": "one reference pose per fighter is available",
-    "other_clips": "not present in the supplied sheet; procedural rendering remains active until genuine frame sequences are added"
+    "ready_pose": "One reference pose per added fighter.",
+    "other_clips": "The supplied 15-cell pose atlas does not contain action-labelled clips. Walk, run, dash, jumps, attacks, guard, combos, special, ultimate, reactions, falls and taunts remain procedural until labelled frame sequences are imported."
   },
   "clip_contract": {
     "idle": 6,
@@ -76,7 +101,10 @@
     {
       "slot": 1,
       "id": "atlas_01",
-      "fighter_id": "ivan",
+      "fighter_id": "sambo",
+      "name": "SAMBO",
+      "game_roster_slot": 15,
+      "game_fighter_index": 14,
       "frame": {
         "x": 0,
         "y": 0,
@@ -88,7 +116,10 @@
     {
       "slot": 2,
       "id": "atlas_02",
-      "fighter_id": "mora",
+      "fighter_id": "utka",
+      "name": "UTKA",
+      "game_roster_slot": 16,
+      "game_fighter_index": 15,
       "frame": {
         "x": 128,
         "y": 0,
@@ -100,7 +131,10 @@
     {
       "slot": 3,
       "id": "atlas_03",
-      "fighter_id": "kurt",
+      "fighter_id": "kloz",
+      "name": "KLOZ",
+      "game_roster_slot": 17,
+      "game_fighter_index": 16,
       "frame": {
         "x": 256,
         "y": 0,
@@ -112,7 +146,10 @@
     {
       "slot": 4,
       "id": "atlas_04",
-      "fighter_id": "vita",
+      "fighter_id": "illidia",
+      "name": "ILLIDIA",
+      "game_roster_slot": 18,
+      "game_fighter_index": 17,
       "frame": {
         "x": 384,
         "y": 0,
@@ -124,7 +161,10 @@
     {
       "slot": 5,
       "id": "atlas_05",
-      "fighter_id": "r-01",
+      "fighter_id": "hellduck",
+      "name": "HELLDUCK",
+      "game_roster_slot": 19,
+      "game_fighter_index": 18,
       "frame": {
         "x": 512,
         "y": 0,
@@ -136,7 +176,10 @@
     {
       "slot": 6,
       "id": "atlas_06",
-      "fighter_id": "blop",
+      "fighter_id": "blob",
+      "name": "BLOB",
+      "game_roster_slot": 20,
+      "game_fighter_index": 19,
       "frame": {
         "x": 0,
         "y": 128,
@@ -148,7 +191,10 @@
     {
       "slot": 7,
       "id": "atlas_07",
-      "fighter_id": "shadow",
+      "fighter_id": "reaper",
+      "name": "REAPER",
+      "game_roster_slot": 21,
+      "game_fighter_index": 20,
       "frame": {
         "x": 128,
         "y": 128,
@@ -160,7 +206,10 @@
     {
       "slot": 8,
       "id": "atlas_08",
-      "fighter_id": "skech",
+      "fighter_id": "nun",
+      "name": "NUN",
+      "game_roster_slot": 22,
+      "game_fighter_index": 21,
       "frame": {
         "x": 256,
         "y": 128,
@@ -172,7 +221,10 @@
     {
       "slot": 9,
       "id": "atlas_09",
-      "fighter_id": "vera",
+      "fighter_id": "saintsi",
+      "name": "SAINTSI",
+      "game_roster_slot": 23,
+      "game_fighter_index": 22,
       "frame": {
         "x": 384,
         "y": 128,
@@ -184,7 +236,10 @@
     {
       "slot": 10,
       "id": "atlas_10",
-      "fighter_id": "leia",
+      "fighter_id": "fragile",
+      "name": "FRAGILE",
+      "game_roster_slot": 24,
+      "game_fighter_index": 23,
       "frame": {
         "x": 512,
         "y": 128,
@@ -196,7 +251,10 @@
     {
       "slot": 11,
       "id": "atlas_11",
-      "fighter_id": "marta",
+      "fighter_id": "luci",
+      "name": "LUCI",
+      "game_roster_slot": 25,
+      "game_fighter_index": 24,
       "frame": {
         "x": 0,
         "y": 256,
@@ -208,7 +266,10 @@
     {
       "slot": 12,
       "id": "atlas_12",
-      "fighter_id": "nika",
+      "fighter_id": "klipot",
+      "name": "KLIPOT",
+      "game_roster_slot": 26,
+      "game_fighter_index": 25,
       "frame": {
         "x": 128,
         "y": 256,
@@ -220,7 +281,10 @@
     {
       "slot": 13,
       "id": "atlas_13",
-      "fighter_id": "boris",
+      "fighter_id": "toolng",
+      "name": "TOOLNG",
+      "game_roster_slot": 27,
+      "game_fighter_index": 26,
       "frame": {
         "x": 256,
         "y": 256,
@@ -232,7 +296,10 @@
     {
       "slot": 14,
       "id": "atlas_14",
-      "fighter_id": "max",
+      "fighter_id": "reapercripple",
+      "name": "REAPERCRIPPLE",
+      "game_roster_slot": 28,
+      "game_fighter_index": 27,
       "frame": {
         "x": 384,
         "y": 256,
@@ -244,7 +311,10 @@
     {
       "slot": 15,
       "id": "atlas_15",
-      "fighter_id": null,
+      "fighter_id": "oplague",
+      "name": "OPLAGUE",
+      "game_roster_slot": 29,
+      "game_fighter_index": 28,
       "frame": {
         "x": 512,
         "y": 256,

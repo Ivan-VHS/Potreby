@@ -52,42 +52,42 @@ struct Particle{float x,y,vx,vy,life; int kind;};
 enum class Screen{Title,Select,Plan,Fight,Result,Training,Gallery,Atlas};
 enum class Mode{Arcade,Versus,Training};
 
-// The 14 original roster identities retain their slots and art; 15 additional fighters use the new atlas-backed set.
-// VAYN and MORVA retain their established passives; added balance values are first-pass gameplay defaults.
+// Original 14 roster entries remain intact; the additional 15 are the new atlas-backed fighter set.
+// Ivan and Mora retain their established passives; added balance values are first-pass gameplay defaults.
 constexpr std::size_t kOriginalFighterCount=14;
 constexpr std::size_t kRosterCapacity=30;
 const std::array<Fighter,29> FIGHTERS={{
- {"VAYN","THE YELLOW STANDARD","All-rounder / Counter boxer","Factory Yard",1000,68,82,7,100,{22,24,29},{255,230,0},0,Passive::VAYN,"PKP","YELLOW LINE",252,8,"Two-input links gain priority; clean rhythm routes reward timing","PGKPK"},
- {"MORVA","THE VIOLET SHIFT","Trickster / Control specialist","Night Bridge",960,62,85,8,98,{34,28,52},{177,145,255},1,Passive::MORVA,"KPGK","MORVA SHIFT",268,9,"Signature evades low pressure; close guard reflects a measured counter","GPKKP"},
- {"KAIRO","THE GLASS CANNON","Technical / Feint specialist","Arcade Hall",940,74,67,7,92,{30,44,62},{94,165,230},2,Passive::Generic,"PPKK","GLASS BREAK",242,8,"Feints chain into a high-priority punish; guard stability is deliberately low","KPGPP"},
- {"VYRA","THE BLUE GUARD","Armored / Counter defender","Tower Rooftop",980,66,78,8,95,{26,44,63},{80,170,255},3,Passive::Generic,"KKPG","BLUE SENTINEL",250,8,"Stable guard absorbs pressure; heavy attacks recover more slowly","GPGKP"},
- {"RUNE","THE IRON PROTOCOL","Heavy / Mechanical zoner","Factory Yard",1080,78,70,4,110,{45,50,56},{255,220,44},4,Passive::Generic,"PGGKP","IRON PULSE",278,9,"High guard and heavy impact; slow movement and costly evasions","KGPKG"},
- {"BRIX","THE GOLDEN GRIN","Power / Brawler grappler","Harbor Crane",1030,75,72,5,102,{49,31,26},{255,181,64},5,Passive::Generic,"KKK","GOLD RUSH",260,8,"Heavy contact adds knockback; vulnerable to evasive control","PKKGP"},
- {"SHADE","THE BLACK VEIL","Evasive / Ambush specialist","Underground Ring",930,70,83,8,86,{20,18,34},{177,145,255},6,Passive::Generic,"GGPK","VOID STEP",246,9,"Guard-to-strike transitions gain priority; low health and guard","KPPGK"},
- {"KREO","THE NIGHT SKETCH","Trick / Range disruption","Night Bridge",1010,80,62,5,108,{25,29,38},{210,220,248},7,Passive::Generic,"GPK","INK TRAP",244,8,"Short-range traps interrupt predictable pressure; weak chase speed","PKPGG"},
- {"VEXA","THE CLEAN ANSWER","Counter / Just-Guard expert","Metro Depot",970,73,79,7,105,{38,31,31},{255,211,75},8,Passive::Generic,"PKGK","CLEAN ANSWER",258,9,"Perfect guard opens a stronger counter window; rewards timing","GPKPG"},
- {"LYRA","THE SIDEWIND","Agile / Angle-breaker","Neon Dock",945,60,82,9,88,{56,45,35},{221,194,136},9,Passive::Generic,"KPK","SIDEWIND",236,8,"High movement speed and evasive low routes; weaker raw power","PGKKP"},
- {"MARZ","THE RED CIRCUIT","Pressure / Combo technician","Arcade Hall",950,78,68,7,92,{38,32,43},{245,129,79},10,Passive::Generic,"PKKG","RED CIRCUIT",254,8,"Multi-hit pressure builds meter faster; vulnerable to heavy attacks","GPPKG"},
- {"NYX","THE SILENT EDGE","Mid-range / Whiff punisher","Night Bridge",980,71,84,8,94,{28,27,33},{187,180,205},11,Passive::Generic,"KGP","SILENT EDGE",250,9,"Clean sidesteps open a longer counter window; standard guard","PKGKP"},
- {"BORO","THE LAST SIP","Heavy / Endurance bruiser","Factory Yard",1080,82,66,4,108,{235,238,240},{255,230,0},12,Passive::Generic,"PPGK","LAST SIP",270,8,"High endurance and punish damage; slow startup and movement","GKKPG"},
- {"MAKO","THE PINK MIRAGE","Rushdown / Stylish mix-up","Neon Dock",930,76,78,9,88,{37,26,45},{244,80,188},13,Passive::Generic,"KKPGK","PINK MIRAGE",265,9,"Fast mix-ups and stronger chase; vulnerable when blocked","PPPKG"}
+ {"Ivan","THE YELLOW STANDARD","All-rounder / Counter boxer","Factory Yard",1000,68,82,7,100,{22,24,29},{255,230,0},0,Passive::Ivan,"PKP","YELLOW LINE",252,8,"Two-input links gain priority; clean rhythm routes reward timing","PGKPK"},
+ {"Mora","THE VIOLET SHIFT","Trickster / Control specialist","Night Bridge",960,62,85,8,98,{34,28,52},{177,145,255},1,Passive::Mora,"KPGK","MORA SHIFT",268,9,"Signature evades low pressure; close guard reflects a measured counter","GPKKP"},
+ {"Kurt","THE GLASS CANNON","Technical / Feint specialist","Arcade Hall",940,74,67,7,92,{30,44,62},{94,165,230},2,Passive::Generic,"PPKK","GLASS BREAK",242,8,"Feints chain into a high-priority punish; guard stability is deliberately low","KPGPP"},
+ {"Vita","THE BLUE GUARD","Armored / Counter defender","Tower Rooftop",980,66,78,8,95,{26,44,63},{80,170,255},3,Passive::Generic,"KKPG","BLUE SENTINEL",250,8,"Stable guard absorbs pressure; heavy attacks recover more slowly","GPGKP"},
+ {"R-01","THE IRON PROTOCOL","Heavy / Mechanical zoner","Factory Yard",1080,78,70,4,110,{45,50,56},{255,220,44},4,Passive::Generic,"PGGKP","IRON PULSE",278,9,"High guard and heavy impact; slow movement and costly evasions","KGPKG"},
+ {"Blop","THE GOLDEN GRIN","Power / Brawler grappler","Harbor Crane",1030,75,72,5,102,{49,31,26},{255,181,64},5,Passive::Generic,"KKK","GOLD RUSH",260,8,"Heavy contact adds knockback; vulnerable to evasive control","PKKGP"},
+ {"Shadow","THE BLACK VEIL","Evasive / Ambush specialist","Underground Ring",930,70,83,8,86,{20,18,34},{177,145,255},6,Passive::Generic,"GGPK","VOID STEP",246,9,"Guard-to-strike transitions gain priority; low health and guard","KPPGK"},
+ {"Skech","THE NIGHT SKETCH","Trick / Range disruption","Night Bridge",1010,80,62,5,108,{25,29,38},{210,220,248},7,Passive::Generic,"GPK","INK TRAP",244,8,"Short-range traps interrupt predictable pressure; weak chase speed","PKPGG"},
+ {"Vera","THE CLEAN ANSWER","Counter / Just-Guard expert","Metro Depot",970,73,79,7,105,{38,31,31},{255,211,75},8,Passive::Generic,"PKGK","CLEAN ANSWER",258,9,"Perfect guard opens a stronger counter window; rewards timing","GPKPG"},
+ {"Leia","THE SIDEWIND","Agile / Angle-breaker","Neon Dock",945,60,82,9,88,{56,45,35},{221,194,136},9,Passive::Generic,"KPK","SIDEWIND",236,8,"High movement speed and evasive low routes; weaker raw power","PGKKP"},
+ {"Marta","THE RED CIRCUIT","Pressure / Combo technician","Arcade Hall",950,78,68,7,92,{38,32,43},{245,129,79},10,Passive::Generic,"PKKG","RED CIRCUIT",254,8,"Multi-hit pressure builds meter faster; vulnerable to heavy attacks","GPPKG"},
+ {"Nika","THE SILENT EDGE","Mid-range / Whiff punisher","Night Bridge",980,71,84,8,94,{28,27,33},{187,180,205},11,Passive::Generic,"KGP","SILENT EDGE",250,9,"Clean sidesteps open a longer counter window; standard guard","PKGKP"},
+ {"Boris","THE LAST SIP","Heavy / Endurance bruiser","Factory Yard",1080,82,66,4,108,{235,238,240},{255,230,0},12,Passive::Generic,"PPGK","LAST SIP",270,8,"High endurance and punish damage; slow startup and movement","GKKPG"},
+ {"Max","THE PINK MIRAGE","Rushdown / Stylish mix-up","Neon Dock",930,76,78,9,88,{37,26,45},{244,80,188},13,Passive::Generic,"KKPGK","PINK MIRAGE",265,9,"Fast mix-ups and stronger chase; vulnerable when blocked","PPPKG"}
 ,
 
- {"GRIP","THE IRON GRAPPLER","GRIP / Counter grappler","Factory Yard",1060,82,78,6,101,{29,44,64},{232,73,55},14,Passive::Generic,"PGKP","GRIP SLAM",276,9,"Clean hand-to-leg links build a heavy throw punish; slower chase speed","GPKPK"},
- {"DUKA","THE QUICK WING","Agile / Rushdown feinter","Arcade Hall",950,64,84,9,91,{42,35,25},{255,202,48},15,Passive::Generic,"KPPG","WING FLASH",244,9,"Fast step-ins and evasive low routes; lighter guard under sustained pressure","PKGKP"},
- {"KLO","THE TACTICAL MIND","Technical / Trap builder","Metro Depot",970,76,70,6,104,{50,43,34},{191,151,95},16,Passive::Generic,"GPKK","GEAR LOCK",250,8,"Guard feints add priority to the next hand strike; weak raw chase","GKKPK"},
- {"ILIX","THE BLUE VECTOR","Agile / Precision striker","Tower Rooftop",955,70,87,9,90,{28,55,82},{91,169,235},17,Passive::Generic,"PKPP","AZURE DRIVE",252,9,"Fast angle changes feed high-kick pressure; lower guard stability","KGPKP"},
- {"HELIX","THE STEEL WALL","Heavy / Armored machine","Factory Yard",1130,86,72,3,118,{64,70,77},{230,190,74},18,Passive::Generic,"GKPK","CORE BREAKER",286,9,"High endurance and guard; slow starts and vulnerable to repeated sidesteps","PPGKP"},
- {"BRUT","THE BIG IMPACT","Power / Heavy brawler","Harbor Crane",1100,88,68,4,106,{48,32,26},{244,164,55},19,Passive::Generic,"PPKP","GOLD KNUCKLE",290,8,"Heavy hand contact pushes the opponent back; slow recovery after a miss","KPGPK"},
- {"VANTA","THE VIOLET HUNT","Evasive / Ambush rushdown","Underground Ring",930,73,86,9,89,{42,29,55},{179,111,231},20,Passive::Generic,"GPPK","SCYTHE STEP",254,9,"Backstep into strike gains priority; low health and guard","PKKGP"},
- {"NULL","THE QUIET END","Defensive / Punish specialist","Night Bridge",1010,66,77,5,120,{24,25,31},{177,184,194},21,Passive::Generic,"KPGP","VEIL COUNTER",248,9,"Stable guard opens measured punish windows; poor chase speed","GPKKG"},
- {"SAINT","THE GOLDEN FORM","Balanced / Chain technician","Tower Rooftop",975,76,80,8,97,{45,37,29},{200,184,112},22,Passive::Generic,"PGGKK","GOLDEN FORM",270,8,"Clean alternating links build pressure without sacrificing defense","GGPKP"},
- {"FRAY","THE BREAKING POINT","Counter / Evasive recovery","Neon Dock",940,67,84,9,90,{54,39,42},{224,123,154},23,Passive::Generic,"PKGKG","GLASS TURN",248,9,"Quick recovery and angle breaks punish overextended attacks","KPGKP"},
- {"LUX","THE CIRCUIT SPARK","Technical / Rhythm pressure","Arcade Hall",960,79,74,8,94,{31,47,51},{88,193,191},24,Passive::Generic,"GPKGP","CIRCUIT POP",258,8,"Rhythm links gain priority when hand and foot inputs alternate","PPKGP"},
- {"KLYRA","THE PURPLE THREAD","Control / Mid-range specialist","Night Bridge",955,72,86,7,98,{49,34,64},{172,132,218},25,Passive::Generic,"KPKG","PURPLE THREAD",254,9,"Mid-range foot routes interrupt predictable approaches; modest raw health","PKPGK"},
- {"TORQ","THE WORKSHOP BRUTE","Heavy / Utility grappler","Factory Yard",1090,84,71,4,110,{46,47,42},{225,190,74},26,Passive::Generic,"PPPK","WRENCH DRIVER",282,8,"Heavy hand chains cause high stagger; slow movement and startup","KPGGP"},
- {"RIOT","THE PINK RIOT","Rushdown / Stylish mix-up","Neon Dock",935,81,76,9,88,{61,34,53},{232,91,166},27,Passive::Generic,"PKKPG","PINK RIOT",268,9,"Fast mix-ups and strong chase; vulnerable when blocked cleanly","PGKGP"},
- {"OXIDE","THE TOXIC VEIL","Control / Debuff specialist","Underground Ring",985,74,82,6,104,{31,49,37},{119,177,92},28,Passive::Generic,"GKKP","PLAGUE MARK",258,8,"Marked opponents lose pressure on repeated guard; balanced movement","KPGGK"}
+ {"SAMBO","THE IRON GRAPPLER","Sambo / Counter grappler","Factory Yard",1060,82,78,6,101,{29,44,64},{232,73,55},14,Passive::Generic,"PGKP","SAMBO SLAM",276,9,"Clean hand-to-leg links build a heavy throw punish; slower chase speed","GPKPK"},
+ {"UTKA","THE QUICK WING","Agile / Rushdown feinter","Arcade Hall",950,64,84,9,91,{42,35,25},{255,202,48},15,Passive::Generic,"KPPG","WING FLASH",244,9,"Fast step-ins and evasive low routes; lighter guard under sustained pressure","PKGKP"},
+ {"KLOZ","THE TACTICAL MIND","Technical / Trap builder","Metro Depot",970,76,70,6,104,{50,43,34},{191,151,95},16,Passive::Generic,"GPKK","GEAR LOCK",250,8,"Guard feints add priority to the next hand strike; weak raw chase","GKKPK"},
+ {"ILLIDIA","THE BLUE VECTOR","Agile / Precision striker","Tower Rooftop",955,70,87,9,90,{28,55,82},{91,169,235},17,Passive::Generic,"PKPP","AZURE DRIVE",252,9,"Fast angle changes feed high-kick pressure; lower guard stability","KGPKP"},
+ {"HELLDUCK","THE STEEL WALL","Heavy / Armored machine","Factory Yard",1130,86,72,3,118,{64,70,77},{230,190,74},18,Passive::Generic,"GKPK","CORE BREAKER",286,9,"High endurance and guard; slow starts and vulnerable to repeated sidesteps","PPGKP"},
+ {"BLOB","THE BIG IMPACT","Power / Heavy brawler","Harbor Crane",1100,88,68,4,106,{48,32,26},{244,164,55},19,Passive::Generic,"PPKP","GOLD KNUCKLE",290,8,"Heavy hand contact pushes the opponent back; slow recovery after a miss","KPGPK"},
+ {"REAPER","THE VIOLET HUNT","Evasive / Ambush rushdown","Underground Ring",930,73,86,9,89,{42,29,55},{179,111,231},20,Passive::Generic,"GPPK","SCYTHE STEP",254,9,"Backstep into strike gains priority; low health and guard","PKKGP"},
+ {"NUN","THE QUIET END","Defensive / Punish specialist","Night Bridge",1010,66,77,5,120,{24,25,31},{177,184,194},21,Passive::Generic,"KPGP","VEIL COUNTER",248,9,"Stable guard opens measured punish windows; poor chase speed","GPKKG"},
+ {"SAINTSI","THE GOLDEN FORM","Balanced / Chain technician","Tower Rooftop",975,76,80,8,97,{45,37,29},{200,184,112},22,Passive::Generic,"PGGKK","GOLDEN FORM",270,8,"Clean alternating links build pressure without sacrificing defense","GGPKP"},
+ {"FRAGILE","THE BREAKING POINT","Counter / Evasive recovery","Neon Dock",940,67,84,9,90,{54,39,42},{224,123,154},23,Passive::Generic,"PKGKG","GLASS TURN",248,9,"Quick recovery and angle breaks punish overextended attacks","KPGKP"},
+ {"LUCI","THE CIRCUIT SPARK","Technical / Rhythm pressure","Arcade Hall",960,79,74,8,94,{31,47,51},{88,193,191},24,Passive::Generic,"GPKGP","CIRCUIT POP",258,8,"Rhythm links gain priority when hand and foot inputs alternate","PPKGP"},
+ {"KLIPOT","THE PURPLE THREAD","Control / Mid-range specialist","Night Bridge",955,72,86,7,98,{49,34,64},{172,132,218},25,Passive::Generic,"KPKG","PURPLE THREAD",254,9,"Mid-range foot routes interrupt predictable approaches; modest raw health","PKPGK"},
+ {"TOOLNG","THE WORKSHOP BRUTE","Heavy / Utility grappler","Factory Yard",1090,84,71,4,110,{46,47,42},{225,190,74},26,Passive::Generic,"PPPK","WRENCH DRIVER",282,8,"Heavy hand chains cause high stagger; slow movement and startup","KPGGP"},
+ {"REAPERCRIPPLE","THE PINK RIOT","Rushdown / Stylish mix-up","Neon Dock",935,81,76,9,88,{61,34,53},{232,91,166},27,Passive::Generic,"PKKPG","PINK RIOT",268,9,"Fast mix-ups and strong chase; vulnerable when blocked cleanly","PGKGP"},
+ {"OPLAGUE","THE TOXIC VEIL","Control / Debuff specialist","Underground Ring",985,74,82,6,104,{31,49,37},{119,177,92},28,Passive::Generic,"GKKP","PLAGUE MARK",258,8,"Marked opponents lose pressure on repeated guard; balanced movement","KPGGK"}
 }};
 const std::array<Arena,9> ARENAS={{
  {"FACTORY YARD","INDUSTRIAL / NIGHT",{18,22,28},{28,32,38},{255,230,0},"CRANE BREAK"},
@@ -104,7 +104,7 @@ const std::array<Arena,9> ARENAS={{
 class Game{
  Display* d=nullptr; Window w=0; GC gc=0; XFontStruct* font=nullptr; XFontStruct* titleFont=nullptr; XImage* portraitAtlas=nullptr; Atom wmDelete{};
  FighterSpriteAtlasX11 combatSpriteAtlas;
- AnimationCatalog combatAnimationCatalog=makePoseOnlyCatalog();
+ AnimationCatalog combatAnimationCatalog=makePoseOnlyCatalog(FIGHTERS.size(),kOriginalFighterCount);
  AnimationPlayer combatSpritePlayerOne,combatSpritePlayerTwo;
  ProceduralAnimationMixer proceduralPosePlayerOne,proceduralPosePlayerTwo;
  double combatAnimationTickAccumulator=0.0;
@@ -196,6 +196,17 @@ class Game{
  }
  void drawPortrait(int x,int y,int fighter){
   if(fighter<0||fighter>=(int)FIGHTERS.size())return;
+  if(static_cast<std::size_t>(fighter)>=kOriginalFighterCount){
+   const auto atlasSlot=static_cast<std::size_t>(fighter)-kOriginalFighterCount;
+   if(combatSpriteAtlas.loaded()&&combatSpriteAtlas.drawScaled(w,gc,poseFrameForSlot(atlasSlot),x+32,y+62,60,60,false))return;
+   const Fighter& person=FIGHTERS[static_cast<std::size_t>(fighter)];
+   const std::string initials=std::string(person.name).substr(0,2);
+   rect(x,y,64,64,{12,15,21});rect(x,y,64,64,person.accent,false);
+   circle(x+32,y+30,21,person.ink,false);
+   text(x+32-(int)initials.size()*4,y+36,initials,person.accent,20);
+   line(x+10,y+49,x+54,y+49,person.accent,2);
+   return;
+  }
   if(!portraitAtlas){
    const Fighter&person=FIGHTERS[(std::size_t)fighter];
    const std::string initials=std::string(person.name).substr(0,2);
@@ -579,7 +590,7 @@ class Game{
  void drawHero(){rect(680,120,500,440,{17,20,26});rect(690,130,480,420,{9,12,18});drawScene(720,220,400,280,arena);drawFighterArt(830,450,0,true,1.8f);drawFighterArt(1030,450,1,false,1.7f);line(925,180,955,490,{255,230,0},2);}
  void drawTitle(){
   drawPaper();drawLogo(95);
-  text(115,240,"FOURTEEN FIGHTERS. NINE ARENAS.",{245,246,248},20);
+  text(115,240,"29 NAMED FIGHTERS. 30 ROSTER SLOTS.",{245,246,248},20);
   text(115,278,"CHOOSE YOUR FIGHTER. WRITE THE LAST PANEL.",{255,199,20},16);
   text(115,333,"A TACTICAL ARCADE FIGHTER BUILT AROUND THREE BUTTONS.",{176,182,191},14);
   text(115,362,"LOCK EIGHT CELLS. WATCH A PROCEDURAL FIGHT UNFOLD.",{176,182,191},14);
@@ -652,33 +663,6 @@ class Game{
   text(678,570,"ENTER: START WHEN BOTH PLANS ARE 8 / 8",{85,77,65});
   text(678,596,"BACKSPACE: REMOVE LAST CHOICE",{85,77,65});
  }
- void drawPlan(){
-  drawPaper();label(52,48,"PROCEDURAL PLAN / 8 CELLS");
-  text(52,79,"P = HAND ATTACK     K = FOOT ATTACK     G = GUARD     ENTER = LOCK BOTH PLANS",{60,58,50});
-  text(52,128,std::string(player2Local?"PLAYER ONE":"PLAYER")+"  "+std::string(FIGHTERS[p1].name)+"     "+std::to_string(n1)+" / 8",{174,48,37});
-  drawInput(52,150,seq1,n1,{238,195,174});
-  if(player2Local){
-   text(52,275,"PLAYER TWO  "+std::string(FIGHTERS[p2].name)+"     "+std::to_string(n2)+" / 8",{45,78,120});
-   drawInput(52,300,seq2,n2,{185,204,222});
-  }else{
-   panel(52,280,520,94);text(76,317,"CPU TACTICS: ADAPTIVE",{33,33,33});
-   text(76,346,"CPU locks a hidden eight-cell plan.",{91,83,73});
-  }
-  panel(650,126,570,478);
-  text(678,162,"PROCEDURAL COMBAT / 60 HZ",{33,33,33});
-  text(678,202,"8 CELLS  /  3 ACTIONS  /  BOTH PLANS LOCKED",{125,47,40});
-  text(678,240,"EACH CELL: 5–15 SECONDS",{45,75,125});
-  text(678,274,"15 PROCEDURAL DECISION PHASES",{59,102,58});
-  text(678,308,"HAND: CONTINUOUS CLOSE-RANGE PRESSURE",{33,33,33});
-  text(678,342,"FOOT: RANGE CONTROL AND HEAVY CONTACT",{33,33,33});
-  text(678,376,"GUARD: BLOCK, RETREAT AND EVADE",{33,33,33});
-  text(678,424,"HITBOX × HURTBOX = DAMAGE",{170,53,42});
-  text(678,458,"NO CONTACT = NO HEALTH LOSS",{85,77,65});
-  text(678,502,"NEIGHBOR CELLS UNLOCK COMBO ROUTES",{33,33,33});
-  text(678,536,"P1: Z / X / C     P2: N / M / COMMA",{174,48,37});
-  text(678,570,"ENTER: START WHEN BOTH PLANS ARE 8 / 8",{85,77,65});
-  text(678,596,"BACKSPACE: REMOVE LAST CHOICE",{85,77,65});
- }
  void drawInput(int x,int y,const std::array<char,10>&s,int n,Color bg){
   for(int i=0;i<8;i++){
    int xx=x+i*61;const char action=i<n?s[static_cast<std::size_t>(i)]:0;
@@ -719,14 +703,6 @@ class Game{
   const int dir=faceRight?1:-1;
   auto S=[&](int value){return std::max(1,static_cast<int>(static_cast<float>(value)*scale));};
   const Color outline={8,10,14};
-  x+=static_cast<int>(std::lround(motionPose.body_lean*scale));
-  y+=static_cast<int>(std::lround(motionPose.body_bob*scale));
-  const auto pointX=[&](MotionPoint point){return x+static_cast<int>(std::lround(point.x*scale));};
-  const auto pointY=[&](MotionPoint point){return y+static_cast<int>(std::lround(point.y*scale));};
-  const auto bone=[&](MotionPoint a,MotionPoint b,Color fill,int outerWidth,int innerWidth){
-   line(pointX(a),pointY(a),pointX(b),pointY(b),outline,S(outerWidth));
-   line(pointX(a),pointY(a),pointX(b),pointY(b),fill,S(innerWidth));
-  };
   const Color skin=(f.sketch==4||f.sketch==18)?Color{115,125,135}:
                    (f.sketch==6||f.sketch==20||f.sketch==21||f.sketch==28)?Color{54,49,57}:
                    f.sketch==19?Color{126,82,58}:Color{218,180,150};
@@ -799,50 +775,50 @@ class Game{
    case 13: // MAKO — small sunglasses and bright collar.
     circle(x-S(9),y-S(98),S(8),outline);circle(x+S(9),y-S(98),S(8),outline);line(x-S(2),y-S(98),x+S(2),y-S(98),accent,S(2));
     poly({{(short)(x-S(31)),(short)(y-S(79))},{(short)(x-S(17)),(short)(y-S(63))},{(short)(x), (short)(y-S(78))},{(short)(x+S(18)),(short)(y-S(60))},{(short)(x+S(31)),(short)(y-S(79))}},accent,true);break;
-   case 14: // GRIP — white headband and red gloves.
+   case 14: // SAMBO — white headband and red gloves.
     rect(x-S(27),y-S(124),S(54),S(7),{238,235,221});line(x-S(26),y-S(120),x+S(24),y-S(120),accent,S(3));
     circle(x-S(52),y-S(24),S(11),{222,61,51});circle(x+S(49),y-S(24),S(11),{222,61,51});break;
-   case 15: // DUKA — yellow cap and curly hair.
+   case 15: // UTKA — yellow cap and curly hair.
     circle(x,y-S(119),S(28),{98,61,39});rect(x-S(26),y-S(130),S(50),S(10),accent);circle(x-S(18),y-S(118),S(8),{113,70,45});break;
-   case 16: // KLO — glasses, curls and tool satchel.
+   case 16: // KLOZ — glasses, curls and tool satchel.
     circle(x-S(9),y-S(98),S(8),accent,false);circle(x+S(9),y-S(98),S(8),accent,false);
     line(x-S(1),y-S(98),x+S(1),y-S(98),accent,S(2));circle(x,y-S(124),S(25),{112,79,54});
     rect(x+S(25),y-S(47),S(13),S(22),{136,96,57});break;
-   case 17: // ILIX — blue bob and shoulder armor.
+   case 17: // ILLIDIA — blue bob and shoulder armor.
     circle(x,y-S(118),S(26),{46,108,178});rect(x-S(37),y-S(67),S(20),S(22),accent);rect(x+S(17),y-S(67),S(20),S(22),accent);break;
-   case 18: // HELIX — squared mech helmet and lit visor.
+   case 18: // HELDUCK — squared mech helmet and lit visor.
     rect(x-S(26),y-S(126),S(52),S(43),{115,124,132});rect(x-S(18),y-S(110),S(12),S(8),accent);
     rect(x+S(6),y-S(110),S(12),S(8),accent);rect(x-S(11),y-S(91),S(22),S(8),outline);break;
-   case 19: // BRUT — wide afro, chain and heavy shoulders.
+   case 19: // BLOB — wide afro, chain and heavy shoulders.
     circle(x,y-S(123),S(31),{25,23,22});line(x-S(21),y-S(34),x+S(21),y-S(34),accent,S(5));
     circle(x-S(51),y-S(24),S(13),accent);circle(x+S(49),y-S(24),S(13),accent);break;
-   case 20: // VANTA — hood and long violet scarf.
+   case 20: // REAPER — hood and long violet scarf.
     poly({{(short)(x-S(30)),(short)(y-S(101))},{(short)(x-S(22)),(short)(y-S(137))},{(short)(x+S(23)),(short)(y-S(137))},{(short)(x+S(31)),(short)(y-S(101))}},accent,true);
     line(x+S(18)*dir,y-S(78),x+S(56)*dir,y-S(26),accent,S(7));break;
-   case 21: // NULL — dark robe with narrow eye slit.
+   case 21: // NUN — dark robe with narrow eye slit.
     poly({{(short)(x-S(33)),(short)(y-S(101))},{(short)(x-S(25)),(short)(y-S(137))},{(short)(x+S(25)),(short)(y-S(137))},{(short)(x+S(34)),(short)(y-S(101))}},outline,true);
     line(x-S(12),y-S(98),x+S(12),y-S(98),accent,S(4));break;
-   case 22: // SAINT — long hair and gold headband.
+   case 22: // SAINTSI — long hair and gold headband.
     circle(x,y-S(119),S(27),{78,50,34});line(x-S(23),y-S(122),x+S(23),y-S(122),accent,S(4));
     line(x-S(22),y-S(97),x-S(34),y-S(36),outline,S(7));break;
-   case 23: // FRAY — tied-back hair and wrap.
+   case 23: // FRAGILE — tied-back hair and wrap.
     circle(x+S(18),y-S(124),S(10),{110,70,49});line(x+S(22),y-S(99),x+S(37),y-S(50),accent,S(5));
     line(x-S(22),y-S(55),x+S(20),y-S(55),accent,S(4));break;
-   case 24: // LUX — copper hair, glasses and tech collar.
+   case 24: // LUCI — copper hair, glasses and tech collar.
     circle(x,y-S(119),S(27),{193,83,52});circle(x-S(9),y-S(98),S(8),outline,false);
     circle(x+S(9),y-S(98),S(8),outline,false);line(x-S(1),y-S(98),x+S(1),y-S(98),outline,S(2));
     rect(x-S(26),y-S(79),S(52),S(7),accent);break;
-   case 25: // KLYRA — long violet hair and robe.
+   case 25: // KLIPOT — long violet hair and robe.
     circle(x,y-S(117),S(26),{63,40,84});line(x+S(21)*dir,y-S(112),x+S(40)*dir,y-S(30),accent,S(8));
     line(x-S(21)*dir,y-S(110),x-S(39)*dir,y-S(33),accent,S(6));break;
-   case 26: // TORQ — broad head, reinforced jacket and work belt.
+   case 26: // TOOLNG — broad head, reinforced jacket and work belt.
     circle(x,y-S(100),S(25),{190,151,119});rect(x-S(32),y-S(78),S(64),S(42),{222,224,219});
     rect(x-S(32),y-S(39),S(64),S(7),accent);rect(x-S(8),y-S(75),S(16),S(22),{91,94,88});break;
-   case 27: // RIOT — sunglasses and vivid raised collar.
+   case 27: // REAPERCRIPPLE — sunglasses and vivid raised collar.
     circle(x-S(9),y-S(98),S(8),outline);circle(x+S(9),y-S(98),S(8),outline);
     poly({{(short)(x-S(31)),(short)(y-S(79))},{(short)(x-S(17)),(short)(y-S(61))},{(short)x,(short)(y-S(78))},
           {(short)(x+S(18)),(short)(y-S(60))},{(short)(x+S(31)),(short)(y-S(79))}},accent,true);break;
-   case 28: // OXIDE — green hood and mask.
+   case 28: // OPLAGUE — green hood and mask.
     poly({{(short)(x-S(31)),(short)(y-S(101))},{(short)(x-S(25)),(short)(y-S(136))},{(short)(x+S(25)),(short)(y-S(136))},{(short)(x+S(31)),(short)(y-S(101))}},outline,true);
     rect(x-S(19),y-S(103),S(38),S(12),{103,133,88});line(x-S(12),y-S(97),x+S(12),y-S(97),accent,S(3));break;
   }
@@ -983,7 +959,7 @@ class Game{
  void drawTraining(){
   drawPaper();label(52,54,"TRAINING DOJO / MOVE LAB");
   panel(50,100,1180,520);
-  text(90,153,"ALL 14 FIGHTERS SHARE A THREE-BUTTON CORE.",{245,246,248});
+  text(90,153,"ALL 29 NAMED FIGHTERS SHARE A THREE-BUTTON CORE.",{245,246,248});
   text(90,202,"P  ->  JAB / TWO-HIT RHYTHM",{255,230,0});
   text(90,245,"K  ->  LOW KICK / SWEEP & STRIKE",{177,145,255});
   text(90,288,"G  ->  GUARD / JUST-GUARD COUNTER",{245,246,248});
@@ -996,88 +972,24 @@ class Game{
   text(90,590,"ENTER: TEST MATCH    ESC: BACK",{245,246,248});
  }
  void drawGallery(){
-  drawPaper();label(34,43,"CHARACTER ARCHIVE / 14 FIGHTERS");
-  text(34,72,"NAMED ROSTER ART: 8 ORIGINAL FIGHTERS + 6 EXPANSION FIGHTERS",{190,196,205});
+  drawPaper();label(34,43,"CHARACTER ARCHIVE / 29 NAMED FIGHTERS");
+  text(34,72,"14 ORIGINAL FIGHTERS + 15 NEW ATLAS FIGHTERS / SLOT 30 RESERVED",{190,196,205});
+  constexpr int columns=10;
   for(int i=0;i<(int)FIGHTERS.size();++i){
-   const int col=i%7,row=i/7,x=34+col*173,y=118+row*231;
-   const Fighter&f=FIGHTERS[(std::size_t)i];
-   panel(x,y,164,214);
-   const bool spriteDrawn=combatSpriteAtlas.loaded()&&combatSpriteAtlas.drawScaled(w,gc,poseFrameForSlot(static_cast<std::size_t>(i)),x+82,y+116,104,108,false);
-   if(!spriteDrawn)drawPortrait(x+50,y+12,i);
-   text(x+10,y+125,f.name,{245,246,248});
-   text(x+10,y+147,std::string(f.alias).substr(0,18),f.accent);
-   text(x+10,y+169,std::string(f.archetype).substr(0,18),{190,196,205});
-   text(x+10,y+190,f.signatureName,{245,246,248});
-   text(x+10,y+210,std::string("ROUTE ")+f.signature,f.accent);
+   const int col=i%columns,row=i/columns,x=14+col*125,y=105+row*188;
+   const Fighter& f=FIGHTERS[static_cast<std::size_t>(i)];panel(x,y,117,178);
+   bool artDrawn=false;
+   if(static_cast<std::size_t>(i)>=kOriginalFighterCount&&combatSpriteAtlas.loaded())
+    artDrawn=combatSpriteAtlas.drawScaled(w,gc,poseFrameForSlot(static_cast<std::size_t>(i)-kOriginalFighterCount),x+58,y+103,78,88,false);
+   else if(static_cast<std::size_t>(i)<kOriginalFighterCount){drawPortrait(x+26,y+7,i);artDrawn=true;}
+   if(!artDrawn)drawPortrait(x+26,y+7,i);
+   text(x+5,y+119,f.name,{245,246,248},12);
+   text(x+5,y+138,std::string(f.alias).substr(0,14),f.accent,10);
+   text(x+5,y+155,std::string(f.archetype).substr(0,14),{190,196,205},9);
+   text(x+5,y+173,std::string(f.signatureName).substr(0,14),f.accent,9);
   }
-  void drawAtlasLibrary(){
-   drawPaper();
-   const Fighter& f=FIGHTERS[static_cast<std::size_t>(atlasFighter)];
-   const bool hasReferencePose=static_cast<std::size_t>(atlasFighter)>=kOriginalFighterCount&&combatSpriteAtlas.loaded();
-   const MotionClip selectedClip=static_cast<MotionClip>(atlasClipIndex);
-   const std::size_t clipFrames=std::max<std::size_t>(1U,motionFrameCount(selectedClip));
-   const float clipRate=motionProfileForFighter(static_cast<std::size_t>(atlasFighter)).cadence;
-   const float frameClock=std::max(0.0F,anim)*12.0F*clipRate;
-   const std::size_t frameIndex=static_cast<std::size_t>(frameClock)%clipFrames;
-   const FighterMotionPose motionPose=sampleFighterMotion(
-       static_cast<std::size_t>(atlasFighter),selectedClip,frameIndex,atlasFaceRight?1:-1);
-
-   label(34,43,"ATLAS LIBRARY / 29 FIGHTERS");
-   text(34,72,"LEFT / RIGHT: FIGHTER   UP / DOWN: CLIP   TAB: MIRROR   ESC: BACK",{190,196,205});
-   panel(34,100,310,550);
-   panel(364,100,882,550);
-   text(54,130,std::string(f.name),{255,230,0},24);
-   text(54,157,std::string(f.alias),{238,240,244},12);
-
-   const bool referenceDrawn=hasReferencePose&&combatSpriteAtlas.drawScaled(
-     w,gc,poseFrameForSlot(static_cast<std::size_t>(atlasFighter)-kOriginalFighterCount),
-     86,330,76,76,!atlasFaceRight);
-   if(referenceDrawn){
-    text(54,319,"REFERENCE",{150,158,169},9);
-   }else{
-    drawPortrait(56,330,atlasFighter);
-    text(54,319,"PORTRAIT",{150,158,169},9);
-   }
-   drawFighterArt(221,405,atlasFighter,atlasFaceRight,1.30f,motionPose);
-
-   text(54,448,"SLOT "+std::to_string(atlasFighter+1)+" / 29",{255,230,0},13);
-   text(54,476,std::string("FACING: ")+(atlasFaceRight?"RIGHT":"LEFT"),{245,246,248},12);
-   text(54,505,"ARCHETYPE",{160,168,178},10);
-   text(54,525,std::string(f.archetype).substr(0,36),{245,246,248},11);
-   text(54,554,"SIGNATURE",{160,168,178},10);
-   text(54,574,std::string(f.signatureName)+" ["+f.signature+"]",f.accent,12);
-   text(54,604,std::string(motionClipName(selectedClip))+"  "+std::to_string(frameIndex+1)+"/"+std::to_string(clipFrames),
-        {255,230,0},11);
-   text(54,624,"RIG FRAME PREVIEW / 12 FPS",{165,173,183},9);
-
-   text(390,133,"33 FRAME-DRIVEN MOTION CLIPS",{245,246,248},17);
-   text(390,158,"UP / DOWN SELECTS A CLIP; THE LEFT PANEL PLAYS THE SELECTED SEQUENCE.",
-        {190,196,205},10);
-   for(std::size_t i=0;i<static_cast<std::size_t>(MotionClip::Count);++i){
-    const int column=static_cast<int>(i/11U);
-    const int row=static_cast<int>(i%11U);
-    const int x=390+column*280;
-    const int y=185+row*38;
-    const bool selected=i==static_cast<std::size_t>(atlasClipIndex);
-    rect(x,y,266,32,selected?Color{52,48,28}:Color{18,22,27});
-    rect(x,y,266,32,selected?f.accent:Color{62,68,76},false);
-    const MotionClip clip=static_cast<MotionClip>(i);
-    text(x+8,y+13,std::string(motionClipName(clip)),selected?Color{255,230,0}:Color{245,246,248},10);
-    text(x+8,y+26,std::to_string(motionFrameCount(clip))+" FRAMES / RIG TRACK",
-         {166,174,184},8);
-   }
-   text(390,625,"FOUR INDEPENDENT ATTACK CLIPS: RIGHT HAND / LEFT HAND / RIGHT LEG / LEFT LEG.",
-        {255,230,0},10);
-   center(690,"FACING MIRRORS THE LOCAL RIG; LEFT/RIGHT LIMB IDENTITY IS PRESERVED.",
-          {245,246,248},10);
-  }
-  void drawMusicStatus(){
-   const bool enabled=musicPlayer.enabled();
-   const bool playing=musicPlayer.playing();
-   const std::string status=!enabled?"MUSIC OFF (F10)":playing?"MUSIC PLAYING (F10)":"MUSIC READY (F10)";
-   text(SW-190,SH-14,status,playing?Color{255,230,0}:Color{170,178,188},9);
-  }
-  void render(){switch(screen){case Screen::Title:drawTitle();break;case Screen::Select:drawSelect();break;case Screen::Plan:drawPlan();break;case Screen::Fight:drawFight();break;case Screen::Result:drawResult();break;case Screen::Training:drawTraining();break;case Screen::Gallery:drawGallery();break;case Screen::Atlas:drawAtlasLibrary();break;}drawMusicStatus();XFlush(d);}
+  center(690,"ESC: BACK TO MAIN MENU",{245,246,248});
+ } void render(){switch(screen){case Screen::Title:drawTitle();break;case Screen::Select:drawSelect();break;case Screen::Plan:drawPlan();break;case Screen::Fight:drawFight();break;case Screen::Result:drawResult();break;case Screen::Training:drawTraining();break;case Screen::Gallery:drawGallery();break;}drawMusicStatus();XFlush(d);}
  void selectKey(KeySym k){
   auto step=[&](int&index,int delta){index=(index+delta+(int)FIGHTERS.size())%(int)FIGHTERS.size();};
   if(k==XK_Left||k==XK_a||k==XK_A)step(p1,-1);
@@ -1148,27 +1060,8 @@ class Game{
  public:
   int selfTest(){
    if(FIGHTERS.size()!=29||ARENAS.size()!=9||kRosterCapacity!=30)return 1;
-   if(!validateMotionLibrary())return 36;
-   for(std::size_t fighter=0;fighter<kPotrebyFighterCount;++fighter){
-    for(std::size_t clip=0;clip<static_cast<std::size_t>(MotionClip::Count);++clip){
-     if(motionFrameCount(static_cast<MotionClip>(clip))<4U)return 37;
-    }
-   }
-   Game atlasNavigationTest(true);
-   atlasNavigationTest.handle(XK_5);
-   if(atlasNavigationTest.screen!=Screen::Atlas)return 32;
-   atlasNavigationTest.handle(XK_Right);
-   if(atlasNavigationTest.atlasFighter!=1)return 33;
-   atlasNavigationTest.handle(XK_Down);
-   if(atlasNavigationTest.atlasClipIndex!=1)return 38;
-   atlasNavigationTest.handle(XK_Up);
-   if(atlasNavigationTest.atlasClipIndex!=0)return 39;
-   atlasNavigationTest.handle(XK_Tab);
-   if(atlasNavigationTest.atlasFaceRight)return 34;
-   atlasNavigationTest.handle(XK_Escape);
-   if(atlasNavigationTest.screen!=Screen::Gallery)return 35;
-   if(std::string(FIGHTERS[0].name)!="VAYN"||std::string(FIGHTERS[1].name)!="MORVA")return 2;
-   const std::array<const char*,15> addedNames={"GRIP","DUKA","KLO","ILIX","HELIX","BRUT","VANTA","NULL","SAINT","FRAY","LUX","KLYRA","TORQ","RIOT","OXIDE"};
+   if(std::string(FIGHTERS[0].name)!="Ivan"||std::string(FIGHTERS[1].name)!="Mora")return 2;
+   const std::array<const char*,15> addedNames={"SAMBO","UTKA","KLOZ","ILLIDIA","HELLDUCK","BLOB","REAPER","NUN","SAINTSI","FRAGILE","LUCI","KLIPOT","TOOLNG","REAPERCRIPPLE","OPLAGUE"};
    for(std::size_t i=0;i<addedNames.size();++i)
     if(std::string(FIGHTERS[kOriginalFighterCount+i].name)!=addedNames[i])return 28;
    if(combatAnimationCatalog.fighterCount()!=FIGHTERS.size())return 29;
@@ -1281,8 +1174,8 @@ class Game{
   windowHints.min_width=SW;windowHints.min_height=SH;
   windowHints.max_width=SW;windowHints.max_height=SH;
   XSetWMNormalHints(d,w,&windowHints);
-  XStoreName(d,w,"Potreby — 14 fighters");XSelectInput(d,w,ExposureMask|KeyPressMask|StructureNotifyMask);wmDelete=XInternAtom(d,"WM_DELETE_WINDOW",False);XSetWMProtocols(d,w,&wmDelete,1);gc=XCreateGC(d,w,0,nullptr);titleFont=XLoadQueryFont(d,"12x24");if(!titleFont)titleFont=XLoadQueryFont(d,"10x20");font=XLoadQueryFont(d,"9x15bold");if(!font)font=XLoadQueryFont(d,"fixed");if(!titleFont)titleFont=font;loadPortraitAtlas();loadCombatSpriteAtlas();XMapWindow(d,w);XFlush(d);}}
-  ~Game(){if(d){combatSpriteAtlas.reset();if(portraitAtlas)XDestroyImage(portraitAtlas);if(titleFont&&titleFont!=font)XFreeFont(d,titleFont);if(font)XFreeFont(d,font);XFreeGC(d,gc);XDestroyWindow(d,w);XCloseDisplay(d);}}
+  XStoreName(d,w,"Potreby — 29 fighters / 30 slots");XSelectInput(d,w,ExposureMask|KeyPressMask|StructureNotifyMask);wmDelete=XInternAtom(d,"WM_DELETE_WINDOW",False);XSetWMProtocols(d,w,&wmDelete,1);gc=XCreateGC(d,w,0,nullptr);titleFont=XLoadQueryFont(d,"12x24");if(!titleFont)titleFont=XLoadQueryFont(d,"10x20");font=XLoadQueryFont(d,"9x15bold");if(!font)font=XLoadQueryFont(d,"fixed");if(!titleFont)titleFont=font;loadPortraitAtlas();loadCombatSpriteAtlas();XMapWindow(d,w);XFlush(d);}}
+  ~Game(){musicPlayer.stop();if(d){combatSpriteAtlas.reset();if(portraitAtlas)XDestroyImage(portraitAtlas);if(titleFont&&titleFont!=font)XFreeFont(d,titleFont);if(font)XFreeFont(d,font);XFreeGC(d,gc);XDestroyWindow(d,w);XCloseDisplay(d);}}
   int run(){while(running){while(XPending(d)){XEvent e;XNextEvent(d,&e);if(e.type==ClientMessage&&(Atom)e.xclient.data.l[0]==wmDelete)running=false;else if(e.type==KeyPress){KeySym k=XLookupKeysym(&e.xkey,0);handle(k);}}tick();render();usleep(16000);}return 0;}
 };
 }
