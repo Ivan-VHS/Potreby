@@ -17,9 +17,13 @@ jobs:
     name: design-review-gate
     runs-on: ubuntu-latest
     steps:
-      - name: Check out pull request
+      - name: Configure SHA-256 Git object format
+        run: git config --global init.defaultObjectFormat sha256
+
+      - name: Check out pull request head
         uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
 
       - name: Self-test fail-closed UI quality gate
