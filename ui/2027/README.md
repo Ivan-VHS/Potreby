@@ -1,39 +1,43 @@
-# Potreby Tactical Fighting — UI 2027 Preview
+# Potreby Native Tactical UI
 
-**Path:** `ui/2027/index.html`  
-**Branch:** `ui/2027-visual-shell`  
-**Status:** Standalone visual shell / interactive preview — not a native-backend integration.
+**Status:** The standalone browser preview has been retired. The active game
+interface is part of the native C++20 application; this directory remains a
+source-controlled home for Reaper-native UI contracts and documentation.
 
-## Scope
+## Native application surfaces
 
-A tactical planning interface with eight combat cells, a ten-input sequence preview and combo-analysis placeholders.
+- Linux x86_64: native X11 host in
+  `02-Current-Source/v0.4.0/source/main.cpp`.
+- Windows 10/11 x64: native Win32/GDI+ host in
+  `02-Current-Source/v0.4.0/source/windows_main.cpp`.
+- Shared game rules: `ProceduralCombat` in
+  `02-Current-Source/v0.4.0/source/procedural_combat.cpp`.
 
-## Design direction
+The round-planning contract is unchanged: each fighter commits exactly eight
+cells, each selected from Hand, Foot or Guard. The plans are then resolved by
+the procedural simulation at a fixed 60 Hz tick. No web preview is authoritative
+for game rules or combat results.
 
-Arena desk aesthetic; cell cycling is a local preview only and does not resolve game combat.
+## UI engineering rules
 
-The shell uses a responsive 16:9 desktop composition, with a compact stacked layout when the available viewport is too narrow or short. It is self-contained HTML/CSS/JavaScript and does not add third-party runtime dependencies.
+- Build controls and views into the native host; do not introduce HTML, CSS,
+  JavaScript, WebView or a browser runtime.
+- Keep combat rules in the shared procedural core, not in presentation code.
+- Preserve keyboard and controller mappings through native input adapters.
+- Keep accessibility, focus order, layout scaling and render timing covered by
+  native tests and the platform build matrix.
+- Visual concepts are not feature-complete until connected to the native
+  application model and validated in the real host.
 
-## Run locally
+## Build and verification
 
-Open `index.html` in a current desktop browser, or serve this directory:
+From the repository root:
 
 ```sh
-python -m http.server 8080 --directory ui/2027
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build --config Release --parallel
+ctest --test-dir build --build-config Release --output-on-failure --no-tests=error
 ```
 
-Then open `http://127.0.0.1:8080`.
-
-## Interaction and integration boundary
-
-Navigation, search/filter controls and labelled preview actions demonstrate the proposed interaction model. Product operations requiring a native service, database, device API, game engine, audio engine or GitHub adapter are intentionally not faked or invoked.
-
-This increment does not replace existing native application windows, change backend permissions, or claim native feature parity. Integrate the view into the owning product host only after the corresponding application contracts, accessibility, error states and native interaction tests are connected.
-
-## Visual contract
-
-- No neon lighting or decorative glow effects.
-- Strong contrast, restrained accent colour and compact information hierarchy.
-- Keyboard-visible controls and clear active states.
-- No important content cropped to preserve an aspect ratio.
-- Long work areas remain scrollable; narrow work areas reflow.
+See the root README and the active v0.4.0 controls guide for platform-specific
+requirements and game controls.
