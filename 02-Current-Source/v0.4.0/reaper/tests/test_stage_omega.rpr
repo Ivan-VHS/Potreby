@@ -76,8 +76,6 @@ make appended_one := omega["signal_vault_append"](signals, event_one)
 assert(appended_one[0], "first ordered event appends")
 make appended_two := omega["signal_vault_append"](appended_one[1], event_two)
 assert(appended_two[0], "second ordered event appends")
-assert(not omega["signal_vault_append"](appended_two[1], event_three)[0] == false,
-       "ring buffer accepts the next event before sealing")
 make bounded := omega["signal_vault_append"](appended_two[1], event_three)
 assert(bounded[0] and (bounded[1][4] :: size()) == 2,
        "signal journal remains within its configured capacity")
