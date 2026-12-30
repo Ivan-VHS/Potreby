@@ -78,7 +78,15 @@ def main() -> int:
         require(isinstance(portrait, dict), f"{fighter['id']} is missing its portrait descriptor")
         atlas_path = portrait.get("atlas")
         require(isinstance(atlas_path, str) and atlas_path, f"{fighter['id']} has no atlas path")
-        resolve_source_path(atlas_path, f"{fighter['id']} portrait atlas")
+        if atlas_path == "assets/fighters/combat_pose_atlas.png":
+            # The expanded pose atlas is assembled into the build tree from
+            # checked-in base64 source parts; it is intentionally not tracked
+            # as a generated PNG in the source package.
+            atlas_parts = SOURCE_ROOT / "assets" / "fighters" / "combat_pose_atlas.b64"
+            require(atlas_parts.is_dir() and any(atlas_parts.glob("part-*.txt")),
+                    f"{fighter['id']} generated pose atlas source parts are missing")
+        else:
+            resolve_source_path(atlas_path, f"{fighter['id']} portrait atlas")
 
         index = portrait.get("index")
         cell = portrait.get("cell")
