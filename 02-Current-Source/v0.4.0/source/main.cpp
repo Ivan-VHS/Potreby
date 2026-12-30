@@ -28,6 +28,7 @@
 #include "combat_planner.hpp"
 #include "fighter_animation.hpp"
 #include "fighter_sprite_atlas_x11.hpp"
+#include "native_policy.hpp"
 
 #ifndef POTREBY_VERSION
 #define POTREBY_VERSION "0.4.0"
@@ -118,6 +119,7 @@ class Game{
  LensProfile activeLensProfile=make_lens_profile(LensProfileKind::Helios);
  ImpactOpticsCue lastOpticsCue{};
  ProceduralCombat proceduralCombat;
+ ai::NativePolicyWorker nativePolicy{};
  std::uint64_t lastCombatEventSequence=0;
  int lastPlanner=1;
  std::vector<Move> moves1,moves2; std::vector<Particle> particles; std::vector<std::string> log;
@@ -376,7 +378,15 @@ class Game{
       static_cast<std::uint32_t>(round*31+arena);
   for(std::size_t i=0;i<kCombatCellCount;++i)
    context.observed_opponent_plan[i]=decodeCombatAction(seq1[i]);
-  const auto plan=CombatPlanner::make_smart_plan(context);
+  const auto fallbackPlan=CombatPlanner::make_smart_plan(context);
+  ai::NativePolicyObservation policyObservation{};
+  policyObservation.distance_units=context.distance_units;
+  policyObservation.own_health_permille=context.own_health_permille;
+  policyObservation.opponent_health_permille=context.opponent_health_permille;
+  policyObservation.difficulty=context.difficulty;
+  policyObservation.observed_opponent_plan=context.observed_opponent_plan;
+  const auto policyPrediction=nativePolicy.predict(policyObservation);
+  const auto& plan=policyPrediction.succeeded()?policyPrediction.plan:fallbackPlan;
   seq2.fill(0);
   for(std::size_t i=0;i<plan.size();++i)
    seq2[i]=ProceduralCombat::action_code(plan[i]);
