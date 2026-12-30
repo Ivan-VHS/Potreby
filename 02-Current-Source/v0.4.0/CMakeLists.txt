@@ -38,6 +38,9 @@ if(WIN32)
 
     if(MSVC)
         target_compile_options(potreby PRIVATE /W4 /permissive- /EHsc /utf-8)
+        # The custom RT_MANIFEST is embedded by the .rc file; suppress the
+        # duplicate linker-generated manifest resource.
+        target_link_options(potreby PRIVATE /MANIFEST:NO)
         set_property(TARGET potreby PROPERTY MSVC_RUNTIME_LIBRARY
             "MultiThreaded$<$<CONFIG:Debug>:Debug>")
     elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
