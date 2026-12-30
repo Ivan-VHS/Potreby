@@ -172,6 +172,20 @@ void test_lifetimes_expire_without_negative_counters()
             "rings should expire after their configured lifetime");
 }
 
+void test_default_accent_uses_cue_palette()
+{
+    ArcadePresentationFx hit;
+    ArcadePresentationFx block;
+    (void)hit.trigger(1U, ArcadeFxCue::Hit, 100.0F, 100.0F);
+    (void)block.trigger(1U, ArcadeFxCue::Block, 100.0F, 100.0F);
+    const auto hitColor = hit.frame().particles[0].color;
+    const auto blockColor = block.frame().particles[0].color;
+    require(hitColor.red == 255U && hitColor.green == 226U,
+            "normal hit should use the warm contact palette by default");
+    require(blockColor.red == 175U && blockColor.blue == 245U,
+            "block should use the cool defensive palette by default");
+}
+
 void test_fixed_step_is_independent_of_render_partition()
 {
     ArcadePresentationFx one_frame;
@@ -208,6 +222,7 @@ int main()
         test_cue_hierarchy_has_distinct_visual_weight();
         test_invalid_time_and_positions_remain_finite();
         test_lifetimes_expire_without_negative_counters();
+        test_default_accent_uses_cue_palette();
         test_fixed_step_is_independent_of_render_partition();
     } catch (const std::exception& error) {
         std::cerr << "[FAIL] " << error.what() << '\n';

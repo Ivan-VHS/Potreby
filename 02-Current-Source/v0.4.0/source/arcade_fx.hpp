@@ -22,8 +22,8 @@ enum class ArcadeFxParticleKind : std::uint8_t {
 };
 
 struct ArcadeFxColor {
-    std::uint8_t red = 255;
-    std::uint8_t green = 230;
+    std::uint8_t red = 0;
+    std::uint8_t green = 0;
     std::uint8_t blue = 0;
 };
 
