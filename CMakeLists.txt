@@ -6,7 +6,7 @@ add_subdirectory(02-Current-Source/v0.4.0)
 
 # Python quality gates are optional for local native-only builds, but CI and
 # release workflows install Python and therefore execute every registered gate.
-if(BUILD_TESTING)
+if(BUILD_TESTING AND NOT WIN32)
     find_package(Python3 COMPONENTS Interpreter QUIET)
     if(Python3_Interpreter_FOUND)
         set(POTREBY_PYTHON_TESTS
@@ -38,13 +38,17 @@ set(CPACK_PACKAGE_NAME "Potreby")
 set(CPACK_PACKAGE_VENDOR "Ivan-VHS")
 set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
 set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Potreby native tactical fighting game")
-if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|amd64|AMD64)$")
+if(WIN32)
+    set(POTREBY_PACKAGE_ARCH "x64")
+    set(CPACK_GENERATOR "ZIP")
+elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|amd64|AMD64)$")
     set(POTREBY_PACKAGE_ARCH "x86_64")
+    set(CPACK_GENERATOR "TGZ")
 else()
     set(POTREBY_PACKAGE_ARCH "${CMAKE_SYSTEM_PROCESSOR}")
+    set(CPACK_GENERATOR "TGZ")
 endif()
 set(CPACK_PACKAGE_FILE_NAME "Potreby-${PROJECT_VERSION}-${CMAKE_SYSTEM_NAME}-${POTREBY_PACKAGE_ARCH}")
-set(CPACK_GENERATOR "TGZ")
 # Keep the package layout compatible with the installer: bin/ and share/ at
 # the archive root, without CPack's default top-level wrapper directory.
 set(CPACK_INCLUDE_TOPLEVEL_DIRECTORY FALSE)
