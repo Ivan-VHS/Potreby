@@ -1,0 +1,51 @@
+name: Windows x64 build
+
+on:
+  push:
+    branches:
+      - main
+      - feat/windows-native-fighting-game
+    paths:
+      - "CMakeLists.txt"
+      - "02-Current-Source/v0.4.0/**"
+      - ".github/workflows/windows-build.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "CMakeLists.txt"
+      - "02-Current-Source/v0.4.0/**"
+      - ".github/workflows/windows-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-x64:
+    name: MSVC x64 / Release / CTest / ZIP
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B build -A x64 -DBUILD_TESTING=ON
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure --no-tests=error
+
+      - name: Package
+        run: cpack --config build/CPackConfig.cmake -C Release
+
+      - name: Upload Windows package
+        uses: actions/upload-artifact@v4
+        with:
+          name: Potreby-Windows-x64
+          path: build/Potreby-*-Windows-x64.zip
+          if-no-files-found: error
+          retention-days: 30
