@@ -1,33 +1,53 @@
-# Keep source and documentation stable across operating systems.
+# Shared text and line-ending policy across Ivan-VHS repositories.
 * text=auto eol=lf
 
-# Binary artwork, audio references, archives and office documents.
-*.png binary
-*.jpg binary
-*.jpeg binary
-*.gif binary
-*.webp binary
-*.bmp binary
-*.ico binary
-*.wav binary
-*.mp3 binary
-*.ogg binary
-*.flac binary
-*.zip binary
+# Preserve native Windows command-script line endings.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Keep documentation and Reaper sources readable in diffs.
+*.md text eol=lf diff=markdown
+*.mmd text eol=lf diff=markdown
+*.rpr text eol=lf diff
+
+# Known text-based project formats.
+*.ptl text eol=lf
+*.qcs text eol=lf
+*.vti text eol=lf
+
+# Binary assets, media, archives, packages and compiled outputs.
 *.7z binary
-*.tar binary
-*.gz binary
-*.xz binary
-*.pdf binary
-*.xlsx binary
-*.xls binary
-*.pptx binary
-*.docx binary
-*.exe binary
-*.dll binary
-*.so binary
 *.a binary
+*.aiff binary
+*.bmp binary
+*.docx binary
+*.dll binary
+*.elf binary
+*.exe binary
+*.flac binary
+*.gif binary
+*.gz binary
+*.ico binary
+*.iso binary
+*.jpeg binary
+*.jpg binary
 *.lib binary
+*.mp3 binary
+*.mp4 binary
 *.o binary
 *.obj binary
-*.elf binary
+*.ogg binary
+*.pdf binary
+*.pdb binary
+*.pptx binary
+*.so binary
+*.sys binary
+*.tar binary
+*.wav binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.xls binary
+*.xlsx binary
+*.xz binary
+*.zip binary
