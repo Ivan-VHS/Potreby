@@ -57,6 +57,18 @@ Commits require the next logical tick and unchanged fighter identities. A reject
 
 The append operation rejects malformed/out-of-order events and all writes while sealed. The ring buffer retains the newest events without resetting the sequence. Sealing freezes the batch and initializes its cursor; each dispatch call returns the next event together with a new vault whose cursor has advanced. Finishing requires the cursor to equal the batch length, then opens an empty appendable journal.
 
+### Replay header
+
+`[schema, tick_hz, seed, stage_id, player_one_id, player_two_id, player_one_plan, player_two_plan]`
+
+Seed is an unsigned 32-bit integer. Stage IDs are 1–9 and fighter IDs are 1–29; fighter IDs must be distinct. Each plan contains exactly eight Hand/Foot/Guard actions.
+
+### Replay frame
+
+`[tick, cell, procedure, state_config_checksum, event_sequence]`
+
+Cell is 0–7 while the match is resolving and 8 for the terminal checkpoint. Procedure is -1 before a procedure starts, 0–14 during a procedure, and must be -1 when cell is 8. The digest covers both the state snapshot and validated configuration; it is a deterministic divergence detector, not a cryptographic signature.
+
 ## Verification
 
 Install the Reaper package/runtime using the Reaper repository's documented workflow, then run:
