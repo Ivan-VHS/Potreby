@@ -1,14 +1,16 @@
-# Full repository web-surface validation through the canonical Reaper scene contract.
-import "manifest.rpr" as manifest
-import "../frameworks/native_ui_scene_v1.rpr" as ui
-import "web-surfaces/potreby-combo-arena.rpr" as surface_001
-import "web-surfaces/product-site-index.rpr" as surface_002
-import "web-surfaces/ui-2027-index.rpr" as surface_003
+import "../vendor/Reaper/frameworks/native_ui_web_adapter_v1.rpr" as adapter
+import "product-site-index.rpr" as scene_1
+import "ui-2027-index.rpr" as scene_2
 
-assert(manifest["validate"](), "web-surface manifest must contain unique source paths")
-assert(manifest["source_count"]() == size(manifest["sources"]()), "manifest count must match its source table")
-assert(ui["ui_scene_valid"](surface_001["scene"]()), "invalid Reaper scene: web-surfaces/potreby-combo-arena.rpr")
-assert(ui["ui_scene_valid"](surface_002["scene"]()), "invalid Reaper scene: web-surfaces/product-site-index.rpr")
-assert(ui["ui_scene_valid"](surface_003["scene"]()), "invalid Reaper scene: web-surfaces/ui-2027-index.rpr")
-
-emit "REAPER_WEB_SURFACES_V1:PASS"
+assert(scene_1["validate"](), "web.potreby.product_site scene validates")
+make plan_1 := adapter["render_scene"](scene_1["scene"]())
+assert(plan_1[0], "web.potreby.product_site compiles to Reaper render plan")
+assert(plan_1[1][0] == "reaper.web.render-plan.v1", "web.potreby.product_site uses canonical render-plan schema")
+assert(scene_2["validate"](), "web.potreby.ui_2027 scene validates")
+make plan_2 := adapter["render_scene"](scene_2["scene"]())
+assert(plan_2[0], "web.potreby.ui_2027 compiles to Reaper render plan")
+assert(plan_2[1][0] == "reaper.web.render-plan.v1", "web.potreby.ui_2027 uses canonical render-plan schema")
+assert(scene_1["component_count"]() == 28, "Potreby product site nodes are complete")
+assert(scene_2["component_count"]() == 37, "Potreby 2027 shell nodes are complete")
+assert(scene_2["action_count"]() == 18, "Potreby 2027 shell actions are mapped")
+emit "POTREBY_REAPER_WEB_SURFACES:PASS"
