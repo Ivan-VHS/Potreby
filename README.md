@@ -55,41 +55,13 @@ CLI checks:
 
 The interactive window needs an X11 display. The automated self-test and CLI checks do not.
 
-## Deterministic reference tools
+## Release package and installation
 
-The root C++ reference core is built as a supporting static library; it is not a second game executable. The build also provides:
+The tagged release workflow builds and tests the Linux x86_64 executable, performs an X11 window smoke test, creates a TGZ installation package, checks the ELF target and exact package contents, and runs the packaged executable's headless CLI/self-test. It rejects unexpected payloads, path traversal and links, and verifies that the staged executable is byte-identical to the executable inside the archive.
 
-    ./build/verify_replay <file.rply>
-    ./build/potreby_replay_to_json <input.rply> [output.json]
-    ./build/potreby_replay_diff <left.rply> <right.rply>
-    ./build/potreby_tournament --matches 10000 --seed 42 --max-ticks 1800
+A release manifest records the exact source commit, tag, platform, toolchain, source timestamp, artifact sizes and SHA-256 digests. The `SHA256SUMS` file covers the standalone binary, TGZ archive and release manifest; checksums are re-checked before GitHub publication. The installer still verifies the TGZ checksum and extracts into a versioned user directory.
 
-The replay verifier re-simulates each normalized input frame and compares the recorded state hash. The JSON exporter produces a readable frame log. The tournament runner is a deterministic, headless CPU-vs-CPU reference-core workload; its output is not a balance certification for the active tactical game.
-
-The reference core uses Q24.8 fixed-point positions, a 60 Hz fixed-step accumulator, explicit replay versions and FNV-1a state hashes. FrameSnapshot save/load and rollback resimulation are covered by C++ acceptance tests. These guarantees apply to the reference core, not automatically to the separate native tactical mode or the external Reaper runtime.
-
-## Repository audit and pre-commit
-
-Run the read-only repository audit:
-
-    python tools/repository_audit.py --check
-
-Install the optional staged-file guard:
-
-    python -m pip install pre-commit
-    pre-commit install
-
-The audit reports repository history/hotspots, local stash and reflog visibility, large files, duplicate content, similar source files, encoding issues, conflict markers and suspicious credential patterns. It does not rewrite Git history, delete archives or modify local backups.
-
-## Controls
-
-The title screen lists the four modes. In fighter select, Player 1 uses the arrow keys or A/D/W/S; Player 2 uses I/J/K/L. During planning, fill all eight cells. Player 1 uses Z (hand), X (foot), C (guard), Backspace (undo) and Enter (start once the plan is 8/8). Local Player 2 uses N (hand), M (foot) and comma (guard); both plans must be 8/8 before the round starts.
-
-## Build artifacts
-
-GitHub Actions builds and tests the Linux x86_64 executable, then uploads both the raw executable and a TGZ package as workflow artifacts. The package contains the executable, this README and the Apache-2.0 license.
-
-The portable package excludes the historical portrait atlas until its redistribution rights have been verified per asset. A source checkout can load the local atlas; the binary package uses a built-in monogram fallback and does not require archived artwork.
+The portable package includes only the executable, README and Apache-2.0 license. Historical artwork, candidate sprite atlases and source audio libraries are not bundled until separate provenance and redistribution review permits it.
 
 ## Repository map
 
@@ -112,9 +84,6 @@ Optional native interop module: ABI, build instructions and project-specific bou
 
 ## Engineering workflow
 
-The repository also includes issue and pull-request templates, a security policy, editor and Git attributes, and a machine-checked repository profile. Validate project data with:
+CI validates the canonical data, installer transaction, asset manifests and release verifier; a separate native job runs the C++ tests under AddressSanitizer and UndefinedBehaviorSanitizer. The release candidate is published only after the packaged bytes pass the same release gates.
 
-    python tools/validate_data.py
-    python tools/validate_assets.py
-
-See docs/REPOSITORY_PROFILE.md, docs/REPO_MAP.md and docs/AUDIT_REPORT.md for repository conventions and current limits.
+See [the repository engineering profile](docs/REPOSITORY_PROFILE.md) for contribution boundaries, [the ecosystem calibration map](docs/ECOSYSTEM_CALIBRATION.md) for cross-repository ownership, and the release workflow for its evidence gates.
