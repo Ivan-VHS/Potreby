@@ -3,6 +3,8 @@ include(GNUInstallDirs)
 
 find_package(Python3 COMPONENTS Interpreter REQUIRED)
 option(POTREBY_ENABLE_AI_ASSISTANT "Build the optional native client for the local DAK Offline AI host" OFF)
+option(POTREBY_ENABLE_ONNX_POLICY "Enable optional in-process ONNX inference for CPU planning" OFF)
+set(POTREBY_ONNXRUNTIME_ROOT "" CACHE PATH "ONNX Runtime installation prefix")
 option(POTREBY_ENABLE_NVIDIA_NSIGHT_PROFILE "Enable the optional NVIDIA Nsight Systems profile target" OFF)
 option(POTREBY_INSTALL_USER_MUSIC "Install the selected user-supplied Potreby soundtrack for local installs" ON)
 
@@ -94,6 +96,7 @@ else()
     add_executable(potreby
         "${POTREBY_SOURCE_DIR}/main.cpp"
         "${POTREBY_SOURCE_DIR}/procedural_combat.cpp"
+        "${POTREBY_SOURCE_DIR}/combat_planner.cpp"
         "${POTREBY_SOURCE_DIR}/fighter_animation.cpp"
         "${POTREBY_SOURCE_DIR}/fighter_motion.cpp"
         "${POTREBY_SOURCE_DIR}/fighter_sprite_atlas_x11.cpp"
@@ -143,6 +146,40 @@ else()
     include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/ImageForge.cmake")
 endif()
 
+# One optional ONNX worker is shared by the Linux and Windows game hosts.
+# The native game remains fully playable when no model or ONNX Runtime is present.
+add_library(potreby-native-policy STATIC
+    "${POTREBY_SOURCE_DIR}/native_policy.cpp"
+)
+target_compile_features(potreby-native-policy PUBLIC cxx_std_20)
+target_include_directories(potreby-native-policy PUBLIC "${POTREBY_SOURCE_DIR}")
+potreby_enable_warnings(potreby-native-policy)
+
+if(POTREBY_ENABLE_ONNX_POLICY)
+    find_path(POTREBY_ONNXRUNTIME_INCLUDE_DIR
+        NAMES onnxruntime_cxx_api.h
+        HINTS "${POTREBY_ONNXRUNTIME_ROOT}/include"
+              "${POTREBY_ONNXRUNTIME_ROOT}/include/onnxruntime/core/session"
+        REQUIRED
+    )
+    find_library(POTREBY_ONNXRUNTIME_LIBRARY
+        NAMES onnxruntime
+        HINTS "${POTREBY_ONNXRUNTIME_ROOT}/lib"
+              "${POTREBY_ONNXRUNTIME_ROOT}/lib64"
+        REQUIRED
+    )
+    target_include_directories(potreby-native-policy PRIVATE
+        "${POTREBY_ONNXRUNTIME_INCLUDE_DIR}")
+    target_compile_definitions(potreby-native-policy PRIVATE
+        POTREBY_HAS_ONNXRUNTIME=1)
+    target_link_libraries(potreby-native-policy PUBLIC
+        "${POTREBY_ONNXRUNTIME_LIBRARY}")
+else()
+    target_compile_definitions(potreby-native-policy PRIVATE
+        POTREBY_HAS_ONNXRUNTIME=0)
+endif()
+
+target_link_libraries(${POTREBY_APP_TARGET} PRIVATE potreby-native-policy)
 
 if(POTREBY_ENABLE_AI_ASSISTANT)
     find_package(CURL REQUIRED)
