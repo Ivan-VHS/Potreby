@@ -131,6 +131,7 @@ struct CombatDebugFighter {
     std::string combo_name;
     CombatDebugRect hitbox;
     CombatDebugRect hurtbox;
+    std::array<CombatDebugRect, 3> hurtboxes{};
     CombatDebugRect pushbox;
 };
 
