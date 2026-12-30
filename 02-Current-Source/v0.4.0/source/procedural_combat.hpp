@@ -14,7 +14,6 @@
 namespace potreby {
 
 inline constexpr int kProceduresPerCell = 15;
-inline constexpr int kCombatTicksPerSecond = 60;
 inline constexpr int kGuardPressureBase = 700;
 inline constexpr int kGuardPressurePerGuard = 3;
 inline constexpr int kGuardBreakDurationTicks = 42;
@@ -23,7 +22,6 @@ inline constexpr int guardPressureLimitFor(int guard_strength) noexcept
     return kGuardPressureBase + guard_strength * kGuardPressurePerGuard;
 }
 
-enum class CombatAction : std::uint8_t { Hand = 0, Foot = 1, Guard = 2 };
 enum class LimbSide : std::uint8_t { Left = 0, Right = 1 };
 inline LimbSide nextLimbSide(bool& next_right) noexcept
 {
@@ -32,7 +30,8 @@ inline LimbSide nextLimbSide(bool& next_right) noexcept
     return side;
 }
 enum class CombatMotion : std::uint8_t {
-    Idle, Advancing, Retreating, Jumping, Attacking, Guarding, Hitstun, Knockout
+    Idle, Advancing, Retreating, Jumping, Attacking, Guarding, Hitstun, Knockout,
+    Parrying, Falling
 };
 enum class CombatEventType : std::uint8_t {
     CellStarted, ProcedureStarted, ComboActivated, AttackStarted,
@@ -76,9 +75,6 @@ struct FighterCombatState {
     bool ultimate_attack = false;
     CombatMotion motion = CombatMotion::Idle;
     CombatAction attack_action = CombatAction::Hand;
-    int attack_startup_ticks = 0;
-    int attack_active_ticks = 0;
-    int attack_recovery_ticks = 0;
 };
 
 struct CombatEvent {
@@ -168,6 +164,9 @@ public:
     void start(const ProceduralCombatConfig& config,
                const Plan& player_one_plan,
                const Plan& player_two_plan);
+    void start(const ProceduralCombatConfig& config,
+               const PlannedRound& player_one_round,
+               const PlannedRound& player_two_round);
     [[nodiscard]] bool queue_input(int player, CombatAction action,
                                     InputPriority priority = InputPriority::Normal) noexcept;
     void advance(double elapsed_seconds);
@@ -242,13 +241,13 @@ private:
     ProceduralCombatConfig config_;
     std::array<Plan, 2> plans_{};
     std::array<PlannedRound, 2> detailed_plans_{};
-    CombatTelemetry telemetry_{};
+    CombatRuntimeTelemetry telemetry_{};
+    CombatTelemetry balance_telemetry_{};
     std::array<FighterRuntime, 2> fighters_{};
     std::array<int, kCombatCellCount> cell_duration_ticks_{};
     std::array<int, kCombatCellCount> procedure_counts_{};
     std::vector<CombatEvent> events_;
     std::array<CombatInputBuffer, 2> input_buffers_{};
-    CombatTelemetry telemetry_{};
     CombatFrameJournal frame_journal_{};
     std::uint32_t random_state_ = 0x50545242u;
     std::uint64_t event_sequence_ = 0;
@@ -273,6 +272,7 @@ private:
                                     BodyRegion region) const noexcept;
     [[nodiscard]] Rect make_hitbox(const FighterRuntime& fighter) const noexcept;
     [[nodiscard]] ComboInfo combo_for_cell(int player, std::size_t cell) const;
+    [[nodiscard]] std::uint64_t state_hash() const noexcept;
 
     void emit(CombatEventType type, int actor, int damage, std::string message);
     void record_frame() noexcept;
