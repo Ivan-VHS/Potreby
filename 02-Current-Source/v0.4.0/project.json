@@ -9,7 +9,13 @@
   "project_root": "projects/potreby",
   "source_of_truth": {
     "fighter_roster": "assets/fighters/fighter_roster_30.json",
+    "expanded_roster_manifest": "assets/fighters/fighter_roster_30.json",
+    "fighter_motion_library": "assets/fighters/production-motion-library.v1.json",
     "arenas": "data/arenas.v1.json",
+    "native_combat_runtime": "source/procedural_combat.cpp",
+    "native_entrypoint": "source/main.cpp",
+    "native_motion_runtime": "source/fighter_motion.cpp",
+    "native_theme": "source/presentation_theme.hpp",
     "reaper_public_api": "reaper/source/potreby.rpr",
     "reaper_combat_engine": "reaper/source/potreby_engine.rpr",
     "reaper_game_data": "reaper/source/potreby_data.rpr",
@@ -26,6 +32,7 @@
     "audio_source_library": "../../Manifests/audio-source-library.v1.json",
     "music_playback": "source/music_player.cpp",
     "music_playback_tests": "tests/music_director_tests.cpp",
+    "combat_pose_atlas_source": "assets/fighters/combat_pose_atlas.b64/part-01.txt",
     "original_fighter_combat_stats": "data/fighters.v1.json",
     "windows_host": "source/windows_main.cpp",
     "windows_roster_generator": "tools/generate_windows_data.py",
@@ -64,9 +71,11 @@
   ],
   "stage_count": 9,
   "canonical_runtime": {
-    "language": "Reaper",
-    "source_extension": ".rpr",
+    "language": "C++20",
+    "source_extension": ".cpp",
     "simulation_rate_hz": 60,
+    "round_model": "eight-cells-three-actions-automatic-procedural-resolution",
+    "input_model": "pre-round-plan-and-resolve",
     "network_authority": "deterministic-local-simulation"
   },
   "host_prototype": {
@@ -153,5 +162,12 @@
       "underground_ring_16_bit_rooftop": "Terminal Knockout",
       "metro_depot_final_arcade_stage": "Terminal Knockout 2"
     }
+  },
+  "reaper_prototype": {
+    "status": "separate-reference-prototype-not-active-native-host",
+    "language": "Reaper",
+    "source_extension": ".rpr",
+    "roster_scope": 14,
+    "note": "Preserved as a separate deterministic prototype; the active native game resolves rounds in the C++20 combat runtime."
   }
 }

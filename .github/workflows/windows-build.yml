@@ -56,6 +56,9 @@ jobs:
       - name: Smoke-test Windows executable
         run: .\build\windows\bin\Release\Potreby.exe --self-test
 
+      - name: Validate authoritative roster and data manifests
+        run: python tools/validate_data.py
+
       - name: Assemble portable Windows ZIP
         run: cpack --config build/windows/CPackConfig.cmake -C Release -B build/windows
 

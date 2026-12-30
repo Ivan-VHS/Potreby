@@ -82,6 +82,10 @@ void ProceduralCombat::start(const ProceduralCombatConfig& config,
         fighter.definition = definitions[index];
         fighter.state.name = definitions[index].name;
         fighter.state.health = definitions[index].max_health;
+        fighter.state.guard_pressure = 0;
+        fighter.state.guard_pressure_limit =
+            guardPressureLimitFor(definitions[index].guard_strength);
+        fighter.state.guard_break_ticks = 0;
         fighter.state.x = clamp(starts[index], kFighterHalfWidth,
                                 config.arena_width - kFighterHalfWidth);
         fighter.state.facing = index == 0 ? 1 : -1;
@@ -345,6 +349,21 @@ void ProceduralCombat::update_fighter(int index)
         state.guarding = false;
         return;
     }
+
+    // Guard pressure cools only when the player commits to an offensive cell.
+    // This makes repeated blocking a real tactical trade-off, not a free answer.
+    if (action != CombatAction::Guard && state.guard_pressure > 0) {
+        state.guard_pressure = std::max(0, state.guard_pressure - 8);
+    }
+    if (state.guard_break_ticks > 0) {
+        --state.guard_break_ticks;
+        state.guarding = false;
+        state.motion = state.guard_break_ticks > kGuardBreakDurationTicks / 2
+            ? CombatMotion::Falling : CombatMotion::Hitstun;
+        update_jump(fighter);
+        return;
+    }
+
     if (fighter.cooldown_ticks > 0) --fighter.cooldown_ticks;
     if (state.stun_ticks > 0) {
         --state.stun_ticks;
@@ -398,14 +417,18 @@ void ProceduralCombat::update_fighter(int index)
     const int direction = sign(opponent.state.x - state.x);
     state.guarding = action == CombatAction::Guard;
     const int gap = distance(state, opponent.state);
+    // Treat the full startup window as a readable threat. Waiting until the
+    // active window lets a Guard cell retreat before its first real block.
     const bool opponent_threatening = opponent.state.attacking &&
-        opponent.state.attack_elapsed_ticks >= opponent.attack_startup_ticks - 2;
+        opponent.state.attack_elapsed_ticks >= 0;
 
     if (action == CombatAction::Guard) {
-        if (opponent_threatening && gap < 170 &&
-            fighter.tactical_variant == 0 && fighter.jump_remaining_ticks == 0) {
-            start_jump(fighter, -direction, true);
-            move_away(fighter, direction, 1);
+        // A committed Guard cell must hold its defensive posture when an attack
+        // is already threatening. Evasive movement is reserved for neutral space;
+        // otherwise a fighter could bypass guard pressure by auto-dodging every
+        // incoming strike instead of actually blocking it.
+        if (opponent_threatening && gap < 170) {
+            state.motion = CombatMotion::Guarding;
         } else if (gap > 270) {
             if (gap > 390 && fighter.tactical_variant == 1 &&
                 fighter.jump_remaining_ticks == 0) start_jump(fighter, direction, false);
@@ -417,12 +440,11 @@ void ProceduralCombat::update_fighter(int index)
             move_toward(fighter, direction, dash ? 3 : (run ? 2 : 0));
             if (dash) state.motion = CombatMotion::Dashing;
             else if (run) state.motion = CombatMotion::Running;
-        } else if (gap < 142) {
-            if (fighter.tactical_variant == 4) {
-                state.motion = CombatMotion::Crouching;
-                return;
-            }
-            move_away(fighter, direction);
+        } else if (gap < 142 && fighter.tactical_variant == 4) {
+            // A low guard is a presentation variation, not an automatic retreat.
+            // Pushbox resolution already keeps fighter bodies from overlapping.
+            state.motion = CombatMotion::Crouching;
+            return;
         }
         if (fighter.jump_remaining_ticks > 0) state.motion = current_jump_motion();
         else if (state.motion != CombatMotion::Dashing &&
@@ -578,8 +600,41 @@ void ProceduralCombat::apply_contact(const Contact& contact)
         defender.state.guarding = true;
         defender.state.x = clamp(defender.state.x + attacker.state.facing * 4,
                                  kFighterHalfWidth, config_.arena_width - kFighterHalfWidth);
+
+        if (contact.counter) {
+            // A planned Guard-Counter route vents pressure as its tactical reward.
+            defender.state.guard_pressure = std::max(
+                0, defender.state.guard_pressure - defender.state.guard_pressure_limit / 5);
+        } else {
+            const int pressure = 90 + attacker.attack_damage / 4;
+            defender.state.guard_pressure = std::min(
+                defender.state.guard_pressure_limit,
+                defender.state.guard_pressure + pressure);
+        }
+
         emit(CombatEventType::AttackBlocked, contact.defender, 0,
              defender_name + " BLOCKS " + attacker_name + " — 0 DAMAGE");
+
+        if (!contact.counter &&
+            defender.state.guard_pressure >= defender.state.guard_pressure_limit) {
+            defender.state.guard_pressure = defender.state.guard_pressure_limit / 3;
+            defender.state.guard_break_ticks = kGuardBreakDurationTicks;
+            defender.state.stun_ticks = 0;
+            defender.state.guarding = false;
+            defender.state.attacking = false;
+            defender.state.attack_elapsed_ticks = -1;
+            defender.state.hit_applied = false;
+            defender.state.motion = CombatMotion::Falling;
+            defender.state.recovery_ticks = 0;
+            defender.state.recovery_elapsed_ticks = 0;
+            defender.state.recovery_total_ticks = 0;
+            defender.cooldown_ticks = 8;
+            hitstop_ticks_ = std::max(hitstop_ticks_, 8);
+            emit(CombatEventType::GuardBreak, contact.defender, 0,
+                 defender_name + " GUARD BREAK — OPEN FOR PUNISH");
+            return;
+        }
+
         if (contact.counter) {
             const int counter_damage = std::max(1, defender.combo_counter_damage);
             hitstop_ticks_ = std::max(hitstop_ticks_, 6);
