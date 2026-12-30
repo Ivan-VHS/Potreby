@@ -31,11 +31,9 @@ jobs:
       - name: Install native dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential cmake libx11-dev libpng-dev xvfb
-
-      - name: Configure the canonical game
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-
+          sudo apt-get install -y libx11-dev libpng-dev pkg-config libsdl2-dev
+      - name: Configure
+        run: cmake -S . -B build -DPOTREBY_BUILD_TESTS=ON -DPOTREBY_BUILD_TOOLS=ON -DCMAKE_BUILD_TYPE=Release
       - name: Build
         run: cmake --build build --parallel
 

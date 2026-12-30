@@ -1,0 +1,43 @@
+name: Potreby procedural combat
+
+on:
+  push:
+    branches:
+      - feat/potreby-procedural-combat-2027
+    paths:
+      - "02-Current-Source/v0.4.0/**"
+      - "source/combat/**"
+      - "source/audio/**"
+      - "tests/test_procedural_combat.cpp"
+      - "docs/PROCEDURAL_COMBAT_2027*"
+      - ".github/workflows/procedural-combat.yml"
+  pull_request:
+    paths:
+      - "02-Current-Source/v0.4.0/**"
+      - "source/combat/**"
+      - "source/audio/**"
+      - "tests/test_procedural_combat.cpp"
+      - "docs/PROCEDURAL_COMBAT_2027*"
+      - ".github/workflows/procedural-combat.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install native dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++ libx11-dev libpng-dev libsdl2-dev pkg-config
+      - name: Configure
+        run: cmake -S 02-Current-Source/v0.4.0 -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+      - name: Build
+        run: cmake --build build/potreby --parallel 2
+      - name: Run CTest
+        run: ctest --test-dir build/potreby --output-on-failure
+      - name: Run native gameplay self-test
+        run: ./build/potreby/bin/potreby --self-test
