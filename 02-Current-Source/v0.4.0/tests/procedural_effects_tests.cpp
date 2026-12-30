@@ -27,6 +27,14 @@ int main()
         for (int index = 0; index < 1000; ++index)
             require(first.next_u32() == second.next_u32(), "PCG stream must be reproducible");
 
+        DeterministicRng reference;
+        reference.seed(42U, 54U);
+        constexpr std::array<std::uint32_t, 5> pcg_reference{
+            0xA15C02B7U, 0x7B47F409U, 0xBA1D3330U, 0x83D2F293U, 0xBFA4784BU
+        };
+        for (const std::uint32_t expected : pcg_reference)
+            require(reference.next_u32() == expected, "PCG32 must match the reference sequence");
+
         ProceduralEffects a;
         ProceduralEffects b;
         a.reset(0xCAFEBABEULL);
