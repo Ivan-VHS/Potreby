@@ -290,20 +290,22 @@ private:
             HDC dc = BeginPaint(hwnd_, &paint);
             RECT client{};
             GetClientRect(hwnd_, &client);
-            Graphics graphics(dc);
-            graphics.SetSmoothingMode(SmoothingModeAntiAlias);
-            graphics.SetInterpolationMode(InterpolationModeHighQualityBicubic);
-            graphics.SetTextRenderingHint(TextRenderingHintAntiAliasGridFit);
-            graphics.Clear(gdip({5, 8, 13}));
+            {
+                Graphics graphics(dc);
+                graphics.SetSmoothingMode(SmoothingModeAntiAlias);
+                graphics.SetInterpolationMode(InterpolationModeHighQualityBicubic);
+                graphics.SetTextRenderingHint(TextRenderingHintAntiAliasGridFit);
+                graphics.Clear(gdip({5, 8, 13}));
 
-            const float scaleX = static_cast<float>(client.right - client.left) / static_cast<float>(kWidth);
-            const float scaleY = static_cast<float>(client.bottom - client.top) / static_cast<float>(kHeight);
-            const float scale = std::max(0.1F, std::min(scaleX, scaleY));
-            const float offsetX = (static_cast<float>(client.right - client.left) - kWidth * scale) * 0.5F;
-            const float offsetY = (static_cast<float>(client.bottom - client.top) - kHeight * scale) * 0.5F;
-            Matrix transform(scale, 0.0F, 0.0F, scale, offsetX, offsetY);
-            graphics.SetTransform(&transform);
-            render(graphics);
+                const float scaleX = static_cast<float>(client.right - client.left) / static_cast<float>(kWidth);
+                const float scaleY = static_cast<float>(client.bottom - client.top) / static_cast<float>(kHeight);
+                const float scale = std::max(0.1F, std::min(scaleX, scaleY));
+                const float offsetX = (static_cast<float>(client.right - client.left) - kWidth * scale) * 0.5F;
+                const float offsetY = (static_cast<float>(client.bottom - client.top) - kHeight * scale) * 0.5F;
+                Matrix transform(scale, 0.0F, 0.0F, scale, offsetX, offsetY);
+                graphics.SetTransform(&transform);
+                render(graphics);
+            }
             EndPaint(hwnd_, &paint);
             return 0;
         }
