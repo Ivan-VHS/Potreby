@@ -78,7 +78,7 @@ jobs:
               const markdownPath = /\.(md|mdx|rst|txt)$/i;
 
               const isAllowed = (path) => {
-                if (blockedPrefixes.some((prefix) => path.startsWith(prefix)) return false;
+                if (blockedPrefixes.some((prefix) => path.startsWith(prefix))) return false;
                 if (allowedRootFiles.has(path)) return true;
                 return markdownPath.test(path) &&
                   allowedPrefixes.some((prefix) => path.startsWith(prefix));
