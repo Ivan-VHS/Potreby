@@ -737,7 +737,18 @@ private:
     {
         ++presentation_tick_;
         if (impact_flash_ > 0) --impact_flash_;
-        if (scene_ != Scene::Fight || paused_ || !combat_.active()) {
+        if (scene_ != Scene::Fight) {
+            previous_frame_ = Clock::now();
+            return;
+        }
+        // A finished round is inactive by contract. Resolve it before testing
+        // active(), otherwise the match would remain on the final fight frame.
+        if (combat_.finished()) {
+            complete_round();
+            previous_frame_ = Clock::now();
+            return;
+        }
+        if (paused_ || !combat_.active()) {
             previous_frame_ = Clock::now();
             return;
         }
