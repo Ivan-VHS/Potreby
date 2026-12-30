@@ -28,28 +28,27 @@ int main(){
                 ==potreby::AnimationClip::KickFoot,"foot attacks map to kick");
         require(potreby::clipForCombatMotion(potreby::CombatMotion::Attacking,potreby::CombatAction::Hand,7)
                 ==potreby::AnimationClip::Combo07,"seven-link combo maps correctly");
-        auto blendCatalog=potreby::makePoseOnlyCatalog();
-        std::vector<potreby::SpriteFrame> idleFrames,walkFrames;
-        for(int i=0;i<6;++i)idleFrames.push_back({(i%5)*128,(i/5)*128,128,128,1});
-        for(int i=0;i<8;++i)walkFrames.push_back({(i%5)*128,(i/5)*128,128,128,1});
-        require(blendCatalog.defineClip(0,potreby::AnimationClip::Idle,idleFrames,true),
-                "idle blend source clip must be accepted");
-        require(blendCatalog.defineClip(0,potreby::AnimationClip::Walk,walkFrames,true),
-                "walk blend target clip must be accepted");
-        potreby::AnimationPlayer blended;
-        blended.bind(blendCatalog,0);
-        require(blended.play(potreby::AnimationClip::Idle),"idle clip must start");
-        blended.advance(8);
-        require(blended.play(potreby::AnimationClip::Walk),"walk clip must start");
-        require(blended.transitioning()&&blended.previousFrame()!=nullptr,
-                "clip change must retain the outgoing pose");
-        blended.advance(4);
-        require(blended.transitionProgress()>0.45f&&blended.transitionProgress()<0.55f,
-                "eight tick blend must expose its midpoint");
-        blended.advance(4);
-        require(!blended.transitioning()&&blended.transitionProgress()==1.0f,
-                "clip blend must finish after eight ticks");
-
+        potreby::ProceduralAnimationMixer mixer;
+        potreby::ProceduralPoseInput poseInput{};
+        poseInput.motion=potreby::CombatMotion::Idle;
+        poseInput.action=potreby::CombatAction::Hand;
+        mixer.update(poseInput,1);
+        const float idleHand=mixer.pose().front_hand.x;
+        poseInput.motion=potreby::CombatMotion::Attacking;
+        poseInput.attack_elapsed_ticks=6;
+        poseInput.attack_startup_ticks=6;
+        poseInput.attack_active_ticks=4;
+        poseInput.attack_recovery_ticks=18;
+        poseInput.combo_length=4;
+        mixer.update(poseInput,1);
+        const float transitionHand=mixer.pose().front_hand.x;
+        mixer.update(poseInput,12);
+        const float attackHand=mixer.pose().front_hand.x;
+        require(transitionHand>idleHand,"attack overlay should begin blending on the first simulation tick");
+        require(attackHand>transitionHand,"attack pose should converge toward its authored extension");
+        poseInput.motion=potreby::CombatMotion::Guarding;
+        mixer.update(poseInput,30);
+        require(mixer.pose().front_hand.y<-90.0F,"guard pose should blend both hands into a high cover");
     }catch(const std::exception& error){
         std::cerr<<"[FAIL] "<<error.what()<<'\n';
         return EXIT_FAILURE;
