@@ -70,11 +70,19 @@ ctest --test-dir build --output-on-failure --no-tests=error
 python3 tools/validate_data.py
 ~~~
 
-These commands run the repository's local verification suite. GitHub Actions workflows are currently absent; no remote CI pass is implied.
+These commands run the local verification suite. The repository also runs Windows and Linux native build/test workflows; check the current pull request status before treating a platform build as qualified.
 
 ## Controls
 
 See the [Potreby 0.4.0 controls guide](02-Current-Source/v0.4.0/docs/controls.md) for menu navigation, fighter and arena selection, and the eight-slot round plan. After both plans are locked, combat resolves automatically; only pause/resume remains available.
+
+
+
+## Native technology integration
+
+- [Native runtime integration v1](docs/NATIVE_RUNTIME_INTEGRATION_V1.md) — ONNX worker, shared native input contract, SDL3 qualification, Sprite Forge, AnimationPlayer, replay-signature threat model and reproducible build matrix.
+- [Native game ecosystem v1](docs/NATIVE_GAME_ECOSYSTEM_V1_RU.md) — 50-language catalog and adoption policy.
+- [Native host convergence](docs/NATIVE_HOST_CONVERGENCE_V1.md) — Win32/X11 boundaries and SDL3 parity gates.
 
 ## Project layout
 
