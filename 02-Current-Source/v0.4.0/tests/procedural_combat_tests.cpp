@@ -48,8 +48,8 @@ void test_limb_side_sequences_alternate_independently()
             "the first kick must use the right leg");
     require(nextLimbSide(next_foot_right) == LimbSide::Left,
             "the second kick must use the left leg");
-    require(next_hand_right && next_foot_right,
-            "hand and leg alternation state must remain independent");
+    require(!next_hand_right && next_foot_right,
+            "three hand strikes leave the next hand on the left; two kicks leave the next foot on the right");
 }
 
 void test_eight_slots_and_three_action_vocabulary()
@@ -254,6 +254,44 @@ void test_block_contact_freezes_fighter_state_for_hitstop()
             "Fighter attack frames must freeze while hit-stop is active");
 }
 
+void test_simultaneous_contacts_resolve_as_a_trade()
+{
+    ProceduralCombat combat;
+    combat.start(config(400, 470), all(CombatAction::Hand), all(CombatAction::Hand));
+    combat.step_ticks(7);
+
+    require(combat.player_one().health < 1000 && combat.player_two().health < 1000,
+            "Both fighters whose active hitboxes connect on the same tick must take damage");
+
+    int hit_events = 0;
+    for (const auto& event : combat.events()) {
+        if (event.type == CombatEventType::HitConnected) ++hit_events;
+    }
+    require(hit_events >= 2,
+            "Contact collection must preserve both sides of a simultaneous trade");
+}
+
+void test_advance_matches_fixed_tick_partition()
+{
+    ProceduralCombat stepped;
+    ProceduralCombat advanced;
+    const auto plan = all(CombatAction::Guard);
+    stepped.start(config(360, 920), plan, plan);
+    advanced.start(config(360, 920), plan, plan);
+
+    stepped.step_ticks(600);
+    for (int frame = 0; frame < 40; ++frame) advanced.advance(0.25);
+
+    require(stepped.player_one().health == advanced.player_one().health &&
+            stepped.player_two().health == advanced.player_two().health &&
+            stepped.player_one().x == advanced.player_one().x &&
+            stepped.player_two().x == advanced.player_two().x &&
+            stepped.current_cell() == advanced.current_cell() &&
+            stepped.current_procedure() == advanced.current_procedure() &&
+            stepped.current_cell_elapsed_ticks() == advanced.current_cell_elapsed_ticks(),
+            "The same deterministic 60 Hz tick budget must produce the same combat state");
+}
+
 void test_one_hundred_headless_rounds_complete_all_cells()
 {
     for (std::uint32_t seed = 1; seed <= 100u; ++seed) {
@@ -302,6 +340,8 @@ int main()
         test_invalid_fighter_stats_and_actions_are_rejected();
         test_advance_caps_catch_up_and_ignores_invalid_time();
         test_block_contact_freezes_fighter_state_for_hitstop();
+        test_simultaneous_contacts_resolve_as_a_trade();
+        test_advance_matches_fixed_tick_partition();
         test_one_hundred_headless_rounds_complete_all_cells();
     } catch (const std::exception& error) {
         std::cerr << "[FAIL] " << error.what() << '\n';
