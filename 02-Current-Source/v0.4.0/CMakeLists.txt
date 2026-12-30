@@ -63,6 +63,8 @@ if(WIN32)
         "${POTREBY_GENERATED_DATA}"
     )
     add_dependencies(Potreby potreby-windows-data potreby-windows-atlas)
+    set_target_properties(Potreby PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${POTREBY_RUNTIME_DIR}")
     target_compile_features(Potreby PRIVATE cxx_std_20)
     target_include_directories(Potreby PRIVATE "${POTREBY_SOURCE_DIR}" "${POTREBY_GENERATED_DIR}")
     target_compile_definitions(Potreby PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX POTREBY_VERSION="${PROJECT_VERSION}")
@@ -95,6 +97,8 @@ else()
         "${POTREBY_SOURCE_DIR}/fighter_sprite_atlas_x11.cpp"
         "${POTREBY_SOURCE_DIR}/music_player.cpp"
     )
+    set_target_properties(potreby PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${POTREBY_RUNTIME_DIR}")
     target_compile_features(potreby PRIVATE cxx_std_20)
     target_include_directories(potreby PRIVATE ${X11_INCLUDE_DIR})
     target_link_libraries(potreby PRIVATE ${X11_LIBRARIES} PNG::PNG)
