@@ -220,38 +220,22 @@ AnimationClip clipForCombatMotion(CombatMotion motion, CombatAction action,
     switch (motion) {
     case CombatMotion::Idle: return AnimationClip::Idle;
     case CombatMotion::Advancing: return AnimationClip::Walk;
-    case CombatMotion::Running: return AnimationClip::Run;
     case CombatMotion::Retreating: return AnimationClip::Backstep;
-    case CombatMotion::JumpStarting: return AnimationClip::JumpStart;
     case CombatMotion::Jumping: return AnimationClip::JumpFlight;
-    case CombatMotion::JumpLanding: return AnimationClip::JumpLand;
-    case CombatMotion::Dashing: return AnimationClip::Dash;
-    // The legacy atlas contract has no separate crouch/parry/get-up strips yet.
-    // The native procedural motion rig still renders those states distinctly.
-    case CombatMotion::Crouching: return AnimationClip::Guard;
     case CombatMotion::Attacking:
         return action == CombatAction::Foot ? AnimationClip::KickFoot : AnimationClip::PunchHand;
-    case CombatMotion::Guarding:
-    case CombatMotion::Parrying: return AnimationClip::Guard;
-    case CombatMotion::Falling: return AnimationClip::Fall;
+    case CombatMotion::Guarding: return AnimationClip::Guard;
     case CombatMotion::Hitstun: return AnimationClip::HitReact;
-    case CombatMotion::Recovering: return AnimationClip::Reaction;
     case CombatMotion::Knockout: return AnimationClip::Defeat;
     }
     return AnimationClip::Idle;
 }
 
-AnimationCatalog makePoseOnlyCatalog(std::size_t fighter_count,
-                                      std::size_t atlas_roster_offset)
+AnimationCatalog makePoseOnlyCatalog()
 {
-    if (atlas_roster_offset > fighter_count ||
-        kFighterSpriteSlots > fighter_count - atlas_roster_offset)
-        return AnimationCatalog{};
-    AnimationCatalog catalog(fighter_count);
+    AnimationCatalog catalog(kFighterSpriteSlots);
     for (std::size_t slot = 0; slot < kFighterSpriteSlots; ++slot) {
-        const std::size_t fighter_index = atlas_roster_offset + slot;
-        if (!catalog.defineClip(fighter_index, AnimationClip::ReadyPose,
-                                {poseFrameForSlot(slot)}, true))
+        if (!catalog.defineClip(slot, AnimationClip::ReadyPose, {poseFrameForSlot(slot)}, true))
             return AnimationCatalog{};
     }
     return catalog;
