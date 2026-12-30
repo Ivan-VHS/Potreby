@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.20)
 include(GNUInstallDirs)
 
 find_package(Python3 COMPONENTS Interpreter REQUIRED)
-option(POTREBY_ENABLE_AI_ASSISTANT "Build the optional native OpenAI / NVIDIA NIM client" OFF)
+option(POTREBY_ENABLE_AI_ASSISTANT "Build the optional native client for the local DAK Offline AI host" OFF)
 option(POTREBY_ENABLE_NVIDIA_NSIGHT_PROFILE "Enable the optional NVIDIA Nsight Systems profile target" OFF)
 option(POTREBY_INSTALL_USER_MUSIC "Install the selected user-supplied Potreby soundtrack for local installs" ON)
 
