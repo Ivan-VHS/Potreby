@@ -872,6 +872,8 @@ void drawFight(){
       std::max(1,two.guard_pressure_limit);
   rect(116,76,436,4,{42,42,42});rect(116,76,p1GuardWidth,4,{255,214,0});
   rect(780,76,436,4,{42,42,42});rect(780+436-p2GuardWidth,76,p2GuardWidth,4,{255,214,0});
+  text(116,94,"GUARD PRESSURE",{255,214,0},9);
+  text(1117,94,"GUARD PRESSURE",{255,214,0},9);
   text(585,55,"CELL",{245,246,248});text(615,80,std::to_string(cell+1)+" / 8",{255,230,0});
   text(560,111,"PROC "+std::to_string(std::max(1,proceduralCombat.current_procedure()+1))+" / 15",{255,255,255});
   const int duration=std::max(1,proceduralCombat.current_cell_duration_ticks());
