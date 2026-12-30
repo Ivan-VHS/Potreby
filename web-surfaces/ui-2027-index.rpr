@@ -1,9 +1,67 @@
 import "../frameworks/native_ui_scene_v1.rpr" as ui
 
 export craft scene() {
-    yield ["reaper.native-ui.scene.v1","web.potreby.ui_2027","POTREBY Tactical Fighting · UI Shell 2027","desktop",960,540,"imperial-noir","sidebar",[["p.ui.root","","window","root","POTREBY Tactical Fighting · UI Shell 2027","","visible",0,""],["p.ui.top","p.ui.root","header","topbar","POTREBY / TACTICAL FIGHTING","","visible",0,""],["p.ui.brand","p.ui.top","brand","topbar","POTREBY","","visible",0,""],["p.ui.body","p.ui.root","workspace_grid","content","Tactical duel planner · eight combat cells","","visible",0,""],["p.ui.sidebar","p.ui.body","navigation","sidebar","WORKSPACE","","visible",0,""],["p.ui.nav.1","p.ui.sidebar","nav_item","navigation","Fight desk","p.ui.act.nav.1","visible",1,"workspace.active_view"],["p.ui.nav.2","p.ui.sidebar","nav_item","navigation","Fighter select","p.ui.act.nav.2","visible",2,"workspace.active_view"],["p.ui.nav.3","p.ui.sidebar","nav_item","navigation","Planning","p.ui.act.nav.3","visible",3,"workspace.active_view"],["p.ui.nav.4","p.ui.sidebar","nav_item","navigation","Arena","p.ui.act.nav.4","visible",4,"workspace.active_view"],["p.ui.nav.5","p.ui.sidebar","nav_item","navigation","Training","p.ui.act.nav.5","visible",5,"workspace.active_view"],["p.ui.nav.6","p.ui.sidebar","nav_item","navigation","Gallery","p.ui.act.nav.6","visible",6,"workspace.active_view"],["p.ui.nav.7","p.ui.sidebar","nav_item","navigation","Match log","p.ui.act.nav.7","visible",7,"workspace.active_view"],["p.ui.nav.8","p.ui.sidebar","nav_item","navigation","Settings","p.ui.act.nav.8","visible",8,"workspace.active_view"],["p.ui.main","p.ui.body","workspace_grid","primary","Fight desk workspace","","visible",0,""],["p.ui.heading","p.ui.main","article","primary","Plan the sequence. Read the board. Resolve.","","visible",0,""],["p.ui.description","p.ui.main","article","secondary","Build a bounded tactical plan across eight combat cells before round resolution.","","visible",0,""],["p.ui.active","p.ui.main","status_bar","status","ACTIVE VIEW · Fight desk","","visible",0,"workspace.active_view"],["p.ui.match","p.ui.main","metric","primary","PLAYER 01 · KAIRO · ROUND 02 / 05 · PLAN YOUR CELLS · OPPONENT MIRA · READY","","visible",0,""],["p.ui.board","p.ui.main","article","primary","Tactical grid / 8 cells · 3 actions · planning preview","","visible",0,""],["p.ui.cell.1","p.ui.board","button","primary","CELL 01 · SELECT / CYCLE","p.ui.act.cell.1","visible",9,"combat.plan.cell.1"],["p.ui.cell.2","p.ui.board","button","primary","CELL 02 · SELECT / CYCLE","p.ui.act.cell.2","visible",10,"combat.plan.cell.2"],["p.ui.cell.3","p.ui.board","button","primary","CELL 03 · SELECT / CYCLE","p.ui.act.cell.3","visible",11,"combat.plan.cell.3"],["p.ui.cell.4","p.ui.board","button","primary","CELL 04 · SELECT / CYCLE","p.ui.act.cell.4","visible",12,"combat.plan.cell.4"],["p.ui.cell.5","p.ui.board","button","primary","CELL 05 · SELECT / CYCLE","p.ui.act.cell.5","visible",13,"combat.plan.cell.5"],["p.ui.cell.6","p.ui.board","button","primary","CELL 06 · SELECT / CYCLE","p.ui.act.cell.6","visible",14,"combat.plan.cell.6"],["p.ui.cell.7","p.ui.board","button","primary","CELL 07 · SELECT / CYCLE","p.ui.act.cell.7","visible",15,"combat.plan.cell.7"],["p.ui.cell.8","p.ui.board","button","primary","CELL 08 · SELECT / CYCLE","p.ui.act.cell.8","visible",16,"combat.plan.cell.8"],["p.ui.combo","p.ui.main","stat_card","secondary","Combo analysis · candidate route HAND → GUARD → FOOT","","visible",0,""],["p.ui.check.adjacency","p.ui.combo","status_bar","secondary","Read adjacent cells · PENDING","","visible",0,""],["p.ui.check.patterns","p.ui.combo","status_bar","secondary","Check combo patterns · PENDING","","visible",0,""],["p.ui.check.modifiers","p.ui.combo","status_bar","secondary","Apply arena modifiers · PENDING","","visible",0,""],["p.ui.check.order","p.ui.combo","status_bar","secondary","Resolve turn order · PENDING","","visible",0,""],["p.ui.resolve","p.ui.combo","button","toolbar","RESOLVE ROUND","p.ui.act.resolve","visible",17,""],["p.ui.sequence","p.ui.main","list","secondary","Input sequence · 10 input slots · preview plan","","visible",0,""],["p.ui.search","p.ui.main","search","toolbar","Search workspace","p.ui.act.search","visible",18,"workspace.search"],["p.ui.footer","p.ui.root","status_bar","footer","POTREBY · SHELL READY · LOCAL DATA · NO BACKEND · 16:9 DESIGN SYSTEM / 2027","","visible",0,""],["p.ui.toast","p.ui.root","toast_region","overlay","Local preview feedback","","hidden",0,"workspace.toast"]],[["p.ui.act.nav.1","select","ui.write",false,"","workspace.section.fight-desk"],["p.ui.act.nav.2","select","ui.write",false,"","workspace.section.fighter-select"],["p.ui.act.nav.3","select","ui.write",false,"","workspace.section.planning"],["p.ui.act.nav.4","select","ui.write",false,"","workspace.section.arena"],["p.ui.act.nav.5","select","ui.write",false,"","workspace.section.training"],["p.ui.act.nav.6","select","ui.write",false,"","workspace.section.gallery"],["p.ui.act.nav.7","select","ui.write",false,"","workspace.section.match-log"],["p.ui.act.nav.8","select","ui.write",false,"","workspace.section.settings"],["p.ui.act.cell.1","adjust","ui.write",false,"","combat.preview.cell.1.cycle"],["p.ui.act.cell.2","adjust","ui.write",false,"","combat.preview.cell.2.cycle"],["p.ui.act.cell.3","adjust","ui.write",false,"","combat.preview.cell.3.cycle"],["p.ui.act.cell.4","adjust","ui.write",false,"","combat.preview.cell.4.cycle"],["p.ui.act.cell.5","adjust","ui.write",false,"","combat.preview.cell.5.cycle"],["p.ui.act.cell.6","adjust","ui.write",false,"","combat.preview.cell.6.cycle"],["p.ui.act.cell.7","adjust","ui.write",false,"","combat.preview.cell.7.cycle"],["p.ui.act.cell.8","adjust","ui.write",false,"","combat.preview.cell.8.cycle"],["p.ui.act.resolve","command","ui.write",false,"","preview.resolve_round_not_connected"],["p.ui.act.search","filter","ui.write",false,"","workspace.local_filter"]]]
+    yield [
+        "reaper.native-ui.scene.v1", "web.potreby.ui-2027-index",
+        "POTREBY / Tactical Fighting · UI Shell 2027", "desktop", 1280, 720,
+        "potreby-arena-2027", "grid",
+        [
+            ["potreby.ui27.root", "", "window", "root", "POTREBY tactical fighting workbench", "", "visible", 0, "potreby.session"],
+            ["potreby.ui27.header", "potreby.ui27.root", "header", "topbar", "POTREBY workspace header", "", "visible", 0, ""],
+            ["potreby.ui27.brand", "potreby.ui27.header", "brand", "topbar", "POTREBY Tactical Fighting", "", "visible", 0, ""],
+            ["potreby.ui27.sidebar", "potreby.ui27.root", "navigation", "sidebar", "Workspace navigation", "", "visible", 0, ""],
+            ["potreby.ui27.nav.fight", "potreby.ui27.sidebar", "nav_item", "navigation", "Fight desk", "potreby.ui27.nav.fight", "selected", 1, ""],
+            ["potreby.ui27.nav.fighters", "potreby.ui27.sidebar", "nav_item", "navigation", "Fighter select", "potreby.ui27.nav.fighters", "visible", 2, ""],
+            ["potreby.ui27.nav.plan", "potreby.ui27.sidebar", "nav_item", "navigation", "Planning", "potreby.ui27.nav.plan", "visible", 3, ""],
+            ["potreby.ui27.nav.arena", "potreby.ui27.sidebar", "nav_item", "navigation", "Arena", "potreby.ui27.nav.arena", "visible", 4, ""],
+            ["potreby.ui27.nav.training", "potreby.ui27.sidebar", "nav_item", "navigation", "Training", "potreby.ui27.nav.training", "visible", 5, ""],
+            ["potreby.ui27.nav.gallery", "potreby.ui27.sidebar", "nav_item", "navigation", "Gallery", "potreby.ui27.nav.gallery", "visible", 6, ""],
+            ["potreby.ui27.nav.log", "potreby.ui27.sidebar", "nav_item", "navigation", "Match log", "potreby.ui27.nav.log", "visible", 7, ""],
+            ["potreby.ui27.nav.settings", "potreby.ui27.sidebar", "nav_item", "navigation", "Settings", "potreby.ui27.nav.settings", "visible", 8, ""],
+            ["potreby.ui27.main", "potreby.ui27.root", "workspace_grid", "content", "Fight desk workspace", "", "visible", 0, "potreby.view.fight"],
+            ["potreby.ui27.heading", "potreby.ui27.main", "header", "primary", "Plan the sequence. Read the board. Resolve.", "", "visible", 0, ""],
+            ["potreby.ui27.phase", "potreby.ui27.main", "stat_card", "primary", "Active round and phase", "", "visible", 0, "combat.phase"],
+            ["potreby.ui27.player", "potreby.ui27.main", "metric", "primary", "Player status and score", "", "visible", 0, "combat.player"],
+            ["potreby.ui27.opponent", "potreby.ui27.main", "metric", "primary", "Opponent status and score", "", "visible", 0, "combat.opponent"],
+            ["potreby.ui27.board", "potreby.ui27.main", "workspace_grid", "primary", "Eight-cell tactical board", "", "visible", 0, "combat.cells"],
+            ["potreby.ui27.cell.01", "potreby.ui27.board", "tile", "primary", "Cell 01 · hand attack", "potreby.ui27.cell.01", "visible", 9, "combat.cells.0"],
+            ["potreby.ui27.cell.02", "potreby.ui27.board", "tile", "primary", "Cell 02 · foot attack", "potreby.ui27.cell.02", "visible", 10, "combat.cells.1"],
+            ["potreby.ui27.cell.03", "potreby.ui27.board", "tile", "primary", "Cell 03 · guard", "potreby.ui27.cell.03", "visible", 11, "combat.cells.2"],
+            ["potreby.ui27.cell.04", "potreby.ui27.board", "tile", "primary", "Cell 04 · hand attack", "potreby.ui27.cell.04", "visible", 12, "combat.cells.3"],
+            ["potreby.ui27.cell.05", "potreby.ui27.board", "tile", "primary", "Cell 05 · foot attack", "potreby.ui27.cell.05", "visible", 13, "combat.cells.4"],
+            ["potreby.ui27.cell.06", "potreby.ui27.board", "tile", "primary", "Cell 06 · guard", "potreby.ui27.cell.06", "visible", 14, "combat.cells.5"],
+            ["potreby.ui27.cell.07", "potreby.ui27.board", "tile", "primary", "Cell 07 · hand attack", "potreby.ui27.cell.07", "visible", 15, "combat.cells.6"],
+            ["potreby.ui27.cell.08", "potreby.ui27.board", "tile", "primary", "Cell 08 · guard", "potreby.ui27.cell.08", "visible", 16, "combat.cells.7"],
+            ["potreby.ui27.controls", "potreby.ui27.main", "button", "toolbar", "Commit tactical plan", "potreby.ui27.resolve", "visible", 17, "combat.plan"],
+            ["potreby.ui27.log", "potreby.ui27.main", "history_list", "secondary", "Match history and event log", "", "visible", 0, "combat.history"],
+            ["potreby.ui27.status", "potreby.ui27.root", "status_bar", "status", "Local preview and native game host status", "", "visible", 0, "system.status"]
+        ],
+        [
+            ["potreby.ui27.nav.fight", "navigate", "ui.navigate", false, "Alt+1", "view.fight"],
+            ["potreby.ui27.nav.fighters", "navigate", "ui.navigate", false, "Alt+2", "view.fighters"],
+            ["potreby.ui27.nav.plan", "navigate", "ui.navigate", false, "Alt+3", "view.planning"],
+            ["potreby.ui27.nav.arena", "navigate", "ui.navigate", false, "Alt+4", "view.arena"],
+            ["potreby.ui27.nav.training", "navigate", "ui.navigate", false, "", "view.training"],
+            ["potreby.ui27.nav.gallery", "navigate", "ui.navigate", false, "", "view.gallery"],
+            ["potreby.ui27.nav.log", "navigate", "ui.navigate", false, "", "view.match-log"],
+            ["potreby.ui27.nav.settings", "navigate", "ui.navigate", false, "", "view.settings"],
+            ["potreby.ui27.cell.01", "adjust", "ui.write", false, "1", "combat.cells.0"],
+            ["potreby.ui27.cell.02", "adjust", "ui.write", false, "2", "combat.cells.1"],
+            ["potreby.ui27.cell.03", "adjust", "ui.write", false, "3", "combat.cells.2"],
+            ["potreby.ui27.cell.04", "adjust", "ui.write", false, "4", "combat.cells.3"],
+            ["potreby.ui27.cell.05", "adjust", "ui.write", false, "5", "combat.cells.4"],
+            ["potreby.ui27.cell.06", "adjust", "ui.write", false, "6", "combat.cells.5"],
+            ["potreby.ui27.cell.07", "adjust", "ui.write", false, "7", "combat.cells.6"],
+            ["potreby.ui27.cell.08", "adjust", "ui.write", false, "8", "combat.cells.7"],
+            ["potreby.ui27.resolve", "submit", "ui.write", false, "Enter", "combat.resolve"]
+        ]
+    ]
 }
-export craft provenance() { yield ["reaper.web-source.v1", "Ivan-VHS/Potreby", "ui/2027/index.html", "cc96f2e86d0816abc2349db4cd14a8473f5a65e56e846a3bdbbf35dc8b7415f3", "POTREBY Tactical Fighting · UI Shell 2027"] }
+
+export craft provenance() {
+    yield ["reaper.web-source.v1", "Ivan-VHS/Potreby", "ui/2027/index.html", "cc96f2e86d0816abc2349db4cd14a8473f5a65e56e846a3bdbbf35dc8b7415f3", "POTREBY / Tactical Fighting · UI Shell 2027"]
+}
+
 export craft validate() { yield ui["ui_scene_valid"](scene()) }
 export craft component_count() { yield size(scene()[8]) }
 export craft action_count() { yield size(scene()[9]) }
