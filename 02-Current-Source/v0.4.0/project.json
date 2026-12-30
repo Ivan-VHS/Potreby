@@ -1,6 +1,6 @@
 {
   "schema": "potreby.project.v1",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "id": "potreby",
   "name": "Potreby",
   "product": "DAK",
@@ -8,7 +8,7 @@
   "kind": "2d-fighting-game",
   "project_root": "projects/potreby",
   "source_of_truth": {
-    "fighter_roster": "data/fighters.v1.json",
+    "fighter_roster": "assets/fighters/fighter_roster_30.json",
     "arenas": "data/arenas.v1.json",
     "reaper_public_api": "reaper/source/potreby.rpr",
     "reaper_combat_engine": "reaper/source/potreby_engine.rpr",
@@ -25,7 +25,11 @@
     "architecture_update": "docs/status-2026-12-24.md",
     "audio_source_library": "../../Manifests/audio-source-library.v1.json",
     "music_playback": "source/music_player.cpp",
-    "music_playback_tests": "tests/music_director_tests.cpp"
+    "music_playback_tests": "tests/music_director_tests.cpp",
+    "original_fighter_combat_stats": "data/fighters.v1.json",
+    "windows_host": "source/windows_main.cpp",
+    "windows_roster_generator": "tools/generate_windows_data.py",
+    "native_match_series": "source/match_series.cpp"
   },
   "roster": [
     "ivan",
@@ -41,7 +45,22 @@
     "marta",
     "nika",
     "boris",
-    "max"
+    "max",
+    "sambo",
+    "utka",
+    "kloz",
+    "illidia",
+    "hellduck",
+    "blob",
+    "reaper",
+    "nun",
+    "saintsi",
+    "fragile",
+    "luci",
+    "klipot",
+    "toolng",
+    "reapercripple",
+    "oplague"
   ],
   "stage_count": 9,
   "canonical_runtime": {
@@ -52,15 +71,29 @@
   },
   "host_prototype": {
     "language": "C++20",
-    "backend": "X11",
-    "mode": "legacy-tactical-presentation",
-    "entrypoint": "source/main.cpp",
-    "build_target": "potreby",
-    "dependencies": [
-      "X11",
-      "libpng",
-      "FFplay (FFmpeg; runtime music playback)"
-    ]
+    "backend": "Win32/GDI+ on Windows; X11 on Linux",
+    "mode": "native cross-platform host adapters over the shared procedural combat runtime",
+    "windows_entrypoint": "source/windows_main.cpp",
+    "linux_entrypoint": "source/main.cpp",
+    "build_entrypoint": "repository-root CMakeLists.txt",
+    "windows_build_target": "Potreby",
+    "linux_build_target": "potreby",
+    "shared_modules": [
+      "source/procedural_combat.cpp",
+      "source/fighter_motion.cpp",
+      "source/match_series.cpp"
+    ],
+    "dependencies": {
+      "windows": [
+        "Win32 API",
+        "GDI+"
+      ],
+      "linux": [
+        "X11",
+        "libpng",
+        "FFplay (FFmpeg; optional runtime music playback)"
+      ]
+    }
   },
   "content_policy": {
     "allow_unapproved_roster_entries": false,
@@ -82,15 +115,23 @@
     "animation_references": [
       "ChatGPT Library:/Potreby/Character Art/Animation References/vera-select-sequence.png"
     ],
-    "portrait_crops_library": "/Potreby/Character Art/Portrait Crops"
+    "portrait_crops_library": "/Potreby/Character Art/Portrait Crops",
+    "expanded_pose_atlas": "assets/fighters/combat_pose_atlas.b64/",
+    "expanded_pose_count": 15
   },
   "release": {
     "source_archive": "source-package-v0.4.0.tar.xz",
     "art_sources": 8,
-    "named_fighters": 14,
+    "named_fighters": 29,
     "arenas": 9,
     "legacy_art_sources": 1,
-    "derived_portrait_crops": 14
+    "derived_portrait_crops": 14,
+    "native_release": "0.5.0",
+    "native_platforms": [
+      "windows-x86_64",
+      "linux-x86_64"
+    ],
+    "windows_package": "Potreby-0.5.0-Windows-x86_64.zip"
   },
   "scene_profiles": [
     "helios",
