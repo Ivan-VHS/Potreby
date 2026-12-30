@@ -20,8 +20,6 @@ Preserve the public game contracts: the 29-fighter roster, the eight-cell combat
 ## Required validation
 
 From the repository root, run:
-
-~~~sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 cmake --build build --config Release --parallel
 ctest --test-dir build --build-config Release --output-on-failure --no-tests=error
@@ -29,7 +27,6 @@ python tools/validate_data.py
 python tools/validate_assets.py --sprite-manifest Manifests/sprite-atlas-manifest.v1.json --audio-manifest Manifests/audio-source-library.v1.json --layer-manifest Manifests/presentation-layers.v1.json --moveset Manifests/default-moveset.v1.json --asset-root .
 python tools/validate_ecosystem_calibration.py
 python tools/repository_audit.py --check --json-out build/repository-audit.json
-~~~
 
 For release work, also build the CMake package and run tools/release_quality.py verify-package plus tools/verify_release.py against the exact archive and executable produced from the same source SHA.
 
@@ -46,9 +43,28 @@ Use small, focused changes with regression coverage. Preserve attribution and as
 
 ## Native Windows host
 
-- Build from the repository root with `cmake -S . -B build/windows -A x64 -DBUILD_TESTING=ON`; do not add a second Windows-only CMake entry point.
-- Win32/GDI+ presentation lives in `02-Current-Source/v0.4.0/source/windows_main.cpp`; do not move platform APIs into the shared combat modules.
-- The Windows host compiles the same `procedural_combat.cpp` and `fighter_motion.cpp` as Linux, plus `match_series.cpp` for Best-of-3 lifecycle management.
+- Build from the repository root with cmake -S . -B build/windows -A x64 -DBUILD_TESTING=ON; do not add a second Windows-only CMake entry point.
+- Win32/GDI+ presentation lives in 02-Current-Source/v0.4.0/source/windows_main.cpp; do not move platform APIs into the shared combat modules.
+- The Windows host compiles the same procedural_combat.cpp and fighter_motion.cpp as Linux, plus match_series.cpp for Best-of-3 lifecycle management.
 - Its generated roster table combines the 14 original gameplay records with the 15 approved expansion records. Keep portrait/pose atlas indices derived from versioned source data; do not hand-maintain a second roster.
 - Both fighter atlases are copied beside the Windows executable and included in the portable package. Missing image files must fall back safely to the existing procedural presentation.
-- Validate with the `Windows native build` GitHub Actions workflow and `02-Current-Source/v0.4.0/docs/windows-build.md`. Do not claim an executable or package is verified until MSVC CI succeeds.
+- Validate with the Windows native build GitHub Actions workflow and 02-Current-Source/v0.4.0/docs/windows-build.md. Do not claim an executable or package is verified until MSVC CI succeeds.
+
+## Continuity doctrine and implementation evidence (mandatory)
+
+Use [Continuity Doctrine v1](docs/CONTINUITY_DOCTRINE_V1.md) as the cross-cutting engineering baseline and maintain [Continuity Evidence Ledger](docs/CONTINUITY_EVIDENCE_LEDGER_V1.json) as the repository-local control inventory.
+
+For each C001-C100 control:
+- map the requirement to the actual domain-owned source, contract, configuration or executable guard;
+- identify positive, negative, boundary and failure-path tests that exercise that behavior;
+- record the exact repository-native command and CI workflow;
+- record the verified revision and the remaining work before changing its maturity status.
+
+A path in candidate_evidence is only a navigation hint, not proof. Keep controls planned or blocked until an implementation and its executable verification are reviewed. A partial or implemented status requires an assigned verification command and reviewed evidence references. A green ledger audit proves only ledger structure and safe references; it does not certify product completeness.
+
+Use only this repository's existing languages, runtimes, compilers and build system. Do not add a language or parallel subsystem for portfolio uniformity. Preserve local ownership, API/ABI, data formats, safety boundaries and source-of-truth rules.
+
+Run:
+python -m py_compile tools/validate_continuity_doctrine.py tests/test_continuity_doctrine.py
+python -m unittest discover -s tests -p "test_continuity_doctrine.py" -v
+python tools/validate_continuity_doctrine.py
