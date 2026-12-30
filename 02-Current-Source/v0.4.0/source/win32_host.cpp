@@ -144,7 +144,8 @@ public:
         window_class.style = CS_HREDRAW | CS_VREDRAW | CS_OWNDC;
         window_class.lpfnWndProc = &WindowsGame::window_proc;
         window_class.hInstance = instance_;
-        window_class.hCursor = LoadCursorW(nullptr, MAKEINTRESOURCEW(32512));
+        window_class.hCursor = LoadCursorW(
+            nullptr, reinterpret_cast<LPCWSTR>(static_cast<ULONG_PTR>(32512)));
         window_class.hbrBackground = reinterpret_cast<HBRUSH>(GetStockObject(BLACK_BRUSH));
         window_class.lpszClassName = L"PotrebyNativeWindow";
         if (!RegisterClassExW(&window_class) && GetLastError() != ERROR_CLASS_ALREADY_EXISTS) {
