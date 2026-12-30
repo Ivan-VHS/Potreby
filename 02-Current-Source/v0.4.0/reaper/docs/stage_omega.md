@@ -1,0 +1,77 @@
+# Potreby Stage Omega — Reaper contract layer
+
+**Source:** `source/potreby_stage_omega.rpr`  
+**Acceptance:** `tests/test_stage_omega.rpr`  
+**Contract:** `potreby.stage-omega/v1`
+
+## Role and boundary
+
+Stage Omega implements the engineering principles from the architecture audit in the language used by the project. It does not replace the active C++20 combat resolver and does not create another gameplay engine.
+
+The native C++ core remains the authority for combat decisions. Reaper validates the compact read-only state projection and event stream, provides strict configuration and replay contracts, and acts as an executable integration oracle. This is deliberately an explicit boundary: Reaper's documented source-to-native lowering is still incomplete, so the current host does not embed the Reaper interpreter or invoke it once per frame.
+
+## Contracts
+
+| Concern | Reaper implementation | Invariant |
+|---|---|---|
+| Configuration Vault | `default_config`, `load_config`, `config_valid` | 60 Hz, 8 cells, 3 actions, 15 phases, 5–15 seconds |
+| State Vault | `make_state_vault`, `state_vault_commit` | one revision owner, immutable snapshot projection, sequential ticks |
+| Typed Signal Vault | `signal_vault_append`, `signal_vault_seal`, dispatch functions | typed rows, monotonic sequence, bounded ring, sealed dispatch |
+| Execution Frame | `make_execution_frame`, `advance_host_clock` | integer logical ticks; wall clock is pacing only |
+| Deterministic replay | `make_replay_header`, `make_replay_frame`, checkpoint decision | same tick + same digest must match exactly |
+| Seeded reference RNG | `rng_next`, `rng_range` | reproducible bounded fixture generation; not a replacement for the C++ RNG |
+
+## Stable records
+
+### Configuration
+
+`[schema, tick_hz, cells, action_count, phases_per_cell, min_cell_seconds, max_cell_seconds, signal_capacity, max_catchup_ticks]`
+
+### Fighter projection
+
+`[fighter_id, selected_action, motion, attack_phase, health, max_health, x, jump_height, facing, attack_elapsed, startup, active, recovery, guard_pressure, guard_pressure_limit, guarding, attacking, hit_applied, special_attack, ultimate_attack, hitbox_active]`
+
+IDs are 1–29. Action IDs are Hand=0, Foot=1, Guard=2. Motion IDs follow `CombatMotion`; attack-phase IDs follow `CombatAttackPhase`.
+
+### Snapshot
+
+`[schema, tick, tick_hz, cell, procedure, procedures_per_cell, cell_elapsed_ticks, cell_duration_ticks, hitstop_ticks, active, finished, fighters[2], last_event_sequence]`
+
+A cell duration is 300–900 logical ticks. Procedure index is -1 before a procedure starts, otherwise 0–14.
+
+### Event
+
+`[sequence, tick, event_type, cell, procedure, actor, damage]`
+
+Event type IDs follow the native `CombatEventType` declaration: CellStarted=0, ProcedureStarted=1, ComboActivated=2, AttackStarted=3, HitConnected=4, AttackBlocked=5, CounterConnected=6, GuardBreak=7, CellCompleted=8, RoundCompleted=9. Actor is -1 for system events, 0 for player one and 1 for player two.
+
+### State Vault
+
+`[schema, config, revision, checksum, snapshot]`
+
+Commits require the next logical tick and unchanged fighter identities. A rejected commit returns `[false, original_vault]`.
+
+### Signal Vault
+
+`[schema, capacity, next_sequence, sealed, events]`
+
+The append operation rejects malformed/out-of-order events and all writes while sealed. The ring buffer retains the newest events without resetting the sequence. Dispatch reads a sealed snapshot; finishing a fully consumed batch opens an empty appendable journal.
+
+## Verification
+
+Install the Reaper package/runtime using the Reaper repository's documented workflow, then run:
+
+```sh
+reaper --check reaper/source/potreby_stage_omega.rpr
+reaper reaper/tests/test_stage_omega.rpr
+```
+
+The Potreby CMake project auto-registers the Stage Omega acceptance test when the `reaper` executable is available on `PATH`. No Reaper dependency is added to the default native game build.
+
+## Explicit non-claims
+
+- This contract layer is not a native Reaper ABI binding.
+- It does not run inside the C++ render loop.
+- It does not prove full parity with the C++ combat resolver.
+- Its LCG is for repeatable reference fixtures, not the active combat RNG.
+- Its checksum is a deterministic comparison digest, not a cryptographic integrity primitive.
