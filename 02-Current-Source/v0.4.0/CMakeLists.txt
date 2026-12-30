@@ -9,6 +9,75 @@ find_package(Python3 COMPONENTS Interpreter REQUIRED)
 find_program(POTREBY_FFPLAY_EXECUTABLE NAMES ffplay)
 option(POTREBY_INSTALL_USER_MUSIC "Install the selected user-supplied Potreby soundtrack for local installs" ON)
 
+# The Windows host is a native Win32/GDI executable. It shares the exact
+# deterministic combat and fighter-motion modules with the Linux/X11 host,
+# without introducing X11, libpng, SDL or a browser runtime on Windows.
+if(WIN32)
+    if(MSVC)
+        # Ship a self-contained executable without a separately installed
+        # Visual C++ runtime redistributable.
+        set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+    endif()
+
+    add_executable(potreby WIN32
+        source/win32_host.cpp
+        source/procedural_combat.cpp
+        source/fighter_motion.cpp
+        source/match_series.cpp
+    )
+    target_compile_features(potreby PRIVATE cxx_std_20)
+    target_include_directories(potreby PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/source")
+    target_link_libraries(potreby PRIVATE user32 gdi32)
+    if(MSVC)
+        target_compile_options(potreby PRIVATE /W4 /permissive- /EHsc)
+    endif()
+
+    set(POTREBY_RUNTIME_DIR "${CMAKE_BINARY_DIR}/bin")
+    set_target_properties(potreby PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${POTREBY_RUNTIME_DIR}")
+
+    if(BUILD_TESTING)
+        add_executable(potreby.procedural-combat-tests
+            tests/procedural_combat_tests.cpp
+            source/procedural_combat.cpp)
+        target_include_directories(potreby.procedural-combat-tests PRIVATE
+            "${CMAKE_CURRENT_SOURCE_DIR}/source")
+        target_compile_features(potreby.procedural-combat-tests PRIVATE cxx_std_20)
+        add_test(NAME potreby.procedural-combat
+            COMMAND potreby.procedural-combat-tests)
+
+        add_executable(potreby.fighter-motion-tests
+            tests/fighter_motion_tests.cpp
+            source/fighter_motion.cpp)
+        target_include_directories(potreby.fighter-motion-tests PRIVATE
+            "${CMAKE_CURRENT_SOURCE_DIR}/source")
+        target_compile_features(potreby.fighter-motion-tests PRIVATE cxx_std_20)
+        add_test(NAME potreby.fighter-motion
+            COMMAND potreby.fighter-motion-tests)
+
+        add_executable(potreby.match-series-tests
+            tests/match_series_tests.cpp
+            source/match_series.cpp)
+        target_include_directories(potreby.match-series-tests PRIVATE
+            "${CMAKE_CURRENT_SOURCE_DIR}/source")
+        target_compile_features(potreby.match-series-tests PRIVATE cxx_std_20)
+        add_test(NAME potreby.match-series
+            COMMAND potreby.match-series-tests)
+    endif()
+
+    install(TARGETS potreby RUNTIME DESTINATION bin)
+    install(FILES "${CMAKE_SOURCE_DIR}/README.md"
+                  "${CMAKE_SOURCE_DIR}/LICENSE"
+                  "${CMAKE_CURRENT_SOURCE_DIR}/docs/windows.md"
+            DESTINATION "share/doc/potreby")
+    return()
+endif()
+
+find_package(X11 REQUIRED)
+find_package(PNG REQUIRED)
+find_package(Python3 COMPONENTS Interpreter REQUIRED)
+find_program(POTREBY_FFPLAY_EXECUTABLE NAMES ffplay)
+
 add_executable(potreby source/main.cpp source/procedural_combat.cpp
     source/fighter_animation.cpp source/fighter_motion.cpp
     source/fighter_sprite_atlas_x11.cpp source/music_player.cpp)
