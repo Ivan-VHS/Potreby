@@ -29,7 +29,7 @@ jobs:
           git -C workspace checkout --detach refs/remotes/origin/migration/dak-reaper-consolidation
 
       - name: Check out DAK main
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: Ivan-VHS/DAK
           ref: main
@@ -38,7 +38,7 @@ jobs:
           persist-credentials: false
 
       - name: Check out Reaper main
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: Ivan-VHS/Reaper
           ref: main
