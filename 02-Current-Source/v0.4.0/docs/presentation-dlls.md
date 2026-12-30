@@ -31,7 +31,7 @@ The module exports `potreby_presentation_profile_v1` and returns a static `Potre
 - an explicit presentation-only flag;
 - accent and impact RGB values;
 
-Unknown ABI versions, flags, malformed IDs and undersized descriptors are rejected. The host copies the profile values and does not retain pointers into the DLL.
+Unknown ABI versions, flags, malformed IDs and undersized descriptors are rejected. The host copies the two palette colors and does not retain pointers into the DLL.
 
 ## Simulation boundary
 
