@@ -11,6 +11,14 @@ namespace potreby {
 inline constexpr std::size_t kCombatCellCount = 8;
 inline constexpr int kProceduresPerCell = 15;
 inline constexpr int kCombatTicksPerSecond = 60;
+inline constexpr int kGuardPressureBase = 700;
+inline constexpr int kGuardPressurePerGuard = 3;
+inline constexpr int kGuardBreakDurationTicks = 42;
+
+inline constexpr int guardPressureLimitFor(int guard_strength) noexcept
+{
+    return kGuardPressureBase + guard_strength * kGuardPressurePerGuard;
+}
 
 enum class CombatAction : std::uint8_t { Hand = 0, Foot = 1, Guard = 2 };
 enum class LimbSide : std::uint8_t { Left = 0, Right = 1 };
@@ -26,7 +34,7 @@ enum class CombatMotion : std::uint8_t {
 };
 enum class CombatEventType : std::uint8_t {
     CellStarted, ProcedureStarted, ComboActivated, AttackStarted,
-    HitConnected, AttackBlocked, CounterConnected, CellCompleted, RoundCompleted
+    HitConnected, AttackBlocked, CounterConnected, GuardBreak, CellCompleted, RoundCompleted
 };
 
 struct FighterCombatDefinition {
@@ -47,6 +55,9 @@ struct FighterCombatState {
     int jump_total_ticks = 0;
     int facing = 1;
     int stun_ticks = 0;
+    int guard_pressure = 0;
+    int guard_pressure_limit = 1000;
+    int guard_break_ticks = 0;
     int recovery_ticks = 0;
     int recovery_elapsed_ticks = 0;
     int recovery_total_ticks = 0;
