@@ -31,8 +31,8 @@ void test_two_rounds_win_early()
 void test_third_round_decides_the_winner()
 {
     MatchSeries series;
-    series.complete_round(0, 700, 500);
-    series.complete_round(1, 450, 700);
+    (void)series.complete_round(0, 700, 500);
+    (void)series.complete_round(1, 450, 700);
     require(series.complete_round(1, 300, 800) == MatchOutcome::PlayerTwo,
             "the third round completes a one-to-two score");
     require(series.rounds_played() == 3, "a series has at most three rounds");
@@ -41,8 +41,8 @@ void test_third_round_decides_the_winner()
 void test_health_is_the_last_tie_breaker()
 {
     MatchSeries series;
-    series.complete_round(-1, 800, 800);
-    series.complete_round(0, 650, 500);
+    (void)series.complete_round(-1, 800, 800);
+    (void)series.complete_round(0, 650, 500);
     require(series.complete_round(1, 300, 250) == MatchOutcome::PlayerOne,
             "equal round wins are resolved by total remaining health");
 }
@@ -50,8 +50,8 @@ void test_health_is_the_last_tie_breaker()
 void test_equal_score_and_health_is_a_match_draw()
 {
     MatchSeries series;
-    series.complete_round(-1, 700, 700);
-    series.complete_round(0, 600, 500);
+    (void)series.complete_round(-1, 700, 700);
+    (void)series.complete_round(0, 600, 500);
     require(series.complete_round(1, 500, 600) == MatchOutcome::Draw,
             "identical series totals remain a draw");
 }
