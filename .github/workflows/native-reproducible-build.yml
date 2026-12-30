@@ -23,7 +23,7 @@ permissions:
 
 jobs:
   native:
-    name: \${{ matrix.os }} / \${{ matrix.preset }}
+    name: ${{ matrix.os }} / ${{ matrix.preset }}
     strategy:
       fail-fast: false
       matrix:
@@ -32,7 +32,7 @@ jobs:
             preset: linux-release
           - os: windows-latest
             preset: windows-release
-    runs-on: \${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -46,11 +46,11 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ninja-build libx11-dev libpng-dev xvfb
       - name: Configure, build, test and audit
-        run: python tools/reproducible_build.py --preset \${{ matrix.preset }}
+        run: python tools/reproducible_build.py --preset ${{ matrix.preset }}
       - name: Upload build evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: potreby-\${{ matrix.preset }}-build-evidence
-          path: build/reproducible/\${{ matrix.preset }}/
+          name: potreby-${{ matrix.preset }}-build-evidence
+          path: build/reproducible/${{ matrix.preset }}/
           if-no-files-found: warn
