@@ -3,47 +3,17 @@ include(GNUInstallDirs)
 
 find_package(Python3 COMPONENTS Interpreter REQUIRED)
 
-add_executable(potreby source/main.cpp source/procedural_combat.cpp source/facade.cpp
-    source/fighter_animation.cpp source/fighter_motion.cpp
-    source/fighter_sprite_atlas_x11.cpp)
+add_library(potreby_shot_timeline STATIC
+    source/shot_timeline.cpp
+    source/shot_timeline.hpp)
+target_include_directories(potreby_shot_timeline PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/source)
+target_compile_features(potreby_shot_timeline PUBLIC cxx_std_20)
+
+add_executable(potreby source/main.cpp)
 target_compile_features(potreby PRIVATE cxx_std_20)
-target_include_directories(potreby PRIVATE \${X11_INCLUDE_DIR})
-target_link_libraries(potreby PRIVATE \${X11_LIBRARIES} PNG::PNG)
-
-set(POTREBY_SPRITE_ATLAS_OUTPUT "\${CMAKE_CURRENT_BINARY_DIR}/assets/fighters/combat_pose_atlas.png")
-file(GLOB POTREBY_SPRITE_ATLAS_PARTS CONFIGURE_DEPENDS
-    "\${CMAKE_CURRENT_SOURCE_DIR}/assets/fighters/combat_pose_atlas.b64/part-*.txt")
-add_custom_command(
-    OUTPUT "\${POTREBY_SPRITE_ATLAS_OUTPUT}"
-    COMMAND "\${CMAKE_COMMAND}" -E make_directory "\${CMAKE_CURRENT_BINARY_DIR}/assets/fighters"
-    COMMAND "\${Python3_EXECUTABLE}" "\${CMAKE_CURRENT_SOURCE_DIR}/tools/assemble_fighter_sprite_atlas.py"
-            --parts-dir "\${CMAKE_CURRENT_SOURCE_DIR}/assets/fighters/combat_pose_atlas.b64"
-            --output "\${POTREBY_SPRITE_ATLAS_OUTPUT}"
-    DEPENDS "\${CMAKE_CURRENT_SOURCE_DIR}/tools/assemble_fighter_sprite_atlas.py"
-            \${POTREBY_SPRITE_ATLAS_PARTS}
-    VERBATIM)
-add_custom_target(potreby-sprite-atlas DEPENDS "\${POTREBY_SPRITE_ATLAS_OUTPUT}")
-
-# Generate one independent two-direction pose atlas for every named fighter.
-# Outputs remain in the build tree and are installed with the runtime assets.
-set(POTREBY_DIRECTIONAL_ATLAS_DIR
-    "\${CMAKE_CURRENT_BINARY_DIR}/assets/fighters/directional-atlases")
-set(POTREBY_DIRECTIONAL_ATLAS_MANIFEST
-    "\${POTREBY_DIRECTIONAL_ATLAS_DIR}/manifest.json")
-add_custom_command(
-    OUTPUT "\${POTREBY_DIRECTIONAL_ATLAS_MANIFEST}"
-    COMMAND "\${Python3_EXECUTABLE}" "\${CMAKE_CURRENT_SOURCE_DIR}/tools/build_directional_fighter_atlases.py"
-            --source "\${POTREBY_SPRITE_ATLAS_OUTPUT}"
-            --roster "\${CMAKE_CURRENT_SOURCE_DIR}/data/fighters.v1.json"
-            --output-dir "\${POTREBY_DIRECTIONAL_ATLAS_DIR}"
-    DEPENDS "\${CMAKE_CURRENT_SOURCE_DIR}/tools/build_directional_fighter_atlases.py"
-            "\${CMAKE_CURRENT_SOURCE_DIR}/data/fighters.v1.json"
-            "\${POTREBY_SPRITE_ATLAS_OUTPUT}"
-    VERBATIM)
-add_custom_target(potreby-directional-atlases
-    DEPENDS "\${POTREBY_DIRECTIONAL_ATLAS_MANIFEST}")
-add_dependencies(potreby potreby-sprite-atlas potreby-directional-atlases)
-
+target_link_libraries(potreby PRIVATE potreby_shot_timeline)
+target_include_directories(potreby PRIVATE ${X11_INCLUDE_DIR})
+target_link_libraries(potreby PRIVATE ${X11_LIBRARIES} PNG::PNG)
 target_compile_definitions(potreby PRIVATE
     POTREBY_VERSION="${PROJECT_VERSION}"
     POTREBY_ASSET_DIR="${CMAKE_CURRENT_SOURCE_DIR}/assets/fighters"
@@ -52,6 +22,8 @@ target_compile_definitions(potreby PRIVATE
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(potreby PRIVATE
         -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wno-sign-conversion)
+    target_compile_options(potreby_shot_timeline PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
 # Build output belongs in the build tree, never in tracked source folders.
@@ -67,64 +39,9 @@ if(BUILD_TESTING)
     add_test(NAME potreby.self-test COMMAND potreby --self-test)
     add_test(NAME potreby.cli-help COMMAND potreby --help)
     add_test(NAME potreby.cli-version COMMAND potreby --version)
-
-    add_executable(potreby.combat-facade-tests
-        tests/facade_tests.cpp
-        source/facade.cpp
-        source/procedural_combat.cpp)
-    target_include_directories(potreby.combat-facade-tests PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/source)
-    target_compile_features(potreby.combat-facade-tests PRIVATE cxx_std_20)
-    add_test(NAME potreby.combat-facade COMMAND potreby.combat-facade-tests)
-
-    add_executable(potreby.procedural-combat-tests
-        tests/procedural_combat_tests.cpp
-        source/procedural_combat.cpp)
-    target_include_directories(potreby.procedural-combat-tests PRIVATE
-        \${CMAKE_CURRENT_SOURCE_DIR}/source)
-    target_compile_features(potreby.procedural-combat-tests PRIVATE cxx_std_20)
-    potreby_enable_warnings(potreby.procedural-combat-tests)
-    add_test(NAME potreby.procedural-combat COMMAND potreby.procedural-combat-tests)
-
-    add_executable(potreby.fighter-animation-tests
-        tests/fighter_animation_tests.cpp
-        source/fighter_animation.cpp)
-    target_include_directories(potreby.fighter-animation-tests PRIVATE
-        \${CMAKE_CURRENT_SOURCE_DIR}/source)
-    target_compile_features(potreby.fighter-animation-tests PRIVATE cxx_std_20)
-    potreby_enable_warnings(potreby.fighter-animation-tests)
-    add_test(NAME potreby.fighter-animation COMMAND potreby.fighter-animation-tests)
-
-    add_test(NAME potreby.directional-fighter-atlases
-        COMMAND "\${Python3_EXECUTABLE}"
-                "\${CMAKE_CURRENT_SOURCE_DIR}/tools/build_directional_fighter_atlases.py"
-                --source "\${POTREBY_SPRITE_ATLAS_OUTPUT}"
-                --roster "\${CMAKE_CURRENT_SOURCE_DIR}/data/fighters.v1.json"
-                --output-dir "\${POTREBY_DIRECTIONAL_ATLAS_DIR}"
-                --verify)
-
-    add_test(NAME potreby.sprite-atlas-production-manifest
-        COMMAND "${Python3_EXECUTABLE}"
-            "${CMAKE_CURRENT_SOURCE_DIR}/tools/validate_sprite_atlas_production.py"
-            --manifest "${CMAKE_CURRENT_SOURCE_DIR}/assets/fighters/production-sprite-atlas-manifest.v1.json"
-            --root "${CMAKE_CURRENT_SOURCE_DIR}")
-
-    add_executable(potreby.sprite-atlas-x11-tests
-        tests/sprite_atlas_x11_smoke.cpp
-        source/fighter_animation.cpp
-        source/fighter_sprite_atlas_x11.cpp)
-    target_include_directories(potreby.sprite-atlas-x11-tests PRIVATE
-        \${CMAKE_CURRENT_SOURCE_DIR}/source \${X11_INCLUDE_DIR})
-    target_compile_features(potreby.sprite-atlas-x11-tests PRIVATE cxx_std_20)
-    target_link_libraries(potreby.sprite-atlas-x11-tests PRIVATE
-        \${X11_LIBRARIES} PNG::PNG)
-    find_program(POTREBY_XVFB_RUN_EXECUTABLE xvfb-run)
-    if(POTREBY_XVFB_RUN_EXECUTABLE)
-        add_test(NAME potreby.sprite-atlas-x11
-            COMMAND "\${POTREBY_XVFB_RUN_EXECUTABLE}" -a
-                    $<TARGET_FILE:potreby.sprite-atlas-x11-tests>
-                    "\${POTREBY_SPRITE_ATLAS_OUTPUT}")
-    endif()
+    add_executable(potreby_shot_timeline_tests tests/shot_timeline_tests.cpp)
+    target_link_libraries(potreby_shot_timeline_tests PRIVATE potreby_shot_timeline)
+    add_test(NAME potreby-shot-timeline COMMAND potreby_shot_timeline_tests)
 endif()
 
 install(TARGETS potreby RUNTIME DESTINATION bin)
