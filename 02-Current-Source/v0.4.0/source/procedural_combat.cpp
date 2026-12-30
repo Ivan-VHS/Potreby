@@ -58,8 +58,8 @@ void ProceduralCombat::start(const ProceduralCombatConfig& config,
 {
     const PlannedRound player_one_round =
         CombatPlanDirector::from_actions(player_one_plan, config.seed);
-    const std::uint32_t second_seed = config.seed == UINT32_MAX
-        ? 1u : config.seed + 1u;
+    std::uint32_t second_seed = config.seed + 1u;
+    if (second_seed == 0u) second_seed = 1u;
     const PlannedRound player_two_round =
         CombatPlanDirector::from_actions(player_two_plan, second_seed);
     start(config, player_one_round, player_two_round);
