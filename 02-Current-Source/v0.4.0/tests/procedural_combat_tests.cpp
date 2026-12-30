@@ -284,12 +284,24 @@ void test_repeated_blocks_break_guard_without_changing_the_action_vocabulary()
     combat.start(config(400, 470), all(CombatAction::Hand), all(CombatAction::Guard));
     combat.step_ticks(600);
 
+    int blocked_count = 0;
     bool guard_break = false;
     for (const auto& event : combat.events()) {
+        if (event.type == CombatEventType::AttackBlocked) ++blocked_count;
         if (event.type == CombatEventType::GuardBreak) guard_break = true;
     }
+    const auto& defender = combat.player_two();
+    const auto& attacker = combat.player_one();
+    const std::string diagnostics =
+        " (blocks=" + std::to_string(blocked_count) +
+        ", pressure=" + std::to_string(defender.guard_pressure) +
+        "/" + std::to_string(defender.guard_pressure_limit) +
+        ", gap=" + std::to_string(std::abs(defender.x - attacker.x)) +
+        ", cell=" + std::to_string(combat.current_cell()) +
+        ", defending=" + std::to_string(defender.guarding) +
+        ", attack=" + std::to_string(attacker.attack_elapsed_ticks) + ")";
     require(guard_break,
-            "Repeated procedural blocks must eventually break a depleted guard");
+            "Repeated procedural blocks must eventually break a depleted guard" + diagnostics);
     require(combat.player_two().guard_pressure_limit == guardPressureLimitFor(100),
             "Guard break must use the configured defensive capacity");
     require(combat.player_two().guard_pressure <= combat.player_two().guard_pressure_limit,
