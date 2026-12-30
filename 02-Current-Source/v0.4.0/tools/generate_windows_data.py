@@ -59,6 +59,8 @@ def collect_fighters(fighters_doc: dict[str, Any],
         ).strip()
         source = dict(source_by_name[display_name.casefold()])
         source["display_name_en"] = display_name
+        source["portrait_index"] = int(source.get("portrait", {}).get("index", 0))
+        source["expanded_portrait"] = False
         ordered.append(source)
 
     for entry in additions:
@@ -79,6 +81,8 @@ def collect_fighters(fighters_doc: dict[str, Any],
             # Expansion entries do not yet define identity accent tokens.
             # Keep the approved black / white / yellow interface palette.
             "identity_accent": entry.get("identity_accent", "#FFE600"),
+            "portrait_index": int(entry.get("atlas_slot", 1)) - 1,
+            "expanded_portrait": True,
             "native_tactical": {
                 "hp": entry["hp"],
                 "punch": entry["punch"],
@@ -125,9 +129,14 @@ def build_header(fighters_doc: dict[str, Any],
         alias = str(entry.get("alias") or "")
         archetype = str(entry.get("archetype") or "balanced")
         color = accent_value(entry.get("identity_accent", "#FFE600"))
+        portrait_index = int(entry.get("portrait_index", 0))
+        expanded_portrait = bool(entry.get("expanded_portrait", False))
+        if portrait_index < 0 or portrait_index >= (15 if expanded_portrait else 16):
+            raise ValueError(f"{name}: portrait atlas index is outside the supported range")
         fighter_rows.append(
             "    {" + ", ".join([
                 cpp_string(name), cpp_string(alias), cpp_string(archetype),
+                str(portrait_index), "true" if expanded_portrait else "false",
                 *[str(value) for value in values], f"0x{color:06X}u"
             ]) + "}"
         )
@@ -161,6 +170,8 @@ struct FighterEntry {
     const wchar_t* name;
     const wchar_t* alias;
     const wchar_t* archetype;
+    int portrait_index;
+    bool expanded_portrait;
     int max_health;
     int hand_damage;
     int foot_damage;
