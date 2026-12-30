@@ -50,18 +50,36 @@ def cmake_version(path: Path) -> str:
     return match.group(1)
 
 
+def optional_cmake_version(path: Path) -> str | None:
+    """Read a legacy nested project version when one is explicitly declared."""
+    if not path.is_file():
+        return None
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise QualityError(f"cannot read {path}: {exc}") from exc
+    match = VERSION_RE.search(text)
+    return match.group(1) if match is not None else None
+
+
 def read_project_version(root: Path) -> str:
     root = root.resolve()
     active = root / "02-Current-Source" / "v0.4.0"
+    # The repository-root CMake project owns versioning for the unified
+    # Windows/Linux build. The active source subtree is an add_subdirectory
+    # and intentionally does not declare a second CMake project version.
     root_version = cmake_version(root / "CMakeLists.txt")
-    runtime_version = cmake_version(active / "CMakeLists.txt")
+    runtime_version = optional_cmake_version(active / "CMakeLists.txt")
     project = read_json(active / "project.json")
     require(project.get("schema") == "potreby.project.v1", "unexpected project.json schema")
     require(project.get("id") == "potreby", "project.json id must be potreby")
     declared = project.get("version")
     require(isinstance(declared, str), "project.json version must be a string")
-    require(root_version == runtime_version == declared,
-            f"version drift: root={root_version}, runtime={runtime_version}, project={declared}")
+    require(root_version == declared,
+            f"version drift: root={root_version}, project={declared}")
+    if runtime_version is not None:
+        require(root_version == runtime_version,
+                f"legacy nested CMake version drift: root={root_version}, runtime={runtime_version}")
     require((active / "source" / "main.cpp").is_file(), "active native entry point is missing")
     return root_version
 
