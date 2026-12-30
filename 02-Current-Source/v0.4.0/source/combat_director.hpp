@@ -1,5 +1,7 @@
 #pragma once
 
+#include "combat_systems.hpp"
+
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -98,23 +100,6 @@ struct BalanceReport {
     std::uint32_t whiff_count = 0;
     std::uint64_t total_damage = 0;
     bool needs_review = false;
-};
-
-class CombatTelemetry {
-public:
-    void record_choice(CombatAction action) noexcept;
-    void record_hit(CombatAction action, std::uint32_t damage) noexcept;
-    void record_block() noexcept;
-    void record_whiff(CombatAction action) noexcept;
-    [[nodiscard]] BalanceReport report(std::uint16_t dominant_share_threshold_permille = 550) const noexcept;
-
-private:
-    std::array<std::uint32_t, 3> action_counts_{};
-    std::array<std::uint64_t, 3> action_damage_{};
-    std::uint32_t hit_count_ = 0;
-    std::uint32_t block_count_ = 0;
-    std::uint32_t whiff_count_ = 0;
-    std::uint64_t total_damage_ = 0;
 };
 
 struct RoundSnapshot {
