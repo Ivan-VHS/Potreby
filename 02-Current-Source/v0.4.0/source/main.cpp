@@ -14,7 +14,6 @@
 #include <fstream>
 #include <iostream>
 #include <iterator>
-#include <random>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -28,6 +27,7 @@
 #include "combat_planner.hpp"
 #include "fighter_animation.hpp"
 #include "fighter_sprite_atlas_x11.hpp"
+#include "procedural_effects.hpp"
 
 #ifndef POTREBY_VERSION
 #define POTREBY_VERSION "0.4.0"
@@ -48,7 +48,6 @@ struct Move{
  int inputCount=1; int spamPenalty=0; bool unblockable=false; bool fakeOut=false;
  bool lowAttack=false; bool evade=false;
 };
-struct Particle{float x,y,vx,vy,life; int kind;};
 enum class Screen{Title,Select,Plan,Fight,Result,Training,Gallery};
 enum class Mode{Arcade,Versus,Training};
 
@@ -120,7 +119,9 @@ class Game{
  ProceduralCombat proceduralCombat;
  std::uint64_t lastCombatEventSequence=0;
  int lastPlanner=1;
- std::vector<Move> moves1,moves2; std::vector<Particle> particles; std::vector<std::string> log;
+ std::vector<Move> moves1,moves2; std::vector<std::string> log;
+ ProceduralEffects proceduralEffects;
+ SecondaryMotionChain capeOne,capeTwo;
  combat::CombatEngine combatEngine{};
  combat::Snapshot combatView{};
  combat::FighterPlan planOne{},planTwo{};
@@ -137,7 +138,7 @@ class Game{
  bool nightPreset=false;
  Clock::time_point last=Clock::now(),fightClock=Clock::now(),hitFreezeUntil{},slowMoUntil{};
  float anim=0,shake=0,hitFlash=0; std::string titleMessage="PRESS ENTER";
- std::filesystem::path savePath; unsigned seed=0x50545242u; std::mt19937 rng{seed};
+ std::filesystem::path savePath; unsigned seed=0x50545242u;
  int W=SW,H=SH;
  unsigned long color(Color c){unsigned key=((unsigned)c.r<<16)|((unsigned)c.g<<8)|(unsigned)c.b;auto it=colorCache.find(key);if(it!=colorCache.end())return it->second;XColor xc;xc.red=(unsigned short)(c.r*257);xc.green=(unsigned short)(c.g*257);xc.blue=(unsigned short)(c.b*257);xc.flags=DoRed|DoGreen|DoBlue;XAllocColor(d,DefaultColormap(d,DefaultScreen(d)),&xc);colorCache.emplace(key,xc.pixel);return xc.pixel;}
  void set(Color c){XSetForeground(d,gc,color(c));}
@@ -310,11 +311,16 @@ class Game{
   if(action=='K')return CombatAction::Foot;
   return CombatAction::Guard;
  }
- void makeParticles(float x,float y,int count,int kind){for(int i=0;i<count;i++){float a=(float)(rng()%628)/100.f;float speed=1.2f+static_cast<float>(rng()%50)/10.f;particles.push_back({x,y,std::cos(a)*speed,std::sin(a)*speed,0.55f+static_cast<float>(rng()%45)/100.f,kind});}}
+ void makeParticles(float x,float y,int count,int kind){
+  const auto particleKind=kind==0?FxParticleKind::Impact:
+      kind==1?FxParticleKind::GuardSpark:FxParticleKind::Debris;
+  proceduralEffects.emit_burst({x,y},static_cast<std::uint32_t>(std::max(0,count)),particleKind,
+                                kind==2?1.2f:1.0f);
+ }
  void resetRoundMechanics(){
   burnNextP1=burnNextP2=false;
  }
- void initFight(){hp1=maxHp(p1);hp2=maxHp(p2);round=1;cell=0;n1=n2=0;seq1.fill(0);seq2.fill(0);moves1.clear();moves2.clear();particles.clear();log.clear();arenaDamageStage=0;p1X=360;p2X=920;slowMoUntil=Clock::time_point{};resetRoundMechanics();combatPlanOne.fill(CombatAction::Guard);combatPlanTwo.fill(CombatAction::Guard);lastCombatEventSequence=0;combatAnimationTickAccumulator=0.0;proceduralPosePlayerOne.reset();proceduralPosePlayerTwo.reset();bindCombatSpritePlayers();addLog(FIGHTERS[p1].name+std::string(" VS ")+FIGHTERS[p2].name+" — EIGHT CELLS. THREE ACTIONS.");screen=Screen::Plan;fightClock=Clock::now();}
+ void initFight(){hp1=maxHp(p1);hp2=maxHp(p2);round=1;cell=0;n1=n2=0;seq1.fill(0);seq2.fill(0);moves1.clear();moves2.clear();proceduralEffects.reset((static_cast<std::uint64_t>(seed)<<32U)^static_cast<std::uint64_t>(p1+1)*0x9e3779b9ULL^static_cast<std::uint64_t>(p2+1)*0x85ebca6bULL^static_cast<std::uint64_t>(round));capeOne.reset({360.0F,415.0F},6U,9.0F);capeTwo.reset({920.0F,415.0F},6U,9.0F);log.clear();arenaDamageStage=0;p1X=360;p2X=920;slowMoUntil=Clock::time_point{};resetRoundMechanics();combatPlanOne.fill(CombatAction::Guard);combatPlanTwo.fill(CombatAction::Guard);lastCombatEventSequence=0;combatAnimationTickAccumulator=0.0;proceduralPosePlayerOne.reset();proceduralPosePlayerTwo.reset();bindCombatSpritePlayers();addLog(FIGHTERS[p1].name+std::string(" VS ")+FIGHTERS[p2].name+" — EIGHT CELLS. THREE ACTIONS.");screen=Screen::Plan;fightClock=Clock::now();}
  static bool isAttack(const Move&m){return m.kind!=0&&m.kind!=6&&m.kind!=7;}
  static bool isJustGuard(const Move&defender,const Move&attacker){return defender.kind==0&&isAttack(attacker)&&!attacker.unblockable&&attacker.inputCount==4;}
  std::vector<Move> resolve(const std::array<char,10>&s,int who,int currentHp){
@@ -437,6 +443,7 @@ class Game{
     if(lastOpticsCue.enable_bokeh)slowMoUntil=Clock::now()+std::chrono::milliseconds(70);
     const int targetX=event.actor==0?p2X:event.actor==1?p1X:(p1X+p2X)/2;
     makeParticles(static_cast<float>(targetX),430.0f,16,0);
+    proceduralEffects.trigger_camera_impulse(std::clamp(static_cast<float>(event.damage)*0.075F,8.0F,26.0F),event.damage>=150?30U:20U,event.sequence);
    }else if(event.type==CombatEventType::ComboActivated&&
             (event.message.find("SIGNATURE")!=std::string::npos||
              event.message.find("DESPERATION")!=std::string::npos)){
@@ -444,9 +451,11 @@ class Game{
     hitFlash=std::max(hitFlash,.45f);
     const int actorX=event.actor==0?p1X:event.actor==1?p2X:(p1X+p2X)/2;
     makeParticles(static_cast<float>(actorX),420.0f,22,2);
+    proceduralEffects.trigger_camera_impulse(15.0F,22U,event.sequence);
    }else if(event.type==CombatEventType::AttackBlocked){
     const int targetX=event.actor==0?p1X:event.actor==1?p2X:(p1X+p2X)/2;
     makeParticles(static_cast<float>(targetX),430.0f,8,1);
+    proceduralEffects.trigger_camera_impulse(7.0F,12U,event.sequence);
    }else if(event.type==CombatEventType::ComboActivated&&
             (event.message.find("SIGNATURE")!=std::string::npos||
              event.message.find("DESPERATION")!=std::string::npos)){
@@ -459,6 +468,7 @@ class Game{
     shake=std::max(shake,18.0f);
     hitFlash=std::max(hitFlash,.58f);
     makeParticles(static_cast<float>(targetX),430.0f,22,1);
+    proceduralEffects.trigger_camera_impulse(18.0F,26U,event.sequence);
    }
   }
   if(proceduralCombat.finished()){
@@ -701,6 +711,18 @@ class Game{
   if(id==6){for(int i=0;i<8;i++)line(x+i*ww/8,y+hh*3/4,x+i*ww/8+20,y+hh,{240,90,35},3);}
   if(id==7){for(int i=0;i<4;i++)circle(x+ww/5+i*ww/5,y+hh/2,22,{90,165,192},false);}
   if(id==8){for(int i=0;i<7;i++)line(x+i*ww/6,y+hh/3,x+ww/2,y+hh,{240,95,145},1);}
+  // Spatially seeded rust, dust and abrasion keep arena wear stable across frames.
+  for(int i=0;i<28;i++){
+   const int markX=x+(i*173+id*41)%std::max(1,ww);
+   const int markY=y+hh*3/4+8+(i*29+id*13)%std::max(1,hh/4-8);
+   const auto wear=sample_surface_weathering({static_cast<float>(markX),static_cast<float>(markY)},
+                                              0x504F5452U^static_cast<std::uint32_t>(id*131+i));
+   if(wear.rust>0.38F)
+    line(markX,markY,markX+7+static_cast<int>(wear.rust*13.0F),markY-2,
+         {static_cast<unsigned char>(84.0F+wear.rust*72.0F),static_cast<unsigned char>(38.0F+wear.rust*28.0F),20},1);
+   if(wear.scratches>0.34F)
+    line(markX+2,markY+2,markX+11,markY-3,{112,105,91},1);
+  }
  }
  void drawFighterArt(int x,int y,int idx,bool faceRight,float scale){
   const auto idleCount=motionFrameCount(MotionClip::Idle);
@@ -956,25 +978,54 @@ class Game{
   drawProceduralFighter(x,baseline,fighterIndex,faceRight,proceduralPose,fallbackScale);
  }
 
+ void drawSecondaryTrail(const SecondaryMotionChain& chain,Color tint){
+  const auto points=chain.points();
+  for(std::size_t i=1U;i<points.size();++i){
+   const int width=std::max(1,4-static_cast<int>(i/2U));
+   line(static_cast<int>(std::lround(points[i-1U].x)),
+        static_cast<int>(std::lround(points[i-1U].y)),
+        static_cast<int>(std::lround(points[i].x)),
+        static_cast<int>(std::lround(points[i].y)),tint,width);
+  }
+ }
  void drawFight(){
   drawArenaBackground();
-  if(shake>0){shake*=.84f;if(shake<.6f)shake=0;}
   const auto& one=proceduralCombat.player_one();
   const auto& two=proceduralCombat.player_two();
+  const FxVec2 camera=proceduralEffects.camera_offset();
+  const int cameraX=static_cast<int>(std::lround(camera.x));
+  const int cameraY=static_cast<int>(std::lround(camera.y));
   const int renderCell=std::clamp(proceduralCombat.current_cell(),0,7);
   const auto renderCellIndex=static_cast<std::size_t>(renderCell);
   const std::uint8_t comboOne=one.motion==CombatMotion::Attacking?plannedComboLength(combatPlanOne,renderCell):std::uint8_t{0};
   const std::uint8_t comboTwo=two.motion==CombatMotion::Attacking?plannedComboLength(combatPlanTwo,renderCell):std::uint8_t{0};
-  drawCombatFighter(one.x+(int)(shake*((cell%2)?1:-1)),505-one.jump_height,p1,one.facing>0,one,combatPlanOne[renderCellIndex],comboOne,combatSpritePlayerOne,proceduralPosePlayerOne.pose(),2.15f);
-  drawCombatFighter(two.x+(int)(shake*((cell%2)?-1:1)),505-two.jump_height,p2,two.facing>0,two,combatPlanTwo[renderCellIndex],comboTwo,combatSpritePlayerTwo,proceduralPosePlayerTwo.pose(),2.15f);
+  drawSecondaryTrail(capeOne,FIGHTERS[p1].accent);
+  drawSecondaryTrail(capeTwo,FIGHTERS[p2].accent);
+  drawCombatFighter(one.x+(int)(shake*((cell%2)?1:-1))+cameraX,
+      505-one.jump_height+cameraY,p1,one.facing>0,one,
+      combatPlanOne[renderCellIndex],comboOne,combatSpritePlayerOne,
+      proceduralPosePlayerOne.pose(),2.15f);
+  drawCombatFighter(two.x+(int)(shake*((cell%2)?-1:1))+cameraX,
+      505-two.jump_height+cameraY,p2,two.facing>0,two,
+      combatPlanTwo[renderCellIndex],comboTwo,combatSpritePlayerTwo,
+      proceduralPosePlayerTwo.pose(),2.15f);
   if(hitFlash>0){rect(0,0,W,H,{255,246,224},false);hitFlash*=.78f;}
-  float particleScale=Clock::now()<slowMoUntil?0.15f:1.0f;
-  for(auto &particle:particles){
-   particle.x+=particle.vx*particleScale;particle.y+=particle.vy*particleScale;
-   particle.vy+=.18f*particleScale;particle.life-=.025f*particleScale;
-   circle((int)particle.x,(int)particle.y,2,particle.kind==0?Color{255,234,180}:Color{235,83,47});
+  for(const auto& particle:proceduralEffects.particles()){
+   const float fade=std::clamp(particle.alpha,0.0F,1.0F);
+   auto channel=[fade](unsigned char value){
+    return static_cast<unsigned char>(std::clamp(static_cast<float>(value)*fade,0.0F,255.0F));
+   };
+   Color tint{};
+   switch(particle.kind){
+   case FxParticleKind::Dust:tint={channel(179),channel(164),channel(137)};break;
+   case FxParticleKind::Impact:tint={channel(255),channel(225),channel(185)};break;
+   case FxParticleKind::Debris:tint={channel(174),channel(92),channel(54)};break;
+   case FxParticleKind::GuardSpark:tint={channel(160),channel(211),channel(255)};break;
+   }
+   circle(static_cast<int>(std::lround(particle.position.x))+cameraX,
+          static_cast<int>(std::lround(particle.position.y))+cameraY,
+          std::max(1,static_cast<int>(std::ceil(particle.radius))),tint);
   }
-  particles.erase(std::remove_if(particles.begin(),particles.end(),[](auto&p){return p.life<=0;}),particles.end());
   rect(30,22,550,62,{20,22,28});rect(700,22,550,62,{20,22,28});
   drawPortrait(40,27,p1);drawPortrait(705,27,p2);
   text(116,48,FIGHTERS[p1].name,{255,255,246});text(780,48,FIGHTERS[p2].name,{255,255,246});
@@ -1100,6 +1151,33 @@ class Game{
   if(screen==Screen::Fight&&!paused){
    proceduralCombat.advance(frameDt);
    syncProceduralCombat();
+   const std::uint64_t previousFxTick=proceduralEffects.simulation_tick();
+   proceduralEffects.advance(frameDt);
+   const std::uint64_t steppedTicks=proceduralEffects.simulation_tick()-previousFxTick;
+   const auto& one=proceduralCombat.player_one();
+   const auto& two=proceduralCombat.player_two();
+   const auto windFor=[](const FighterCombatState& state){
+    const float strength=state.motion==CombatMotion::Dashing?115.0F:
+                         state.motion==CombatMotion::Running?82.0F:
+                         state.motion==CombatMotion::Advancing?48.0F:10.0F;
+    return FxVec2{-static_cast<float>(state.facing)*strength,0.0F};
+   };
+   for(std::uint64_t fxTick=0U;fxTick<steppedTicks;++fxTick){
+    capeOne.step({static_cast<float>(one.x-one.facing*30),475.0F-static_cast<float>(one.jump_height)},
+                 windFor(one),{0.0F,118.0F});
+    capeTwo.step({static_cast<float>(two.x-two.facing*30),475.0F-static_cast<float>(two.jump_height)},
+                 windFor(two),{0.0F,118.0F});
+    if((proceduralEffects.simulation_tick()-steppedTicks+fxTick+1U)%9U==0U){
+     if(one.motion==CombatMotion::Advancing||one.motion==CombatMotion::Running||
+        one.motion==CombatMotion::Dashing)
+      proceduralEffects.emit_burst({static_cast<float>(one.x),495.0F-static_cast<float>(one.jump_height)},
+                                    2U,FxParticleKind::Dust,0.55F);
+     if(two.motion==CombatMotion::Advancing||two.motion==CombatMotion::Running||
+        two.motion==CombatMotion::Dashing)
+      proceduralEffects.emit_burst({static_cast<float>(two.x),495.0F-static_cast<float>(two.jump_height)},
+                                    2U,FxParticleKind::Dust,0.55F);
+    }
+   }
    updateCombatSpritePlayers(frameDt);
   }
   if(screen==Screen::Fight&&paused){panel(420,285,440,120);text(575,330,"PAUSED",{30,30,30});text(485,365,"ENTER: RESUME  /  ESC: RESUME",{80,70,60});}
