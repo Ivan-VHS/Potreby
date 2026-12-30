@@ -8,7 +8,7 @@
 
 Stage Omega implements the engineering principles from the architecture audit in the language used by the project. It does not replace the active C++20 combat resolver and does not create another gameplay engine.
 
-The native C++ core remains the authority for combat decisions. Reaper validates the compact read-only state projection and event stream, provides strict configuration and replay contracts, and acts as an executable integration oracle. This is deliberately an explicit boundary: Reaper's documented source-to-native lowering is still incomplete, so the current host does not embed the Reaper interpreter or invoke it once per frame.
+The native C++ core remains the authority for combat decisions. The Reaper module defines validators and value contracts for a compact read-only state projection and event stream, provides strict configuration and replay contracts, and acts as an executable integration oracle. The current C++ host does not yet serialize live snapshots/events into these Reaper records; host-to-contract projection remains a release gate. This is deliberately an explicit boundary: Reaper's documented source-to-native lowering is still incomplete, so the current host does not embed the Reaper interpreter or invoke it once per frame.
 
 ## Contracts
 
