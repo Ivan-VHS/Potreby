@@ -531,7 +531,7 @@ private:
             strand.SetStartCap(LineCapRound);
             strand.SetEndCap(LineCapRound);
             graphics.DrawLine(&strand,
-                points[index - 1UU].x + camera.x, points[index - 1U].y + camera.y,
+                points[index - 1U].x + camera.x, points[index - 1U].y + camera.y,
                 points[index].x + camera.x, points[index].y + camera.y);
         }
     }
