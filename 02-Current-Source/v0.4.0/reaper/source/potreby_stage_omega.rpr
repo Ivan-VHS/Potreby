@@ -193,6 +193,11 @@ export craft checksum_fold(checksum, value) {
     yield ((checksum * 31 + normalized + 1) % 1000003)
 }
 
+export craft bool_code(value) {
+    when value { yield 1 }
+    yield 0
+}
+
 export craft fighter_checksum(fighter, checksum) {
     vary result := checksum
     each index in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] {
@@ -221,11 +226,6 @@ export craft snapshot_checksum(snapshot) {
     change result := fighter_checksum(snapshot[11][0], result)
     change result := fighter_checksum(snapshot[11][1], result)
     yield result
-}
-
-export craft bool_code(value) {
-    when value { yield 1 }
-    yield 0
 }
 
 
