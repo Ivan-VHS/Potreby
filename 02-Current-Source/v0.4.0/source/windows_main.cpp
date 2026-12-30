@@ -1203,7 +1203,8 @@ private:
 
         for (const auto& fighter : snapshot.fighters) {
             draw_box(fighter.pushbox, pushbox_pen);
-            draw_box(fighter.hurtbox, hurtbox_pen);
+            for (const auto& hurtbox : fighter.hurtboxes)
+                draw_box(hurtbox, hurtbox_pen);
             if (fighter.hitbox_active) draw_box(fighter.hitbox, hitbox_pen);
         }
 
@@ -1247,7 +1248,7 @@ private:
                  46.0F, 202.0F, 580.0F, 20.0F, 10.0F, kText, true);
         drawText(graphics, fighter_line(L"P2", second),
                  46.0F, 224.0F, 580.0F, 20.0F, 10.0F, kText, true);
-        drawText(graphics, L"HITBOX   /   HURTBOX   /   PUSHBOX",
+        drawText(graphics, L"HITBOX   /   HEAD-TORSO-LEGS HURTBOXES   /   PUSHBOX",
                  46.0F, 244.0F, 580.0F, 14.0F, 8.0F, kMuted, true);
     }
 
