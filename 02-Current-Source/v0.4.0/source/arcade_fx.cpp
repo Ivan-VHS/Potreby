@@ -264,6 +264,7 @@ bool ArcadePresentationFx::trigger(std::uint64_t event_sequence,
     camera_shake_amplitude_ = std::min(
         22.0F, std::max(camera_shake_amplitude_, profile.shake * intensity));
     zoom_kick_ = std::min(0.12F, std::max(zoom_kick_, profile.zoom * intensity));
+    frame_.camera_zoom = std::clamp(1.0F + zoom_kick_, 1.0F, 1.12F);
     frame_.hit_flash = std::max(frame_.hit_flash,
                                 std::min(0.72F, profile.flash * intensity));
     frame_.flash_x = x;

@@ -1027,8 +1027,12 @@ class Game{
   }
   if(frame.chromatic_shift>0.8F){
    const int offset=std::clamp(static_cast<int>(std::lround(frame.chromatic_shift*0.35F)),1,2);
-   line(140,574,1140,574,{116,32,42},offset);
-   line(140,576,1140,576,{36,118,150},1);
+   const int echoX=static_cast<int>(std::lround(static_cast<float>(W)*0.5F+
+       (frame.flash_x-static_cast<float>(W)*0.5F)*frame.camera_zoom+frame.camera_offset_x));
+   const int echoY=static_cast<int>(std::lround(static_cast<float>(H)*0.5F+
+       (frame.flash_y-static_cast<float>(H)*0.5F)*frame.camera_zoom+frame.camera_offset_y));
+   line(echoX-36,echoY-offset,echoX+36,echoY-offset,{116,32,42},1);
+   line(echoX-28,echoY+offset,echoX+28,echoY+offset,{36,118,150},1);
   }
   if(frame.cinematic_bars>0.02F){
    const int height=std::clamp(static_cast<int>(std::lround(frame.cinematic_bars*22.0F)),0,8);
