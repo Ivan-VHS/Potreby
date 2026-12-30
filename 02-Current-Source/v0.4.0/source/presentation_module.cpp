@@ -116,7 +116,6 @@ bool PresentationModule::load(
     candidate->profile.moduleId.assign(descriptor->module_id);
     std::copy_n(descriptor->accent_rgb, 3u, candidate->profile.accentRgb.begin());
     std::copy_n(descriptor->impact_rgb, 3u, candidate->profile.impactRgb.begin());
-    candidate->profile.maximumScreenShakePixels = descriptor->maximum_screen_shake_pixels;
     state_ = std::move(candidate);
     setError(error, "");
     return true;
