@@ -48,7 +48,7 @@ Potreby — тактический процедурный 2D-файтинг. Э�
 ## Границы и известные ограничения
 
 1. Активный native host ориентирован на Linux/X11. Готовый Windows host/executable в этой версии не подтверждён.
-2. Reaper `.rpr`-движок в каталоге исходников остаётся отдельным прототипом и не является подключённым runtime активного C++ host.
+2. Reaper Stage Omega встроен в публичный `.rpr` API как контрактный слой: он валидирует конфигурацию, снимки native state, типизированные события, fixed-tick кадры и replay checkpoints. Он не исполняется внутри render loop и не заменяет C++ resolver.
 3. Движения отображаются процедурными skeletal/vector poses; утверждённые frame-by-frame sprite sheets для всех персонажей ещё не поставлены.
 4. Каталог описывает сигнатуры и пассивные особенности всех бойцов, но большая часть этих индивидуальных эффектов ещё не подключена к активному ProceduralCombat resolver. Их дальнейшая реализация должна оставаться внутри восьми ячеек и трёх действий, а не вводить новые боевые кнопки.
 5. Таблица бойцов в native entrypoint пока дублирует часть данных из JSON. Нужен единый data-driven источник для характеристик и профилей.
@@ -59,3 +59,17 @@ Potreby — тактический процедурный 2D-файтинг. Э�
 ## Принцип дальнейшего развития
 
 Заимствовать у лучших 2D-файтингов качество визуальной подачи, читаемость силуэтов, тайминги startup/active/recovery, выразительность hitstop, столкновений, комбо, арены, HUD и баланс персонажей. Не копировать их традиционную схему управления и не превращать Potreby в обычный real-time fighter. Все новые боевые решения должны работать внутри контракта **8 ячеек × 3 действия × полностью процедурное разрешение раунда**.
+
+
+## Reaper Stage Omega
+
+- Добавлен POTREBY_MANIFEST.md с продуктовыми инвариантами, anti-patterns и границами Core/Host.
+- Публичный Reaper API теперь явно импортирует используемые модули time/replay/scene и экспортирует Stage Omega фасад.
+- Контрактный слой содержит схему snapshot из нативного CombatDebugSnapshot, включая hitbox/hurtbox/pushbox. Прямая передача живых snapshot/event записей из C++ host в Reaper остаётся отдельным release gate.
+- potreby_stage_omega.rpr реализует fail-fast Configuration Vault, последовательный State Vault, ограниченный типизированный Signal Vault с seal/dispatch, execution frame, integer host clock, replay headers/checkpoints и seeded fixture RNG.
+- reaper/tests/test_stage_omega.rpr проверяет положительные, отрицательные и граничные контракты. test_public_api.rpr проверяет фасад.
+- CMake автоматически регистрирует Reaper acceptance tests, если исполняемый reaper найден в PATH. Если CLI отсутствует, native build остаётся независимым.
+
+Эта интеграция не заявляет native Reaper ABI и не доказывает полный parity с C++ combat resolver. Следующий release gate — host snapshot adapter и differential fixtures на одном и том же наборе seeded матчей.
+
+- В репозитории обнаружены и описаны отдельные DAK policy/C17 контуры с другими action/replay контрактами; Stage Omega ограничен v0.4.0 и не перетирает их идентификаторы или семантику.

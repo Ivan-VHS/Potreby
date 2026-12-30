@@ -8,6 +8,10 @@ import "potreby_ai.rpr" as ai
 import "potreby_arcade.rpr" as arcade
 import "potreby_round_8slots_v2.rpr" as round8_timed
 import "potreby_round_8slots.rpr" as round8_contact
+import "potreby_time.rpr" as time
+import "potreby_replay.rpr" as replay
+import "potreby_scene.rpr" as scene
+import "potreby_stage_omega.rpr" as omega
 
 export craft roster() {
     yield data["fighter_definitions"]()
@@ -121,4 +125,101 @@ export craft replay_checkpoint_decision(expected_tick, actual_tick,
 
 export craft performance_history_append(history, sample, capacity) {
     yield runtime["potreby_frame_history_push"](history, sample, capacity)
+}
+
+
+# Stage Omega public contract API. The host supplies read-only snapshots;
+# the native C++ combat core remains the source of authoritative match state.
+export craft stage_omega_config() {
+    yield omega["default_config"]()
+}
+
+export craft stage_omega_config_valid(config) {
+    yield omega["config_valid"](config)
+}
+
+export craft stage_omega_plan_valid(plan) {
+    yield omega["plan_valid"](plan)
+}
+
+export craft stage_omega_snapshot_valid(snapshot, config) {
+    yield omega["snapshot_valid"](snapshot, config)
+}
+
+export craft stage_omega_make_state_vault(snapshot, config) {
+    yield omega["make_state_vault"](snapshot, config)
+}
+
+export craft stage_omega_state_vault_valid(vault) {
+    yield omega["state_vault_valid"](vault)
+}
+
+export craft stage_omega_state_vault_read(vault) {
+    yield omega["state_vault_read"](vault)
+}
+
+export craft stage_omega_state_vault_commit(vault, snapshot) {
+    yield omega["state_vault_commit"](vault, snapshot)
+}
+
+export craft stage_omega_make_signal_vault(capacity) {
+    yield omega["make_signal_vault"](capacity)
+}
+
+export craft stage_omega_signal_vault_valid(vault) {
+    yield omega["signal_vault_valid"](vault)
+}
+
+export craft stage_omega_event_valid(event) {
+    yield omega["event_valid"](event)
+}
+
+export craft stage_omega_signal_append(vault, event) {
+    yield omega["signal_vault_append"](vault, event)
+}
+
+export craft stage_omega_signal_seal(vault) {
+    yield omega["signal_vault_seal"](vault)
+}
+
+export craft stage_omega_signal_next(vault) {
+    yield omega["signal_dispatch_next"](vault)
+}
+
+export craft stage_omega_signal_finish_dispatch(vault) {
+    yield omega["signal_vault_finish_dispatch"](vault)
+}
+
+export craft stage_omega_make_execution_frame(state_vault, signal_vault) {
+    yield omega["make_execution_frame"](state_vault, signal_vault)
+}
+
+export craft stage_omega_execution_frame_valid(frame) {
+    yield omega["execution_frame_valid"](frame)
+}
+
+export craft stage_omega_make_execution_clock() {
+    yield omega["make_execution_clock"]()
+}
+
+export craft stage_omega_advance_host_clock(clock, elapsed_microseconds, config) {
+    yield omega["advance_host_clock"](clock, elapsed_microseconds, config)
+}
+
+export craft stage_omega_rng_next(seed) {
+    yield omega["rng_next"](seed)
+}
+
+export craft stage_omega_replay_header(seed, stage_id, player1_id, player2_id,
+                                       player1_plan, player2_plan) {
+    yield omega["make_replay_header"](
+        seed, stage_id, player1_id, player2_id, player1_plan, player2_plan
+    )
+}
+
+export craft stage_omega_replay_checkpoint(expected_tick, actual_tick,
+                                           expected_checksum, actual_checksum) {
+    yield omega["replay_checkpoint_decision"](
+        expected_tick, actual_tick, expected_checksum, actual_checksum
+    )
 }

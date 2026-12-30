@@ -1,44 +1,76 @@
 # Host adapter contract
 
-The `.rpr` simulation is pure and deterministic. A host can call `make_world`, then call `step_world` once per logical tick (or `step_vs_cpu` for a human-vs-CPU session). The public API also exposes the independent eight-slot hop/contact mode through `new_eight_slot_round`, `begin_eight_slot_round`, and `tick_eight_slot_round`.
+Potreby has two deliberately separate execution surfaces:
 
-## Stable positional records
+1. The shipped native C++20 core owns the authoritative 29-fighter combat state and deterministic 60 Hz procedural round.
+2. The Reaper modules provide policy/reference contracts, validators for the proposed read-only state projection, typed event journaling and replay conformance. The current C++ host does not yet feed live snapshots/events into these Reaper records. They do not replace the C++ resolver or run inside the native render loop.
 
-### Fighter
+The .rpr API retains historical compatibility functions (new_local_match, tick_local, the timed v2 round and the earlier contact round). New integrations should use the Stage Omega contracts for the current native game's eight-cell / three-action record shape, not infer that the older prototype engines are behaviorally identical to the active C++ resolver.
 
-`[id, name, archetype, x, facing, hp, stamina, meter, state, state_frame, attack_button, hit_landed, combo_count, guarding, round_wins, score]`
+## Canonical product invariants
 
-### World
+- Exactly eight ordered cells.
+- Exactly three actions: Hand=0, Foot=1, Guard=2.
+- Fifteen procedural phases per cell.
+- Fixed logical rate: 60 Hz.
+- Per-cell duration: 5–15 seconds (300–900 ticks).
+- 29 named fighters; ID 30 remains reserved.
+- Nine arenas.
 
-`[player1, player2, tick, timer_frames, round, phase, hitstop, stage_id, round_winner_id, player1_rounds, player2_rounds]`
+## Legacy Reaper simulation records
 
-### Input
+The older Reaper prototypes remain available for compatibility:
 
-`[horizontal_axis, guard_held, button_edge]`
+### Three-input fighter prototype
 
-### Move
+Fighter: [id, name, archetype, x, facing, hp, stamina, meter, state, state_frame, attack_button, hit_landed, combo_count, guarding, round_wins, score]
 
-`[button, name, startup, active, recovery, damage, hitstun, blockstun, range, stamina_cost, meter_cost, knockback, guard_break]`
+World: [player1, player2, tick, timer_frames, round, phase, hitstop, stage_id, round_winner_id, player1_rounds, player2_rounds]
 
-## Eight-slot round records
+Input: [horizontal_axis, guard_held, button_edge]
 
-The dedicated Reaper mode is documented in [`round_8slots.md`](round_8slots.md). Its stable records are:
+### Eight-slot hop/contact prototype
 
-- Plan: `[slots, cursor, locked]`; `slots` has exactly eight actions (`0 = Punch`, `1 = Kick`, `2 = Guard`) and `cursor` remains `0..7`.
-- Body: `[id, hp, x, facing, hop_t, hop_y, radius, reach_punch, reach_kick, hit_applied]`.
-- Round: `[tick, phase, touch_epsilon, p1_plan, p2_plan, p1_body, p2_body, log_hash, slots_resolved, recover_left, arena_min, arena_max, pending_p1_touch, pending_p2_touch, pending_body_touch]`.
+The dedicated legacy Reaper mode is documented in [round_8slots.md](round_8slots.md). Its actions are Punch/Kick/Guard and its contact/recovery rules are a separate prototype; do not treat them as a parity implementation of the current Hand/Foot/Guard C++ combat.
 
-Both plans must be validated and locked before movement begins. Call `tick_eight_slot_round` once per logical 60 Hz tick with `dt = 1/60`. `HopMove` advances both fighters; `Contact` resolves each side's own reach check from the same pre-contact snapshot; `Recover` lasts six ticks. Guard has no outgoing reach, blocks a contacting strike with two chip damage, and Guard-versus-Guard advances only on body contact. KO or eight resolved contacts ends the round. The implementation caps travel at half the remaining body clearance to prevent fighters tunnelling through one another.
+## Stage Omega Reaper contract
+
+See [stage_omega.md](stage_omega.md) and source/potreby_stage_omega.rpr.
+
+- Configuration is fail-closed and pins the current product invariants.
+- State Vault accepts read-only native snapshots and only commits sequential ticks for the same fighter identities.
+- Signal Vault stores typed event rows, bounds retention, enforces monotonic sequences and seals the current batch during dispatch.
+- Execution frames contain tick, state revision/checksum and event-journal position.
+- Replay checkpoints compare tick and state digest exactly; the digest is diagnostic, not cryptographic.
+- Host wall-clock elapsed time is converted into whole logical ticks by the integer clock. It never enters combat rules.
+- A seeded LCG is provided only for deterministic Reaper fixtures. It is not claimed to match the native C++ RNG.
+
+### Snapshot / fighter / event rows
+
+See the exact positional layouts and bounds in stage_omega.md. The Reaper module validates the compact projection produced by a future native host adapter; it does not fabricate state or replay files by itself. The adapter must obtain numeric fighter IDs from the locked match configuration (the debug snapshot exposes display names only), pair event reads with the authoritative snapshot tick (native CombatEvent has no tick field), and must not use localized event message strings for control flow.
 
 ## Host responsibilities
 
-1. Sample hardware input and normalize it into the relevant input packet or eight-slot plan.
-2. Call the selected simulation at 60 logical ticks per second; do not use variable `delta_time` inside combat rules.
-3. Render the returned fighter states using the pixel-art/sprite pipeline.
-4. Play audio/VFX cues from state transitions and confirmed contact events.
-5. Persist campaign/save state outside the combat module.
-6. For online play, implement rollback at the host/network layer and verify deterministic replay across the supported target matrix.
+1. Sample and normalize player plans before the round begins.
+2. Advance the native simulation in fixed 60 Hz steps; use wall time only for pacing.
+3. Publish read-only snapshots and typed combat events to presentation/debug tools.
+4. Render state using the native pixel-art/sprite pipeline.
+5. Let presentation react to confirmed events without mutating combat state.
+6. Persist campaign/save state outside the combat resolver.
+7. Implement online rollback only in a host/network layer after deterministic cross-runtime parity has been proven.
 
-## Not claimed
+## Parallel DAK contracts
 
-The current delivery does not include a native renderer, actual sprite atlases, audio assets, online transport, rollback netcode, platform controller mapping, or a native Reaper ABI build. The eight-slot Reaper mode is a deterministic simulation module exposed by the public Reaper API; it is not yet wired into the repository's default C++20/X11 executable or a DAK renderer/input host. These are integration tasks, not silently emulated in the simulation layer.
+The five-command policy in `03-DAK-Integration` and the C17 Reaper policies in `integrated/DAK/projects/potreby` are separate versioned targets. They are intentionally not routed through this v0.4.0 three-action validator. See [contract lineage](contract_lineage.md).
+
+## Build and verification boundary
+
+When the Reaper CLI is installed, the Potreby CMake project discovers it and registers potreby.reaper-stage-omega and potreby.reaper-public-api with CTest. The default native build does not acquire a Reaper dependency.
+
+The Reaper runtime currently depends on its documented package/runtime. Its source-to-native lowering and end-to-end DABI64 source support are not complete enough to claim embedded execution. Therefore:
+
+- no Python or Reaper interpreter is launched by the native game;
+- no per-frame IPC bridge is claimed;
+- no full combat parity is claimed;
+- no live C++-to-Reaper snapshot/event bridge is claimed yet;
+- the Reaper files are executable contract tests, not the shipped simulation backend.
