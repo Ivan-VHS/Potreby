@@ -1,6 +1,11 @@
 cmake_minimum_required(VERSION 3.20)
 project(PotrebyWindows VERSION 0.5.0 LANGUAGES CXX)
 
+if(MSVC)
+    # Keep the portable ZIP independent of a separately installed VC++ runtime.
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+endif()
+
 include(CTest)
 find_package(Python3 COMPONENTS Interpreter REQUIRED)
 
