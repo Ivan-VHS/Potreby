@@ -14,7 +14,6 @@
 namespace potreby {
 
 inline constexpr int kProceduresPerCell = 15;
-inline constexpr int kCombatTicksPerSecond = 60;
 inline constexpr int kGuardPressureBase = 700;
 inline constexpr int kGuardPressurePerGuard = 3;
 inline constexpr int kGuardBreakDurationTicks = 42;
@@ -23,7 +22,6 @@ inline constexpr int guardPressureLimitFor(int guard_strength) noexcept
     return kGuardPressureBase + guard_strength * kGuardPressurePerGuard;
 }
 
-enum class CombatAction : std::uint8_t { Hand = 0, Foot = 1, Guard = 2 };
 enum class LimbSide : std::uint8_t { Left = 0, Right = 1 };
 inline LimbSide nextLimbSide(bool& next_right) noexcept
 {
@@ -32,7 +30,9 @@ inline LimbSide nextLimbSide(bool& next_right) noexcept
     return side;
 }
 enum class CombatMotion : std::uint8_t {
-    Idle, Advancing, Retreating, Jumping, Attacking, Guarding, Hitstun, Knockout
+    Idle, Advancing, Running, Retreating, JumpStarting, Jumping, JumpLanding,
+    Dashing, Crouching, Attacking, Guarding, Parrying, Falling, Hitstun,
+    Recovering, Knockout
 };
 enum class CombatEventType : std::uint8_t {
     CellStarted, ProcedureStarted, ComboActivated, AttackStarted,
@@ -57,6 +57,8 @@ struct FighterCombatState {
     int health = 1000;
     int x = 0;
     int jump_height = 0;
+    int jump_elapsed_ticks = 0;
+    int jump_total_ticks = 0;
     int facing = 1;
     int stun_ticks = 0;
     int guard_pressure = 0;
@@ -66,19 +68,18 @@ struct FighterCombatState {
     int recovery_elapsed_ticks = 0;
     int recovery_total_ticks = 0;
     int attack_elapsed_ticks = -1;
+    int attack_total_ticks = 1;
     int attack_startup_ticks = 0;
     int attack_active_ticks = 0;
     int attack_recovery_ticks = 0;
+    CombatAction attack_action = CombatAction::Hand;
+    LimbSide attack_side = LimbSide::Right;
     bool guarding = false;
     bool attacking = false;
     bool hit_applied = false;
     bool special_attack = false;
     bool ultimate_attack = false;
     CombatMotion motion = CombatMotion::Idle;
-    CombatAction attack_action = CombatAction::Hand;
-    int attack_startup_ticks = 0;
-    int attack_active_ticks = 0;
-    int attack_recovery_ticks = 0;
 };
 
 struct CombatEvent {
@@ -191,6 +192,10 @@ public:
     [[nodiscard]] const CombatEvent* latest_event() const noexcept;
     // Read-only projection for Training/inspection UI; never advances simulation.
     [[nodiscard]] CombatDebugSnapshot debug_snapshot() const;
+    [[nodiscard]] CombatTelemetrySnapshot telemetry() const noexcept;
+    [[nodiscard]] std::uint64_t replay_digest() const noexcept;
+    [[nodiscard]] std::uint64_t journaled_frames() const noexcept;
+    [[nodiscard]] std::uint64_t state_hash() const noexcept;
     [[nodiscard]] static const char* action_name(CombatAction action) noexcept;
     [[nodiscard]] static char action_code(CombatAction action) noexcept;
 
@@ -220,6 +225,13 @@ private:
         bool combo_active = false;
         std::uint8_t cancel_window_ticks = 0;
         bool forced_reversal = false;
+        bool next_hand_right = true;
+        bool next_foot_right = true;
+        int previous_hitbox_left = 0;
+        int previous_hitbox_right = 0;
+        int previous_hitbox_bottom = 0;
+        int previous_hitbox_top = 0;
+        bool previous_hitbox_valid = false;
     };
     struct ComboInfo {
         std::string name;
@@ -242,7 +254,6 @@ private:
     ProceduralCombatConfig config_;
     std::array<Plan, 2> plans_{};
     std::array<PlannedRound, 2> detailed_plans_{};
-    CombatTelemetry telemetry_{};
     std::array<FighterRuntime, 2> fighters_{};
     std::array<int, kCombatCellCount> cell_duration_ticks_{};
     std::array<int, kCombatCellCount> procedure_counts_{};
@@ -269,6 +280,7 @@ private:
     [[nodiscard]] static int distance(const FighterCombatState& first,
                                       const FighterCombatState& second) noexcept;
     [[nodiscard]] static bool overlaps(const Rect& first, const Rect& second) noexcept;
+    [[nodiscard]] Rect make_hurtbox(const FighterRuntime& fighter) const noexcept;
     [[nodiscard]] Rect make_hurtbox(const FighterRuntime& fighter,
                                     BodyRegion region) const noexcept;
     [[nodiscard]] Rect make_hitbox(const FighterRuntime& fighter) const noexcept;
@@ -285,6 +297,7 @@ private:
     void move_away(FighterRuntime& fighter, int direction, int extra_speed = 0) noexcept;
     void start_jump(FighterRuntime& fighter, int direction, bool retreat) noexcept;
     void start_attack(FighterRuntime& fighter, CombatAction action);
+    [[nodiscard]] bool try_cancel_recovery(int fighter_index, CombatAction next_action);
     void resolve_contacts();
     void apply_contact(const Contact& contact);
     void finish_round();
