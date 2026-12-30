@@ -181,6 +181,43 @@ if(POTREBY_ENABLE_ONNX_POLICY)
         POTREBY_HAS_ONNXRUNTIME=1)
     target_link_libraries(potreby-native-policy PUBLIC
         "${POTREBY_ONNXRUNTIME_LIBRARY}")
+
+    # Keep the optional inference runtime discoverable after launching the
+    # executable from a build tree or an installed portable package.
+    if(WIN32)
+        find_file(POTREBY_ONNXRUNTIME_RUNTIME_LIBRARY
+            NAMES onnxruntime.dll
+            HINTS "${POTREBY_ONNXRUNTIME_ROOT}/bin"
+                  "${POTREBY_ONNXRUNTIME_ROOT}/lib"
+            REQUIRED
+        )
+        add_custom_command(TARGET ${POTREBY_APP_TARGET} POST_BUILD
+            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+                "${POTREBY_ONNXRUNTIME_RUNTIME_LIBRARY}"
+                "$<TARGET_FILE_DIR:${POTREBY_APP_TARGET}>"
+            VERBATIM
+        )
+        install(FILES "${POTREBY_ONNXRUNTIME_RUNTIME_LIBRARY}" DESTINATION .)
+    elseif(POTREBY_ONNXRUNTIME_LIBRARY MATCHES "\\.(so|dylib)(\\..*)?$")
+        get_filename_component(POTREBY_ONNXRUNTIME_LIBRARY_DIR
+            "${POTREBY_ONNXRUNTIME_LIBRARY}" DIRECTORY)
+        if(APPLE)
+            set_property(TARGET ${POTREBY_APP_TARGET} APPEND PROPERTY
+                BUILD_RPATH "${POTREBY_ONNXRUNTIME_LIBRARY_DIR}")
+            set_property(TARGET ${POTREBY_APP_TARGET} APPEND PROPERTY
+                INSTALL_RPATH "@loader_path")
+        else()
+            add_custom_command(TARGET ${POTREBY_APP_TARGET} POST_BUILD
+                COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+                    "${POTREBY_ONNXRUNTIME_LIBRARY}"
+                    "$<TARGET_FILE_DIR:${POTREBY_APP_TARGET}>"
+                VERBATIM
+            )
+            set_property(TARGET ${POTREBY_APP_TARGET} APPEND PROPERTY
+                INSTALL_RPATH "$ORIGIN")
+            install(FILES "${POTREBY_ONNXRUNTIME_LIBRARY}" DESTINATION .)
+        endif()
+    endif()
 else()
     target_compile_definitions(potreby-native-policy PRIVATE
         POTREBY_HAS_ONNXRUNTIME=0)
