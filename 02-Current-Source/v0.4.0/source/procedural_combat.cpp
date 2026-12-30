@@ -33,9 +33,17 @@ void ProceduralCombat::start(const ProceduralCombatConfig& config,
                              const Plan& player_one_plan,
                              const Plan& player_two_plan)
 {
-    if (config.player_one.max_health <= 0 || config.player_two.max_health <= 0 ||
-        config.arena_width < 400 || config.min_cell_seconds < 5 ||
-        config.max_cell_seconds > 15 ||
+    const auto valid_fighter = [](const FighterCombatDefinition& fighter) {
+        return !fighter.name.empty() &&
+               fighter.max_health > 0 && fighter.max_health <= 100000 &&
+               fighter.hand_damage >= 0 && fighter.hand_damage <= 10000 &&
+               fighter.foot_damage >= 0 && fighter.foot_damage <= 10000 &&
+               fighter.movement_speed >= 0 && fighter.movement_speed <= 100 &&
+               fighter.guard_strength >= 0 && fighter.guard_strength <= 200;
+    };
+    if (!valid_fighter(config.player_one) || !valid_fighter(config.player_two) ||
+        config.arena_width < 400 || config.arena_width > 100000 ||
+        config.min_cell_seconds < 5 || config.max_cell_seconds > 15 ||
         config.min_cell_seconds > config.max_cell_seconds) {
         throw std::invalid_argument("Invalid procedural combat configuration");
     }
@@ -55,6 +63,7 @@ void ProceduralCombat::start(const ProceduralCombatConfig& config,
     current_procedure_ = -1;
     cell_elapsed_ticks_ = 0;
     total_ticks_ = 0;
+    hitstop_ticks_ = 0;
     fractional_ticks_ = 0.0;
     finished_ = false;
     active_ = true;
@@ -91,8 +100,15 @@ void ProceduralCombat::start(const ProceduralCombatConfig& config,
 
 void ProceduralCombat::advance(double elapsed_seconds)
 {
-    if (!active_ || finished_ || elapsed_seconds <= 0.0) return;
-    fractional_ticks_ += elapsed_seconds * static_cast<double>(kCombatTicksPerSecond);
+    if (!active_ || finished_ || !std::isfinite(elapsed_seconds) ||
+        elapsed_seconds <= 0.0) {
+        return;
+    }
+
+    // Bound catch-up after a stalled window; simulation remains fixed at 60 Hz.
+    constexpr double kMaxCatchUpSeconds = 0.25;
+    const double bounded_seconds = std::min(elapsed_seconds, kMaxCatchUpSeconds);
+    fractional_ticks_ += bounded_seconds * static_cast<double>(kCombatTicksPerSecond);
     const auto ticks = static_cast<std::size_t>(fractional_ticks_);
     fractional_ticks_ -= static_cast<double>(ticks);
     step_ticks(ticks);
@@ -114,6 +130,7 @@ int ProceduralCombat::current_cell_duration_ticks() const noexcept
     return current_cell_ < cell_duration_ticks_.size() ? cell_duration_ticks_[current_cell_] : 0;
 }
 int ProceduralCombat::current_cell_elapsed_ticks() const noexcept { return cell_elapsed_ticks_; }
+int ProceduralCombat::hitstop_ticks() const noexcept { return hitstop_ticks_; }
 int ProceduralCombat::current_cell_duration_seconds() const noexcept
 {
     return current_cell_duration_ticks() / kCombatTicksPerSecond;
@@ -283,12 +300,17 @@ void ProceduralCombat::step_fixed()
     if (!active_ || finished_) return;
     ++total_ticks_;
     ++cell_elapsed_ticks_;
-    update_facing();
-    update_fighter(0);
-    update_fighter(1);
-    resolve_pushboxes();
-    update_facing();
-    resolve_contacts();
+    if (hitstop_ticks_ > 0) {
+        // The authoritative clock continues, but fighter state and movement freeze.
+        --hitstop_ticks_;
+    } else {
+        update_facing();
+        update_fighter(0);
+        update_fighter(1);
+        resolve_pushboxes();
+        update_facing();
+        resolve_contacts();
+    }
 
     if (fighters_[0].state.health <= 0 || fighters_[1].state.health <= 0) {
         finish_round();
@@ -495,6 +517,7 @@ void ProceduralCombat::apply_contact(const Contact& contact)
     const std::string defender_name = defender.definition.name;
 
     if (contact.blocked) {
+        hitstop_ticks_ = std::max(hitstop_ticks_, 2);
         defender.state.stun_ticks = std::max(1, kBlockStun - defender.definition.guard_strength / 80);
         defender.state.motion = CombatMotion::Guarding;
         defender.state.guarding = true;
@@ -504,6 +527,7 @@ void ProceduralCombat::apply_contact(const Contact& contact)
              defender_name + " BLOCKS " + attacker_name + " — 0 DAMAGE");
         if (contact.counter) {
             const int counter_damage = std::max(1, defender.combo_counter_damage);
+            hitstop_ticks_ = std::max(hitstop_ticks_, 6);
             attacker.state.health = std::max(0, attacker.state.health - counter_damage);
             attacker.state.stun_ticks = kHitStun / 2;
             attacker.state.attack_elapsed_ticks = -1;
@@ -518,6 +542,7 @@ void ProceduralCombat::apply_contact(const Contact& contact)
     }
 
     int damage = std::max(1, contact.damage);
+    hitstop_ticks_ = std::max(hitstop_ticks_, damage >= 120 ? 6 : 4);
     const bool wall_splat = defender.state.x <= 92 ||
                             defender.state.x >= config_.arena_width - 92;
     if (wall_splat) damage = damage * 125 / 100;

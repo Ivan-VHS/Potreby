@@ -1,16 +1,5 @@
 # Changelog
 
-## 2026-12-30 — Native Windows host and unified 0.5.0 build
-
-- Integrated the Win32/GDI+ Windows desktop host into the active C++20 source tree.
-- Unified Windows and Linux builds under the repository-root CMake project; removed the duplicate standalone Windows build entry point.
-- Reused the shared procedural combat engine, fighter-motion rig and Best-of-3 match lifecycle.
-- Connected the original 14-fighter portrait atlas and 15-fighter expansion pose atlas to Windows selection and match HUD; atlas indices are generated from versioned roster data.
-- Centered the five-fighter final selection row and retained equal spacing for the arena grid, eight round cells and three action choices.
-- Added native Windows package checks for the x86-64 PE executable, required artwork, documentation and license.
-- Updated all four root README translations, project metadata, developer guidance and Windows build instructions.
-- Windows MSVC CI, combat/match tests, executable smoke checks and portable ZIP verification are required before merge.
-
 ## 2026-12-25 — Audit / unification workstream
 
 - Established `audit/unification` from the current protected `main` branch.

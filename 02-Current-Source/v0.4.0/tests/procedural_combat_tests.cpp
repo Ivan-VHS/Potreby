@@ -4,6 +4,7 @@
 #include <cstdlib>
 #include <stdexcept>
 #include <string>
+#include <limits>
 
 namespace {
 using namespace potreby;
@@ -183,6 +184,86 @@ void test_seed_replays_the_same_outcome()
             first.current_procedure() == second.current_procedure(),
             "Identical seeds and plans must produce identical simulation states");
 }
+
+void test_invalid_fighter_stats_and_actions_are_rejected()
+{
+    auto bad_stats = config();
+    bad_stats.player_one.hand_damage = -1;
+    ProceduralCombat first;
+    bool stats_rejected = false;
+    try {
+        first.start(bad_stats, all(CombatAction::Guard), all(CombatAction::Guard));
+    } catch (const std::invalid_argument&) {
+        stats_rejected = true;
+    }
+    require(stats_rejected, "Negative fighter damage must be rejected before simulation");
+
+    auto invalid_plan = all(CombatAction::Guard);
+    invalid_plan[3] = static_cast<CombatAction>(255);
+    ProceduralCombat second;
+    bool action_rejected = false;
+    try {
+        second.start(config(), invalid_plan, all(CombatAction::Guard));
+    } catch (const std::invalid_argument&) {
+        action_rejected = true;
+    }
+    require(action_rejected, "Unknown combat actions must be rejected before simulation");
+}
+
+void test_advance_caps_catch_up_and_ignores_invalid_time()
+{
+    ProceduralCombat combat;
+    combat.start(config(400, 900), all(CombatAction::Guard), all(CombatAction::Guard));
+    combat.advance(5.0);
+    require(combat.current_cell_elapsed_ticks() == 15,
+            "A stalled frame must advance by at most fifteen fixed ticks");
+    combat.advance(std::numeric_limits<double>::quiet_NaN());
+    combat.advance(-1.0);
+    require(combat.current_cell_elapsed_ticks() == 15,
+            "Non-finite and negative elapsed time must be ignored");
+}
+
+void test_block_contact_freezes_fighter_state_for_hitstop()
+{
+    ProceduralCombat combat;
+    combat.start(config(400, 470), all(CombatAction::Hand), all(CombatAction::Guard));
+    combat.step_ticks(7);
+    require(combat.hitstop_ticks() > 0,
+            "A confirmed block contact must enter a short hit-stop window");
+    const int attack_frame = combat.player_one().attack_elapsed_ticks;
+    combat.step_ticks(1);
+    require(combat.player_one().attack_elapsed_ticks == attack_frame,
+            "Fighter attack frames must freeze while hit-stop is active");
+}
+
+void test_one_hundred_headless_rounds_complete_all_cells()
+{
+    for (std::uint32_t seed = 1; seed <= 100u; ++seed) {
+        auto value = config(360, 920);
+        value.max_cell_seconds = 15;
+        value.seed = seed;
+        ProceduralCombat combat;
+        const auto guarded_plan = all(CombatAction::Guard);
+        combat.start(value, guarded_plan, guarded_plan);
+
+        while (combat.active()) {
+            const auto cell = static_cast<std::size_t>(combat.current_cell());
+            const int remaining = combat.current_cell_duration_ticks() -
+                                  combat.current_cell_elapsed_ticks();
+            require(remaining > 0, "An active cell must have remaining fixed ticks");
+            combat.step_ticks(static_cast<std::size_t>(remaining));
+            require(combat.procedures_started(cell) == kProceduresPerCell,
+                    "Every completed cell must execute fifteen procedures");
+        }
+
+        require(combat.finished() && combat.completed_cells() == 8,
+                "Each seeded headless round must finish all eight cells");
+        require(combat.player_one().health == value.player_one.max_health &&
+                combat.player_two().health == value.player_two.max_health,
+                "Guard-only headless rounds must not invent damage");
+    }
+}
+
 } // namespace
 
 int main()
@@ -199,6 +280,10 @@ int main()
         test_pushboxes_prevent_fighter_body_overlap();
         test_eight_cells_end_the_round();
         test_seed_replays_the_same_outcome();
+        test_invalid_fighter_stats_and_actions_are_rejected();
+        test_advance_caps_catch_up_and_ignores_invalid_time();
+        test_block_contact_freezes_fighter_state_for_hitstop();
+        test_one_hundred_headless_rounds_complete_all_cells();
     } catch (const std::exception& error) {
         std::cerr << "[FAIL] " << error.what() << '\n';
         return 1;
