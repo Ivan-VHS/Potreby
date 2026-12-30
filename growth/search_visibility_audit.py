@@ -1,133 +1,122 @@
 #!/usr/bin/env python3
-"""Offline HTML search-visibility audit using only the Python standard library."""
+"""Offline Markdown visibility and repository-link audit using only Python's standard library."""
+
 from __future__ import annotations
+
 import argparse
-from html.parser import HTMLParser
-from pathlib import Path
-import os
+import re
 import sys
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
-SKIP_DIRS = {".git", ".venv", "node_modules", "build", "dist", "vendor"}
+SKIP_DIRS = {".git", ".venv", "venv", "build", "dist", "node_modules"}
+LINK_RE = re.compile(r"!?\[([^\]]*)\]\(([^)]+)\)")
+RAW_HTML_RE = re.compile(r"</?[A-Za-z][^>]*>")
+FORBIDDEN_WEB_SUFFIXES = {".html", ".htm", ".css", ".js", ".mjs", ".cjs", ".jsx"}
 
-class PageParser(HTMLParser):
-    def __init__(self):
-        super().__init__(convert_charrefs=True)
-        self.title = ""
-        self.lang = ""
-        self.description = ""
-        self.robots = ""
-        self.og_title = ""
-        self.og_description = ""
-        self.canonical_count = 0
-        self.h1_count = 0
-        self.images_without_alt = []
-        self.in_title = False
-        self.image_number = 0
 
-    def handle_starttag(self, tag, attrs):
-        values = {key.lower(): value or "" for key, value in attrs}
-        tag = tag.lower()
-        if tag == "html":
-            self.lang = values.get("lang", "").strip()
-        elif tag == "title":
-            self.in_title = True
-        elif tag == "h1":
-            self.h1_count += 1
-        elif tag == "img":
-            self.image_number += 1
-            if "alt" not in values:
-                self.images_without_alt.append(f"image #{self.image_number}")
-        elif tag == "meta":
-            key = (values.get("name") or values.get("property") or "").lower()
-            content = values.get("content", "").strip()
-            if key == "description":
-                self.description = content
-            elif key == "robots":
-                self.robots = content.lower()
-            elif key == "og:title":
-                self.og_title = content
-            elif key == "og:description":
-                self.og_description = content
-        elif tag == "link" and "canonical" in values.get("rel", "").lower().split():
-            self.canonical_count += 1
+def markdown_links(text: str):
+    for match in LINK_RE.finditer(text):
+        label = match.group(1).strip()
+        destination = match.group(2).strip().split()[0].strip("<>")
+        yield label, destination, match.start(), match.group(0).startswith("!")
 
-    def handle_endtag(self, tag):
-        if tag.lower() == "title":
-            self.in_title = False
 
-    def handle_data(self, data):
-        if self.in_title:
-            self.title += data.strip()
-
-def audit(path, require_canonical):
-    parser = PageParser()
+def audit(path: Path, root: Path) -> list[str]:
+    issues: list[str] = []
     try:
-        parser.feed(path.read_text(encoding="utf-8", errors="replace"))
-        parser.close()
-    except Exception as exc:
-        return [f"{path}: unable to parse HTML: {exc}"]
-    issues = []
-    label = str(path)
-    if not parser.lang:
-        issues.append(f"{label}: missing <html lang>")
-    if not parser.title:
-        issues.append(f"{label}: missing <title>")
-    noindex = "noindex" in parser.robots
-    if not noindex:
-        if not parser.description:
-            issues.append(f"{label}: missing meta description")
-        if not parser.og_title:
-            issues.append(f"{label}: missing og:title")
-        if not parser.og_description:
-            issues.append(f"{label}: missing og:description")
-        if parser.h1_count == 0:
-            issues.append(f"{label}: missing primary <h1>")
-        if require_canonical and parser.canonical_count != 1:
-            issues.append(f"{label}: expected exactly one canonical link when PUBLIC_SITE_URL is configured")
-    for image in parser.images_without_alt:
-        issues.append(f"{label}: {image} is missing an alt attribute")
-    if parser.canonical_count > 1:
-        issues.append(f"{label}: multiple canonical links")
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeError) as exc:
+        return [f"{path}: unable to read Markdown: {exc}"]
+
+    label = path.relative_to(root).as_posix()
+    headings = [line for line in text.splitlines() if line.lstrip().startswith("#")]
+    if not headings:
+        issues.append(f"{label}: missing a Markdown title heading")
+    elif not headings[0].lstrip().startswith("# "):
+        issues.append(f"{label}: first heading should be a level-one title")
+
+    opening = "\n".join(text.splitlines()[:18]).strip()
+    if len(re.sub(r"[#>*_\-\s]", "", opening)) < 80:
+        issues.append(f"{label}: opening summary is too short for useful repository context")
+
+    for match in RAW_HTML_RE.finditer(text):
+        line = text.count("\n", 0, match.start()) + 1
+        issues.append(f"{label}:{line}: raw HTML is not allowed in native-first documentation")
+
+    for link_label, destination, offset, is_image in markdown_links(text):
+        line = text.count("\n", 0, offset) + 1
+        if destination.startswith(("#", "https://", "http://", "mailto:", "tel:")):
+            continue
+        parsed = urlsplit(destination)
+        relative = unquote(parsed.path)
+        if not relative:
+            continue
+        target = (path.parent / relative).resolve()
+        if root.resolve() not in target.parents and target != root.resolve():
+            issues.append(f"{label}:{line}: link escapes repository root: {destination}")
+            continue
+        if target.suffix.lower() in FORBIDDEN_WEB_SUFFIXES:
+            issues.append(f"{label}:{line}: link points to retired browser file: {destination}")
+            continue
+        if not target.exists():
+            issues.append(f"{label}:{line}: linked repository resource does not exist: {destination}")
+        if is_image and not link_label:
+            issues.append(f"{label}:{line}: image reference is missing descriptive alt text")
+
     return issues
 
-def discover(root, requested):
+
+def discover(root: Path, requested: list[str]) -> list[Path]:
     if requested:
-        candidates = [Path(item) if Path(item).is_absolute() else root / item for item in requested]
+        candidates = [
+            Path(item) if Path(item).is_absolute() else root / item
+            for item in requested
+        ]
     else:
-        candidates = [root / name for name in ("site", "product-site") if (root / name).exists()]
-    files = []
+        candidates = [
+            root / "README.md",
+            root / "PROJECT_ATLAS.md",
+            root / "product-site" / "README.md",
+            root / "ui" / "2027" / "README.md",
+        ]
+    files: list[Path] = []
     for candidate in candidates:
-        if candidate.is_file() and candidate.suffix.lower() in {".html", ".htm"}:
+        if candidate.is_file() and candidate.suffix.lower() == ".md":
             files.append(candidate)
         elif candidate.is_dir():
-            for path in candidate.rglob("*"):
+            for path in candidate.rglob("*.md"):
                 if any(part in SKIP_DIRS for part in path.parts):
                     continue
-                if path.is_file() and path.suffix.lower() in {".html", ".htm"}:
-                    files.append(path)
+                files.append(path)
     return sorted(set(files))
 
-def main():
+
+def main() -> int:
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("paths", nargs="*", help="HTML files or directories; defaults to site/ and product-site/")
+    cli.add_argument("paths", nargs="*", help="Markdown files or directories; defaults to core product guides")
     cli.add_argument("--strict", action="store_true", help="return exit code 1 when any issue is found")
     args = cli.parse_args()
-    files = discover(Path.cwd(), args.paths)
+
+    root = Path.cwd().resolve()
+    files = discover(root, args.paths)
     if not files:
-        print("No public site/ or product-site/ HTML files found; website audit skipped.")
+        print("No Markdown documentation files selected.")
         return 0
-    issues = []
-    require_canonical = bool(os.environ.get("PUBLIC_SITE_URL", "").strip())
+
+    issues: list[str] = []
     for path in files:
-        issues.extend(audit(path, require_canonical))
-    print(f"Audited {len(files)} HTML page(s).")
+        issues.extend(audit(path, root))
+
+    print(f"Audited {len(files)} Markdown file(s).")
     if issues:
         for issue in issues:
             print(f"WARNING: {issue}")
         print(f"Found {len(issues)} issue(s).")
         return 1 if args.strict else 0
-    print("Search-visibility checks passed.")
+    print("Markdown visibility and local-link checks passed.")
     return 0
+
 
 if __name__ == "__main__":
     sys.exit(main())

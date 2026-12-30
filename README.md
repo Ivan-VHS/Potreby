@@ -1,6 +1,10 @@
 # Potreby: Native C++20 Fighting Game for Linux
 
-> An open-source 2D fighting game prototype for Linux x86_64 and X11, with a 29-fighter roster catalog and deterministic round-based combat.
+> **Project Atlas:** [Native Markdown architecture map](PROJECT_ATLAS.md)
+
+
+**A native tactical fighting-game prototype with a 29-fighter roster.**
+[English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Українська](README.uk.md)
 
 **English** · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
@@ -82,9 +86,9 @@ See the [Potreby 0.4.0 controls guide](02-Current-Source/v0.4.0/docs/controls.md
 
 ## FAQ
 
-### Does Potreby run on Windows?
+Run `python tools/repository_atlas.py` to create `ATLAS.md`, a GitHub-renderable repository map. Run `python tools/repository_atlas.py --check` to validate discovered architecture JSON files.
 
-The current supported target described by this repository is Linux x86_64 with X11. Windows and macOS support are not claimed.
+The **Repository Atlas** GitHub Actions workflow publishes the Markdown map as a downloadable artifact on pushes to `main`; it can also be started manually from Actions.
 
 ### Is the game finished?
 
@@ -94,10 +98,4 @@ No. Potreby is a prototype. Fighter presentation, animation coverage, combat tun
 
 No. The roster catalog contains 29 named entries. Fifteen added fighters have pose-atlas material; the original fourteen use portrait-atlas and vector/procedural fallbacks. A roster entry is not a claim that its complete animation set is finished.
 
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md). For security-related reports, follow [SECURITY.md](SECURITY.md).
-
-## License
-
-Potreby is distributed under the [Apache License 2.0](LICENSE). Character art, fonts, music, sound and other third-party assets may have separate rights or license terms; verify them before redistribution.
+See the [Potreby SEO, Google visibility, SERM, SMM, CRM and ROI playbook](docs/GROWTH_VISIBILITY_PLAYBOOK_2026.md), the [offline Markdown visibility audit](growth/search_visibility_audit.py) and the [Google Sheets workbook](growth/google_sheets_dashboard.gs). The playbook preserves the canonical eight-slot Hand / Foot / Guard round mechanic.

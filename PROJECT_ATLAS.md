@@ -1,69 +1,87 @@
-# Project Atlas — Potreby
+# Potreby — Project Atlas
 
-> A source-linked product map for the active native game, fighter data, combat simulation, animation, sprite presentation and release checks.
+> Roster · Combat · Motion · Atlas · Validation
 
-**Mission.** Potreby is a native C++20/X11 fighting-game project. The active product source is `02-Current-Source/v0.4.0`; historical prototypes, archives and integration packages remain separate from that active source.
+**Repository:** [Ivan-VHS/Potreby](https://github.com/Ivan-VHS/Potreby)  
+**Type:** Native fighting-game prototype  
+**Mission:** Potreby joins stable fighter identity, deterministic combat simulation, runtime-generated motion and asset validation into one native game product. Its atlas makes the difference between runtime pose tracks and authored raster art explicit.
 
-## Start here
+## System flow
 
-[Repository overview](README.md) · [Active v0.4.0 source](02-Current-Source/v0.4.0/README.md) · [Project contract](02-Current-Source/v0.4.0/project.json) · [Combat and animation tests](02-Current-Source/v0.4.0/tests) · [Release tools](tools) · [CI](https://github.com/Ivan-VHS/Potreby/actions)
+01. **Select** — Resolve a stable fighter ID and roster slot.
+02. **Simulate** — Advance the authoritative combat model at the documented 60 Hz tick.
+03. **Sample motion** — Choose a deterministic clip/frame from fighter, action and facing state.
+04. **Render** — Draw the sampled pose through the native renderer.
+05. **Catalog** — Expose portraits, reference poses, roster metadata and motion contracts.
+06. **Validate** — Check data, manifest bindings and build/test invariants.
 
-## From fighter data to a playable build
+## Native product modules
 
-```mermaid
-flowchart LR
-    N0["Active native source"]
-    N1["Project and combat data"]
-    N2["Fighter roster and assets"]
-    N3["Motion and combat simulation"]
-    N4["Animation runtime"]
-    N5["Native sprite presentation"]
-    N6["Acceptance tests"]
-    N7["Asset and release quality"]
-    N0 --> N1
-    N1 --> N2
-    N2 --> N3
-    N3 --> N4
-    N4 --> N5
-    N5 --> N6
-    N6 --> N7
-```
+| Module | Layer | Responsibility | Source |
+|---|---|---|---|
+| **Combat simulation** | Game core | Authoritative 60 Hz combat-state and attack timing contract. | [README.md](README.md) |
+| **Stable fighter roster** | Identity data | 29 named fighters with fixed slot order and a reserved slot. | [02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md](02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md) |
+| **Native motion runtime** | Animation | Deterministic runtime-generated skeletal/vector frame tracks. | [02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md](02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md) |
+| **Character and motion atlas** | Assets | Separate raster references, motion profiles and clip contracts. | [02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md](02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md) |
+| **Data and release validation** | Quality | Versioned data, sprite manifests and release-quality checks. | [README.md](README.md) |
 
-| Stage | Source | Responsibility |
-|---|---|---|
-| Active native source | [`02-Current-Source/v0.4.0/README.md`](02-Current-Source/v0.4.0/README.md) | Canonical C++20/X11 game implementation; historical snapshots remain separate. |
-| Project and combat data | [`02-Current-Source/v0.4.0/project.json`](02-Current-Source/v0.4.0/project.json) | Versioned project contract and data entry point. |
-| Fighter roster and assets | [`02-Current-Source/v0.4.0/assets/fighters/fighter_roster_30.json`](02-Current-Source/v0.4.0/assets/fighters/fighter_roster_30.json) | Roster manifest and fighter asset identity. |
-| Motion and combat simulation | [`02-Current-Source/v0.4.0/source/fighter_motion.cpp`](02-Current-Source/v0.4.0/source/fighter_motion.cpp) · [`02-Current-Source/v0.4.0/source/procedural_combat.cpp`](02-Current-Source/v0.4.0/source/procedural_combat.cpp) | Movement and deterministic combat behavior under the 60 Hz contract. |
-| Animation runtime | [`02-Current-Source/v0.4.0/source/fighter_animation.cpp`](02-Current-Source/v0.4.0/source/fighter_animation.cpp) | Pose progression and animation state. |
-| Native sprite presentation | [`02-Current-Source/v0.4.0/source/fighter_sprite_atlas_x11.cpp`](02-Current-Source/v0.4.0/source/fighter_sprite_atlas_x11.cpp) | X11 atlas presentation and fighter sprite lookup. |
-| Acceptance tests | [`02-Current-Source/v0.4.0/tests`](02-Current-Source/v0.4.0/tests) | Motion, animation, combat and sprite smoke coverage. |
-| Asset and release quality | [`tools/validate_data.py`](tools/validate_data.py) · [`tools/validate_assets.py`](tools/validate_assets.py) · [`tools/release_quality.py`](tools/release_quality.py) | Validate data, assets and the release candidate. |
+## Source of truth
 
-## Product boundaries
+| Source | Kind | Purpose | Path |
+|---|---|---|---|
+| **Product overview** | overview | Active product location, build steps and feature boundaries. | [README.md](README.md) |
+| **Motion and sprite integration** | contract | Roster binding, runtime motion model and authored-raster acceptance gate. | [02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md](02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md) |
+| **Fighter roster manifest** | data | Stable fighter identity and slot data. | [02-Current-Source/v0.4.0/assets/fighters/fighter_roster_30.json](02-Current-Source/v0.4.0/assets/fighters/fighter_roster_30.json) |
+| **Data validator** | tool | Repository data validation entry point. | [tools/validate_data.py](tools/validate_data.py) |
 
-- **One active native source:** `02-Current-Source/v0.4.0` is the active game; recovered ZIPs, snapshots and old overlays are historical inputs, not alternative canonical builds.
-- **Data before presentation:** fighter identity and asset manifests must validate before the renderer consumes them.
-- **60 Hz simulation contract:** combat and motion behavior must be tested independently of frame presentation.
-- **Animation is a separate system:** authored clips and sprite sheets have explicit coverage; a contact sheet or preview image is not proof that every motion clip exists.
-- **Release gates are cumulative:** data validation, asset validation, native build, CTest and release-quality checks all contribute evidence.
+## Verification
 
-## Parallel content-runtime track
+### Configure
 
-The repository also contains a JavaScript sprite-animation runtime and content contract, described by [package.json](package.json). It is an adjacent reusable content surface; it must remain contract-compatible with the active game without being mistaken for the native C++ game executable.
+> cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 
-## Verification route
+Creates the Release test build.
 
-From the repository root, the documented native path is:
+### Build
 
-```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build build --config Release --parallel
-ctest --test-dir build --build-config Release --output-on-failure --no-tests=error
-python tools/validate_data.py
-```
+> cmake --build build --config Release --parallel
 
-The sprite-runtime package exposes `npm run check`, `npm run test` and `npm run check:atlas` in [package.json](package.json). Release evidence is collected through [release_quality.py](tools/release_quality.py) and [verify_release.py](tools/verify_release.py).
+Builds the native game.
+
+### Run tests
+
+> ctest --test-dir build --build-config Release --output-on-failure --no-tests=error
+
+Runs the registered native test suite and requires at least one test.
+
+### Validate data
+
+> python tools/validate_data.py
+
+Checks versioned game data.
+
+## Boundaries
+
+### Stable roster, explicit reserve
+
+The documented roster has 29 named fighters; the 30th slot is reserved and is not an extra fighter.
+
+### Runtime clips are not raster sheets
+
+The 33 per-fighter tracks are runtime-generated skeletal/vector pose tracks, not 33 authored PNG animation sets.
+
+### One active product path
+
+The README identifies 02-Current-Source/v0.4.0 as the active product; historical prototypes remain separate.
+
+## Ecosystem links
+
+| Repository | Responsibility |
+|---|---|
+| [DIND](https://github.com/Ivan-VHS/DIND) | May import Potreby data as bounded evidence or conditioning metadata in the documented production path. |
+| [DAK](https://github.com/Ivan-VHS/DAK) | Includes Potreby as a separately owned source-portfolio tree. |
 
 ---
-*Atlas schema: v1 · Repository: `Ivan-VHS/Potreby` · Updated: 2026-12-27*
+
+Generated from project-atlas/atlas.json by tools/project_atlas.py.
+This is a Markdown-only architecture map. Application interfaces are owned by native product modules.
