@@ -684,8 +684,20 @@ void ProceduralCombat::update_fighter(int index)
         } else if (gap > 270) {
             if (gap > 390 && fighter.tactical_variant == 1 &&
                 fighter.jump_remaining_ticks == 0) start_jump(fighter, direction, false);
-            move_toward(fighter, direction);
-        } else if (gap < 142) {
+            const bool dash = gap > 430 && fighter.tactical_variant >= 4 &&
+                              fighter.jump_remaining_ticks == 0;
+            const bool run = gap > 300 && fighter.definition.movement_speed >= 7 &&
+                             fighter.tactical_variant >= 2 && fighter.tactical_variant < 4 &&
+                             fighter.jump_remaining_ticks == 0;
+            move_toward(fighter, direction, dash ? 3 : (run ? 2 : 0));
+            if (dash) state.motion = CombatMotion::Dashing;
+            else if (run) state.motion = CombatMotion::Running;
+                } else if (gap < 64) {
+            // Hold the guard line inside attack range; give ground only at point-blank spacing.
+            if (fighter.tactical_variant == 4) {
+                state.motion = CombatMotion::Crouching;
+                return;
+            }
             move_away(fighter, direction);
         }
         state.motion = state.jump_height > 0 ? CombatMotion::Jumping : CombatMotion::Guarding;
@@ -861,7 +873,7 @@ void ProceduralCombat::apply_contact(const Contact& contact)
             defender.state.guard_pressure = std::max(
                 0, defender.state.guard_pressure - defender.state.guard_pressure_limit / 5);
         } else {
-            const int pressure = 90 + attacker.attack_damage / 4;
+            const int pressure = 140 + attacker.attack_damage / 2;
             defender.state.guard_pressure = std::min(
                 defender.state.guard_pressure_limit,
                 defender.state.guard_pressure + pressure);
