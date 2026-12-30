@@ -5,6 +5,9 @@ find_package(Python3 COMPONENTS Interpreter REQUIRED)
 option(POTREBY_ENABLE_AI_ASSISTANT "Build the optional native client for the local DAK Offline AI host" OFF)
 option(POTREBY_ENABLE_ONNX_POLICY "Enable optional in-process ONNX inference for CPU planning" OFF)
 set(POTREBY_ONNXRUNTIME_ROOT "" CACHE PATH "ONNX Runtime installation prefix")
+option(POTREBY_ENABLE_REPLAY_SIGNATURES "Enable optional Ed25519 replay signatures through libsodium" OFF)
+set(POTREBY_LIBSODIUM_ROOT "" CACHE PATH "libsodium installation prefix")
+option(POTREBY_BUILD_SDL3_HOST_PROBE "Build the optional SDL3 native host/input probe" OFF)
 option(POTREBY_ENABLE_NVIDIA_NSIGHT_PROFILE "Enable the optional NVIDIA Nsight Systems profile target" OFF)
 option(POTREBY_INSTALL_USER_MUSIC "Install the selected user-supplied Potreby soundtrack for local installs" ON)
 
@@ -181,6 +184,48 @@ endif()
 
 target_link_libraries(${POTREBY_APP_TARGET} PRIVATE potreby-native-policy)
 
+# Cryptographic signing is optional and fail-closed when libsodium is absent.
+add_library(potreby-replay-signature STATIC
+    "${POTREBY_SOURCE_DIR}/replay_signature.cpp"
+)
+target_compile_features(potreby-replay-signature PUBLIC cxx_std_20)
+target_include_directories(potreby-replay-signature PUBLIC "${POTREBY_SOURCE_DIR}")
+potreby_enable_warnings(potreby-replay-signature)
+
+if(POTREBY_ENABLE_REPLAY_SIGNATURES)
+    find_path(POTREBY_LIBSODIUM_INCLUDE_DIR
+        NAMES sodium.h
+        HINTS "${POTREBY_LIBSODIUM_ROOT}/include"
+        REQUIRED
+    )
+    find_library(POTREBY_LIBSODIUM_LIBRARY
+        NAMES sodium libsodium
+        HINTS "${POTREBY_LIBSODIUM_ROOT}/lib"
+              "${POTREBY_LIBSODIUM_ROOT}/lib64"
+        REQUIRED
+    )
+    target_include_directories(potreby-replay-signature PRIVATE
+        "${POTREBY_LIBSODIUM_INCLUDE_DIR}")
+    target_compile_definitions(potreby-replay-signature PRIVATE
+        POTREBY_HAS_LIBSODIUM=1)
+    target_link_libraries(potreby-replay-signature PUBLIC
+        "${POTREBY_LIBSODIUM_LIBRARY}")
+else()
+    target_compile_definitions(potreby-replay-signature PRIVATE
+        POTREBY_HAS_LIBSODIUM=0)
+endif()
+
+target_link_libraries(${POTREBY_APP_TARGET} PRIVATE potreby-replay-signature)
+
+if(POTREBY_BUILD_SDL3_HOST_PROBE)
+    find_package(SDL3 CONFIG REQUIRED)
+    add_executable(potreby-sdl3-host-probe
+        "${CMAKE_CURRENT_SOURCE_DIR}/tools/sdl3_host_probe.cpp")
+    target_compile_features(potreby-sdl3-host-probe PRIVATE cxx_std_20)
+    target_link_libraries(potreby-sdl3-host-probe PRIVATE SDL3::SDL3)
+    potreby_enable_warnings(potreby-sdl3-host-probe)
+endif()
+
 if(POTREBY_ENABLE_AI_ASSISTANT)
     find_package(CURL REQUIRED)
     find_package(nlohmann_json 3.11 CONFIG REQUIRED)
@@ -237,6 +282,27 @@ if(BUILD_TESTING)
     add_test(NAME potreby.fighter-motion COMMAND potreby.fighter-motion-tests)
 
     add_test(NAME potreby.self-test COMMAND ${POTREBY_APP_TARGET} --self-test)
+
+    add_executable(potreby.native-policy-tests
+        "${POTREBY_TEST_DIR}/native_policy_tests.cpp")
+    target_link_libraries(potreby.native-policy-tests PRIVATE potreby-native-policy)
+    target_compile_features(potreby.native-policy-tests PRIVATE cxx_std_20)
+    potreby_enable_warnings(potreby.native-policy-tests)
+    add_test(NAME potreby.native-policy COMMAND potreby.native-policy-tests)
+
+    add_executable(potreby.replay-signature-tests
+        "${POTREBY_TEST_DIR}/replay_signature_tests.cpp")
+    target_link_libraries(potreby.replay-signature-tests PRIVATE potreby-replay-signature)
+    target_compile_features(potreby.replay-signature-tests PRIVATE cxx_std_20)
+    if(POTREBY_ENABLE_REPLAY_SIGNATURES)
+        target_compile_definitions(potreby.replay-signature-tests PRIVATE
+            POTREBY_HAS_LIBSODIUM=1)
+    else()
+        target_compile_definitions(potreby.replay-signature-tests PRIVATE
+            POTREBY_HAS_LIBSODIUM=0)
+    endif()
+    potreby_enable_warnings(potreby.replay-signature-tests)
+    add_test(NAME potreby.replay-signature COMMAND potreby.replay-signature-tests)
 
     if(WIN32)
         # Keep the Windows GUI's MessageBox-based help/version paths out of headless CI.
