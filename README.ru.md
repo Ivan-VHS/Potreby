@@ -101,3 +101,21 @@ python3 tools/validate_data.py
 ## Лицензия
 
 Potreby распространяется на условиях [Apache License 2.0](LICENSE). Иллюстрации персонажей, шрифты, музыка, звуки и другие сторонние ресурсы могут иметь отдельные права или лицензионные условия; проверяйте их перед повторным распространением.
+
+
+## Windows
+
+Для Windows 10/11 x64 добавлен отдельный нативный Win32/GDI+ хост. Он использует общий C++20 движок процедурного боя, motion rig и данные 29 бойцов / 9 арен из JSON-манифестов проекта. В начале каждого раунда оба игрока фиксируют по восемь ячеек из действий Hand / Foot / Guard; серия Best-of-3 завершается при двух победах одного игрока либо после третьего раунда.
+
+Сборка в Developer PowerShell для Visual Studio 2022:
+
+~~~powershell
+cmake -S windows -B build/windows -A x64 -DBUILD_TESTING=ON
+cmake --build build/windows --config Release --parallel
+ctest --test-dir build/windows -C Release --output-on-failure
+.\\build\\windows\\Release\\Potreby.exe
+~~~
+
+Подробности и упаковка ZIP: [windows/README.md](windows/README.md).
+
+Windows-рендер использует процедурные скелетные позы; имеющиеся атласы — референсные изображения, а не полный набор вручную нарисованных кадров атак.
