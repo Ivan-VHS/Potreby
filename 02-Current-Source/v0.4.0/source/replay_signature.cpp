@@ -50,7 +50,7 @@ bool replay_signatures_available() noexcept
 #endif
 }
 
-ReplayCryptoResult generate_replay_keypair(ReplayKeyPair& key_pair) noexcept
+ReplayCryptoResult generate_replay_keypair(ReplayKeyPair& key_pair)
 {
 #if POTREBY_HAS_LIBSODIUM
     if (sodium_init() < 0) return failure("libsodium initialisation failed");
@@ -71,7 +71,7 @@ ReplayCryptoResult generate_replay_keypair(ReplayKeyPair& key_pair) noexcept
 ReplayCryptoResult sign_replay(
     std::span<const std::uint8_t> payload,
     const ReplayKeyPair& key_pair,
-    ReplaySignature& signature) noexcept
+    ReplaySignature& signature)
 {
     if (payload.size() > kMaximumSignedReplayBytes) {
         return failure("replay payload exceeds the 64 MiB signing limit");
@@ -103,7 +103,7 @@ ReplayCryptoResult sign_replay(
 ReplayCryptoResult verify_replay(
     std::span<const std::uint8_t> payload,
     const ReplaySignature& signature,
-    std::span<const std::uint8_t, kReplayPublicKeyBytes> trusted_public_key) noexcept
+    std::span<const std::uint8_t, kReplayPublicKeyBytes> trusted_public_key)
 {
     if (payload.size() > kMaximumSignedReplayBytes) {
         return failure("replay payload exceeds the 64 MiB verification limit");
