@@ -90,17 +90,25 @@ class ReleaseQualityTests(unittest.TestCase):
             with self.assertRaisesRegex(release_quality.QualityError, "version drift"):
                 release_quality.read_project_version(root)
 
-    def test_explicit_runtime_project_version_drift_is_rejected(self):
+    def test_unified_root_version_is_canonical_without_nested_project_declaration(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = make_project(Path(tmp))
             active = root / "02-Current-Source" / "v0.4.0"
-            (active / "CMakeLists.txt").write_text(
+            (root / "CMakeLists.txt").write_text(
                 "cmake_minimum_required(VERSION 3.20)\\n"
-                "project(Potreby VERSION 0.4.1 LANGUAGES CXX)\\n",
+                "project(Potreby VERSION 0.5.0 LANGUAGES CXX)\\n",
                 encoding="utf-8",
             )
-            with self.assertRaisesRegex(release_quality.QualityError, "version drift"):
-                release_quality.read_project_version(root)
+            (active / "CMakeLists.txt").write_text(
+                "cmake_minimum_required(VERSION 3.20)\\n"
+                "include(GNUInstallDirs)\\n",
+                encoding="utf-8",
+            )
+            (active / "project.json").write_text(
+                '{"schema":"potreby.project.v1","id":"potreby","version":"0.5.0"}\\n',
+                encoding="utf-8",
+            )
+            self.assertEqual(release_quality.read_project_version(root), "0.5.0")
 
     def test_tag_must_match_source_version(self):
         with tempfile.TemporaryDirectory() as tmp:
