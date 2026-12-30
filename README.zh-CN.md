@@ -1,118 +1,47 @@
-# Potreby：原生 C++20 2D 街机格斗游戏
+# Potreby — 2D 格斗游戏精灵运行时
 
-> 面向 Windows 10/11 x64（Win32/GDI+）和 Linux/X11 的原生 2D 街机格斗游戏，包含 29 名角色和确定性的回合制战斗模型。
+<!-- README_LANGUAGE_SWITCHER -->
+**语言：** [English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Українська](README.uk.md)
+<!-- /README_LANGUAGE_SWITCHER -->
 
-[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · **简体中文**
+![Potreby — fighter sprite runtime architecture](docs/readme-preview/overview.svg)
 
-![Potreby 演示预览：Illidia 对战 Blob](POTREBY_Impact_03_Illidia_vs_Blob.gif)
+> Architecture illustration, not a live game screenshot or approved sprite artwork.
 
-## 功能
+## 项目概览
 
-- Windows（Win32/GDI+）和 Linux（X11）原生主机共享同一套 C++20 战斗核心与根目录 CMake 构建入口。
-- 阵容目录包含 29 名有名角色。第 30 个阵容槽位已保留，不可选择。
-- 新增的 15 名角色具有姿态图集素材；最初的 14 名角色在动画制作期间使用肖像图集和矢量/程序化备用画面。
-- 每名角色每回合规划八个动作槽位：手部攻击、腿部攻击和防御。
-- 战斗模拟采用固定的 60 Hz 时间步长。
-- 角色数据、竞技场定义以及精灵和资源清单均与源代码一起进行版本管理。
+Potreby 是一个轻量、无外部依赖的运行时和内容契约，用于 15 名角色的街机风格 2D 格斗游戏。它提供逐帧动画播放、图集校验、基于输入缓冲区的连招识别，以及 Canvas 2D 适配器。
 
-## 项目状态
+## 内容与运行时
 
-**原型阶段。** 仓库记录了 29 名有名角色，但这并不表示每名角色都已经拥有完整的逐帧动画。当前内容同时包含新增角色的姿态图集素材，以及原始角色阵容使用的肖像/矢量备用显示方案。动画完善、战斗参数调整和更全面的游戏验证仍在进行中。
+- 15 个稳定的角色 ID：`fighter-01` 至 `fighter-15`。
+- 每名角色需要 42 种动画状态，涵盖待机、移动、冲刺、跳跃、不同强度的手脚攻击、防御/招架、连招、终结技、倒地与起身、受击反应、挑衅、问候和随机姿势。
+- 每名角色有 3 个连招定义；单个连招由 3–5 个输入组成，识别器支持 3–10 步输入序列。
+- 核心模块：`SpriteAtlas`、`AnimationPlayer`、`ComboRecognizer` 和 `FighterRuntime`。
+- 提供单元测试、命令行验证器，以及确定性的 PNG 图集打包工具。
 
-Windows 10/11 x64 与 Linux/X11 均为原生构建目标。两个主机共享战斗规则、动作姿态系统、角色阵容和竞技场数据。macOS、在线 PvP、回滚网络和观战模式暂未提供。
+## 美术状态与边界
 
-## 环境要求
+`assets/concept/` 中的图片仅为概念参考，不是已批准的逐帧游戏素材。现有概念图包含不一致的细节，不应直接裁切成游戏帧。8K 图集清单在最终帧素材完成前有意保留空的矩形分配。15 个显示名称也是中性占位符，并非最终角色设定。
 
-**Windows：** Windows 10/11 x64、Visual Studio 2022（Desktop development with C++）、CMake 3.20+ 和 Python 3.10+。
+目标图集为 8192×8192 RGBA PNG；默认单元格为 128×192 px，间距 4 px，落地动作的枢轴位于底部中央。超出单元格的帧应增大单元格尺寸，不应拉伸图像。
 
-**Linux：** 配备 X11 图形会话的 Linux x86_64。
-- C++20 编译器和 CMake 3.20 或更高版本。
-- X11 和 libpng 开发包。
-- 用于资源组装和项目数据验证的 Python 3。
-- FFmpeg 中的 FFplay 是可选组件；可用于本地播放游戏音乐。
+## 检查
 
-在 Debian 或 Ubuntu 上，可以这样安装构建依赖：
+```bash
+npm test
+npm run check
+npm run check:atlas
+```
 
-~~~bash
-sudo apt update
-sudo apt install build-essential cmake libx11-dev libpng-dev python3
-~~~
+在最终素材分配完成前，`check:atlas` 报告缺少帧属于预期结果。使用已批准的透明 PNG 帧生成完整图集：
 
-其他 Linux 发行版的包名称可能不同。
+```bash
+python tools/pack_atlas.py --require-all
+```
 
-## 快速开始
+## 集成说明
 
-~~~bash
-git clone https://github.com/Ivan-VHS/Potreby.git
-cd Potreby
-bash run-potreby.sh
-~~~
+本仓库提供独立的集成层。与游戏本体连接仍需要游戏当前渲染器、输入系统和战斗逻辑的接口。参见 [集成接口](docs/INTEGRATION.md) 与 [美术质量检查](docs/ART_QA.md)。
 
-启动脚本会配置并运行 Linux/X11 原生游戏。
-
-在 Windows 上，请打开 Visual Studio 2022 Developer PowerShell：
-
-~~~powershell
-cmake -S . -B build/windows -A x64 -DBUILD_TESTING=ON
-cmake --build build/windows --config Release --parallel
-ctest --test-dir build/windows -C Release --output-on-failure
-.\\build\\windows\\bin\\Release\\Potreby.exe
-cpack --config build/windows/CPackConfig.cmake -C Release -B build/windows
-~~~
-
-完整步骤请参阅 [Windows 构建指南](02-Current-Source/v0.4.0/docs/windows-build.md)。
-
-## 构建与测试
-
-配置并构建项目：
-
-~~~bash
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build build --parallel
-~~~
-
-运行已注册的原生测试，并验证版本化项目数据：
-
-~~~bash
-ctest --test-dir build --output-on-failure --no-tests=error
-python3 tools/validate_data.py
-~~~
-
-同一个根目录 CMake 命令会在 Windows 选择 Win32/GDI+，在 Linux 选择 X11。Windows CI 还会执行原生和仓库测试、运行程序自检并生成 portable ZIP。请参阅 [Windows 构建指南](02-Current-Source/v0.4.0/docs/windows-build.md)。
-
-## 操作说明
-
-请参阅 [操作指南](02-Current-Source/v0.4.0/docs/controls.md) 和 [Windows 构建指南](02-Current-Source/v0.4.0/docs/windows-build.md)，了解角色与竞技场选择、八格回合计划和本地双人模式。
-
-## 项目结构
-
-| 路径 | 用途 |
-|---|---|
-| 02-Current-Source/v0.4.0/ | 活跃的 Windows/Linux 主机、战斗核心、角色数据和资源 |
-| 02-Current-Source/v0.4.0/docs/windows-build.md | Windows 构建、测试和打包指南 |
-| docs/ | 仓库架构与项目文档 |
-| tests/ | 原生测试和项目级测试 |
-| tools/ | 数据、资源和发布工具 |
-| run-potreby.sh | 配置、构建并启动 Linux 应用程序 |
-
-## 常见问题
-
-### Potreby 能在 Windows 或 macOS 上运行吗？
-
-支持。Windows 10/11 x64 使用 Win32/GDI+，Linux x86_64 使用 X11。两者都从仓库根目录通过同一套 CMake 配置构建。macOS 暂不支持。
-
-### 游戏已经完成了吗？
-
-没有。Potreby 仍处于原型阶段。角色表现、动画覆盖率、战斗平衡和游戏验证仍在开发中。
-
-### 29 名角色都已经拥有完整动画了吗？
-
-没有。阵容目录包含 29 个有名角色条目。新增的 15 名角色具有姿态图集素材；最初的 14 名角色使用肖像图集和矢量/程序化备用画面。角色出现在阵容目录中，并不代表其完整动画集已经完成。
-
-## 参与贡献
-
-请参阅 [CONTRIBUTING.md](CONTRIBUTING.md)。安全问题请按照 [SECURITY.md](SECURITY.md) 中的说明报告。
-
-## 许可证
-
-Potreby 使用 [Apache License 2.0](LICENSE) 发布。角色美术、字体、音乐、音效和其他第三方资源可能适用单独的权利或许可条款；重新分发前请确认相关授权。
+本 README 不声称最终角色美术或生产级游戏图集已经完成。

@@ -1,6 +1,13 @@
 # Potreby
 
-Potreby is a native tactical fighting-game prototype. The default product target is the C++20/X11 application in `02-Current-Source/v0.4.0/`; the root CMake project builds that target and packages a minimal Linux x86_64 runtime.
+<!-- README_LANGUAGE_SWITCHER -->
+**Read this in:** [English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Українська](README.uk.md)
+<!-- /README_LANGUAGE_SWITCHER -->
+
+![Potreby — fighter sprite runtime architecture](docs/readme-preview/overview.svg)
+
+> Architecture illustration, not a live game screenshot or approved sprite artwork.
+A small, dependency-free runtime and content contract for a 15-character arcade 2D fighter. It includes frame-based playback, atlas validation, input-buffer combo recognition, and a Canvas 2D adapter.
 
 This repository also preserves versioned combat/data references, Reaper source contracts, DAK integration material, presentation references and a historical C++20 core prototype under `Potreby/` (version 0.1.0). These layers have different maturity and runtime boundaries: a source file or manifest being present does not mean it is part of the shipped executable.
 
