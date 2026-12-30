@@ -501,6 +501,20 @@ private:
         };
         update_chain(secondary_motion_[0], first, elapsed_ticks);
         update_chain(secondary_motion_[1], second, elapsed_ticks);
+        for (std::uint64_t tick = 0U; tick < elapsed_ticks; ++tick) {
+            const std::uint64_t absolute_tick = previous_tick + tick + 1U;
+            if (absolute_tick % 9U != 0U) continue;
+            const auto emit_foot_dust = [this](const FighterCombatState& state) {
+                if (state.motion != CombatMotion::Advancing &&
+                    state.motion != CombatMotion::Retreating) return;
+                effects_.emit_burst(
+                    {static_cast<float>(state.x),
+                     562.0F - static_cast<float>(state.jump_height)},
+                    2U, FxParticleKind::Dust, 0.55F);
+            };
+            emit_foot_dust(first);
+            emit_foot_dust(second);
+        }
     }
 
     void drawSecondaryTrail(Graphics& graphics, std::size_t player) const
@@ -508,6 +522,7 @@ private:
         if (player >= kPlayerCount) return;
         const auto points = secondary_motion_[player].points();
         if (points.size() < 2U) return;
+        const FxVec2 camera = effects_.camera_offset();
         const auto accent = rgb(kFighters[static_cast<std::size_t>(selected_[player])].accent, 150);
         for (std::size_t index = 1U; index < points.size(); ++index) {
             const BYTE alpha = static_cast<BYTE>(std::max(35, 150 - static_cast<int>(index) * 17));
@@ -516,13 +531,14 @@ private:
             strand.SetStartCap(LineCapRound);
             strand.SetEndCap(LineCapRound);
             graphics.DrawLine(&strand,
-                points[index - 1U].x, points[index - 1U].y,
-                points[index].x, points[index].y);
+                points[index - 1UU].x + camera.x, points[index - 1U].y + camera.y,
+                points[index].x + camera.x, points[index].y + camera.y);
         }
     }
 
     void drawProceduralParticles(Graphics& graphics) const
     {
+        const FxVec2 camera = effects_.camera_offset();
         for (const auto& particle : effects_.particles()) {
             const BYTE alpha = static_cast<BYTE>(
                 std::clamp(particle.alpha, 0.0F, 1.0F) * 230.0F);
@@ -536,7 +552,8 @@ private:
             SolidBrush brush(tint);
             const REAL radius = std::max(1.0F, particle.radius);
             graphics.FillEllipse(&brush,
-                particle.position.x - radius, particle.position.y - radius,
+                particle.position.x + camera.x - radius,
+                particle.position.y + camera.y - radius,
                 radius * 2.0F, radius * 2.0F);
         }
     }
