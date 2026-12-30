@@ -37,6 +37,8 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
 
       - name: Configure
         run: cmake -S windows -B build/windows -A x64 -DBUILD_TESTING=ON
