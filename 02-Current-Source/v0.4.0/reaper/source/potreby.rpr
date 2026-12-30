@@ -1,6 +1,7 @@
 # ПОТРЕБЫ — public Reaper game API.
 # The timed v2 controller remains available alongside the strict contact/recovery mode.
 
+import "potreby_runtime_governor.rpr" as runtime
 import "potreby_data.rpr" as data
 import "potreby_engine.rpr" as engine
 import "potreby_ai.rpr" as ai
@@ -101,4 +102,26 @@ export craft replay_step(world, replay_record) {
 
 export craft scene_layers(profile_id) {
     yield scene["scene_layers"](profile_id)
+}
+
+
+# Public performance/replay diagnostics. The fighting simulation remains fixed
+# at 60 Hz; the 730 ms pulse is only for monitoring and never retimes a match.
+export craft performance_telemetry_interval_ms() {
+    yield runtime["potreby_telemetry_interval_ms"]()
+}
+
+export craft performance_frame_band(sample) {
+    yield runtime["potreby_frame_band"](sample)
+}
+
+export craft replay_checkpoint_decision(expected_tick, actual_tick,
+                                        expected_checksum, actual_checksum) {
+    yield runtime["potreby_replay_guard"](
+        expected_tick, actual_tick, expected_checksum, actual_checksum
+    )
+}
+
+export craft performance_history_append(history, sample, capacity) {
+    yield runtime["potreby_frame_history_push"](history, sample, capacity)
 }
