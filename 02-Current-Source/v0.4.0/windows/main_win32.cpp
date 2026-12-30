@@ -749,19 +749,19 @@ private:
 
     void handlePlannerKey(WPARAM key)
     {
-        if (key == 'Q') planOne_.select((planOne_.cursor() + 7) % 8);
-        else if (key == 'E') planOne_.select((planOne_.cursor() + 1) % 8);
-        else if (key >= '1' && key <= '8') planOne_.select(static_cast<std::size_t>(key - '1'));
+        if (key == 'Q') static_cast<void>(planOne_.select((planOne_.cursor() + 7) % 8));
+        else if (key == 'E') static_cast<void>(planOne_.select((planOne_.cursor() + 1) % 8));
+        else if (key >= '1' && key <= '8') static_cast<void>(planOne_.select(static_cast<std::size_t>(key - '1')));
         else if (key == 'A' || key == 'S' || key == 'D') {
             setPlanAction(0, actionForKey(key, false));
         } else if (key == VK_RETURN) {
             lockPlan(0);
         } else if (mode_ == Mode::Versus && key == 'U') {
-            planTwo_.select((planTwo_.cursor() + 7) % 8);
+            static_cast<void>(planTwo_.select((planTwo_.cursor() + 7) % 8));
         } else if (mode_ == Mode::Versus && key == 'O') {
-            planTwo_.select((planTwo_.cursor() + 1) % 8);
+            static_cast<void>(planTwo_.select((planTwo_.cursor() + 1) % 8));
         } else if (mode_ == Mode::Versus && key >= VK_NUMPAD1 && key <= VK_NUMPAD8) {
-            planTwo_.select(static_cast<std::size_t>(key - VK_NUMPAD1));
+            static_cast<void>(planTwo_.select(static_cast<std::size_t>(key - VK_NUMPAD1)));
         } else if (mode_ == Mode::Versus && (key == 'J' || key == 'K' || key == 'L')) {
             setPlanAction(1, actionForKey(key, true));
         } else if (mode_ == Mode::Versus && key == VK_BACK) {
@@ -1090,10 +1090,10 @@ private:
         c.text(66, 605, 170, 25, L"CELL " + number(cell + 1) + L" / 8",
                kYellow, 15, true);
         c.text(66, 636, 168, 20,
-               std::wstring(L"P1  ") + actionLabel(planOne_[static_cast<std::size_t>(cell)]),
+               std::wstring(L"P1  ") + actionLabel(planOne_.action(static_cast<std::size_t>(cell))),
                kWhite, 11, true);
         c.text(66, 659, 168, 20,
-               std::wstring(L"P2  ") + actionLabel(planTwo_[static_cast<std::size_t>(cell)]),
+               std::wstring(L"P2  ") + actionLabel(planTwo_.action(static_cast<std::size_t>(cell))),
                kCyan, 11, true);
 
         const int barX = 270;
