@@ -46,7 +46,7 @@ Windows-specific controls, runtime scope, asset layout and save location are doc
 
 The default game build remains offline. To build the optional native AI provider library, install libcurl and nlohmann/json, then configure with POTREBY_ENABLE_AI_ASSISTANT=ON. OpenAI API and NVIDIA NIM credentials are read from environment variables; never place API keys in source files or manifests.
 
-See [NVIDIA + OpenAI integration](../../../docs/NVIDIA_OPENAI_INTEGRATION.md) for provider configuration, the NVIDIA SDK applicability matrix, security boundaries and verification steps.
+See [NVIDIA + OpenAI integration](../../docs/NVIDIA_OPENAI_INTEGRATION.md) for provider configuration, the NVIDIA SDK applicability matrix, security boundaries and verification steps.
 
 ## Build and test
 
