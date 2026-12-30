@@ -1,5 +1,8 @@
 # Potreby: Native C++20 Fighting Game for Linux
 
+> **Shared style canon:** [Ivan-VHS / Infernal Systems](IVAN_VHS_STYLE_MANIFESTO.md) · [AI context](SYSTEM_CONTEXT.prompt)
+
+
 > **Project Atlas:** [Native Markdown architecture map](PROJECT_ATLAS.md)
 
 
