@@ -33,6 +33,9 @@ struct SpriteFrame {
     int width = 0;
     int height = 0;
     std::uint16_t duration_ticks = 1;
+    std::uint16_t atlas_page = 0;
+    int left_x = -1;
+    int left_y = -1;
 };
 
 struct ClipSequence {
