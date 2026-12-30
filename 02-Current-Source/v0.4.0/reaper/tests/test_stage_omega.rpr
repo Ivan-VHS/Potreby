@@ -44,6 +44,16 @@ assert(not omega["snapshot_valid"](
     [1, 0, 60, 0, -1, 15, 0, 901, 0, true, false, [fighter_one, fighter_two], 0],
     config
 ), "cell duration must stay inside the 5–15 second contract")
+make completed_snapshot := [
+    1, 300, 60, 8, -1, 15, 300, 0, 0, false, true,
+    [fighter_one, fighter_two], 7
+]
+assert(omega["snapshot_valid"](completed_snapshot, config),
+       "the native terminal cell=8 snapshot must remain representable")
+assert(not omega["snapshot_valid"](
+    [1, 300, 60, 8, -1, 15, 300, 0, 0, true, false,
+     [fighter_one, fighter_two], 7], config
+), "cell=8 is never an active match state")
 
 make vault := omega["make_state_vault"](snapshot, config)
 assert(omega["state_vault_valid"](vault), "initial State Vault must validate")
@@ -77,9 +87,9 @@ assert(appended_one[0], "first ordered event appends")
 make appended_two := omega["signal_vault_append"](appended_one[1], event_two)
 assert(appended_two[0], "second ordered event appends")
 make bounded := omega["signal_vault_append"](appended_two[1], event_three)
-assert(bounded[0] and (bounded[1][4] :: size()) == 2,
+assert(bounded[0] and (bounded[1][5] :: size()) == 2,
        "signal journal remains within its configured capacity")
-assert(bounded[1][4][0][0] == 2 and bounded[1][4][1][0] == 3,
+assert(bounded[1][5][0][0] == 2 and bounded[1][5][1][0] == 3,
        "ring buffer evicts only the oldest event")
 
 make dispatch_vault := omega["signal_vault_seal"](bounded[1])
