@@ -1,0 +1,188 @@
+name: Opt-in Potreby Auto-Merge
+
+on:
+  workflow_run:
+    workflows: ["Potreby Pull Request Gate"]
+    types: [completed]
+  pull_request_target:
+    types: [labeled, ready_for_review, reopened]
+
+permissions:
+  actions: read
+  checks: read
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: potreby-auto-merge-${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number || github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  enable-auto-merge:
+    if: github.event_name == 'pull_request_target' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Enable squash auto-merge only after the fast gate passes
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const blockedLabels = new Set([
+              "do-not-merge",
+              "wip",
+              "hold",
+              "security-review-pending",
+              "release-blocker"
+            ]);
+
+            let numbers = [];
+
+            if (context.eventName === "pull_request_target") {
+              numbers = [context.payload.pull_request.number];
+            } else {
+              const run = context.payload.workflow_run;
+              if (run.conclusion !== "success") {
+                core.info("Fast gate did not succeed; auto-merge was not enabled.");
+                return;
+              }
+
+              if (run.event !== "pull_request") {
+                core.info(`Ignoring Fast Gate run from event ${run.event}; only PR runs can opt into auto-merge.`);
+                return;
+              }
+
+              numbers = (run.pull_requests || []).map(item => item.number);
+              if (numbers.length === 0) {
+                core.info("Fast Gate run has no associated pull request; auto-merge was not enabled.");
+                return;
+              }
+            }
+
+            for (const number of [...new Set(numbers)]) {
+              const { data: pr } = await github.rest.pulls.get({
+                owner,
+                repo,
+                pull_number: number
+              });
+
+              if (pr.state !== "open" || pr.base.ref !== "main" || pr.draft) {
+                core.info(`PR #${number}: not an open, ready PR targeting main.`);
+                continue;
+              }
+
+              if (!pr.head.repo || pr.head.repo.full_name !== `${owner}/${repo}`) {
+                core.info(`PR #${number}: fork-origin PRs are not auto-merged by this policy.`);
+                continue;
+              }
+
+              const labels = new Set(pr.labels.map(label => label.name.toLowerCase()));
+              if (!labels.has("automerge")) {
+                core.info(`PR #${number}: add the automerge label to opt in.`);
+                continue;
+              }
+
+              if (labels.has("full-ci")) {
+                core.info(`PR #${number}: full-ci requires a manual merge after the deep validation lane.`);
+                continue;
+              }
+
+              const blocked = [...blockedLabels].find(label => labels.has(label));
+              if (blocked) {
+                core.info(`PR #${number}: blocked by label ${blocked}.`);
+                continue;
+              }
+
+              const headChecks = await github.rest.checks.listForRef({
+                owner,
+                repo,
+                ref: pr.head.sha,
+                per_page: 100
+              });
+              const gatePassed = headChecks.data.check_runs.some(check =>
+                check.name === "Potreby Fast Gate" &&
+                check.app?.id === 15368 &&
+                check.head_sha === pr.head.sha &&
+                check.status === "completed" &&
+                check.conclusion === "success"
+              );
+
+              if (!gatePassed) {
+                core.info(`PR #${number}: no successful Potreby Fast Gate check exists for current source SHA ${pr.head.sha}.`);
+                continue;
+              }
+
+              const { data: reviews } = await github.rest.pulls.listReviews({
+                owner,
+                repo,
+                pull_number: number,
+                per_page: 100
+              });
+              const latestReviewByUser = new Map();
+              for (const review of reviews) {
+                const login = review.user && review.user.login;
+                if (!login || !review.submitted_at) continue;
+                const previous = latestReviewByUser.get(login);
+                if (!previous || new Date(review.submitted_at) > new Date(previous.submitted_at)) {
+                  latestReviewByUser.set(login, review);
+                }
+              }
+
+              const changesRequested = [...latestReviewByUser.values()]
+                .some(review => review.state === "CHANGES_REQUESTED");
+              if (changesRequested) {
+                core.info(`PR #${number}: latest review state contains CHANGES_REQUESTED.`);
+                continue;
+              }
+
+              let cursor = null;
+              let unresolvedThread = false;
+              let hasNextPage = true;
+              while (hasNextPage) {
+                const threadPage = await github.graphql(
+                  `query($owner: String!, $repo: String!, $number: Int!, $after: String) {
+                    repository(owner: $owner, name: $repo) {
+                      pullRequest(number: $number) {
+                        reviewThreads(first: 100, after: $after) {
+                          nodes { isResolved }
+                          pageInfo { hasNextPage endCursor }
+                        }
+                      }
+                    }
+                  }`,
+                  { owner, repo, number, after: cursor }
+                );
+                const page = threadPage.repository.pullRequest.reviewThreads;
+                unresolvedThread = unresolvedThread || page.nodes.some(thread => !thread.isResolved);
+                hasNextPage = page.pageInfo.hasNextPage;
+                cursor = page.pageInfo.endCursor;
+              }
+
+              if (unresolvedThread) {
+                core.info(`PR #${number}: unresolved review threads prevent auto-merge.`);
+                continue;
+              }
+
+              if (pr.auto_merge) {
+                core.info(`PR #${number}: auto-merge is already enabled.`);
+                continue;
+              }
+
+              await github.graphql(
+                `mutation($pullRequestId: ID!) {
+                  enablePullRequestAutoMerge(input: {
+                    pullRequestId: $pullRequestId,
+                    mergeMethod: SQUASH
+                  }) {
+                    pullRequest {
+                      number
+                      autoMergeRequest { enabledAt }
+                    }
+                  }
+                }`,
+                { pullRequestId: pr.node_id }
+              );
+
+              core.info(`PR #${number}: squash auto-merge enabled. GitHub still enforces every active ruleset requirement.`);
+            }

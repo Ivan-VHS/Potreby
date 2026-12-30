@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review, labeled]
+  schedule:
+    - cron: "13 3 * * 0"
   workflow_dispatch:
 
 permissions:
@@ -15,6 +19,7 @@ concurrency:
 
 jobs:
   build-test:
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci')
     name: Linux Debug and Release acceptance
     runs-on: ubuntu-24.04
     steps:
@@ -91,6 +96,7 @@ jobs:
           retention-days: 30
 
   historical-core:
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci')
     name: Isolated historical C++0.1.0 core conformance
     runs-on: ubuntu-24.04
     steps:
@@ -124,6 +130,7 @@ jobs:
           (cd Potreby && python -m unittest discover -s tests -p "test_release_manifest.py" -v)
 
   sanitizer:
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci')
     name: Linux AddressSanitizer and UndefinedBehaviorSanitizer
     runs-on: ubuntu-24.04
     steps:
