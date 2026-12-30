@@ -73,45 +73,11 @@ See the [Potreby controls guide](02-Current-Source/v0.4.0/docs/controls.md) and 
 
 ## Project layout
 
-| Path | Purpose |
-|---|---|
-| 02-Current-Source/v0.4.0/ | Active native game source, Win32/X11 hosts, fighter data, shared assets and product documentation |
-| 02-Current-Source/v0.4.0/docs/windows-build.md | Integrated Windows build, controls and packaging guide |
-| docs/ | Repository-level architecture and project documentation |
-| tests/ | Native and project-level tests |
-| tools/ | Data, asset and release utilities |
-| run-potreby.sh | Configure, build and launch the Linux application |
+**Explore:** [Sprite animation contract](02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md) · [Fighter roster](02-Current-Source/v0.4.0/assets/fighters/fighter_roster_30.json) · [Releases](https://github.com/Ivan-VHS/Potreby/releases) · [License](LICENSE)
+## Repository Atlas
 
-## Import the six soundtrack files
+A generated map of the product surfaces, module roots, architecture registries, entry points, tests and CI delivery paths.
 
-The native music player uses six finished MP3 themes. The original media remains separately supplied rather than being added to the source tree or public release package. After obtaining the soundtrack asset pack, import its `Audio/MP3` directory into a source checkout:
+Run `python tools/repository_atlas.py` to create `ATLAS.html` (interactive dashboard) and `ATLAS.md` (GitHub-renderable map). Run `python tools/repository_atlas.py --check` to validate discovered architecture JSON files.
 
-```sh
-python tools/install_potreby_music_assets.py \
-  --repo-root . \
-  --source-dir /path/to/Potreby-Music-Theme-Integration/Audio/MP3
-```
-
-The importer validates all six filenames, sizes and SHA-256 digests against `Manifests/audio-source-library.v1.json`, refuses conflicting files and is safe to run again. It does not transcode or rename the MP3 files. Install FFmpeg (including `ffplay`) before launching the game; press `F10` to toggle music.
-
-## Release package
-
-### Does Potreby run on Windows or macOS?
-
-Yes. Windows 10/11 x64 uses the native Win32/GDI+ host and Linux x86_64 uses the native X11 host; both are built from the repository root. macOS is not currently supported.
-
-### Is the game finished?
-
-The Windows native host, eight-cell planning loop and deterministic round engine are implemented. Fighter animation coverage, balance tuning and broader playtesting remain ongoing; the pose atlas is not a complete library of hand-authored attack frames.
-
-### Are all 29 fighters fully animated?
-
-No. The roster catalog contains 29 named entries. Fifteen added fighters have pose-atlas material; the original fourteen use portrait-atlas and vector/procedural fallbacks. A roster entry is not a claim that its complete animation set is finished.
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md). For security-related reports, follow [SECURITY.md](SECURITY.md).
-
-## License
-
-Potreby is distributed under the [Apache License 2.0](LICENSE). Character art, fonts, music, sound and other third-party assets may have separate rights or license terms; verify them before redistribution.
+The **Repository Atlas** GitHub Actions workflow publishes both reports as a downloadable artifact on pushes to `main`; it can also be started manually from Actions.
