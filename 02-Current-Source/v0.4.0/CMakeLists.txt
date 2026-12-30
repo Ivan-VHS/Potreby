@@ -2,10 +2,10 @@ cmake_minimum_required(VERSION 3.20)
 include(GNUInstallDirs)
 
 find_package(Python3 COMPONENTS Interpreter REQUIRED)
-option(POTREBY_INSTALL_USER_MUSIC "Install the selected user-supplied Potreby soundtrack for local installs" ON)
 
 add_executable(potreby source/main.cpp source/procedural_combat.cpp
-    source/fighter_animation.cpp source/fighter_sprite_atlas_x11.cpp)
+    source/fighter_animation.cpp source/fighter_motion.cpp
+    source/fighter_sprite_atlas_x11.cpp)
 target_compile_features(potreby PRIVATE cxx_std_20)
 target_include_directories(potreby PRIVATE \${X11_INCLUDE_DIR})
 target_link_libraries(potreby PRIVATE \${X11_LIBRARIES} PNG::PNG)
@@ -45,11 +45,10 @@ add_custom_target(potreby-directional-atlases
 add_dependencies(potreby potreby-sprite-atlas potreby-directional-atlases)
 
 target_compile_definitions(potreby PRIVATE
-    POTREBY_VERSION="\${PROJECT_VERSION}"
-    POTREBY_ASSET_DIR="\${CMAKE_CURRENT_SOURCE_DIR}/assets/fighters"
-    POTREBY_COMBAT_SPRITE_ATLAS_DEFAULT="\${POTREBY_SPRITE_ATLAS_OUTPUT}"
-    POTREBY_INSTALL_ASSET_DIR="\${CMAKE_INSTALL_FULL_DATADIR}/potreby/assets/fighters")
-
+    POTREBY_VERSION="${PROJECT_VERSION}"
+    POTREBY_ASSET_DIR="${CMAKE_CURRENT_SOURCE_DIR}/assets/fighters"
+    POTREBY_COMBAT_SPRITE_ATLAS_DEFAULT="${POTREBY_SPRITE_ATLAS_OUTPUT}"
+    POTREBY_INSTALL_ASSET_DIR="${CMAKE_INSTALL_FULL_DATADIR}/potreby/assets/fighters")
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(potreby PRIVATE
         -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wno-sign-conversion)
@@ -119,12 +118,8 @@ if(BUILD_TESTING)
     endif()
 
 install(TARGETS potreby RUNTIME DESTINATION bin)
-install(FILES "\${POTREBY_SPRITE_ATLAS_OUTPUT}"
-    DESTINATION "\${CMAKE_INSTALL_DATADIR}/potreby/assets/fighters")
-install(DIRECTORY "\${POTREBY_DIRECTIONAL_ATLAS_DIR}/"
-    DESTINATION "\${CMAKE_INSTALL_DATADIR}/potreby/assets/fighters/directional-atlases")
-# Historical image/media assets are deliberately not redistributed in the
-# runtime archive until their individual rights have been audited.
-install(FILES "\${CMAKE_SOURCE_DIR}/README.md"
-              "\${CMAKE_SOURCE_DIR}/LICENSE"
+install(FILES "${POTREBY_SPRITE_ATLAS_OUTPUT}"
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/potreby/assets/fighters")
+install(FILES "${CMAKE_SOURCE_DIR}/README.md"
+              "${CMAKE_SOURCE_DIR}/LICENSE"
         DESTINATION share/doc/potreby)

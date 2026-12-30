@@ -34,7 +34,7 @@ def load_json(path: Path) -> dict[str, Any]:
 
 def resolve_source_path(relative_path: str, label: str) -> Path:
     candidate = Path(relative_path)
-    require(not candidate.is_absolute(), f"{label} must be a relative path: {relative_path}")
+    require(not candidate.is_absolute(), f"{label} must be repository-relative: {relative_path}")
 
     # Some source manifests intentionally reference repository-level assets
     # (for example ../../Manifests/audio-source-library.v1.json). Resolve those
@@ -177,7 +177,7 @@ def main() -> int:
         resolve_source_path(relative_path, f"source_of_truth.{label}")
 
     print(f"OK: {len(fighters)} fighters, {len(arenas)} arenas, 60 Hz target")
-    print(f"OK: {len(source_of_truth)} source-of-truth paths resolve inside v0.4.0")
+    print(f"OK: {len(source_of_truth)} source-of-truth paths resolve inside the repository")
     print("OK: no audio-production or online-PvP capability is claimed")
     return 0
 
