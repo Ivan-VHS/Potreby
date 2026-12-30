@@ -112,7 +112,8 @@ export craft fighter_snapshot_valid(fighter) {
     }
     when not omega_integer(fighter[6]) or fighter[6] < 0 { yield false }
     when not omega_integer(fighter[7]) or fighter[7] < 0 { yield false }
-    when fighter[8] != -1 and fighter[8] != 1 { yield false }
+    when not omega_integer(fighter[8]) or
+         (fighter[8] != -1 and fighter[8] != 1) { yield false }
     when not omega_integer(fighter[9]) or fighter[9] < -1 { yield false }
     when not omega_integer(fighter[10]) or fighter[10] < 0 { yield false }
     when not omega_integer(fighter[11]) or fighter[11] < 0 { yield false }
@@ -169,16 +170,11 @@ export craft checksum_fold(checksum, value) {
 
 export craft fighter_checksum(fighter, checksum) {
     vary result := checksum
-    each value in fighter {
-        when omega_integer(value) {
-            change result := checksum_fold(result, value)
-        }
-        when value == true {
-            change result := checksum_fold(result, 1)
-        }
-        when value == false {
-            change result := checksum_fold(result, 0)
-        }
+    each index in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] {
+        change result := checksum_fold(result, fighter[index])
+    }
+    each index in [15, 16, 17, 18, 19, 20] {
+        change result := checksum_fold(result, bool_code(fighter[index]))
     }
     yield result
 }
@@ -277,10 +273,15 @@ export craft signal_vault_valid(vault) {
     when kind(vault[4]) != "list" or size(vault[4]) > vault[1] { yield false }
     vary previous_sequence := 0
     vary previous_tick := 0
+    vary first_event := true
     each event in vault[4] {
         when not event_valid(event) { yield false }
-        when event[0] <= previous_sequence or event[0] >= vault[2] {
-            yield false
+        when event[0] >= vault[2] { yield false }
+        when first_event {
+            when event[0] < 1 { yield false }
+            change first_event := false
+        } otherwise {
+            when event[0] != previous_sequence + 1 { yield false }
         }
         when event[1] < previous_tick { yield false }
         change previous_sequence := event[0]
@@ -369,14 +370,35 @@ export craft execution_frame_valid(frame) {
 }
 
 # Wall-clock input is used only to calculate how many fixed logical ticks to run.
+# Each call returns at most config[8] due ticks and preserves the remaining backlog.
 # It never enters state transitions or combat arithmetic.
-export craft advance_host_clock(clock, elapsed_microseconds) {
-    when kind(clock) != "list" or size(clock) != 2 { yield ["invalid", clock] }
-    when not omega_integer(elapsed_microseconds) or elapsed_microseconds < 0 {
-        yield ["invalid", clock]
+export craft make_execution_clock() {
+    # [completed_simulation_ticks, phase_remainder, pending_fixed_ticks]
+    yield [0, 0, 0]
+}
+
+export craft advance_host_clock(clock, elapsed_microseconds, config) {
+    when not config_valid(config) { yield ["invalid-config", clock, 0] }
+    when kind(clock) != "list" or size(clock) != 3 { yield ["invalid-clock", clock, 0] }
+    when not omega_integer(clock[0]) or clock[0] < 0 or
+         not omega_integer(clock[1]) or clock[1] < 0 or clock[1] >= 1000000 or
+         not omega_integer(clock[2]) or clock[2] < 0 {
+        yield ["invalid-clock", clock, 0]
     }
-    make advanced := chrono["advance_clock"](clock, elapsed_microseconds)
-    yield ["ok", [advanced[0], advanced[1]], advanced[2]]
+    when not omega_integer(elapsed_microseconds) or
+         elapsed_microseconds < 0 or elapsed_microseconds > 60000000 {
+        yield ["invalid-elapsed-time", clock, 0]
+    }
+    # The existing integer clock converts elapsed host time to due ticks.
+    # Older pending ticks are included before applying the configured batch cap.
+    make advanced := chrono["advance_clock"](
+        [clock[0] + clock[2], clock[1]], elapsed_microseconds
+    )
+    make due_ticks := clock[2] + advanced[2]
+    vary run_ticks := due_ticks
+    when run_ticks > config[8] { change run_ticks := config[8] }
+    make pending_ticks := due_ticks - run_ticks
+    yield ["ok", [clock[0] + run_ticks, advanced[1], pending_ticks], run_ticks]
 }
 
 # Deterministic LCG for Reaper-side reference fixtures and replay seed derivation.
