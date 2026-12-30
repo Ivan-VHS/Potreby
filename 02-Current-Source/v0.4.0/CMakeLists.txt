@@ -33,7 +33,7 @@ set_target_properties(potreby PROPERTIES
 
 if(BUILD_TESTING)
     add_executable(potreby.presentation-theme-tests tests/test_presentation_theme.cpp)
-    target_include_directories(potreby.presentation-theme-tests PRIVATE \${CMAKE_CURRENT_SOURCE_DIR}/source)
+    target_include_directories(potreby.presentation-theme-tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/source)
     add_test(NAME potreby.presentation-theme COMMAND potreby.presentation-theme-tests)
 
     add_test(NAME potreby.self-test COMMAND potreby --self-test)
