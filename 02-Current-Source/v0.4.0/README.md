@@ -42,6 +42,12 @@ ctest --test-dir build-win -C Release --output-on-failure --no-tests=error
 
 Windows-specific controls, runtime scope, asset layout and save location are documented in [WINDOWS_BUILD.md](docs/WINDOWS_BUILD.md). The Windows CI job packages the executable and atlases into a portable ZIP; no user music is bundled.
 
+## Optional NVIDIA and OpenAI integration
+
+The default game build remains offline. To build the optional native AI provider library, install libcurl and nlohmann/json, then configure with POTREBY_ENABLE_AI_ASSISTANT=ON. OpenAI API and NVIDIA NIM credentials are read from environment variables; never place API keys in source files or manifests.
+
+See [NVIDIA + OpenAI integration](../../../docs/NVIDIA_OPENAI_INTEGRATION.md) for provider configuration, the NVIDIA SDK applicability matrix, security boundaries and verification steps.
+
 ## Build and test
 
 From the repository root:
