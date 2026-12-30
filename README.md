@@ -14,6 +14,7 @@
 - 15 added fighter entries have pose-atlas material; the original 14 use the portrait atlas and vector/procedural fallbacks while animation work continues.
 - Round planning uses eight action slots per fighter: Hand, Foot and Guard.
 - Combat simulation follows a fixed 60 Hz timing contract.
+- Authored fighter signature routes and low-health desperation routes reuse the same Hand/Foot/Guard plan; no extra buttons or cells are added.
 - Fighter data, arena definitions and sprite/resource manifests are versioned with the source.
 
 ## Project status
