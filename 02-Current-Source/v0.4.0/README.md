@@ -21,6 +21,34 @@ Damage is applied only when an attack hitbox overlaps the opponent hurtbox. The 
 
 The combat renderer now samples per-fighter frame-driven skeletal motion clips at runtime. Each of the 29 fighters has an individual movement profile and 33 named clips (957 clip tracks total). Attack state carries a distinct anatomical side: right hand then left hand for Hand actions, right leg then left leg for Foot actions; hand and leg alternators are independent. The 60 Hz combat tick determines attack phase, while the pose rig samples at a nominal 12 frames per second. Live combat maps walk/run/backstep, dash, crouch, jump start/flight/land, guard/parry, hand/foot attacks, combos, fall/hitstun, get-up and defeat to their motion clips.
 
+## Native Windows target
+
+The repository also builds a native Windows x64 host using Win32/GDI. It
+reuses the same deterministic C++20 combat engine and 29-fighter skeletal
+motion library while leaving the Linux/X11 application and its asset pipeline
+unchanged. The Windows build has no X11, libpng, SDL, Python, or browser
+runtime dependency and links the Visual C++ runtime statically.
+
+Requirements: Windows 10/11 x64, Visual Studio 2022 with the Desktop
+development with C++ workload, and CMake 3.20 or newer.
+
+From the repository root:
+
+```powershell
+cmake -S . -B build -A x64 -DBUILD_TESTING=ON
+cmake --build build --config Release --parallel
+ctest --test-dir build -C Release --output-on-failure --no-tests=error
+cpack --config build/CPackConfig.cmake -C Release
+```
+
+Run `build/bin/Release/potreby.exe`. The CPack artifact is
+`Potreby-0.4.0-Windows-x64.zip`. Windows-specific controls and the gameplay
+flow are described in [docs/windows.md](docs/windows.md).
+
+The Windows renderer uses the existing deterministic skeletal motion poses.
+It does not claim that every fighter has a finished artist-painted raster
+animation sheet.
+
 ## Build and test
 
 From the repository root:
@@ -33,7 +61,25 @@ ctest --test-dir build --output-on-failure
 ./build/bin/potreby
 ```
 
-The active host is Linux/X11. Its CLI and self-tests run without a graphical display; the interactive window requires X11. The procedural combat acceptance suite is registered as `potreby.procedural-combat` in CTest.
+The Linux host is Linux/X11; its CLI and self-tests run without a graphical display, while its interactive window requires X11. The Windows host is a separate Win32/GDI executable. Both compile the shared procedural combat engine; the Windows configuration also runs the portable combat, motion and best-of-three series tests.
+
+## Music playback and arena themes
+
+The Linux/X11 host plays the six selected MP3 themes through the system `ffplay` executable (provided by FFmpeg). The native Windows GDI host currently omits soundtrack playback. Music starts automatically, is selected by game context, loops at end-of-file, and never overlaps another track. Planning, combat and result screens retain the same arena theme; pausing a fight pauses playback. Press `F10` to toggle music.
+
+| Context | Theme |
+|---|---|
+| Title, Training, Gallery | SAMBO — Arcade Fighting Anthem |
+| Factory Yard | Boss Stage Protocol |
+| Night Bridge, Tower Rooftop | Slavic Raijin |
+| Arcade Hall, Neon Dock | SAMBO — Arcade Fighting Anthem |
+| Harbor Crane | Boss Stage Protocol 2 |
+| Underground Ring, 16-Bit Rooftop | Terminal Knockout |
+| Metro Depot / final Arcade stage | Terminal Knockout 2 |
+
+Tracks live at repository root in `Audio/MP3/` and retain the canonical filenames from `Manifests/audio-source-library.v1.json`. Set `POTREBY_MUSIC_DIR` to use a different music folder or `POTREBY_FFPLAY` to select a specific FFplay executable. A missing player or track disables music without stopping the game.
+
+For local installs, `POTREBY_INSTALL_USER_MUSIC` defaults to `ON`, installing the selected user-supplied tracks under `share/potreby/audio`. Official CI release builds turn it `OFF` pending independent redistribution-rights clearance. Potreby includes game playback only, not audio-production or DSP modules.
 
 ## Art and package boundary
 
@@ -41,7 +87,7 @@ The original fourteen use `assets/fighters/fighters_atlas.png`; the fifteen addi
 
 ## Reaper and DAK status
 
-The native C++ host now uses `source/procedural_combat.cpp` as its active 60 Hz procedural runtime. The Reaper source remains a separate deterministic simulation prototype, not the shipped host runtime. Alongside the existing timed v2 controller, it now includes a strict eight-slot hop/contact/recovery mode: both players lock eight `Punch`/`Kick`/`Guard` actions, hop toward one another, and resolve each attack only when its own reach check touches the opponent. The strict mode includes a six-tick Recover phase, 28-unit pushback, a cursor constrained to `0..7`, and KO/eighth-contact termination. See `reaper/docs/round_8slots.md` and run `reaper/tests/test_potreby_round_8slots.rpr` with the pinned Reaper v1 reference runtime. It is exposed through `new_eight_slot_contact_round`, `begin_eight_slot_contact_round`, and `tick_eight_slot_contact_round` in `reaper/source/potreby.rpr`; the earlier timed v2 functions remain available unchanged. The Reaper modes remain separate from the native procedural runtime.
+The native C++ host now uses `source/procedural_combat.cpp` as its active 60 Hz procedural runtime. The Reaper source remains a separate deterministic simulation prototype, not the shipped host runtime. Both native hosts use the same C++20 combat core. Alongside the existing timed v2 controller, it now includes a strict eight-slot hop/contact/recovery mode: both players lock eight `Punch`/`Kick`/`Guard` actions, hop toward one another, and resolve each attack only when its own reach check touches the opponent. The strict mode includes a six-tick Recover phase, 28-unit pushback, a cursor constrained to `0..7`, and KO/eighth-contact termination. See `reaper/docs/round_8slots.md` and run `reaper/tests/test_potreby_round_8slots.rpr` with the pinned Reaper v1 reference runtime. It is exposed through `new_eight_slot_contact_round`, `begin_eight_slot_contact_round`, and `tick_eight_slot_contact_round` in `reaper/source/potreby.rpr`; the earlier timed v2 functions remain available unchanged. The Reaper modes remain separate from the native procedural runtime.
 
 DAK adapter material lives in `03-DAK-Integration/` and requires the corresponding DAK source tree. The current Linux/X11 host is not a DAK desktop certification.
 

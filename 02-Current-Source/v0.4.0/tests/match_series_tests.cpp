@@ -1,122 +1,69 @@
 #include "match_series.hpp"
 
-#include <cstdlib>
 #include <iostream>
 #include <stdexcept>
 #include <string>
 
 namespace {
-using namespace potreby;
+using potreby::MatchOutcome;
+using potreby::MatchSeries;
 
 void require(bool condition, const std::string& message)
 {
     if (!condition) throw std::runtime_error(message);
 }
 
-ProceduralCombatConfig config()
+void test_two_rounds_win_early()
 {
-    ProceduralCombatConfig value{};
-    value.player_one = {"VAYN", 1000, 10000, 100, 7, 100};
-    value.player_two = {"MORVA", 1000, 0, 0, 5, 100};
-    value.arena_width = 1280;
-    value.player_one_start_x = 400;
-    value.player_two_start_x = 470;
-    value.min_cell_seconds = 5;
-    value.max_cell_seconds = 5;
-    value.seed = 0x20261230u;
-    return value;
+    MatchSeries series;
+    require(series.current_round() == 1, "a new series starts at round one");
+    require(series.complete_round(0, 840, 650) == MatchOutcome::Ongoing,
+            "one round win does not finish a best-of-three");
+    require(series.current_round() == 2, "the second round follows the first");
+    require(series.complete_round(0, 760, 540) == MatchOutcome::PlayerOne,
+            "two round wins finish the series early");
+    require(series.rounds_played() == 2, "the third round is not required");
+    require(series.complete_round(1, 0, 900) == MatchOutcome::PlayerOne,
+            "a finished series rejects later results");
+    require(series.rounds_played() == 2, "rejected results do not mutate the series");
 }
 
-ProceduralCombat::Plan all(CombatAction action)
+void test_third_round_decides_the_winner()
 {
-    ProceduralCombat::Plan plan{};
-    plan.fill(action);
-    return plan;
+    MatchSeries series;
+    (void)series.complete_round(0, 700, 500);
+    (void)series.complete_round(1, 450, 700);
+    require(series.complete_round(1, 300, 800) == MatchOutcome::PlayerTwo,
+            "the third round completes a one-to-two score");
+    require(series.rounds_played() == 3, "a series has at most three rounds");
 }
 
-void test_match_requires_a_round_plan()
+void test_health_is_the_last_tie_breaker()
 {
-    MatchSeries match;
-    match.begin(config());
-    require(match.phase() == MatchPhase::Planning,
-            "A new match must open in the planning phase");
-    require(match.current_round() == 1 && match.rounds_played() == 0,
-            "The first plan belongs to round one");
-    require(!match.match_finished(), "A new match must not be finished");
+    MatchSeries series;
+    (void)series.complete_round(-1, 800, 800);
+    (void)series.complete_round(0, 650, 500);
+    require(series.complete_round(1, 300, 250) == MatchOutcome::PlayerOne,
+            "equal round wins are resolved by total remaining health");
 }
 
-void test_round_winner_can_close_the_match_in_two_rounds()
+void test_equal_score_and_health_is_a_match_draw()
 {
-    MatchSeries match;
-    match.begin(config());
-    const auto attack = all(CombatAction::Hand);
-
-    match.start_round(attack, attack);
-    match.step_ticks(120);
-    require(match.phase() == MatchPhase::RoundResult,
-            "A completed first round must require a new plan");
-    require(match.rounds_played() == 1 && match.wins(0) == 1,
-            "The first round winner must be recorded exactly once");
-
-    match.prepare_next_round();
-    require(match.phase() == MatchPhase::Planning &&
-            match.current_round() == 2,
-            "The second round must return to planning");
-    match.start_round(attack, attack);
-    match.step_ticks(120);
-
-    require(match.match_finished() && match.winner() == 0,
-            "The first player winning two rounds must close a best-of-three match");
-    require(match.rounds_played() == 2 && match.wins(0) == 2,
-            "A best-of-three match should stop as soon as a player reaches two wins");
+    MatchSeries series;
+    (void)series.complete_round(-1, 700, 700);
+    (void)series.complete_round(0, 600, 500);
+    require(series.complete_round(1, 500, 600) == MatchOutcome::Draw,
+            "identical series totals remain a draw");
 }
 
-void test_match_caps_at_three_rounds_and_can_draw()
+void test_invalid_round_result_is_ignored()
 {
-    auto value = config();
-    value.player_one.hand_damage = 68;
-    value.player_two.hand_damage = 68;
-    MatchSeries match;
-    match.begin(value);
-    const auto guard = all(CombatAction::Guard);
-
-    for (int round = 0; round < 3; ++round) {
-        if (round > 0) match.prepare_next_round();
-        match.start_round(guard, guard);
-        match.step_ticks(2400);
-        if (round < 2) {
-            require(match.phase() == MatchPhase::RoundResult,
-                    "A tied round must not end the whole match early");
-        }
-    }
-
-    require(match.match_finished() && match.is_draw(),
-            "Three tied rounds must produce a match draw");
-    require(match.rounds_played() == 3 &&
-            match.wins(0) == 0 && match.wins(1) == 0,
-            "A drawn three-round series must retain a zero-zero score");
-}
-
-void test_invalid_phase_transitions_are_rejected()
-{
-    MatchSeries match;
-    bool rejected = false;
-    try {
-        match.start_round(all(CombatAction::Guard), all(CombatAction::Guard));
-    } catch (const std::logic_error&) {
-        rejected = true;
-    }
-    require(rejected, "Starting a round before begin must be rejected");
-
-    match.begin(config());
-    match.start_round(all(CombatAction::Guard), all(CombatAction::Guard));
-    rejected = false;
-    try {
-        match.start_round(all(CombatAction::Guard), all(CombatAction::Guard));
-    } catch (const std::logic_error&) {
-        rejected = true;
-    }
-    require(rejected, "A second plan must not overwrite an active round");
+    MatchSeries series;
+    require(series.complete_round(2, 100, 100) == MatchOutcome::Ongoing,
+            "unknown winner values are rejected");
+    require(series.complete_round(0, -1, 100) == MatchOutcome::Ongoing,
+            "negative health values are rejected");
+    require(series.rounds_played() == 0, "invalid input leaves the state untouched");
 }
 
 } // namespace
@@ -124,15 +71,15 @@ void test_invalid_phase_transitions_are_rejected()
 int main()
 {
     try {
-        test_match_requires_a_round_plan();
-        test_round_winner_can_close_the_match_in_two_rounds();
-        test_match_caps_at_three_rounds_and_can_draw();
-        test_invalid_phase_transitions_are_rejected();
+        test_two_rounds_win_early();
+        test_third_round_decides_the_winner();
+        test_health_is_the_last_tie_breaker();
+        test_equal_score_and_health_is_a_match_draw();
+        test_invalid_round_result_is_ignored();
+        std::cout << "match-series: all checks passed\n";
+        return 0;
     } catch (const std::exception& error) {
-        std::cerr << "match series test failed: " << error.what() << '\n';
-        return EXIT_FAILURE;
+        std::cerr << "match-series: " << error.what() << '\n';
+        return 1;
     }
-
-    std::cout << "All match series tests passed.\n";
-    return EXIT_SUCCESS;
 }

@@ -1,55 +1,39 @@
 #pragma once
 
-#include "procedural_combat.hpp"
-
-#include <array>
-#include <cstddef>
-#include <cstdint>
-
 namespace potreby {
 
-enum class MatchPhase : std::uint8_t {
-    Planning,
-    Fighting,
-    RoundResult,
-    MatchResult
+enum class MatchOutcome : int {
+    Ongoing = -2,
+    Draw = -1,
+    PlayerOne = 0,
+    PlayerTwo = 1
 };
 
-// Best-of-three match lifecycle. Each round receives a newly locked pair of
-// eight-cell plans; the underlying round simulation remains deterministic.
+// A best-of-three series. Two round wins end the match early. If neither
+// player reaches two wins after three rounds, cumulative remaining health
+// is the deterministic tie-breaker.
 class MatchSeries {
 public:
-    void begin(const ProceduralCombatConfig& config);
-    void start_round(const ProceduralCombat::Plan& player_one_plan,
-                     const ProceduralCombat::Plan& player_two_plan);
-    void prepare_next_round();
-    void advance(double elapsed_seconds);
-    void step_ticks(std::size_t ticks);
+    static constexpr int kMaximumRounds = 3;
+    static constexpr int kWinsToTakeMatch = 2;
 
-    [[nodiscard]] MatchPhase phase() const noexcept;
-    [[nodiscard]] int current_round() const noexcept;
+    void reset() noexcept;
+    [[nodiscard]] MatchOutcome complete_round(
+        int round_winner, int player_one_remaining_health,
+        int player_two_remaining_health) noexcept;
+
+    [[nodiscard]] bool finished() const noexcept;
     [[nodiscard]] int rounds_played() const noexcept;
+    [[nodiscard]] int current_round() const noexcept;
     [[nodiscard]] int wins(int player) const noexcept;
-    [[nodiscard]] int last_round_winner() const noexcept;
-    [[nodiscard]] int winner() const noexcept;
-    [[nodiscard]] bool match_finished() const noexcept;
-    [[nodiscard]] bool is_draw() const noexcept;
-    [[nodiscard]] bool round_active() const noexcept;
-    [[nodiscard]] const ProceduralCombat& combat() const noexcept;
-    [[nodiscard]] ProceduralCombat& combat() noexcept;
+    [[nodiscard]] int remaining_health_total(int player) const noexcept;
+    [[nodiscard]] MatchOutcome outcome() const noexcept;
 
 private:
-    ProceduralCombatConfig config_{};
-    ProceduralCombat combat_{};
-    std::array<int, 2> wins_{};
-    MatchPhase phase_ = MatchPhase::Planning;
     int rounds_played_ = 0;
-    int last_round_winner_ = -1;
-    int match_winner_ = -1;
-    std::uint32_t match_seed_ = 0;
-    bool initialized_ = false;
-
-    void collect_round_result();
+    int wins_[2] = {0, 0};
+    int remaining_health_[2] = {0, 0};
+    MatchOutcome outcome_ = MatchOutcome::Ongoing;
 };
 
 } // namespace potreby
