@@ -5,7 +5,7 @@ int main()
     using namespace potreby::ui;
     if (panelShadowOffset < 0 || panelShadowOffset > 16) return 1;
     if (minimumControlTarget < 44) return 2;
-    if (spacingUnit != 4) return 3;
+    if (spacingUnit != 8) return 3;
 
     if (signalYellow.r != 255 || signalYellow.g != 218 || signalYellow.b != 52) return 4;
     if (panelSurface.r != 15 || panelSurface.g != 16 || panelSurface.b != 22) return 5;

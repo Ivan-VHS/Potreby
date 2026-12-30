@@ -15,7 +15,11 @@ This source contains 29 named fighters: the original fourteen (Ivan, Mora, Kurt,
 
 ## Native mechanics
 
-The current host runs a deterministic 60 Hz procedural combat engine. Each round is built from eight 5–15 second cells, each with fifteen decision phases. Fighters reposition, jump, retreat and attack according to Hand/Foot/Guard plans. CPU plans are produced by a seeded weighted planner that considers range, both health values, the observed player sequence, combo opportunities and anti-repeat pressure; equal inputs and seeds replay identically. Attack boxes are tested against separate head, torso and leg hurtboxes. Head and leg contacts use distinct damage scaling; blocks, simultaneous trades, hitstun, knockback, hit-stop and wall-splat are resolved in the simulation.
+The current host runs a deterministic procedural combat engine. Each round begins with both sides committing to exactly eight Hand/Foot/Guard cells; combat then resolves automatically, with no real-time movement or manual attack input. Each selected action drives fighter behavior through fifteen procedural phases per cell at a fixed 60 Hz simulation rate. Fighters reposition, jump, retreat and attack according to the committed cell, distance, fighter profile and deterministic tactical variation.
+
+Damage is applied only when an attack hitbox overlaps the opponent hurtbox. The resolver handles blocks, simultaneous contacts, hitstun, knockback, wall-splat and named routes formed by neighboring cells. Repeated blocking accumulates guard pressure against a capacity derived from guard strength; a full pressure bar causes a 42-tick guard break, while committing to an offensive cell lets pressure recover. The planned Guard-Counter route vents pressure and remains a deliberate counterplay option. CPU opponents build an adaptive eight-cell plan from the player's committed sequence.
+
+The combat renderer now samples per-fighter frame-driven skeletal motion clips at runtime. Each of the 29 fighters has an individual movement profile and 33 named clips (957 clip tracks total). Attack state carries a distinct anatomical side: right hand then left hand for Hand actions, right leg then left leg for Foot actions; hand and leg alternators are independent. The 60 Hz combat tick determines attack phase, while the pose rig samples at a nominal 12 frames per second. Live combat maps walk/run/backstep, dash, crouch, jump start/flight/land, guard/parry, hand/foot attacks, combos, fall/hitstun, get-up and defeat to their motion clips.
 
 ## Build and test
 

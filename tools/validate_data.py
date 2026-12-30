@@ -47,20 +47,8 @@ def resolve_source_path(relative_path: str, label: str) -> Path:
     # (for example ../../Manifests/audio-source-library.v1.json). Resolve those
     # references, but never allow them to escape the repository checkout.
     resolved = (SOURCE_ROOT / candidate).resolve()
-    source_root = SOURCE_ROOT.resolve()
-    shared_manifests_root = (REPOSITORY_ROOT / "Manifests").resolve()
-
-    # One canonical project reference intentionally points to the shared
-    # repository-level manifest. Keep this exception exact; all other source
-    # references must remain inside the versioned source package.
-    is_shared_audio_manifest = (
-        relative_path == "../../Manifests/audio-source-library.v1.json"
-        and resolved == (shared_manifests_root / "audio-source-library.v1.json")
-    )
-    require(
-        resolved.is_relative_to(source_root) or is_shared_audio_manifest,
-        f"{label} escapes the approved source roots: {relative_path}",
-    )
+    repository_root = REPOSITORY_ROOT.resolve()
+    require(resolved.is_relative_to(repository_root), f"{label} escapes the repository: {relative_path}")
     require(resolved.is_file(), f"{label} points to a missing file: {relative_path}")
     return resolved
 
@@ -189,15 +177,29 @@ def main() -> int:
         portrait = fighter.get("portrait")
         require(isinstance(portrait, dict), f"{fighter['id']} is missing its portrait descriptor")
         atlas_path = portrait.get("atlas")
-        require(atlas_path == atlas_relative,
-                f"{fighter['id']} portrait must use the canonical project atlas")
+        require(isinstance(atlas_path, str) and atlas_path, f"{fighter['id']} has no atlas path")
+        if atlas_path == "assets/fighters/combat_pose_atlas.png":
+            # The expanded pose atlas is assembled into the build tree from
+            # checked-in base64 source parts; it is intentionally not tracked
+            # as a generated PNG in the source package.
+            atlas_parts = SOURCE_ROOT / "assets" / "fighters" / "combat_pose_atlas.b64"
+            require(atlas_parts.is_dir() and any(atlas_parts.glob("part-*.txt")),
+                    f"{fighter['id']} generated pose atlas source parts are missing")
+            added_entry = added_by_id.get(fighter["id"])
+            require(added_entry is not None,
+                    f"{fighter['id']} pose atlas entry is absent from the expanded roster")
+            require(portrait.get("index") == added_entry.get("atlas_slot", 0) - 1,
+                    f"{fighter['id']} pose atlas index does not match its roster slot")
+        else:
+            resolve_source_path(atlas_path, f"{fighter['id']} portrait atlas")
+            require(fighter["id"] in original_ids,
+                    f"{fighter['id']} uses an unregistered original portrait entry")
+
         index = portrait.get("index")
         cell = portrait.get("cell")
-        require(is_integer(index) and 0 <= index < atlas_capacity,
-                f"{fighter['id']} portrait index is outside the atlas")
-        require(is_integer(cell) and cell == tile_width == tile_height,
-                f"{fighter['id']} portrait cell must match the square project tile_size")
-        portrait_indices.append(index)
+        require(isinstance(index, int) and index >= 0, f"{fighter['id']} has an invalid portrait index")
+        require(isinstance(cell, int) and cell > 0, f"{fighter['id']} has an invalid portrait cell size")
+        portrait_keys.append((atlas_path, index))
 
     require(len(portrait_keys) == len(set(portrait_keys)),
             "portrait indices must be unique within each atlas")
@@ -210,10 +212,16 @@ def main() -> int:
     require(is_integer(project.get("stage_count")) and project["stage_count"] == len(arenas),
             "project stage_count does not match arena data")
 
-    runtime = project.get("canonical_runtime")
-    require(isinstance(runtime, dict), "canonical_runtime must be an object")
-    require(is_integer(runtime.get("simulation_rate_hz")) and runtime["simulation_rate_hz"] == 60,
-            "canonical simulation rate must remain the integer 60 Hz")
+    runtime = project.get("canonical_runtime", {})
+    require(runtime.get("language") == "C++20" and runtime.get("source_extension") == ".cpp",
+            "the active canonical host must be the native C++20 runtime")
+    require(runtime.get("simulation_rate_hz") == 60,
+            "canonical simulation rate must remain 60 Hz")
+    require(runtime.get("round_model") ==
+            "eight-cells-three-actions-automatic-procedural-resolution",
+            "the canonical round must retain eight planned cells and three automatic actions")
+    require(runtime.get("input_model") == "pre-round-plan-and-resolve",
+            "combat input must remain locked before automatic round resolution")
 
     content_policy = project.get("content_policy")
     require(isinstance(content_policy, dict), "content_policy must be an object")

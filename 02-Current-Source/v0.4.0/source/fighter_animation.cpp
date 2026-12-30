@@ -263,12 +263,21 @@ AnimationClip clipForCombatMotion(CombatMotion motion, CombatAction action,
     switch (motion) {
     case CombatMotion::Idle: return AnimationClip::Idle;
     case CombatMotion::Advancing: return AnimationClip::Walk;
+    case CombatMotion::Running: return AnimationClip::Run;
     case CombatMotion::Retreating: return AnimationClip::Backstep;
+    case CombatMotion::JumpStarting: return AnimationClip::JumpStart;
     case CombatMotion::Jumping: return AnimationClip::JumpFlight;
+    case CombatMotion::JumpLanding: return AnimationClip::JumpLand;
+    case CombatMotion::Dashing: return AnimationClip::Dash;
+    case CombatMotion::Crouching: return AnimationClip::Guard;
     case CombatMotion::Attacking:
         return action == CombatAction::Foot ? AnimationClip::KickFoot : AnimationClip::PunchHand;
-    case CombatMotion::Guarding: return AnimationClip::Guard;
+    case CombatMotion::Guarding:
+    case CombatMotion::Parrying:
+        return AnimationClip::Guard;
+    case CombatMotion::Falling: return AnimationClip::Fall;
     case CombatMotion::Hitstun: return AnimationClip::HitReact;
+    case CombatMotion::Recovering: return AnimationClip::Reaction;
     case CombatMotion::Knockout: return AnimationClip::Defeat;
     }
     return AnimationClip::Idle;

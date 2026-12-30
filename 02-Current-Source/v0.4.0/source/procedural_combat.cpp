@@ -126,6 +126,10 @@ void ProceduralCombat::start(const ProceduralCombatConfig& config,
         fighter.definition = definitions[index];
         fighter.state.name = definitions[index].name;
         fighter.state.health = definitions[index].max_health;
+        fighter.state.guard_pressure = 0;
+        fighter.state.guard_pressure_limit =
+            guardPressureLimitFor(definitions[index].guard_strength);
+        fighter.state.guard_break_ticks = 0;
         fighter.state.x = clamp(starts[index], kFighterHalfWidth,
                                 config.arena_width - kFighterHalfWidth);
         fighter.state.facing = index == 0 ? 1 : -1;
@@ -619,6 +623,21 @@ void ProceduralCombat::update_fighter(int index)
         state.guarding = false;
         return;
     }
+
+    // Guard pressure cools only when the player commits to an offensive cell.
+    // This makes repeated blocking a real tactical trade-off, not a free answer.
+    if (action != CombatAction::Guard && state.guard_pressure > 0) {
+        state.guard_pressure = std::max(0, state.guard_pressure - 8);
+    }
+    if (state.guard_break_ticks > 0) {
+        --state.guard_break_ticks;
+        state.guarding = false;
+        state.motion = state.guard_break_ticks > kGuardBreakDurationTicks / 2
+            ? CombatMotion::Falling : CombatMotion::Hitstun;
+        update_jump(fighter);
+        return;
+    }
+
     if (fighter.cooldown_ticks > 0) --fighter.cooldown_ticks;
     if (state.stun_ticks > 0) {
         --state.stun_ticks;
@@ -836,8 +855,41 @@ void ProceduralCombat::apply_contact(const Contact& contact)
         defender.state.guarding = true;
         defender.state.x = clamp(defender.state.x + attacker.state.facing * 4,
                                  kFighterHalfWidth, config_.arena_width - kFighterHalfWidth);
+
+        if (contact.counter) {
+            // A planned Guard-Counter route vents pressure as its tactical reward.
+            defender.state.guard_pressure = std::max(
+                0, defender.state.guard_pressure - defender.state.guard_pressure_limit / 5);
+        } else {
+            const int pressure = 90 + attacker.attack_damage / 4;
+            defender.state.guard_pressure = std::min(
+                defender.state.guard_pressure_limit,
+                defender.state.guard_pressure + pressure);
+        }
+
         emit(CombatEventType::AttackBlocked, contact.defender, 0,
              defender_name + " BLOCKS " + attacker_name + " — 0 DAMAGE");
+
+        if (!contact.counter &&
+            defender.state.guard_pressure >= defender.state.guard_pressure_limit) {
+            defender.state.guard_pressure = defender.state.guard_pressure_limit / 3;
+            defender.state.guard_break_ticks = kGuardBreakDurationTicks;
+            defender.state.stun_ticks = 0;
+            defender.state.guarding = false;
+            defender.state.attacking = false;
+            defender.state.attack_elapsed_ticks = -1;
+            defender.state.hit_applied = false;
+            defender.state.motion = CombatMotion::Falling;
+            defender.state.recovery_ticks = 0;
+            defender.state.recovery_elapsed_ticks = 0;
+            defender.state.recovery_total_ticks = 0;
+            defender.cooldown_ticks = 8;
+            hitstop_ticks_ = std::max(hitstop_ticks_, 8);
+            emit(CombatEventType::GuardBreak, contact.defender, 0,
+                 defender_name + " GUARD BREAK — OPEN FOR PUNISH");
+            return;
+        }
+
         if (contact.counter) {
             const int counter_damage = std::max(1, defender.combo_counter_damage);
             telemetry_.record_hit(CombatAction::Guard, static_cast<std::uint32_t>(counter_damage));

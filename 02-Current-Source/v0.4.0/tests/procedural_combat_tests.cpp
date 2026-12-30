@@ -49,7 +49,7 @@ void test_limb_side_sequences_alternate_independently()
     require(nextLimbSide(next_foot_right) == LimbSide::Left,
             "the second kick must use the left leg");
     require(!next_hand_right && next_foot_right,
-            "three hand strikes and two kicks must keep independent alternation cursors");
+            "three hand strikes leave the next hand on the left; foot alternation stays untouched");
 }
 
 void test_eight_slots_and_three_action_vocabulary()
@@ -277,43 +277,46 @@ void test_block_contact_freezes_fighter_state_for_hitstop()
             "Fighter attack frames must freeze while hit-stop is active");
 }
 
-void test_detailed_plan_metadata_and_guard_reversal_are_wired()
+void test_guard_pressure_builds_on_blocks_and_recovers_on_offense()
 {
+    auto defender_plan = all(CombatAction::Guard);
+    defender_plan[1] = CombatAction::Hand;
+
     ProceduralCombat combat;
-    auto one = CombatPlanDirector::from_actions(all(CombatAction::Hand), 501);
-    auto two = CombatPlanDirector::from_actions(all(CombatAction::Guard), 502);
-    two.plan.cells[0].forced_reversal = true;
+    combat.start(config(400, 470), all(CombatAction::Hand), defender_plan);
+    combat.step_ticks(20);
 
-    combat.start(config(400, 470), one, two);
-    auto before = combat.telemetry().report();
-    require(before.selected_cells == 2,
-            "the detailed start overload must feed both locked choices into telemetry");
-    combat.step_ticks(90);
+    const int pressure_after_block = combat.player_two().guard_pressure;
+    require(pressure_after_block > 0,
+            "A confirmed block must accumulate guard pressure");
+    require(combat.player_two().guard_pressure_limit == guardPressureLimitFor(100),
+            "Guard pressure capacity must be derived from fighter guard strength");
 
-    bool counter = false;
-    for (const auto& event : combat.events()) {
-        if (event.type == CombatEventType::CounterConnected) counter = true;
-    }
-    require(counter, "a forced guard reversal must use the existing deterministic counter path");
-    const auto after = combat.telemetry().report();
-    require(after.block_count > 0 && after.hit_count > 0,
-            "block and reversal contacts must be counted by combat telemetry");
+    combat.step_ticks(300);
+    const int pressure_before_offensive_cell = combat.player_two().guard_pressure;
+    require(combat.current_cell() == 1,
+            "The planned offensive action must begin in the second cell");
+    combat.step_ticks(15);
+    require(combat.player_two().guard_pressure < pressure_before_offensive_cell,
+            "Selecting an offensive cell must let guard pressure recover");
 }
 
-void test_cancel_api_only_accepts_the_final_recovery_window()
+void test_repeated_blocks_break_guard_without_changing_the_action_vocabulary()
 {
     ProceduralCombat combat;
-    auto one = CombatPlanDirector::from_actions(all(CombatAction::Hand), 601);
-    auto two = CombatPlanDirector::from_actions(all(CombatAction::Guard), 602);
-    one.plan.cells[0].cancel_window_ticks = 2;
-    combat.start(config(400, 470), one, two);
+    combat.start(config(400, 470), all(CombatAction::Hand), all(CombatAction::Guard));
+    combat.step_ticks(360);
 
-    bool cancelled = false;
-    for (int tick = 0; tick < 48 && !cancelled; ++tick) {
-        cancelled = combat.try_cancel_recovery(0, CombatAction::Foot);
-        if (!cancelled) combat.step_ticks(1);
+    bool guard_break = false;
+    for (const auto& event : combat.events()) {
+        if (event.type == CombatEventType::GuardBreak) guard_break = true;
     }
-    require(cancelled, "the native combat host must accept a changed action in the final recovery ticks");
+    require(guard_break,
+            "Repeated procedural blocks must eventually break a depleted guard");
+    require(combat.player_two().guard_pressure_limit == guardPressureLimitFor(100),
+            "Guard break must use the configured defensive capacity");
+    require(combat.player_two().guard_pressure <= combat.player_two().guard_pressure_limit,
+            "Guard pressure must remain bounded after a break");
 }
 
 void test_one_hundred_headless_rounds_complete_all_cells()
@@ -364,8 +367,8 @@ int main()
         test_invalid_fighter_stats_and_actions_are_rejected();
         test_advance_caps_catch_up_and_ignores_invalid_time();
         test_block_contact_freezes_fighter_state_for_hitstop();
-        test_detailed_plan_metadata_and_guard_reversal_are_wired();
-        test_cancel_api_only_accepts_the_final_recovery_window();
+        test_guard_pressure_builds_on_blocks_and_recovers_on_offense();
+        test_repeated_blocks_break_guard_without_changing_the_action_vocabulary();
         test_one_hundred_headless_rounds_complete_all_cells();
     } catch (const std::exception& error) {
         std::cerr << "[FAIL] " << error.what() << '\n';
