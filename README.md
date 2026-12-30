@@ -78,7 +78,19 @@ See the [Potreby controls guide](02-Current-Source/v0.4.0/docs/controls.md) and 
 | tools/ | Data, asset and release utilities |
 | run-potreby.sh | Configure, build and launch the Linux application |
 
-## FAQ
+## Import the six soundtrack files
+
+The native music player uses six finished MP3 themes. The original media remains separately supplied rather than being added to the source tree or public release package. After obtaining the soundtrack asset pack, import its `Audio/MP3` directory into a source checkout:
+
+```sh
+python tools/install_potreby_music_assets.py \
+  --repo-root . \
+  --source-dir /path/to/Potreby-Music-Theme-Integration/Audio/MP3
+```
+
+The importer validates all six filenames, sizes and SHA-256 digests against `Manifests/audio-source-library.v1.json`, refuses conflicting files and is safe to run again. It does not transcode or rename the MP3 files. Install FFmpeg (including `ffplay`) before launching the game; press `F10` to toggle music.
+
+## Release package
 
 ### Does Potreby run on Windows or macOS?
 

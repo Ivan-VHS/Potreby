@@ -23,6 +23,7 @@ if(BUILD_TESTING)
             "release-quality|tests|test_release_quality.py"
             "release-artifact-verifier|tools|test_verify_release.py"
             "installer|tests|test_install_potreby.py"
+            "music-asset-import|tools|test_install_potreby_music_assets.py"
         )
     endif()
     foreach(test_spec IN LISTS POTREBY_PYTHON_TESTS)
