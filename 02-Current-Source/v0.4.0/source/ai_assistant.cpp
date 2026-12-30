@@ -174,7 +174,9 @@ Client::Client(ClientConfig config)
     }
     if (config_.connect_timeout.count() <= 0 ||
         config_.request_timeout.count() <= 0 ||
-        config_.connect_timeout > config_.request_timeout) {
+        config_.connect_timeout > config_.request_timeout ||
+        config_.connect_timeout > std::chrono::milliseconds{30000} ||
+        config_.request_timeout > std::chrono::milliseconds{300000}) {
         throw std::invalid_argument("AI request timeouts are invalid");
     }
     if (config_.max_prompt_bytes == 0 ||
@@ -224,17 +226,19 @@ Completion Client::generate(const Prompt& prompt) const noexcept
         response.limit = config_.max_response_bytes;
         std::array<char, CURL_ERROR_SIZE> transport_error{};
 
-        curl_slist* raw_headers = nullptr;
-        raw_headers = curl_slist_append(raw_headers, "Content-Type: application/json");
+        curl_slist* raw_headers = curl_slist_append(
+            nullptr, "Content-Type: application/json");
         if (raw_headers == nullptr) {
             return failure("The HTTP headers could not be allocated");
         }
-        raw_headers = curl_slist_append(raw_headers, "Accept: application/json");
-        if (raw_headers == nullptr) {
+        curl_slist* accepted_headers = curl_slist_append(
+            raw_headers, "Accept: application/json");
+        if (accepted_headers == nullptr) {
+            curl_slist_free_all(raw_headers);
             return failure("The HTTP headers could not be allocated");
         }
         std::unique_ptr<curl_slist, decltype(&curl_slist_free_all)> headers(
-            raw_headers, &curl_slist_free_all);
+            accepted_headers, &curl_slist_free_all);
 
         if (!api_key.empty()) {
             const std::string authorization = "Authorization: Bearer " + api_key;
@@ -320,16 +324,26 @@ bool is_valid_base_url(std::string_view url) noexcept
     if (url.empty() || url.find_first_of(" \t\r\n?#") != std::string_view::npos) {
         return false;
     }
+
     if (url.starts_with("https://")) {
-        return url.size() > 8;
+        const std::string_view authority_and_path = url.substr(8);
+        const std::size_t path_position = authority_and_path.find('/');
+        const std::string_view authority =
+            authority_and_path.substr(0, path_position);
+        return !authority.empty() && authority.find('@') == std::string_view::npos;
     }
+
     if (!url.starts_with("http://")) {
         return false;
     }
 
-    const std::string_view authority = url.substr(7);
-    const std::size_t path_position = authority.find('/');
-    const std::string_view host_port = authority.substr(0, path_position);
+    const std::string_view authority_and_path = url.substr(7);
+    const std::size_t path_position = authority_and_path.find('/');
+    const std::string_view host_port =
+        authority_and_path.substr(0, path_position);
+    if (host_port.find('@') != std::string_view::npos) {
+        return false;
+    }
     return host_port.starts_with("127.0.0.1:") ||
            host_port == "127.0.0.1" ||
            host_port.starts_with("localhost:") ||
