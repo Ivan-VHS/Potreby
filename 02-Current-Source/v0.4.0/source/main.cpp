@@ -469,6 +469,13 @@ class Game{
    }else if(event.type==CombatEventType::AttackBlocked){
     const int targetX=event.actor==0?p1X:event.actor==1?p2X:(p1X+p2X)/2;
     makeParticles(static_cast<float>(targetX),430.0f,8,1);
+   }else if(event.type==CombatEventType::ComboActivated&&
+            (event.message.find("SIGNATURE")!=std::string::npos||
+             event.message.find("DESPERATION")!=std::string::npos)){
+    shake=std::max(shake,16.0f);
+    hitFlash=std::max(hitFlash,.45f);
+    const int actorX=event.actor==0?p1X:event.actor==1?p2X:(p1X+p2X)/2;
+    makeParticles(static_cast<float>(actorX),420.0f,22,2);
    }else if(event.type==CombatEventType::GuardBreak){
     const int targetX=event.actor==0?p1X:event.actor==1?p2X:(p1X+p2X)/2;
     shake=std::max(shake,18.0f);

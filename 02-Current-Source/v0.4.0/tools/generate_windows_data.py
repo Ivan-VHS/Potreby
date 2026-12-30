@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Generate validated Windows host tables from Potreby's versioned data.
 
-fighters.v1.json is intentionally the first fourteen-character gameplay
-manifest. The remaining fifteen active identities and their initial tactical
-stats live in fighter_roster_30.json, so both sources are required.
+fighters.v1.json is the canonical 29-fighter identity/tactical manifest.
+The roster manifest selects fourteen original entries and defines fifteen
+expansion entries; this generator reconciles both inputs before emitting one
+29-fighter table.
 """
 from __future__ import annotations
 
@@ -29,8 +30,8 @@ def collect_fighters(fighters_doc: dict[str, Any],
     originals = roster_doc.get("original_fighters")
     additions = roster_doc.get("added_fighters")
 
-    if not isinstance(source_entries, list) or len(source_entries) not in (14, 29):
-        raise ValueError("fighters.v1.json must contain either 14 original or all 29 active fighters")
+    if not isinstance(source_entries, list) or len(source_entries) != 29:
+        raise ValueError("fighters.v1.json must contain exactly 29 canonical fighter records")
     if not isinstance(originals, list) or len(originals) != 14:
         raise ValueError("fighter_roster_30.json must contain 14 original fighters")
     if not isinstance(additions, list) or len(additions) != 15:
@@ -51,31 +52,18 @@ def collect_fighters(fighters_doc: dict[str, Any],
     if "" in source_by_name or len(source_by_name) != len(source_entries):
         raise ValueError("fighter display names are missing or duplicated")
 
-    roster_entries = originals + additions
-    roster_ids = [str(entry.get("id", "")).strip() for entry in roster_entries]
-    roster_names = [
-        str(entry.get("display_name") or entry.get("name") or "").strip()
-        for entry in roster_entries
-    ]
-    if len(set(roster_ids)) != 29 or any(not value for value in roster_ids):
-        raise ValueError("the roster contains missing or duplicate stable IDs")
-    if len(set(name.casefold() for name in roster_names)) != 29 or any(not name for name in roster_names):
-        raise ValueError("the roster contains missing or duplicate display names")
+    roster_original_names = {
+        str(entry.get("display_name") or entry.get("name") or "").strip().casefold()
+        for entry in originals
+    }
+    if len(roster_original_names) != 14 or not roster_original_names.issubset(source_by_name):
+        raise ValueError("the 14 original roster identities must exist in fighters.v1.json")
 
-    if len(source_entries) == 14:
-        original_ids = [str(entry.get("id", "")).strip() for entry in originals]
-        if set(source_by_id) != set(original_ids):
-            raise ValueError("the 14-entry fighter manifest must match the original roster identities")
-    else:
-        source_ids = [str(entry.get("id", "")).strip() for entry in source_entries]
-        if source_ids != roster_ids:
-            raise ValueError("the 29-entry fighter manifest must match the complete roster order")
-        source_names = [
-            str(entry.get("display_name_en") or entry.get("name") or "").strip()
-            for entry in source_entries
-        ]
-        if [name.casefold() for name in source_names] != [name.casefold() for name in roster_names]:
-            raise ValueError("the 29-entry fighter manifest display names must match the roster")
+    source_by_id = {
+        str(entry.get("id", "")).strip(): entry for entry in source_entries
+    }
+    if "" in source_by_id or len(source_by_id) != len(source_entries):
+        raise ValueError("canonical fighter ids are missing or duplicated")
 
     ordered: list[dict[str, Any]] = []
     for roster_entry in originals:
@@ -121,6 +109,28 @@ def collect_fighters(fighters_doc: dict[str, Any],
             raise ValueError("an added fighter is missing its id or display name")
         if any(key not in entry for key in required_stats):
             raise ValueError(f"{name}: the added-fighter roster stats are incomplete")
+
+        source = source_by_id.get(fighter_id)
+        if source is None:
+            raise ValueError(f"{name}: added fighter is missing from fighters.v1.json")
+        source_name = str(
+            source.get("display_name_en") or source.get("name") or ""
+        ).strip()
+        if source_name.casefold() != name.casefold():
+            raise ValueError(f"{name}: added-fighter identity differs between manifests")
+        source_stats = source.get("native_tactical")
+        stat_pairs = (
+            ("hp", "hp"),
+            ("punch", "punch"),
+            ("kick", "kick"),
+            ("speed", "speed_rating"),
+            ("guard", "guard"),
+        )
+        if not isinstance(source_stats, dict) or any(
+            int(source_stats.get(source_key, -1)) != int(entry[roster_key])
+            for roster_key, source_key in stat_pairs
+        ):
+            raise ValueError(f"{name}: added-fighter tactical stats differ between manifests")
 
         ordered.append({
             "id": fighter_id,

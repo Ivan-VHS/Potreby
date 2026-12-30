@@ -18,7 +18,6 @@ inline constexpr int kCombatTicksPerSecond = 60;
 inline constexpr int kGuardPressureBase = 700;
 inline constexpr int kGuardPressurePerGuard = 3;
 inline constexpr int kGuardBreakDurationTicks = 42;
-
 inline constexpr int guardPressureLimitFor(int guard_strength) noexcept
 {
     return kGuardPressureBase + guard_strength * kGuardPressurePerGuard;

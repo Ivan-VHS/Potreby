@@ -656,7 +656,6 @@ void ProceduralCombat::update_fighter(int index)
     }
 
     // Guard pressure cools only when the player commits to an offensive cell.
-    // This makes repeated blocking a real tactical trade-off, not a free answer.
     if (action != CombatAction::Guard && state.guard_pressure > 0) {
         state.guard_pressure = std::max(0, state.guard_pressure - 8);
     }
@@ -928,16 +927,19 @@ void ProceduralCombat::apply_contact(const Contact& contact)
     if (contact.blocked) {
         telemetry_.record_block();
         hitstop_ticks_ = std::max(hitstop_ticks_, 2);
-        defender.state.stun_ticks = std::max(1, kBlockStun - defender.definition.guard_strength / 80);
-        defender.state.motion = CombatMotion::Guarding;
+        defender.state.stun_ticks = std::max(
+            1, kBlockStun - defender.definition.guard_strength / 80);
+        defender.state.motion = contact.counter
+            ? CombatMotion::Parrying : CombatMotion::Guarding;
         defender.state.guarding = true;
         defender.state.x = clamp(defender.state.x + attacker.state.facing * 4,
-                                 kFighterHalfWidth, config_.arena_width - kFighterHalfWidth);
+                                 kFighterHalfWidth,
+                                 config_.arena_width - kFighterHalfWidth);
 
         if (contact.counter) {
-            // A planned Guard-Counter route vents pressure as its tactical reward.
             defender.state.guard_pressure = std::max(
-                0, defender.state.guard_pressure - defender.state.guard_pressure_limit / 5);
+                0, defender.state.guard_pressure -
+                    defender.state.guard_pressure_limit / 5);
         } else {
             const int pressure = 90 + attacker.attack_damage / 4;
             defender.state.guard_pressure = std::min(
@@ -1002,6 +1004,7 @@ void ProceduralCombat::apply_contact(const Contact& contact)
             emit(CombatEventType::CounterConnected, contact.defender, counter_damage,
                  std::move(counter_message));
         }
+
         return;
     }
 

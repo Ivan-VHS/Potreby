@@ -5,7 +5,7 @@ int main()
     using namespace potreby::ui;
 
     if (panelShadowOffset < 0 || panelShadowOffset > 8) return 1;
-    if (minimumControlTarget < 44) return 2;
+    if (minimumControlTarget < 48) return 2;
     if (spacingUnit != 8) return 3;
 
     if (canvas.r != 10 || canvas.g != 10 || canvas.b != 10) return 4;
