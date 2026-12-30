@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "repository": "Ivan-VHS/Potreby",
+  "purpose": "Native C++20 fighting-game project with Win32/GDI+ and Linux/X11 hosts; active source is v0.4.0 and historical source remains isolated.",
+  "profile_document": "docs/REPOSITORY_ENGINEERING_COMPLETENESS_V1.md",
+  "verifier": "tools/verify_repository_completeness.py",
+  "validation_workflow": ".github/workflows/repository-completeness.yml",
+  "entry_points": [
+    "README.md",
+    "AGENTS.md",
+    ".github/workflows/ci.yml",
+    "docs/CONTINUITY_DOCTRINE_V1.md",
+    "docs/CONTINUITY_EVIDENCE_LEDGER_V1.json",
+    "tools/validate_continuity_doctrine.py",
+    "tests/test_continuity_doctrine.py"
+  ],
+  "required_directories": [
+    ".github/workflows",
+    "docs",
+    "tools",
+    "tests",
+    "Manifests",
+    "02-Current-Source"
+  ],
+  "workflow_contracts": {
+    "verification": [
+      ".github/workflows/ci.yml",
+      ".github/workflows/continuity-doctrine.yml",
+      ".github/workflows/ivan-vhs-style-contract.yml",
+      ".github/workflows/repository-completeness.yml"
+    ],
+    "documentation": [],
+    "publication": [],
+    "governance": []
+  }
+}
