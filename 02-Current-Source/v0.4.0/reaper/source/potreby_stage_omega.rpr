@@ -384,8 +384,9 @@ export craft advance_host_clock(clock, elapsed_microseconds) {
 export craft rng_next(state) {
     assert(omega_integer(state) and state >= 0 and state < 4294967296,
         "POTREBY_OMEGA_E013: RNG state must be a u32")
-    when state == 0 { change state := 1348031042 }
-    yield (state * 1664525 + 1013904223) % 4294967296
+    vary seed := state
+    when seed == 0 { change seed := 1348031042 }
+    yield (seed * 1664525 + 1013904223) % 4294967296
 }
 
 export craft rng_range(state, minimum, maximum) {
