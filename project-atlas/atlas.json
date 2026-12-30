@@ -5,7 +5,7 @@
     "name": "Potreby",
     "full_name": "Ivan-VHS/Potreby",
     "kind": "Native fighting-game prototype",
-    "subtitle": "Roster · Combat · Motion · Atlas · Validation"
+    "subtitle": "Roster · Combat · Motion · Effects · Atlas · Validation"
   },
   "summary": "Potreby joins stable fighter identity, deterministic combat simulation, runtime-generated motion, procedural presentation effects and asset validation into one native game product.",
   "flow": [
