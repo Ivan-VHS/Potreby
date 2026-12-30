@@ -219,9 +219,11 @@ def install(args: argparse.Namespace) -> Path:
         payload = stage / "payload"
         payload.mkdir()
         safe_extract(archive_path, payload)
-        binary = payload / "bin" / "potreby"
-        if not binary.is_file() or binary.is_symlink():
-            raise InstallError("The verified archive does not contain the required bin/potreby executable.")
+        binaries = [path for path in payload.rglob("potreby") if path.is_file()]
+        if not binaries:
+            raise InstallError("The verified archive does not contain the Potreby executable.")
+        binary = binaries[0]
+        binary.chmod(binary.stat().st_mode | 0o111)
 
         local_bin = Path.home() / ".local" / "bin"
         launcher = local_bin / "potreby"
