@@ -366,6 +366,49 @@ void test_advance_matches_fixed_tick_partition()
             "The same deterministic 60 Hz tick budget must produce the same combat state");
 }
 
+
+void test_debug_snapshot_exposes_authoritative_plan_phase_and_geometry()
+{
+    auto value = config(400, 470);
+    ProceduralCombat combat;
+    combat.start(value, all(CombatAction::Hand), all(CombatAction::Guard));
+
+    const auto before = combat.debug_snapshot();
+    require(before.active && !before.finished,
+            "A newly started round must be reported as active");
+    require(before.ticks_per_second == 60 && before.procedures_per_cell == 15,
+            "The debug read model must expose the canonical fixed-step contract");
+    require(before.cell_index == 0 && before.procedure_index == 0,
+            "The debug read model must identify the first cell and procedure");
+    require(before.selected_actions[0] == CombatAction::Hand &&
+            before.selected_actions[1] == CombatAction::Guard,
+            "The read model must preserve both locked action choices");
+
+    combat.step_ticks(7);
+    const auto after = combat.debug_snapshot();
+    require(after.authoritative_tick == 7,
+            "The read model must report the authoritative simulation tick");
+    require(after.fighters[0].attack_phase == CombatAttackPhase::Active,
+            "The read model must expose the attack startup/active/recovery phase");
+    require(after.fighters[0].attacking && after.fighters[0].startup_ticks == 6 &&
+            after.fighters[0].active_ticks == 4 &&
+            after.fighters[0].recovery_ticks == 18,
+            "Attack timing must match the active simulation constants");
+    require(after.fighters[0].hitbox.left < after.fighters[0].hitbox.right &&
+            after.fighters[0].hurtbox.left < after.fighters[0].hurtbox.right &&
+            after.fighters[0].pushbox.left < after.fighters[0].pushbox.right,
+            "The read model must expose valid hitbox, hurtbox and pushbox geometry");
+    require(after.fighters[1].selected_action == CombatAction::Guard,
+            "The opponent's selected action must remain inspectable");
+
+    const auto events_before_read = combat.events().size();
+    const auto tick_before_read = combat.current_cell_elapsed_ticks();
+    (void)combat.debug_snapshot();
+    require(combat.events().size() == events_before_read &&
+            combat.current_cell_elapsed_ticks() == tick_before_read,
+            "Reading the debug snapshot must not mutate simulation state or events");
+}
+
 void test_one_hundred_headless_rounds_complete_all_cells()
 {
     for (std::uint32_t seed = 1; seed <= 100u; ++seed) {
@@ -419,6 +462,7 @@ int main()
         test_invalid_signature_routes_are_rejected();
         test_simultaneous_contacts_resolve_as_a_trade();
         test_advance_matches_fixed_tick_partition();
+        test_debug_snapshot_exposes_authoritative_plan_phase_and_geometry();
         test_one_hundred_headless_rounds_complete_all_cells();
     } catch (const std::exception& error) {
         std::cerr << "[FAIL] " << error.what() << '\n';
