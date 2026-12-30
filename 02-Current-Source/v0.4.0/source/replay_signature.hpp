@@ -31,21 +31,21 @@ struct ReplayCryptoResult {
 
 // The caller owns and protects the secret key. This function never persists it.
 [[nodiscard]] ReplayCryptoResult generate_replay_keypair(
-    ReplayKeyPair& key_pair) noexcept;
+    ReplayKeyPair& key_pair);
 
 // Signs the versioned Potreby replay domain plus the exact payload bytes.
 // The matching public key must be stored in a trusted location by the caller.
 [[nodiscard]] ReplayCryptoResult sign_replay(
     std::span<const std::uint8_t> payload,
     const ReplayKeyPair& key_pair,
-    ReplaySignature& signature) noexcept;
+    ReplaySignature& signature);
 
 // Verification requires a separately trusted public key. A key bundled beside
 // an untrusted replay file is not, by itself, an authenticity guarantee.
 [[nodiscard]] ReplayCryptoResult verify_replay(
     std::span<const std::uint8_t> payload,
     const ReplaySignature& signature,
-    std::span<const std::uint8_t, kReplayPublicKeyBytes> trusted_public_key) noexcept;
+    std::span<const std::uint8_t, kReplayPublicKeyBytes> trusted_public_key);
 
 void clear_replay_secret_key(ReplayKeyPair& key_pair) noexcept;
 
