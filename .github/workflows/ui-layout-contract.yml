@@ -3,24 +3,8 @@ name: UI Layout Contract
 on:
   pull_request:
     branches: [main]
-    paths:
-      - "ui/**"
-      - "web-surfaces/**"
-      - "product-site/**"
-      - "**/*.html"
-      - "**/*.css"
-      - "tests/test_ui_layout_16x9_8k.py"
-      - ".github/workflows/ui-layout-contract.yml"
   push:
     branches: [main]
-    paths:
-      - "ui/**"
-      - "web-surfaces/**"
-      - "product-site/**"
-      - "**/*.html"
-      - "**/*.css"
-      - "tests/test_ui_layout_16x9_8k.py"
-      - ".github/workflows/ui-layout-contract.yml"
   workflow_dispatch:
 
 permissions:
@@ -32,8 +16,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - name: Configure SHA-256 Git object format
-        run: git config --global init.defaultObjectFormat sha256
       - name: Check out source
         uses: actions/checkout@v4
         with:

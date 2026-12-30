@@ -162,6 +162,110 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 }
 </style>
   <link rel="stylesheet" href="design-system/potreby-portfolio-polish-2027.css">
+
+<style>
+/* POTREBY 2027 — 16:9 desktop game surface; scroll inside the frame, never clip. */
+@media (min-width: 901px) and (min-height: 621px) {
+  html, body {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+  body {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    padding: 16px;
+    background:
+      radial-gradient(ellipse at 50% -18%, rgba(255, 230, 0, .075), transparent 42rem),
+      #070707;
+  }
+  .shell {
+    width: min(2560px, 94vw, calc(90dvh * 16 / 9));
+    height: min(1440px, 90dvh, calc(94vw * 9 / 16));
+    max-width: none;
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    padding: clamp(14px, 1.8vw, 26px);
+    border: 1px solid rgba(255, 230, 0, .20);
+    border-radius: 20px;
+    background: linear-gradient(145deg, rgba(255,255,255,.025), transparent 38%), #090909;
+    box-shadow: 0 32px 100px rgba(0,0,0,.56), inset 0 1px rgba(255,255,255,.06);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,230,0,.34) transparent;
+  }
+  .shell::-webkit-scrollbar { width: 8px; height: 8px; }
+  .shell::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 8px;
+    background: rgba(255,230,0,.34);
+    background-clip: padding-box;
+  }
+}
+@media (max-width: 900px), (max-height: 620px) {
+  body { display: block; overflow: auto; padding: 0; }
+  .shell { width: auto; height: auto; max-width: 1240px; aspect-ratio: auto; overflow: visible; }
+}
+</style>
+
+<style>
+/* Wide 16:9 composition: arena left, action board right, all secondary data reachable. */
+@media (min-width: 1100px) and (min-height: 700px) {
+  .shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1.16fr) minmax(360px, .84fr);
+    grid-template-rows: auto auto minmax(240px, 1fr) auto minmax(96px, auto);
+    align-content: stretch;
+    gap: 12px;
+  }
+  .top { grid-column: 1 / -1; grid-row: 1; margin: 0; }
+  .scorebar { grid-column: 1 / -1; grid-row: 2; margin: 0; }
+  .arena {
+    grid-column: 1;
+    grid-row: 3;
+    min-height: 250px;
+    height: 100%;
+    border-radius: 18px;
+  }
+  .fighters { height: 250px; min-height: 0; padding-top: 10px; padding-bottom: 20px; }
+  .healthrow {
+    grid-column: 1;
+    grid-row: 4;
+    align-self: center;
+    margin: 0 2px;
+  }
+  .shell > section.panel:nth-of-type(3) {
+    grid-column: 2;
+    grid-row: 3 / span 2;
+    min-height: 0;
+    margin: 0;
+    overflow: auto;
+    scrollbar-gutter: stable;
+  }
+  .shell > section.panel:nth-of-type(3) .cells { gap: 6px; }
+  .shell > section.panel:nth-of-type(3) .cell { aspect-ratio: auto; min-height: 48px; }
+  .shell > section.panel:nth-of-type(3) .actions { gap: 8px; margin-top: 10px; }
+  .shell > section.panel:nth-of-type(3) .action { min-height: 66px; }
+  .shell > section.panel:nth-of-type(3) .controls { margin-top: 10px; }
+  .shell > section.panel:nth-of-type(4) {
+    grid-column: 1;
+    grid-row: 5;
+    min-width: 0;
+    margin: 0;
+  }
+  .shell > section.panel:nth-of-type(5) {
+    grid-column: 2;
+    grid-row: 5;
+    min-width: 0;
+    margin: 0;
+  }
+  .shell > section.panel:nth-of-type(4) .log { height: 90px; }
+}
+</style>
+<link rel="stylesheet" href="design-system/ui-resolution-layout-v2.css">
 </head>
 <body>
 <div class="shell">
