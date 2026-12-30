@@ -1184,6 +1184,10 @@ private:
                 graphics.DrawLine(&scratch, mark_x + 2.0F, mark_y + 2.0F,
                                   mark_x + 11.0F, mark_y - 3.0F);
             }
+            if (wear.dust > 0.56F) {
+                SolidBrush dust(Color(65, 132, 126, 111));
+                graphics.FillEllipse(&dust, mark_x + 3.0F, mark_y + 4.0F, 2.0F, 1.5F);
+            }
         }
         drawText(graphics, widen(arena.name), 470.0F, 92.0F, 340.0F, 35.0F,
                  14.0F, Color(190, 208, 219, 229), true, StringAlignmentCenter);
