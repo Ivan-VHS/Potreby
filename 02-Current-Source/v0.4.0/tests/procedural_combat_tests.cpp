@@ -49,7 +49,7 @@ void test_limb_side_sequences_alternate_independently()
     require(nextLimbSide(next_foot_right) == LimbSide::Left,
             "the second kick must use the left leg");
     require(!next_hand_right && next_foot_right,
-            "hand and leg alternation state must remain independent");
+            "three hand strikes leave the next hand on the left; two kicks leave the next foot on the right");
 }
 
 void test_eight_slots_and_three_action_vocabulary()
@@ -254,6 +254,93 @@ void test_block_contact_freezes_fighter_state_for_hitstop()
             "Fighter attack frames must freeze while hit-stop is active");
 }
 
+void test_signature_moves_activate_from_the_eight_cell_plan()
+{
+    auto value = config(400, 470);
+    value.player_one.signature_input = "PKP";
+    value.player_one.signature_name = "TEST SIGNATURE";
+    value.player_one.signature_damage = 250;
+
+    auto plan = all(CombatAction::Guard);
+    plan[0] = CombatAction::Hand;
+    plan[1] = CombatAction::Foot;
+    plan[2] = CombatAction::Hand;
+
+    ProceduralCombat combat;
+    combat.start(value, plan, all(CombatAction::Guard));
+    combat.step_ticks(700);
+
+    bool route_activated = false;
+    bool signature_attack_started = false;
+    for (const auto& event : combat.events()) {
+        if (event.type == CombatEventType::ComboActivated &&
+            event.message.find("SIGNATURE — TEST SIGNATURE") != std::string::npos)
+            route_activated = true;
+        if (event.type == CombatEventType::AttackStarted &&
+            event.message.find("SIGNATURE — TEST SIGNATURE") != std::string::npos)
+            signature_attack_started = true;
+    }
+    require(route_activated,
+            "A fighter's authored signature route must activate from the locked P/K/G cells");
+    require(signature_attack_started,
+            "The matched signature must become a real attack in the procedural round");
+}
+
+void test_invalid_signature_routes_are_rejected()
+{
+    auto value = config();
+    value.player_one.signature_input = "PXP";
+    value.player_one.signature_name = "INVALID";
+    value.player_one.signature_damage = 250;
+
+    ProceduralCombat combat;
+    bool rejected = false;
+    try {
+        combat.start(value, all(CombatAction::Guard), all(CombatAction::Guard));
+    } catch (const std::invalid_argument&) {
+        rejected = true;
+    }
+    require(rejected, "Signature routes must contain only the three allowed cell actions");
+}
+
+void test_simultaneous_contacts_resolve_as_a_trade()
+{
+    ProceduralCombat combat;
+    combat.start(config(400, 470), all(CombatAction::Hand), all(CombatAction::Hand));
+    combat.step_ticks(7);
+
+    require(combat.player_one().health < 1000 && combat.player_two().health < 1000,
+            "Both fighters whose active hitboxes connect on the same tick must take damage");
+
+    int hit_events = 0;
+    for (const auto& event : combat.events()) {
+        if (event.type == CombatEventType::HitConnected) ++hit_events;
+    }
+    require(hit_events >= 2,
+            "Contact collection must preserve both sides of a simultaneous trade");
+}
+
+void test_advance_matches_fixed_tick_partition()
+{
+    ProceduralCombat stepped;
+    ProceduralCombat advanced;
+    const auto plan = all(CombatAction::Guard);
+    stepped.start(config(360, 920), plan, plan);
+    advanced.start(config(360, 920), plan, plan);
+
+    stepped.step_ticks(600);
+    for (int frame = 0; frame < 40; ++frame) advanced.advance(0.25);
+
+    require(stepped.player_one().health == advanced.player_one().health &&
+            stepped.player_two().health == advanced.player_two().health &&
+            stepped.player_one().x == advanced.player_one().x &&
+            stepped.player_two().x == advanced.player_two().x &&
+            stepped.current_cell() == advanced.current_cell() &&
+            stepped.current_procedure() == advanced.current_procedure() &&
+            stepped.current_cell_elapsed_ticks() == advanced.current_cell_elapsed_ticks(),
+            "The same deterministic 60 Hz tick budget must produce the same combat state");
+}
+
 void test_one_hundred_headless_rounds_complete_all_cells()
 {
     for (std::uint32_t seed = 1; seed <= 100u; ++seed) {
@@ -302,6 +389,10 @@ int main()
         test_invalid_fighter_stats_and_actions_are_rejected();
         test_advance_caps_catch_up_and_ignores_invalid_time();
         test_block_contact_freezes_fighter_state_for_hitstop();
+        test_signature_moves_activate_from_the_eight_cell_plan();
+        test_invalid_signature_routes_are_rejected();
+        test_simultaneous_contacts_resolve_as_a_trade();
+        test_advance_matches_fixed_tick_partition();
         test_one_hundred_headless_rounds_complete_all_cells();
     } catch (const std::exception& error) {
         std::cerr << "[FAIL] " << error.what() << '\n';
