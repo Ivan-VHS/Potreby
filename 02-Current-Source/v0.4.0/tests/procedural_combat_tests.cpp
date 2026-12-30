@@ -308,6 +308,72 @@ void test_repeated_blocks_break_guard_without_changing_the_action_vocabulary()
             "Guard pressure must remain bounded after a break");
 }
 
+void test_fighter_signature_activates_from_the_eight_cell_plan()
+{
+    auto value = config(400, 470);
+    value.min_cell_seconds = 5;
+    value.max_cell_seconds = 5;
+    value.seed = 0x5159474Eu;
+    value.player_one.signature_input = "PKP";
+    value.player_one.signature_name = "YELLOW LINE";
+    value.player_one.signature_damage = 252;
+    auto plan = all(CombatAction::Guard);
+    plan[0] = CombatAction::Hand;
+    plan[1] = CombatAction::Foot;
+    plan[2] = CombatAction::Hand;
+
+    ProceduralCombat combat;
+    combat.start(value, plan, all(CombatAction::Guard));
+    combat.step_ticks(700);
+
+    bool route_activated = false;
+    bool special_attack_started = false;
+    for (const auto& event : combat.events()) {
+        if (event.type == CombatEventType::ComboActivated &&
+            event.message.find("SIGNATURE — YELLOW LINE") != std::string::npos) {
+            route_activated = true;
+        }
+        if (event.type == CombatEventType::AttackStarted &&
+            event.message.find("SIGNATURE — YELLOW LINE") != std::string::npos) {
+            special_attack_started = true;
+        }
+    }
+    require(route_activated,
+            "A fighter signature must activate from its committed Hand/Foot/Guard route");
+    require(special_attack_started,
+            "An activated signature must become a real attack in the planned cell");
+}
+
+void test_fighter_signature_and_desperation_routes_are_validated()
+{
+    auto value = config();
+    value.player_one.signature_input = "PXP";
+    value.player_one.signature_name = "INVALID";
+    value.player_one.signature_damage = 250;
+    ProceduralCombat invalid_signature;
+    bool signature_rejected = false;
+    try {
+        invalid_signature.start(value, all(CombatAction::Guard), all(CombatAction::Guard));
+    } catch (const std::invalid_argument&) {
+        signature_rejected = true;
+    }
+    require(signature_rejected, "Signature routes must contain only P/K/G actions");
+
+    value.player_one.signature_input.clear();
+    value.player_one.signature_name.clear();
+    value.player_one.signature_damage = 0;
+    value.player_one.desperation_input = "GPKP";
+    ProceduralCombat invalid_desperation;
+    bool desperation_rejected = false;
+    try {
+        invalid_desperation.start(value, all(CombatAction::Guard), all(CombatAction::Guard));
+    } catch (const std::invalid_argument&) {
+        desperation_rejected = true;
+    }
+    require(desperation_rejected,
+            "Desperation routes must contain exactly five P/K/G actions");
+}
+
 void test_one_hundred_headless_rounds_complete_all_cells()
 {
     for (std::uint32_t seed = 1; seed <= 100u; ++seed) {
@@ -358,6 +424,8 @@ int main()
         test_block_contact_freezes_fighter_state_for_hitstop();
         test_guard_pressure_builds_on_blocks_and_recovers_on_offense();
         test_repeated_blocks_break_guard_without_changing_the_action_vocabulary();
+        test_fighter_signature_activates_from_the_eight_cell_plan();
+        test_fighter_signature_and_desperation_routes_are_validated();
         test_one_hundred_headless_rounds_complete_all_cells();
     } catch (const std::exception& error) {
         std::cerr << "[FAIL] " << error.what() << '\n';

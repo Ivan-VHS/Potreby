@@ -175,6 +175,24 @@ def build_header(fighters_doc: dict[str, Any],
             raise ValueError(f"{name}: combat stats are outside the supported range")
         alias = str(entry.get("alias") or "")
         archetype = str(entry.get("archetype") or "balanced")
+        signature_input = str(tactical.get("signature_input") or "")
+        signature_name = str(tactical.get("signature_name") or "")
+        signature_damage = int(tactical.get("signature_damage", 0))
+        desperation_input = str(tactical.get("desperation_input") or "")
+        valid_symbols = set("PKG")
+        if signature_input and (
+            not 3 <= len(signature_input) <= 5 or
+            not set(signature_input).issubset(valid_symbols) or
+            not signature_name or not 1 <= signature_damage <= 10000
+        ):
+            raise ValueError(f"{name}: signature route data is invalid")
+        if not signature_input and (signature_name or signature_damage):
+            raise ValueError(f"{name}: signature name/damage require a signature input")
+        if desperation_input and (
+            len(desperation_input) != 5 or
+            not set(desperation_input).issubset(valid_symbols)
+        ):
+            raise ValueError(f"{name}: desperation route must be exactly five P/K/G cells")
         color = accent_value(entry.get("identity_accent", "#FFE600"))
         portrait_index = int(entry.get("portrait_index", 0))
         expanded_portrait = bool(entry.get("expanded_portrait", False))
@@ -184,7 +202,10 @@ def build_header(fighters_doc: dict[str, Any],
             "    {" + ", ".join([
                 cpp_string(name), cpp_string(alias), cpp_string(archetype),
                 str(portrait_index), "true" if expanded_portrait else "false",
-                *[str(value) for value in values], f"0x{color:06X}u"
+                *[str(value) for value in values],
+                cpp_string(signature_input), cpp_string(signature_name),
+                str(signature_damage), cpp_string(desperation_input),
+                f"0x{color:06X}u"
             ]) + "}"
         )
 
@@ -224,6 +245,10 @@ struct FighterEntry {
     int foot_damage;
     int movement_speed;
     int guard_strength;
+    const wchar_t* signature_input;
+    const wchar_t* signature_name;
+    int signature_damage;
+    const wchar_t* desperation_input;
     std::uint32_t accent;
 };
 
