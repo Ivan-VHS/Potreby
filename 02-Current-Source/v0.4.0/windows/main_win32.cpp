@@ -5,6 +5,7 @@
 #include "procedural_combat.hpp"
 #include "fighter_motion.hpp"
 #include "match_series.hpp"
+#include "round_plan.hpp"
 
 #include <algorithm>
 #include <array>
@@ -550,14 +551,8 @@ private:
     int playerOneIndex_ = 0;
     int playerTwoIndex_ = 1;
     int arenaIndex_ = 0;
-    int cursorOne_ = 0;
-    int cursorTwo_ = 0;
-    ProceduralCombat::Plan planOne_{};
-    ProceduralCombat::Plan planTwo_{};
-    std::array<bool, kCombatCellCount> filledOne_{};
-    std::array<bool, kCombatCellCount> filledTwo_{};
-    bool readyOne_ = false;
-    bool readyTwo_ = false;
+    RoundPlan planOne_;
+    RoundPlan planTwo_;
     bool paused_ = false;
     bool fullscreen_ = false;
     LONG_PTR windowStyle_ = 0;
@@ -754,19 +749,19 @@ private:
 
     void handlePlannerKey(WPARAM key)
     {
-        if (key == 'Q') cursorOne_ = (cursorOne_ + 7) % 8;
-        else if (key == 'E') cursorOne_ = (cursorOne_ + 1) % 8;
-        else if (key >= '1' && key <= '8') cursorOne_ = static_cast<int>(key - '1');
+        if (key == 'Q') planOne_.select((planOne_.cursor() + 7) % 8);
+        else if (key == 'E') planOne_.select((planOne_.cursor() + 1) % 8);
+        else if (key >= '1' && key <= '8') planOne_.select(static_cast<std::size_t>(key - '1'));
         else if (key == 'A' || key == 'S' || key == 'D') {
             setPlanAction(0, actionForKey(key, false));
         } else if (key == VK_RETURN) {
             lockPlan(0);
         } else if (mode_ == Mode::Versus && key == 'U') {
-            cursorTwo_ = (cursorTwo_ + 7) % 8;
+            planTwo_.select((planTwo_.cursor() + 7) % 8);
         } else if (mode_ == Mode::Versus && key == 'O') {
-            cursorTwo_ = (cursorTwo_ + 1) % 8;
+            planTwo_.select((planTwo_.cursor() + 1) % 8);
         } else if (mode_ == Mode::Versus && key >= VK_NUMPAD1 && key <= VK_NUMPAD8) {
-            cursorTwo_ = static_cast<int>(key - VK_NUMPAD1);
+            planTwo_.select(static_cast<std::size_t>(key - VK_NUMPAD1));
         } else if (mode_ == Mode::Versus && (key == 'J' || key == 'K' || key == 'L')) {
             setPlanAction(1, actionForKey(key, true));
         } else if (mode_ == Mode::Versus && key == VK_BACK) {
@@ -786,68 +781,46 @@ private:
     void beginPlanning()
     {
         screen_ = Screen::Planner;
-        cursorOne_ = 0;
-        cursorTwo_ = 0;
-        planOne_.fill(CombatAction::Guard);
-        planTwo_.fill(CombatAction::Guard);
-        filledOne_.fill(false);
-        filledTwo_.fill(false);
-        readyOne_ = false;
-        readyTwo_ = mode_ == Mode::Arcade;
+        planOne_.reset();
+        planTwo_.reset();
         paused_ = false;
         notice_ = L"FILL ALL EIGHT CELLS BEFORE LOCKING THE ROUND";
     }
 
     void setPlanAction(int player, CombatAction action)
     {
-        if ((player == 0 && readyOne_) || (player == 1 && readyTwo_)) return;
-        auto& plan = player == 0 ? planOne_ : planTwo_;
-        auto& filled = player == 0 ? filledOne_ : filledTwo_;
-        int& cursor = player == 0 ? cursorOne_ : cursorTwo_;
-        plan[static_cast<std::size_t>(cursor)] = action;
-        filled[static_cast<std::size_t>(cursor)] = true;
-        for (int step = 1; step <= 8; ++step) {
-            const int candidate = (cursor + step) % 8;
-            if (!filled[static_cast<std::size_t>(candidate)]) {
-                cursor = candidate;
-                return;
-            }
+        if (player < 0 || player > 1) return;
+        RoundPlan& plan = player == 0 ? planOne_ : planTwo_;
+        if (plan.assignCurrent(action)) {
+            notice_ = player == 0 ? L"PLAYER 1 ACTION ASSIGNED" : L"PLAYER 2 ACTION ASSIGNED";
         }
-    }
-
-    bool planComplete(int player) const
-    {
-        const auto& filled = player == 0 ? filledOne_ : filledTwo_;
-        return std::all_of(filled.begin(), filled.end(), [](bool value) { return value; });
     }
 
     void lockPlan(int player)
     {
-        if (player == 0) {
-            if (readyOne_) return;
-            if (!planComplete(0)) {
-                notice_ = L"PLAYER 1: EVERY CELL MUST CONTAIN HAND, FOOT OR GUARD";
-                return;
-            }
-            readyOne_ = true;
-            notice_ = L"PLAYER 1 PLAN LOCKED";
-            if (mode_ == Mode::Arcade) readyTwo_ = true;
-        } else {
-            if (readyTwo_) return;
-            if (!planComplete(1)) {
-                notice_ = L"PLAYER 2: EVERY CELL MUST CONTAIN HAND, FOOT OR GUARD";
-                return;
-            }
-            readyTwo_ = true;
-            notice_ = L"PLAYER 2 PLAN LOCKED";
+        if (player < 0 || player > 1) return;
+        RoundPlan& plan = player == 0 ? planOne_ : planTwo_;
+        if (plan.locked()) return;
+        if (!plan.lock()) {
+            notice_ = player == 0
+                ? L"PLAYER 1: EVERY CELL MUST CONTAIN HAND, FOOT OR GUARD"
+                : L"PLAYER 2: EVERY CELL MUST CONTAIN HAND, FOOT OR GUARD";
+            return;
         }
-        if (readyOne_ && readyTwo_) beginFight();
+        notice_ = player == 0 ? L"PLAYER 1 PLAN LOCKED" : L"PLAYER 2 PLAN LOCKED";
+        if (planOne_.locked() &&
+            (mode_ == Mode::Arcade || planTwo_.locked())) {
+            beginFight();
+        }
     }
 
     void beginFight()
     {
         if (mode_ == Mode::Arcade) {
-            planTwo_ = buildCpuPlan(planOne_, playerTwoIndex_, series_.roundNumber());
+            if (!planTwo_.load(buildCpuPlan(planOne_.actions(), playerTwoIndex_, series_.roundNumber()))) {
+                notice_ = L"CPU PLAN VALIDATION FAILED";
+                return;
+            }
         }
         arenaIndex_ = (playerOneIndex_ * 3 + playerTwoIndex_ + series_.roundsPlayed()) %
                       static_cast<int>(kArenas.size());
@@ -864,7 +837,7 @@ private:
             (static_cast<std::uint32_t>(playerOneIndex_ + 1) * 0x9E3779B9U) ^
             (static_cast<std::uint32_t>(playerTwoIndex_ + 1) * 0x85EBCA6BU) ^
             static_cast<std::uint32_t>(series_.roundNumber() * 0xC2B2AE35U);
-        combat_.start(config, planOne_, planTwo_);
+        combat_.start(config, planOne_.actions(), planTwo_.actions());
         lastEventSequence_ = 0;
         paused_ = false;
         lastFrame_ = Clock::now();
@@ -990,10 +963,10 @@ private:
     void drawPlanPanel(Canvas& c, int player, int x, int y)
     {
         const bool first = player == 0;
-        const auto& plan = first ? planOne_ : planTwo_;
-        const auto& filled = first ? filledOne_ : filledTwo_;
-        const int cursor = first ? cursorOne_ : cursorTwo_;
-        const bool ready = first ? readyOne_ : readyTwo_;
+        const RoundPlan& builder = first ? planOne_ : planTwo_;
+        const auto& plan = builder.actions();
+        const int cursor = static_cast<int>(builder.cursor());
+        const bool ready = builder.locked();
         const COLORREF accent = first ? kYellow : kCyan;
         drawPanel(c, x, y, 550, 360,
                   first ? L"PLAYER 1 // LOCKED PLAN" : L"PLAYER 2 // LOCKED PLAN",
@@ -1005,7 +978,7 @@ private:
             const int left = x + 22 + column * 127;
             const int top = y + 58 + row * 122;
             const bool selected = cursor == slot && !ready;
-            const bool assigned = filled[static_cast<std::size_t>(slot)];
+            const bool assigned = builder.assigned(static_cast<std::size_t>(slot));
             const COLORREF edge = selected ? kYellow :
                 (assigned ? actionColor(plan[static_cast<std::size_t>(slot)]) : RGB(74,81,91));
             c.rounded(left, top, 113, 102, 8,
@@ -1026,7 +999,7 @@ private:
                 c.text(left + 8, top + 72, 97, 17, L"EMPTY", kMuted, 8, true, DT_CENTER);
             }
         }
-        const int filledCount = static_cast<int>(std::count(filled.begin(), filled.end(), true));
+        const int filledCount = static_cast<int>(builder.filledCount());
         c.text(x + 22, y + 318, 300, 24,
                L"CELLS FILLED  " + number(filledCount) + L" / 8",
                ready ? kGreen : kWhite, 12, true);

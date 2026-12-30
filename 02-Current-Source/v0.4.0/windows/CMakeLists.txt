@@ -46,12 +46,19 @@ if(BUILD_TESTING)
     target_include_directories(potreby-match-series-tests PRIVATE "${CMAKE_CURRENT_LIST_DIR}")
     target_compile_features(potreby-match-series-tests PRIVATE cxx_std_20)
 
+    add_executable(potreby-round-plan-tests tests/round_plan_tests.cpp)
+    target_include_directories(potreby-round-plan-tests PRIVATE
+        "${CMAKE_CURRENT_LIST_DIR}"
+        "${POTREBY_V040_ROOT}/source"
+    )
+    target_compile_features(potreby-round-plan-tests PRIVATE cxx_std_20)
+
     if(MSVC)
-        foreach(target potreby-procedural-tests potreby-motion-tests potreby-match-series-tests)
+        foreach(target potreby-procedural-tests potreby-motion-tests potreby-match-series-tests potreby-round-plan-tests)
             target_compile_options(${target} PRIVATE /W4 /permissive- /utf-8)
         endforeach()
     else()
-        foreach(target potreby-procedural-tests potreby-motion-tests potreby-match-series-tests)
+        foreach(target potreby-procedural-tests potreby-motion-tests potreby-match-series-tests potreby-round-plan-tests)
             target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
         endforeach()
     endif()
@@ -59,6 +66,7 @@ if(BUILD_TESTING)
     add_test(NAME potreby.procedural-combat COMMAND potreby-procedural-tests)
     add_test(NAME potreby.fighter-motion COMMAND potreby-motion-tests)
     add_test(NAME potreby.match-series COMMAND potreby-match-series-tests)
+    add_test(NAME potreby.round-plan COMMAND potreby-round-plan-tests)
 endif()
 
 install(TARGETS potreby-windows RUNTIME DESTINATION .)

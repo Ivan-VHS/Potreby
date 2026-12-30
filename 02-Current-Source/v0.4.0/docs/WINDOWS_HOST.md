@@ -1,32 +1,16 @@
-# Windows host integration record — 2026-12-30
+# Windows host integration record — round planner hardening
 
-## Delivered source surface
+The Windows host now uses a portable \`RoundPlan\` component instead of storing
+slot completion and lock state inside the Win32 window class.
 
-- windows/main_win32.cpp: native Win32 window, GDI back-buffer renderer,
-  fighter selection, planner, match loop, pause, fullscreen and responsive
-  16:9 presentation.
-- windows/match_series.hpp: reusable deterministic best-of-three rules.
-- windows/CMakeLists.txt: standalone target with no X11 or libpng dependency.
-- windows/build-windows.ps1: reproducible local build, test and install.
-- windows/tests/match_series_tests.cpp: match progression and draw tests.
-- .github/workflows/windows-native.yml: Windows Server 2022 / VS2022 build,
-  CTest and portable ZIP artifact.
+The round-plan contract guarantees:
 
-## Runtime contract
+- exactly eight ordered cells;
+- Hand, Foot and Guard as the only accepted action values;
+- incomplete plans cannot be locked;
+- selected cells remain editable until lock;
+- a locked plan cannot be edited or moved through the UI API;
+- CPU plans are validated and loaded atomically.
 
-The host uses the canonical v0.4.0 combat resolver and motion sampler. The
-planner requires all eight cells and limits each to Hand, Foot or Guard.
-Resolution is automatic and deterministic at 60 Hz. The best-of-three series
-ends when a player wins two rounds or after the third completed round.
-
-The Windows presentation uses native GDI vector/skeletal characters and
-procedural arena backdrops. It does not imply that all production raster sprite
-sheets or online multiplayer have been delivered.
-
-## Verification status
-
-Source and build workflow are committed for CI verification. A successful
-Windows executable/package is only considered verified after the
-Windows Native Arcade workflow is green and the published artifact contains
-Potreby.exe. Do not mark a local or GitHub Actions build as passed before
-the relevant command/workflow reports success.
+The Windows CI now runs four test executables: canonical procedural combat,
+fighter motion, best-of-three series, and the independent round planner.

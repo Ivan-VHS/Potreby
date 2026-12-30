@@ -78,7 +78,7 @@ From PowerShell:
     .\build-windows.ps1 -Configuration Release
 
 The script configures x64, compiles the application and test executables,
-runs CTest, and installs a portable package at build\package\.
+runs four CTest suites (combat, motion, match series and round planning), and installs a portable package at build\package\.
 
 The executable is build\package\Potreby.exe.
 
