@@ -78,7 +78,7 @@ endif()
 
 install(TARGETS Potreby RUNTIME DESTINATION .)
 install(FILES
-    "${POTREBY_SOURCE_ROOT}/../../../../LICENSE"
+    "${CMAKE_CURRENT_LIST_DIR}/../LICENSE"
     "${CMAKE_CURRENT_LIST_DIR}/README.md"
     DESTINATION .
 )
