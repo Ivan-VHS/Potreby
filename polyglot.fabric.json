@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "project": {
+    "name": "Potreby",
+    "model": "polyglot",
+    "description": "Language-neutral integration layer; the repository's original compilers, interpreters and build systems remain authoritative."
+  },
+  "discovery": {
+    "exclude_dirs": [],
+    "extensions": {
+      ".rpr": "reaper",
+      ".opl": "opl",
+      ".oplag": "oplag"
+    }
+  },
+  "interoperability": {
+    "contracts": [
+      "versioned-json",
+      "stdin-stdout",
+      "local-ipc",
+      "native-ffi"
+    ],
+    "artifact_root": "build/polyglot"
+  },
+  "runtimes": {},
+  "build": {
+    "targets": {
+      "default": {
+        "steps": [
+          {
+            "id": "configure",
+            "command": [
+              "cmake",
+              "-S",
+              ".",
+              "-B",
+              "build/polyglot",
+              "-DCMAKE_BUILD_TYPE=Release",
+              "-DBUILD_TESTING=ON"
+            ]
+          },
+          {
+            "id": "compile",
+            "command": [
+              "cmake",
+              "--build",
+              "build/polyglot",
+              "--config",
+              "Release",
+              "--parallel"
+            ],
+            "depends_on": [
+              "configure"
+            ]
+          },
+          {
+            "id": "test",
+            "command": [
+              "ctest",
+              "--test-dir",
+              "build/polyglot",
+              "--build-config",
+              "Release",
+              "--output-on-failure",
+              "--no-tests=error"
+            ],
+            "depends_on": [
+              "compile"
+            ]
+          },
+          {
+            "id": "validate-data",
+            "command": [
+              "python",
+              "tools/validate_data.py"
+            ],
+            "depends_on": [
+              "test"
+            ]
+          },
+          {
+            "id": "python-source-compile",
+            "command": [
+              "python",
+              "-m",
+              "compileall",
+              "-q",
+              "tools",
+              "tests"
+            ]
+          },
+          {
+            "id": "node-runtime-tests",
+            "command": [
+              "npm",
+              "test"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "services": []
+}
