@@ -10,6 +10,9 @@
 #include "match_series.hpp"
 #include "procedural_combat.hpp"
 #include "windows_data.hpp"
+#ifdef POTREBY_ENABLE_VISUAL_MODULES
+#include "presentation_module.hpp"
+#endif
 
 #include <algorithm>
 #include <array>
@@ -40,10 +43,10 @@ const Color kPanel(238, 17, 22, 31);
 const Color kPanelLight(245, 27, 34, 46);
 const Color kText(255, 239, 244, 250);
 const Color kMuted(255, 137, 151, 169);
-const Color kYellow(255, 255, 224, 54);
+Color kYellow(255, 255, 224, 54);
 const Color kCyan(255, 81, 220, 245);
 const Color kViolet(255, 172, 139, 255);
-const Color kRed(255, 255, 91, 91);
+Color kRed(255, 255, 91, 91);
 const Color kGreen(255, 115, 232, 164);
 
 enum class Screen : std::uint8_t {
@@ -1484,6 +1487,12 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show_command)
 {
     int argument_count = 0;
     LPWSTR* arguments = CommandLineToArgvW(GetCommandLineW(), &argument_count);
+#ifdef POTREBY_ENABLE_VISUAL_MODULES
+    std::wstring visual_dll_path;
+    std::string visual_sha256;
+    bool visual_options_invalid = false;
+    potreby::PresentationModule visual_module;
+#endif
     if (arguments) {
         for (int i = 1; i < argument_count; ++i) {
             const std::wstring_view argument(arguments[i]);
@@ -1501,13 +1510,61 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show_command)
                 MessageBoxW(nullptr,
                     L"Potreby Windows\\n\\n1: Arcade\\n2: Local Versus\\n3: Training\\n"
                     L"Plan eight Hand / Foot / Guard cells before each round.\\n"
-                    L"Esc pauses combat. Enter confirms menus and round plans.",
+                    L"Esc pauses combat. Enter confirms menus and round plans."
+#ifdef POTREBY_ENABLE_VISUAL_MODULES
+                    L"\\nOptional visuals: --visual-dll PATH --visual-sha256 LOWERCASE_SHA256"
+#endif
+                    ,
                     L"Potreby Help", MB_OK | MB_ICONINFORMATION);
                 LocalFree(arguments);
                 return 0;
             }
+#ifdef POTREBY_ENABLE_VISUAL_MODULES
+            if (argument == L"--visual-dll") {
+                if (i + 1 < argument_count) visual_dll_path = arguments[++i];
+                else visual_options_invalid = true;
+            } else if (argument == L"--visual-sha256") {
+                if (i + 1 < argument_count) {
+                    const std::wstring_view value(arguments[++i]);
+                    visual_sha256.clear();
+                    for (const wchar_t character : value) {
+                        if (character < 0 || character > 0x7f) {
+                            visual_options_invalid = true;
+                            break;
+                        }
+                        visual_sha256.push_back(static_cast<char>(character));
+                    }
+                } else {
+                    visual_options_invalid = true;
+                }
+            }
+#endif
         }
         LocalFree(arguments);
     }
+#ifdef POTREBY_ENABLE_VISUAL_MODULES
+    if (visual_options_invalid
+        || (visual_dll_path.empty() != visual_sha256.empty())) {
+        MessageBoxW(nullptr,
+            L"Both --visual-dll PATH and --visual-sha256 LOWERCASE_SHA256 are required.",
+            L"Potreby Presentation DLL", MB_OK | MB_ICONERROR);
+        return 5;
+    }
+    if (!visual_dll_path.empty()) {
+        std::string error;
+        if (!visual_module.load(std::filesystem::path(visual_dll_path), visual_sha256, &error)) {
+            const std::wstring message(error.begin(), error.end());
+            MessageBoxW(nullptr, message.c_str(),
+                L"Potreby Presentation DLL", MB_OK | MB_ICONERROR);
+            return 6;
+        }
+        if (const auto* profile = visual_module.profile()) {
+            kYellow = Color(255, profile->accentRgb[0], profile->accentRgb[1],
+                            profile->accentRgb[2]);
+            kRed = Color(255, profile->impactRgb[0], profile->impactRgb[1],
+                         profile->impactRgb[2]);
+        }
+    }
+#endif
     return runWindow(instance, show_command);
 }
