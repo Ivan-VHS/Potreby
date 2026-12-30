@@ -1,0 +1,73 @@
+{
+  "schema": "ivan-vhs.repo-lang-symbiosis.profile.v1",
+  "version": "1.0.0",
+  "repository": {
+    "id": "potreby",
+    "full_name": "Ivan-VHS/Potreby",
+    "project_name": "Potreby"
+  },
+  "role": "Native tactical fighting game, deterministic round simulation and versioned fighter/arena content",
+  "language_surfaces": [
+    {
+      "name": "Reaper (.rpr)",
+      "kind": "canonical-policy-language",
+      "maturity": "contract-only",
+      "role": "Game-state policy, bounded content validation and deterministic scenario orchestration"
+    },
+    {
+      "name": "C++20",
+      "kind": "native-application",
+      "maturity": "implemented",
+      "role": "Fixed-step combat simulation, native rendering and platform integration"
+    }
+  ],
+  "domain": {
+    "id": "tactical-fighting-game",
+    "summary": "Deterministic round planning and resolution with versioned fighter, arena and asset catalogs."
+  },
+  "language_to_repository": {
+    "status": "contract-only",
+    "contracts": [
+      {
+        "id": "potreby.game-round-policy.v1",
+        "summary": "Validate each side's eight ordered Hand/Foot/Guard choices without moving the time-critical simulation off its native fixed-step path.",
+        "binding": "Reaper-policy-module",
+        "maturity": "contract-only",
+        "evidence": [
+          "README.md"
+        ]
+      }
+    ]
+  },
+  "repository_to_language": {
+    "status": "contract-only",
+    "target_surfaces": [
+      "Reaper game policy modules",
+      "Reaper content and asset validators"
+    ],
+    "exports": [
+      {
+        "id": "repo.potreby.roster-content",
+        "summary": "Expose bounded fighter, arena and asset catalog metadata while preserving native renderer ownership and truthful animation-completeness status.",
+        "binding": "versioned-content-records",
+        "maturity": "contract-only",
+        "evidence": [
+          "README.md",
+          "tools/",
+          "tests/"
+        ]
+      }
+    ]
+  },
+  "task_evolution": {
+    "mode": "proposal-first",
+    "live_grammar_mutation": false,
+    "apply_stage": "reviewed-build-time",
+    "required_evidence": [
+      "base_revision",
+      "patch_sha256",
+      "conformance_test_ids",
+      "review_evidence_id"
+    ]
+  }
+}
