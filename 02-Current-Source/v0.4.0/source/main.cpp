@@ -134,12 +134,13 @@ class Game{
  void panel(int x,int y,int ww,int hh){
   rect(x+ui::panelShadowOffset,y+ui::panelShadowOffset,ww,hh,ui::panelShadow);
   rect(x,y,ww,hh,ui::panelSurface);
-  // A narrow raised lip catches light without competing with the game artwork.
-  if(ww>2&&hh>6)rect(x+1,y+1,ww-2,4,ui::panelSurfaceRaised);
   rect(x,y,ww,hh,ui::panelOutline,false);
-  line(x+ui::panelCornerInset,y+1,x+ww-ui::panelCornerInset,y+1,ui::signalYellow,2);
+  line(x+2,y+2,x+ww-3,y+2,ui::panelSurfaceRaised,1);
   line(x+2,y+hh-2,x+ww-3,y+hh-2,ui::panelShadow,1);
-}
+  line(x+1,y+ui::panelCornerInset,x+1,y+hh-ui::panelCornerInset,ui::panelSurfaceRaised,1);
+  line(x+ww-2,y+ui::panelCornerInset,x+ww-2,y+hh-ui::panelCornerInset,ui::panelShadow,1);
+  line(x+ui::panelCornerInset,y+1,x+ww-ui::panelCornerInset,y+1,ui::signalYellow,2);
+ }
  void label(int x,int y,const std::string&s){text(x,y,s,{255,230,0});}
  void loadPortraitAtlas(){
   std::filesystem::path path;
