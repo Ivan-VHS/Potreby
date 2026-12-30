@@ -88,6 +88,7 @@ if(WIN32)
         add_executable(potreby.presentation-theme-tests tests/test_presentation_theme.cpp)
         target_include_directories(potreby.presentation-theme-tests PRIVATE
             "${CMAKE_CURRENT_SOURCE_DIR}/source")
+        target_compile_features(potreby.presentation-theme-tests PRIVATE cxx_std_20)
         add_test(NAME potreby.presentation-theme COMMAND potreby.presentation-theme-tests)
 
         add_test(NAME potreby.windows-self-test COMMAND $<TARGET_FILE:potreby> --self-test)
