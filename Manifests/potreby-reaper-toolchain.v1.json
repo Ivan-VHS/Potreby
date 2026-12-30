@@ -1,0 +1,351 @@
+{
+  "schema": "potreby.reaper-toolchain-profile.v1",
+  "version": "1.0.0",
+  "date": "2026-12-30",
+  "scope": {
+    "reaper_source": "02-Current-Source/v0.4.0/reaper/",
+    "project_manifest": "02-Current-Source/v0.4.0/project.json",
+    "standalone_reference_copy": "Potreby_Reaper_Fighting/",
+    "standalone_copy_policy": "reference-only; do not create parallel modules or dependency sets"
+  },
+  "authority": {
+    "canonical_native_runtime": "C++20",
+    "native_build_system": "CMake",
+    "reaper_language": "Reaper",
+    "reaper_source_extension": ".rpr",
+    "reaper_role": "separate deterministic prototype and simulation contract; not the active shipped native host",
+    "simulation_rate_hz": 60,
+    "gameplay_clock": "integer fixed ticks",
+    "host_boundary": "versioned C ABI with POD records and opaque handles",
+    "host_abi_status": "not implemented; conditional design only"
+  },
+  "dependency_policy": {
+    "new_runtime_dependencies_added": false,
+    "link_mode_for_future_native_dependencies": "static",
+    "source_provenance": "pin exact upstream revision and preserve local patches",
+    "license_review_required": true,
+    "runtime_package_managers_allowed": false,
+    "dynamic_library_loading_from_gameplay": false,
+    "duplicate_subsystems_allowed": false,
+    "gameplay_io_allowed": false
+  },
+  "existing_capabilities_to_reuse": [
+    "Reaper public API and combat/data/AI modules",
+    "Reaper fixed 60 Hz clock and replay records",
+    "C++20 native host and CMake build",
+    "native fighter motion/animation path",
+    "libpng native image path",
+    "versioned sprite/asset manifests and validators",
+    "existing soundtrack playback only"
+  ],
+  "non_goals": [
+    "migrating gameplay to Zig or Odin",
+    "creating a second ECS or animation runtime",
+    "adding a general audio engine, DSP or plugin subsystem",
+    "introducing online PvP or a network transport",
+    "replacing CMake before a host-specific build proof",
+    "claiming a native Reaper ABI or integrated runtime exists"
+  ],
+  "tools": [
+    {
+      "id": 1,
+      "name": "Zig",
+      "decision": "deferred",
+      "reason": "Do not migrate the current C++20 host or Reaper gameplay; reconsider only for a measured native subsystem."
+    },
+    {
+      "id": 2,
+      "name": "Odin",
+      "decision": "excluded",
+      "reason": "Would create a second gameplay language/engine beside the chosen Reaper and C++20 boundaries."
+    },
+    {
+      "id": 3,
+      "name": "Rust",
+      "decision": "deferred",
+      "reason": "No current crypto/network service needs a separate Rust static library."
+    },
+    {
+      "id": 4,
+      "name": "C17",
+      "decision": "conditional",
+      "reason": "Allowed only for a minimal versioned C ABI shim if the Reaper runtime gains a native host-call interface."
+    },
+    {
+      "id": 5,
+      "name": "LuaJIT",
+      "decision": "excluded",
+      "reason": "Reaper remains the prototype gameplay language; no parallel content scripting runtime is needed."
+    },
+    {
+      "id": 6,
+      "name": "WASM",
+      "decision": "deferred",
+      "reason": "Reopen only for an explicit untrusted user-mod or third-party extension sandbox."
+    },
+    {
+      "id": 7,
+      "name": "Forth",
+      "decision": "deferred",
+      "reason": "Possible debug-only inspection tool; not part of production runtime."
+    },
+    {
+      "id": 8,
+      "name": "Pony",
+      "decision": "excluded",
+      "reason": "No multiplayer server or actor-based service exists in the current product scope."
+    },
+    {
+      "id": 9,
+      "name": "Nim",
+      "decision": "deferred",
+      "reason": "Keep current Python/CMake developer pipeline unless a code-generation bottleneck is measured."
+    },
+    {
+      "id": 10,
+      "name": "V (Vlang)",
+      "decision": "deferred",
+      "reason": "Do not replace existing project validators and scripts without a demonstrated tooling need."
+    },
+    {
+      "id": 11,
+      "name": "ONNX Runtime",
+      "decision": "deferred",
+      "reason": "Only for optional offline assistant/analysis; never authoritative combat decisions."
+    },
+    {
+      "id": 12,
+      "name": "GGML / llama.cpp",
+      "decision": "deferred",
+      "reason": "Possible local narrative assistant outside deterministic gameplay; no gameplay authority."
+    },
+    {
+      "id": 13,
+      "name": "Micrograd",
+      "decision": "excluded",
+      "reason": "No need for online adaptive neural training in the deterministic match loop."
+    },
+    {
+      "id": 14,
+      "name": "BehaviorTree.CPP",
+      "decision": "excluded",
+      "reason": "Would duplicate the existing compact Reaper CPU decision module."
+    },
+    {
+      "id": 15,
+      "name": "Custom Utility AI",
+      "decision": "existing",
+      "reason": "Reuse and improve the existing Reaper CPU policy; do not add a second AI framework."
+    },
+    {
+      "id": 16,
+      "name": "FastNoise2",
+      "decision": "deferred",
+      "reason": "Only if deterministic procedural visual/terrain variation becomes a measured requirement."
+    },
+    {
+      "id": 17,
+      "name": "EnTT",
+      "decision": "excluded",
+      "reason": "Current Reaper record model and fighter count do not justify a second ECS dependency."
+    },
+    {
+      "id": 18,
+      "name": "Recast / Detour",
+      "decision": "excluded",
+      "reason": "The current 2D fighting game has no navigation-mesh requirement."
+    },
+    {
+      "id": 19,
+      "name": "OpenCV Core",
+      "decision": "excluded",
+      "reason": "No current computer-vision or camera-input feature."
+    },
+    {
+      "id": 20,
+      "name": "TensorFlow Lite Micro",
+      "decision": "excluded",
+      "reason": "No embedded/microcontroller deployment target."
+    },
+    {
+      "id": 21,
+      "name": "SDL3",
+      "decision": "deferred",
+      "reason": "Do not replace the current Windows and Linux host adapters without a platform-unification decision."
+    },
+    {
+      "id": 22,
+      "name": "bgfx",
+      "decision": "deferred",
+      "reason": "Reopen only with a concrete GPU-renderer plan and host/context compatibility proof."
+    },
+    {
+      "id": 23,
+      "name": "Dear ImGui",
+      "decision": "deferred",
+      "reason": "Permitted only for isolated development tools; never add to the release game UI."
+    },
+    {
+      "id": 24,
+      "name": "stb_image / stb_truetype",
+      "decision": "excluded",
+      "reason": "Avoid duplicate decoders/rasterizers; the native image path already uses libpng and host-native text facilities."
+    },
+    {
+      "id": 25,
+      "name": "libpng",
+      "decision": "existing",
+      "reason": "Retain the existing Linux/native image dependency; do not introduce a second image decoder by default."
+    },
+    {
+      "id": 26,
+      "name": "Aseprite CLI",
+      "decision": "deferred",
+      "reason": "Optional offline authoring tool only after source availability, license and asset provenance are verified."
+    },
+    {
+      "id": 27,
+      "name": "FreeTexPackerCore",
+      "decision": "excluded",
+      "reason": "Avoid a duplicate atlas packer; reuse the existing atlas manifests, packing and validation tools."
+    },
+    {
+      "id": 28,
+      "name": "Spine Runtime (C)",
+      "decision": "deferred",
+      "reason": "Only if the project selects Spine-authored, licensed animation assets."
+    },
+    {
+      "id": 29,
+      "name": "DragonBones Runtime",
+      "decision": "excluded",
+      "reason": "Avoid adding a second skeletal animation runtime."
+    },
+    {
+      "id": 30,
+      "name": "Custom Frame Animation",
+      "decision": "existing",
+      "reason": "Reuse the current native fighter-motion/animation path and its versioned asset metadata; do not create an Odin duplicate."
+    },
+    {
+      "id": 31,
+      "name": "ShaderC / glslang",
+      "decision": "deferred",
+      "reason": "Only after a GPU shader pipeline is adopted."
+    },
+    {
+      "id": 32,
+      "name": "MeshOptimizer",
+      "decision": "excluded",
+      "reason": "No 3D mesh pipeline exists in this 2D sprite-based game."
+    },
+    {
+      "id": 33,
+      "name": "KTX2 / Basis Universal",
+      "decision": "deferred",
+      "reason": "Only with a GPU texture-upload path and target-format requirements."
+    },
+    {
+      "id": 34,
+      "name": "Custom ColorQuantizer",
+      "decision": "existing",
+      "reason": "Use the current palette metadata, asset validators and atlas pipeline; extend those contracts in place."
+    },
+    {
+      "id": 35,
+      "name": "FFmpeg libavcodec",
+      "decision": "deferred",
+      "reason": "Only for a concrete local video/cutscene feature; current soundtrack playback is not a cutscene pipeline."
+    },
+    {
+      "id": 36,
+      "name": "miniaudio",
+      "decision": "excluded",
+      "reason": "Do not add a general audio engine; preserve only the narrow existing soundtrack playback contract."
+    },
+    {
+      "id": 37,
+      "name": "libsamplerate",
+      "decision": "excluded",
+      "reason": "No real-time audio/DSP feature requiring a new resampler."
+    },
+    {
+      "id": 38,
+      "name": "FluidSynth Lite",
+      "decision": "excluded",
+      "reason": "No procedural MIDI/synthesis requirement."
+    },
+    {
+      "id": 39,
+      "name": "KFR",
+      "decision": "excluded",
+      "reason": "No in-engine DSP requirement; audio production modules are outside this game's scope."
+    },
+    {
+      "id": 40,
+      "name": "Ogg Vorbis",
+      "decision": "excluded",
+      "reason": "No need to add a streaming codec dependency to the current soundtrack path."
+    },
+    {
+      "id": 41,
+      "name": "Opus",
+      "decision": "deferred",
+      "reason": "Reopen only with a real-time voice/online transport product requirement."
+    },
+    {
+      "id": 42,
+      "name": "FMOD / Custom Mixer",
+      "decision": "excluded",
+      "reason": "No middleware or general-purpose mixer; keep playback outside gameplay."
+    },
+    {
+      "id": 43,
+      "name": "SoundTouch",
+      "decision": "excluded",
+      "reason": "No time-stretch or pitch-shift gameplay feature."
+    },
+    {
+      "id": 44,
+      "name": "BS1770GAN Loudness Metering",
+      "decision": "excluded",
+      "reason": "No runtime audio mastering/normalization pipeline in this game."
+    },
+    {
+      "id": 45,
+      "name": "PortAudio",
+      "decision": "excluded",
+      "reason": "No capture or general audio-device abstraction requirement."
+    },
+    {
+      "id": 46,
+      "name": "libsodium",
+      "decision": "deferred",
+      "reason": "Only when signed mod packages, authenticated network sessions or another concrete cryptographic feature is approved."
+    },
+    {
+      "id": 47,
+      "name": "mbedTLS",
+      "decision": "deferred",
+      "reason": "Only when a supported network transport is introduced; online PvP is not currently claimed."
+    },
+    {
+      "id": 48,
+      "name": "SQLite Amalgamation",
+      "decision": "deferred",
+      "reason": "Only when a defined local save/profile query model requires a transactional database."
+    },
+    {
+      "id": 49,
+      "name": "xxHash",
+      "decision": "deferred",
+      "reason": "Candidate for a future replay/asset digest version; current v1 checksum contracts remain unchanged."
+    },
+    {
+      "id": 50,
+      "name": "Cap'n Proto / FlatBuffers",
+      "decision": "deferred",
+      "reason": "Only after persistent replay/IPC schemas are specified and cross-language serialization is required."
+    }
+  ]
+}
