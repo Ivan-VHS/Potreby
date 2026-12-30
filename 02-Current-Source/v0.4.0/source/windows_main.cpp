@@ -439,8 +439,6 @@ private:
     void updateProceduralEffects(double elapsed_seconds)
     {
         const std::uint64_t previous_tick = effects_.simulation_tick();
-        effects_.advance(elapsed_seconds);
-        const std::uint64_t elapsed_ticks = effects_.simulation_tick() - previous_tick;
         const auto& combat = series_.combat();
         const auto& first = combat.player_one();
         const auto& second = combat.player_two();
@@ -486,6 +484,9 @@ private:
                 }
             }
         }
+
+        effects_.advance(elapsed_seconds);
+        const std::uint64_t elapsed_ticks = effects_.simulation_tick() - previous_tick;
 
         const auto update_chain = [](SecondaryMotionChain& chain,
                                      const FighterCombatState& state,
