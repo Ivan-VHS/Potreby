@@ -111,7 +111,6 @@ class Game{
  std::unordered_map<unsigned,unsigned long> colorCache;
  Screen screen=Screen::Title; Mode mode=Mode::Arcade;
  int p1=0,p2=1,arena=0; int round=1,cell=0,wins=0,losses=0,storyStage=0;
-  int atlasFighter=0; int atlasClipIndex=0; bool atlasFaceRight=true;
  int hp1=1000,hp2=1000; bool p1Won=false,paused=false,player2Local=false;
  std::array<char,10> seq1{},seq2{}; int n1=0,n2=0;
  std::array<CombatAction,8> combatPlanOne{},combatPlanTwo{};
