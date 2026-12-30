@@ -189,13 +189,19 @@ struct NativePolicyWorker::Impl {
 
             const auto model_input_shape = input_type.GetShape();
             const auto model_output_shape = output_type.GetShape();
-            if ((!model_input_shape.empty() &&
-                 model_input_shape.back() > 0 &&
-                 model_input_shape.back() !=
-                    static_cast<std::int64_t>(kNativePolicyFeatureCount)) ||
-                (!model_output_shape.empty() &&
-                 model_output_shape.back() > 0 &&
-                 model_output_shape.back() != 3)) {
+            const auto is_dimension = [](std::int64_t actual,
+                                          std::int64_t expected) {
+                return actual < 0 || actual == expected;
+            };
+            if (model_input_shape.size() != 2 ||
+                model_output_shape.size() != 3 ||
+                !is_dimension(model_input_shape[0], 1) ||
+                !is_dimension(model_input_shape[1],
+                              static_cast<std::int64_t>(kNativePolicyFeatureCount)) ||
+                !is_dimension(model_output_shape[0], 1) ||
+                !is_dimension(model_output_shape[1],
+                              static_cast<std::int64_t>(kCombatCellCount)) ||
+                !is_dimension(model_output_shape[2], 3)) {
                 throw std::runtime_error(
                     "policy tensor shape mismatch: expected input [1,28] and output [1,8,3]");
             }
