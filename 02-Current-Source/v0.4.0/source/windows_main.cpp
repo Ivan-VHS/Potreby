@@ -11,6 +11,7 @@
 #include "procedural_combat.hpp"
 #include "windows_data.hpp"
 #include "native_policy.hpp"
+#include "combat_planner.hpp"
 
 #include <algorithm>
 #include <array>
@@ -552,7 +553,7 @@ private:
         paused_ = false;
 
         if (mode_ != GameMode::Versus) {
-            plans_[1] = makeCpuPlan();
+            plans_[1].fill(CombatAction::Guard);
             filled_[1].fill(true);
             filled_count_[1] = static_cast<int>(kCombatCellCount);
         }
@@ -561,32 +562,30 @@ private:
 
     ProceduralCombat::Plan makeCpuPlan()
     {
-        ProceduralCombat::Plan result{};
-        std::uint32_t random = match_seed_ ^
+        CombatPlanningContext context{};
+        context.distance_units = 520;
+        context.own_health_permille = 1000;
+        context.opponent_health_permille = 1000;
+        context.difficulty = 1;
+        context.seed = match_seed_ ^
             (static_cast<std::uint32_t>(series_.current_round()) * 0x9E3779B9u) ^
-            (static_cast<std::uint32_t>(selected_[1]) * 0x85EBCA6Bu);
-        for (std::size_t slot = 0; slot < kCombatCellCount; ++slot) {
-            const auto human = plans_[0][slot];
-            const std::uint32_t choice = nextRandom(random) % 100u;
-            if (human == CombatAction::Hand)
-                result[slot] = choice < 48u ? CombatAction::Guard :
-                               choice < 82u ? CombatAction::Hand : CombatAction::Foot;
-            else if (human == CombatAction::Foot)
-                result[slot] = choice < 42u ? CombatAction::Guard :
-                               choice < 75u ? CombatAction::Foot : CombatAction::Hand;
-            else
-                result[slot] = choice < 58u ? CombatAction::Foot :
-                               choice < 82u ? CombatAction::Hand : CombatAction::Guard;
-        }
-        // The CPU does not reveal its plan before the round starts.
+            (static_cast<std::uint32_t>(selected_[0] + 1) * 0x85EBCA6Bu) ^
+            static_cast<std::uint32_t>(selected_[1] + 1);
+        context.observed_opponent_plan = plans_[0];
+
+        // Both desktop hosts use the same seeded C++ fallback. The ONNX
+        // worker may replace this plan only after validating every output.
+        const auto fallback = CombatPlanner::make_smart_plan(context);
+
         ai::NativePolicyObservation observation{};
-        observation.distance_units = 520;
-        observation.own_health_permille = 1000;
-        observation.opponent_health_permille = 1000;
-        observation.difficulty = 1;
-        observation.observed_opponent_plan = plans_[0];
+        observation.distance_units = context.distance_units;
+        observation.own_health_permille = context.own_health_permille;
+        observation.opponent_health_permille = context.opponent_health_permille;
+        observation.difficulty = context.difficulty;
+        observation.observed_opponent_plan = context.observed_opponent_plan;
+
         const auto prediction = native_policy_.predict(observation);
-        return prediction.succeeded() ? prediction.plan : result;
+        return prediction.succeeded() ? prediction.plan : fallback;
     }
 
     void handlePlannerKey(WPARAM key)
