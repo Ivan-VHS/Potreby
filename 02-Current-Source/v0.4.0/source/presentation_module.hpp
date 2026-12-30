@@ -14,7 +14,6 @@ struct PresentationProfile final {
     std::string moduleId;
     std::array<std::uint8_t, 3> accentRgb{};
     std::array<std::uint8_t, 3> impactRgb{};
-    std::uint16_t maximumScreenShakePixels{0};
 };
 
 class PresentationModule final {
