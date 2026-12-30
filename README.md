@@ -18,7 +18,7 @@
 
 ## Project status
 
-**Native Windows target included.** The `windows/` CMake project builds a standalone Win32/GDI+ application from the shared procedural combat engine, fighter-motion rig and versioned fighter/arena manifests. The Windows workflow builds with MSVC, runs headless regression tests and produces a portable ZIP artifact. The Linux host remains a native X11 application.
+**Unified native build.** Windows 10/11 x64 and Linux/X11 are selected by the same repository-root CMake project. The Win32/GDI+ host shares the active C++20 combat engine, fighter-motion rig, versioned roster and arena manifests; platform-specific code stays inside its host adapter. The Windows CI builds the complete root project, runs native and repository tests, validates the executable and creates a portable ZIP.
 
 The Windows renderer uses deterministic procedural skeletal poses; the repository's pose atlases are reference artwork, not complete artist-authored frame-by-frame action sheets. Online PvP, rollback networking and spectator mode are not included. macOS is not a supported target.
 
@@ -49,27 +49,29 @@ On Linux, run `bash run-potreby.sh` from an X11 desktop session.
 On Windows, open Developer PowerShell for Visual Studio 2022 and run:
 
 ~~~powershell
-cmake -S windows -B build/windows -A x64 -DBUILD_TESTING=ON
+cmake -S . -B build/windows -A x64 -DBUILD_TESTING=ON
 cmake --build build/windows --config Release --parallel
 ctest --test-dir build/windows -C Release --output-on-failure
-.\\build\\windows\\Release\\Potreby.exe
+.\\build\\windows\\bin\\Release\\Potreby.exe
+cpack --config build/windows/CPackConfig.cmake -C Release -B build/windows
 ~~~
 
-See [Windows build and gameplay instructions](windows/README.md) for controls, self-tests and portable ZIP packaging.
+See the [integrated Windows build guide](02-Current-Source/v0.4.0/docs/windows-build.md) for controls, assets, tests and portable ZIP packaging.
 
 ## Build and test
 
-The Linux host uses the root CMake project; the Windows host has its own CMake entry point under `windows/`. Both register headless combat tests. For Windows, also run the MSVC workflow and inspect its artifact before treating a ZIP as a release build. For Linux, run the root CMake and project-data validation commands shown below.
+Both native hosts use the root CMake entry point: `cmake -S . -B build`. CMake selects Win32/GDI+ on Windows and X11 on Linux while keeping combat, fighter-motion, roster and arena data shared. Run CTest on the selected platform; the Windows workflow additionally assembles and uploads the portable ZIP.
 
 ## Controls
 
-See the [Potreby 0.4.0 controls guide](02-Current-Source/v0.4.0/docs/controls.md) for menu navigation, fighter and arena selection, the eight-slot round plan, and in-match controls.
+See the [Potreby controls guide](02-Current-Source/v0.4.0/docs/controls.md) and the [Windows build guide](02-Current-Source/v0.4.0/docs/windows-build.md) for menu navigation, fighter and arena selection, the eight-slot round plan, and in-match controls.
 
 ## Project layout
 
 | Path | Purpose |
 |---|---|
-| 02-Current-Source/v0.4.0/ | Active native game source, fighter data, assets and product documentation |
+| 02-Current-Source/v0.4.0/ | Active native game source, Win32/X11 hosts, fighter data, shared assets and product documentation |
+| 02-Current-Source/v0.4.0/docs/windows-build.md | Integrated Windows build, controls and packaging guide |
 | docs/ | Repository-level architecture and project documentation |
 | tests/ | Native and project-level tests |
 | tools/ | Data, asset and release utilities |
@@ -79,7 +81,7 @@ See the [Potreby 0.4.0 controls guide](02-Current-Source/v0.4.0/docs/controls.md
 
 ### Does Potreby run on Windows or macOS?
 
-Yes on Windows 10/11 x64 through the native Win32/GDI+ host in `windows/`, and on Linux x86_64 through the X11 host. macOS is not currently supported.
+Yes. Windows 10/11 x64 uses the native Win32/GDI+ host and Linux x86_64 uses the native X11 host; both are built from the repository root. macOS is not currently supported.
 
 ### Is the game finished?
 
