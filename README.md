@@ -85,3 +85,8 @@ The **Repository Atlas** GitHub Actions workflow publishes both reports as a dow
 ## Visual help and quick reference
 
 Open the [Visual Help Atlas](VISUAL_HELP_ATLAS.md) for a compact project overview, the relevant visual reference or screenshot, a workflow diagram, first steps, and troubleshooting links.
+
+
+## Product visibility and growth
+
+See the [Potreby SEO, Google visibility, SERM, SMM, CRM and ROI playbook](docs/GROWTH_VISIBILITY_PLAYBOOK_2026.md), the [offline HTML audit](growth/search_visibility_audit.py) and the [Google Sheets workbook](growth/google_sheets_dashboard.gs). The playbook preserves the canonical eight-slot Hand / Foot / Guard round mechanic.
