@@ -269,8 +269,10 @@ class Game{
   const auto cellIndex=static_cast<std::size_t>(activeCell);
   const std::uint8_t comboOne=one.motion==CombatMotion::Attacking?plannedComboLength(combatPlanOne,activeCell):std::uint8_t{0};
   const std::uint8_t comboTwo=two.motion==CombatMotion::Attacking?plannedComboLength(combatPlanTwo,activeCell):std::uint8_t{0};
-  (void)combatSpritePlayerOne.play(clipForCombatMotion(one.motion,combatPlanOne[cellIndex],comboOne));
-  (void)combatSpritePlayerTwo.play(clipForCombatMotion(two.motion,combatPlanTwo[cellIndex],comboTwo));
+  (void)combatSpritePlayerOne.play(clipForCombatMotion(
+      one.motion,combatPlanOne[cellIndex],comboOne,one.special_attack,one.ultimate_attack));
+  (void)combatSpritePlayerTwo.play(clipForCombatMotion(
+      two.motion,combatPlanTwo[cellIndex],comboTwo,two.special_attack,two.ultimate_attack));
   const auto ticks=static_cast<std::uint32_t>(std::max<long>(0L,std::lround(frameDt*kCombatTicksPerSecond)));
   combatSpritePlayerOne.advance(ticks);
   combatSpritePlayerTwo.advance(ticks);
@@ -380,6 +382,14 @@ class Game{
   ProceduralCombatConfig config{};
   config.player_one={FIGHTERS[p1].name,std::max(1,hp1),FIGHTERS[p1].punch,FIGHTERS[p1].kick,FIGHTERS[p1].speed,FIGHTERS[p1].guard};
   config.player_two={FIGHTERS[p2].name,std::max(1,hp2),FIGHTERS[p2].punch,FIGHTERS[p2].kick,FIGHTERS[p2].speed,FIGHTERS[p2].guard};
+  config.player_one.signature_input=FIGHTERS[p1].signature;
+  config.player_one.signature_name=FIGHTERS[p1].signatureName;
+  config.player_one.signature_damage=FIGHTERS[p1].signatureDamage;
+  config.player_one.desperation_input=FIGHTERS[p1].desperation;
+  config.player_two.signature_input=FIGHTERS[p2].signature;
+  config.player_two.signature_name=FIGHTERS[p2].signatureName;
+  config.player_two.signature_damage=FIGHTERS[p2].signatureDamage;
+  config.player_two.desperation_input=FIGHTERS[p2].desperation;
   config.arena_width=W;config.player_one_start_x=360;config.player_two_start_x=920;
   config.min_cell_seconds=5;config.max_cell_seconds=15;
   config.seed=static_cast<std::uint32_t>(seed)^
@@ -409,6 +419,13 @@ class Game{
    }else if(event.type==CombatEventType::AttackBlocked){
     const int targetX=event.actor==0?p1X:event.actor==1?p2X:(p1X+p2X)/2;
     makeParticles(static_cast<float>(targetX),430.0f,8,1);
+   }else if(event.type==CombatEventType::ComboActivated&&
+            (event.message.find("SIGNATURE")!=std::string::npos||
+             event.message.find("DESPERATION")!=std::string::npos)){
+    const int actorX=event.actor==0?p1X:event.actor==1?p2X:(p1X+p2X)/2;
+    shake=std::max(shake,16.0f);
+    hitFlash=std::max(hitFlash,.45f);
+    makeParticles(static_cast<float>(actorX),420.0f,22,2);
    }else if(event.type==CombatEventType::GuardBreak){
     const int targetX=event.actor==0?p1X:event.actor==1?p2X:(p1X+p2X)/2;
     shake=std::max(shake,18.0f);
@@ -797,9 +814,11 @@ class Game{
  void drawCombatFighter(int x,int baseline,int fighterIndex,bool faceRight,
                         const FighterCombatState& state,CombatAction action,
                         std::uint8_t comboLength,AnimationPlayer& animation,float fallbackScale){
-  (void)animation.play(clipForCombatMotion(state.motion,action,comboLength));
+  (void)animation.play(clipForCombatMotion(
+      state.motion,action,comboLength,state.special_attack,state.ultimate_attack));
   const MotionClip clip=motionClipForCombat(
-      state.motion,state.attack_action,state.attack_side,comboLength);
+      state.motion,state.attack_action,state.attack_side,comboLength,
+      state.special_attack,state.ultimate_attack);
   const std::size_t count=std::max<std::size_t>(1U,motionFrameCount(clip));
   std::size_t frameIndex=0U;
   if(state.motion==CombatMotion::Attacking&&state.attack_total_ticks>0){
