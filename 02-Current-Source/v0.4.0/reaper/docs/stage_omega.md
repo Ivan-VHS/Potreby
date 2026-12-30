@@ -37,7 +37,7 @@ IDs are 1–29. Action IDs are Hand=0, Foot=1, Guard=2. Motion IDs follow `Comba
 
 `[schema, tick, tick_hz, cell, procedure, procedures_per_cell, cell_elapsed_ticks, cell_duration_ticks, hitstop_ticks, active, finished, fighters[2], last_event_sequence]`
 
-A cell duration is 300–900 logical ticks. Procedure index is -1 before a procedure starts, otherwise 0–14.
+An active cell duration is 300–900 logical ticks. For the native terminal snapshot after the eighth completed cell, cell_index is 8, procedure_index is -1 and cell_duration_ticks is 0; cell_elapsed_ticks retains the eighth cell's completed duration. Procedure index during an active match is -1 before a procedure starts, otherwise 0–14.
 
 ### Event
 
