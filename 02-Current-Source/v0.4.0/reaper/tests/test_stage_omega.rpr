@@ -87,13 +87,14 @@ assert(dispatch_vault[3], "dispatch seals the signal journal")
 assert(not omega["signal_vault_append"](dispatch_vault,
        [4, 4, 1, 0, 1, 0, 0])[0],
        "sealed journal rejects mutation during dispatch")
-make dispatch_first := omega["signal_dispatch_next"](dispatch_vault, 0)
-make dispatch_second := omega["signal_dispatch_next"](dispatch_vault, dispatch_first[2])
+make dispatch_first := omega["signal_dispatch_next"](dispatch_vault)
+make dispatch_second := omega["signal_dispatch_next"](dispatch_first[2])
 assert(dispatch_first[0] and dispatch_second[0], "sealed events dispatch in sequence")
-make dispatch_done := omega["signal_vault_finish_dispatch"](
-    dispatch_vault, dispatch_second[2]
-)
-assert(not dispatch_done[3] and (dispatch_done[4] :: size()) == 0,
+assert(dispatch_first[1][0] == 2 and dispatch_second[1][0] == 3,
+       "dispatch cursor advances the journal exactly once in order")
+make dispatch_done := omega["signal_vault_finish_dispatch"](dispatch_second[2])
+assert(not dispatch_done[3] and dispatch_done[4] == 0 and
+       (dispatch_done[5] :: size()) == 0,
        "finished dispatch opens a fresh empty journal")
 assert(dispatch_done[2] == 4, "event sequence remains monotonic across dispatch batches")
 
