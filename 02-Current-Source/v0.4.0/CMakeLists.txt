@@ -8,7 +8,7 @@ set(POTREBY_ONNXRUNTIME_ROOT "" CACHE PATH "ONNX Runtime installation prefix")
 option(POTREBY_ENABLE_REPLAY_SIGNATURES "Enable optional Ed25519 replay signatures through libsodium" OFF)
 set(POTREBY_LIBSODIUM_ROOT "" CACHE PATH "libsodium installation prefix")
 option(POTREBY_BUILD_SDL3_HOST_PROBE "Build the optional SDL3 native host/input probe" OFF)
-option(POTREBY_ENABLE_AUTHORED_ANIMATIONS "Import licensed frame sequences into AnimationPlayer (Linux/X11)" OFF)
+option(POTREBY_ENABLE_AUTHORED_ANIMATIONS "Import licensed frame sequences into AnimationPlayer (X11 and Win32)" OFF)
 option(POTREBY_ENABLE_NVIDIA_NSIGHT_PROFILE "Enable the optional NVIDIA Nsight Systems profile target" OFF)
 option(POTREBY_INSTALL_USER_MUSIC "Install the selected user-supplied Potreby soundtrack for local installs" ON)
 
