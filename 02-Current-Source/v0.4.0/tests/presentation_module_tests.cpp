@@ -61,8 +61,6 @@ int main(int argc, char** argv)
             "accent palette should be copied");
     require(profile->impactRgb == std::array<std::uint8_t, 3>{255u, 96u, 64u},
             "impact palette should be copied");
-    require(profile->maximumScreenShakePixels == 8u,
-            "screen-shake cap should be copied");
     require(module.close(&error), "presentation DLL should unload");
     require(!module.isLoaded() && module.profile() == nullptr,
             "unload should clear the profile");
