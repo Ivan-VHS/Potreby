@@ -89,7 +89,7 @@ The optional dependency flags are OFF by default, so ordinary release builds nee
 
 1. Shared input command contract is now used by both hosts, but their native window loops, menu rendering, scaling and device lifecycle are still separate.
 2. SDL3 remains a qualification probe only.
-3. Authored AnimationPlayer rendering is live on the Linux/X11 path when real clips are supplied; Win32 parity remains open.
+3. Authored AnimationPlayer rendering now has X11 and Win32/GDI+ adapters. Actual clip coverage still depends on supplied, licensed two-direction frame sequences; CI must qualify both native builds.
 4. ONNX has no shipped model artifact; Reaper is a contract bridge, not an embedded interpreter.
 5. Replay signing does not yet own the replay file format or key lifecycle.
 
