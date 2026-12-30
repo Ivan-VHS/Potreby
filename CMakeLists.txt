@@ -8,12 +8,20 @@ project(Potreby VERSION 0.5.0 LANGUAGES CXX)
 
 include(CTest)
 
-option(POTREBY_BUILD_REFERENCE_CORE
-       "Build the deterministic reference combat library and acceptance tests" ON)
-option(POTREBY_BUILD_TOOLS
-       "Build replay verification/export and headless tournament tools" ON)
+# Keep warning policy in one place for every native target.
+function(potreby_enable_warnings target)
+    if(NOT TARGET ${target})
+        message(FATAL_ERROR "potreby_enable_warnings: unknown target '${target}'")
+    endif()
 
-# Exactly one default product target: the native tactical fighting game.
+    if(MSVC)
+        target_compile_options(${target} PRIVATE /W4 /permissive-)
+    elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(${target} PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wno-sign-conversion)
+    endif()
+endfunction()
+
 add_subdirectory(02-Current-Source/v0.4.0)
 
 if(BUILD_TESTING)
