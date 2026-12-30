@@ -32,7 +32,7 @@ void test_feature_vector_has_fixed_shape_and_normalisation()
     require(std::abs(features[3] - 1.0F) < 0.0001F, "difficulty must be normalised");
     require(features[4] == 1.0F, "Hand must map to the first one-hot action slot");
     require(features[8] == 1.0F, "Foot must map to the second one-hot action slot");
-    require(features[10] == 1.0F, "Guard must map to the third one-hot action slot");
+    require(features[12] == 1.0F, "Guard must map to the third one-hot action slot");
 }
 
 void test_observation_clamps_out_of_range_values()
