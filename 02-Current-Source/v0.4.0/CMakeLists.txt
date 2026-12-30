@@ -3,10 +3,6 @@ project(Potreby VERSION 0.4.0 LANGUAGES CXX)
 
 include(CTest)
 include(GNUInstallDirs)
-find_package(X11 REQUIRED)
-find_package(PNG REQUIRED)
-find_package(Python3 COMPONENTS Interpreter REQUIRED)
-find_program(POTREBY_FFPLAY_EXECUTABLE NAMES ffplay)
 option(POTREBY_INSTALL_USER_MUSIC "Install the selected user-supplied Potreby soundtrack for local installs" ON)
 
 # The Windows host is a native Win32/GDI executable. It shares the exact
