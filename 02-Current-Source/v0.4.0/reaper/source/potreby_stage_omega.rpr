@@ -211,6 +211,15 @@ export craft bool_code(value) {
     yield 0
 }
 
+
+export craft state_vault_checksum(snapshot, config) {
+    vary result := snapshot_checksum(snapshot)
+    each value in config {
+        change result := checksum_fold(result, value)
+    }
+    yield result
+}
+
 # State Vault: [schema, config, revision, checksum, immutable_snapshot].
 export craft make_state_vault(snapshot, config) {
     assert(config_valid(config), "POTREBY_OMEGA_E001: invalid configuration")
