@@ -2,13 +2,13 @@
 
 ## Product identity and source boundaries
 
-Potreby is a native C++20/X11 fighting-game project. The active product is **02-Current-Source/v0.4.0**. The historical C++0.1.0 project under **Potreby/** is an isolated compatibility and conformance target; do not merge its source files, generated data or build outputs into v0.4.0.
+Potreby is a native C++20 fighting-game project with Win32/GDI+ and Linux/X11 hosts. The active product is **02-Current-Source/v0.4.0**. The historical C++0.1.0 project under **Potreby/** is an isolated compatibility and conformance target; do not merge its source files, generated data or build outputs into v0.4.0.
 
 Preserve the public game contracts: the 29-fighter roster, the eight-cell combat planner, the deterministic 60 Hz simulation target, versioned fighter/arena data, sprite manifests, atlas slot mapping and release-package identity. Do not claim every motion clip is authored or every animation route is fully populated unless asset validation proves it.
 
 ## Native code rules
 
-- Keep the application C++20 and Linux/X11-first. Use the declared CMake targets and the existing source-module boundaries.
+- Keep the shared game engine C++20 and platform-neutral. The repository-root CMake project selects the native Win32/GDI+ host on Windows and X11 host on Linux. Keep platform APIs inside each host adapter and reuse the same combat, fighter-motion, roster and arena modules.
 - Keep game rules and simulation deterministic; wall-clock time is for presentation scheduling only.
 - Treat asset loading as fallible. A missing optional atlas frame must use the documented portrait/vector fallback rather than leave stale or undefined rendering.
 - Keep file-system operations error-code aware and use explicit, unambiguous helper names. Avoid helper names that collide with std::filesystem through argument-dependent lookup.
@@ -38,3 +38,13 @@ The CI matrix also builds the historical C++0.1.0 tree separately and runs Addre
 Keep README claims aligned with the code and CI. Distinguish implemented behavior, optional assets, historical prototypes, missing animation coverage and platform-specific constraints. Update the relevant manifest, schema, tests and docs together whenever a serialized or public contract changes.
 
 Use small, focused changes with regression coverage. Preserve attribution and asset licenses. Never claim a build, benchmark, QEMU run, package verification or sanitizer result that has not actually completed.
+
+
+## Native Windows host
+
+- Build from the repository root with `cmake -S . -B build/windows -A x64 -DBUILD_TESTING=ON`; do not add a second Windows-only CMake entry point.
+- Win32/GDI+ presentation lives in `02-Current-Source/v0.4.0/source/windows_main.cpp`; do not move platform APIs into the shared combat modules.
+- The Windows host compiles the same `procedural_combat.cpp` and `fighter_motion.cpp` as Linux, plus `match_series.cpp` for Best-of-3 lifecycle management.
+- Its generated roster table combines the 14 original gameplay records with the 15 approved expansion records. Keep portrait/pose atlas indices derived from versioned source data; do not hand-maintain a second roster.
+- Both fighter atlases are copied beside the Windows executable and included in the portable package. Missing image files must fall back safely to the existing procedural presentation.
+- Validate with the `Windows native build` GitHub Actions workflow and `02-Current-Source/v0.4.0/docs/windows-build.md`. Do not claim an executable or package is verified until MSVC CI succeeds.
