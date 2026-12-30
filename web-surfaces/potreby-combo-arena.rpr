@@ -2,7 +2,7 @@ import "../frameworks/native_ui_scene_v1.rpr" as ui
 
 export craft scene() {
     yield [
-        "reaper.native-ui.scene.v1", "web.potreby.combo-arena", "ПОТРЕБЫ — Combo Arena", "web", 800, 620, "imperial-noir", "document",
+        "reaper.native-ui.scene.v1", "web.potreby.combo-arena", "ПОТРЕБЫ — Combo Arena", "web", 1920, 1080, "imperial-noir", "document",
         [
             ["potreby.combo.arena.root", "", "window", "root", "ПОТРЕБЫ — Combo Arena", "", "visible", 0, "potreby.match"],
             ["potreby.combo.arena.header", "potreby.combo.arena.root", "header", "topbar", "Potreby Combo Arena", "", "visible", 0, ""],

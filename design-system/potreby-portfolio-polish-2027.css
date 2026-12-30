@@ -221,3 +221,311 @@ button:focus-visible,[tabindex]:focus-visible {
     scroll-behavior:auto!important;
   }
 }
+
+/* Potreby 2027 visual hardening — matte arena, 16:9 stage, 8K-ready geometry.
+   Combat state, input mapping, animation timing and match rules remain untouched. */
+:root {
+  --bg: #090909;
+  --panel: #171717;
+  --line: #494943;
+  --ink: #f5f4ef;
+  --muted: #c6c5bd;
+  --gold: #d6c17a;
+  --arena-surface: #111111;
+  --soft-shadow: 0 14px 34px rgba(0,0,0,.28);
+  --potreby-8k-width: 7680px;
+  --potreby-8k-height: 4320px;
+}
+
+html {
+  min-width: 320px;
+  max-width: 100%;
+  overflow-x: clip;
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-width: 320px;
+  max-width: 100%;
+  overflow-x: clip;
+  color: var(--ink);
+  background: linear-gradient(180deg, #111111 0%, #090909 68%);
+  font-size: clamp(15px, .23vw, 20px);
+  line-height: 1.55;
+  text-rendering: optimizeLegibility;
+}
+
+:where(main, section, article, aside, div, header, footer, nav) {
+  min-width: 0;
+}
+
+:where(img, video, canvas, svg) {
+  max-width: 100%;
+}
+
+:where(h1, h2, h3, p, li, span, strong, label, button) {
+  overflow-wrap: anywhere;
+}
+
+:where(button, input, select, textarea, [role="button"]) {
+  min-height: 44px;
+  font: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+.shell {
+  width: min(calc(100% - clamp(28px, 4vw, 160px)), 3200px);
+  max-width: var(--potreby-8k-width);
+  margin-inline: auto;
+}
+
+.logo,
+.fightBtn,
+.cell.active,
+.vs,
+.toast,
+.resultCard {
+  text-shadow: none;
+}
+
+.logo {
+  background: var(--gold);
+  color: #101010;
+  border: 1px solid #9e8c51;
+  box-shadow: inset 0 1px rgba(255,255,255,.24);
+}
+
+.topTag,
+.counter {
+  color: #e2d5a7;
+  border-color: #74663e;
+  background: #211f18;
+}
+
+.arena {
+  min-width: 0;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 300px;
+  border-color: #51514b;
+  background: #111;
+  box-shadow: var(--soft-shadow);
+  overflow: hidden;
+}
+
+.arena:before {
+  background:
+    linear-gradient(0deg, transparent 0 49.7%, rgba(255,255,255,.045) 50%, transparent 50.3%);
+  opacity: .7;
+}
+
+.fighters {
+  min-width: 0;
+  min-height: 0;
+}
+
+.fighterName {
+  color: var(--ink);
+}
+
+.fighterSub {
+  color: var(--muted);
+  font-size: max(12px, .78rem);
+}
+
+.vs {
+  color: var(--gold);
+  text-shadow: none;
+}
+
+.hpTop {
+  color: #d7d6cf;
+  font-size: max(13px, .82rem);
+  line-height: 1.35;
+}
+
+.hpTrack {
+  background: #262622;
+  border-color: #62625a;
+}
+
+.panel,
+.scorebar,
+.resultCard {
+  min-width: 0;
+  color: var(--ink);
+  background: #171717;
+  border-color: #484842;
+  box-shadow: var(--soft-shadow);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.panelHead h2 {
+  color: var(--ink);
+  font-size: clamp(15px, .9vw, 22px);
+  line-height: 1.25;
+}
+
+.score strong {
+  color: var(--gold);
+  font-size: clamp(24px, .85vw, 42px);
+}
+
+.cell {
+  min-width: 0;
+  color: var(--ink);
+  background: #101010;
+  border-color: #50504a;
+}
+
+.cell.active {
+  outline-color: var(--gold);
+  box-shadow: inset 0 0 0 1px #8b7a4d;
+  transform: translateY(-1px);
+}
+
+.cell.filled {
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.08);
+}
+
+.action,
+.utility,
+.fightBtn {
+  min-width: 0;
+  border-color: #68675d;
+  box-shadow: none;
+  text-shadow: none;
+}
+
+.action:hover:not(:disabled),
+.fightBtn:hover:not(:disabled) {
+  filter: none;
+  box-shadow: 0 8px 18px rgba(0,0,0,.24);
+  transform: translateY(-1px);
+}
+
+.fightBtn {
+  background: var(--gold);
+  color: #111;
+  border-color: #9f8d4d;
+}
+
+.fightBtn:hover:not(:disabled) {
+  background: #e3d39b;
+  border-color: #af9b57;
+}
+
+.utility {
+  color: var(--ink);
+  background: #22221f;
+}
+
+.hint,
+.log {
+  color: #d0cfc7;
+  line-height: 1.58;
+}
+
+.log {
+  height: auto;
+  min-height: 124px;
+  max-height: min(34dvh, 420px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #0c0c0c;
+  border-color: #44443e;
+  font-size: max(13px, .82rem);
+}
+
+.result {
+  background: rgba(5,5,5,.94);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.resultCard {
+  border-color: #786b43;
+  border-radius: 14px;
+  box-shadow: 0 18px 48px rgba(0,0,0,.42);
+}
+
+.resultCard h2 {
+  color: var(--gold);
+}
+
+@media (min-width: 1920px) {
+  .shell {
+    width: min(calc(100% - clamp(48px, 4vw, 220px)), 3840px);
+  }
+
+  .panel,
+  .scorebar {
+    padding: clamp(18px, .55vw, 36px);
+  }
+
+  .arena {
+    min-height: 420px;
+  }
+}
+
+@media (min-width: 3840px) {
+  .shell {
+    width: min(calc(100% - clamp(96px, 4vw, 320px)), 5120px);
+  }
+
+  .arena {
+    min-height: 720px;
+  }
+}
+
+@media(max-width:650px) {
+  .shell {
+    width: min(calc(100% - 20px), 1120px);
+  }
+
+  .arena {
+    aspect-ratio: auto;
+    min-height: 250px;
+  }
+
+  .fighters {
+    min-height: 250px;
+  }
+
+  .hpTop {
+    font-size: 12px;
+  }
+
+  .panelHead h2 {
+    font-size: 15px;
+  }
+
+  .action {
+    min-height: 72px;
+  }
+}
+
+@media(prefers-contrast:more) {
+  .arena,
+  .panel,
+  .scorebar,
+  .cell,
+  .action,
+  .utility,
+  .fightBtn {
+    border-width: 2px;
+    border-color: currentColor;
+  }
+}
