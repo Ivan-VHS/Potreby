@@ -221,9 +221,9 @@ target_link_libraries(${POTREBY_APP_TARGET} PRIVATE potreby-replay-signature)
 
 if(POTREBY_ENABLE_AUTHORED_ANIMATIONS)
     if(WIN32)
-        message(FATAL_ERROR
-            "POTREBY_ENABLE_AUTHORED_ANIMATIONS currently uses the Linux/X11 SpriteFrame renderer. "
-            "The Win32 host continues to use its native GDI+ procedural motion rig.")
+        # The native GDI+ host uses the same generated AnimationCatalog and
+        # SpriteFrame contract as X11, with its own platform image adapter.
+        target_sources(Potreby PRIVATE "${POTREBY_SOURCE_DIR}/fighter_animation.cpp")
     endif()
 
     set(POTREBY_AUTHORED_ANIMATION_SOURCE_ROOT
@@ -281,6 +281,17 @@ if(POTREBY_ENABLE_AUTHORED_ANIMATIONS)
         POTREBY_AUTHORED_ANIMATION_PAGE_LIST="${POTREBY_AUTHORED_ANIMATION_PAGE_LIST}")
     install(DIRECTORY "${POTREBY_AUTHORED_ANIMATION_ATLAS_DIR}/"
         DESTINATION "${CMAKE_INSTALL_DATADIR}/potreby/assets/fighters/authored-atlases")
+    if(WIN32)
+        add_custom_command(TARGET Potreby POST_BUILD
+            COMMAND "${CMAKE_COMMAND}" -E make_directory
+                "$<TARGET_FILE_DIR:Potreby>/assets/fighters/authored-atlases"
+            COMMAND "${CMAKE_COMMAND}" -E copy_directory
+                "${POTREBY_AUTHORED_ANIMATION_ATLAS_DIR}"
+                "$<TARGET_FILE_DIR:Potreby>/assets/fighters/authored-atlases"
+            VERBATIM
+            COMMENT "Copy authored animation atlas pages beside the Windows executable"
+        )
+    endif()
 endif()
 
 if(POTREBY_BUILD_SDL3_HOST_PROBE)
