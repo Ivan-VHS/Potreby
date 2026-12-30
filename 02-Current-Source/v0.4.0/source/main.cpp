@@ -1008,7 +1008,16 @@ void drawFight(){
    center(690,"FACING MIRRORS THE LOCAL RIG; LEFT/RIGHT LIMB IDENTITY IS PRESERVED.",
           {245,246,248},10);
   }
-  void render(){switch(screen){case Screen::Title:drawTitle();break;case Screen::Select:drawSelect();break;case Screen::Plan:drawPlan();break;case Screen::Fight:drawFight();break;case Screen::Result:drawResult();break;case Screen::Training:drawTraining();break;case Screen::Gallery:drawGallery();break;case Screen::Atlas:drawAtlasLibrary();break;}XFlush(d);}
+  void drawMusicStatus(){
+  const std::string title(musicPlayer.track_title());
+  const std::string playback = !musicPlayer.enabled() ? "MUSIC OFF" :
+      (musicPlayer.playing() ? "PLAYING" : "MUSIC READY");
+  const std::string line = playback + "  /  " +
+      (title.empty() ? "NO TRACK" : title) +
+      "  /  VOL " + std::to_string(musicPlayer.volume());
+  text(36,SH-16,line,{94,88,76},9);
+ }
+ void render(){switch(screen){case Screen::Title:drawTitle();break;case Screen::Select:drawSelect();break;case Screen::Plan:drawPlan();break;case Screen::Fight:drawFight();break;case Screen::Result:drawResult();break;case Screen::Training:drawTraining();break;case Screen::Gallery:drawGallery();break;case Screen::Atlas:drawAtlasLibrary();break;}drawMusicStatus();XFlush(d);}
  void selectKey(KeySym k){
   auto step=[&](int&index,int delta){index=(index+delta+(int)FIGHTERS.size())%(int)FIGHTERS.size();};
   if(k==XK_Left||k==XK_a||k==XK_A)step(p1,-1);

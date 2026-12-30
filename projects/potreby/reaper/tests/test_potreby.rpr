@@ -71,4 +71,51 @@ assert(ivan_special[8] != mora_special[8], "fighter specials must have distinct 
 assert(mora_special[10] == 46, "Mora special must use her meter budget")
 assert(ivan_special[10] == 42, "Ivan special must use his meter budget")
 
+# Adaptive CPU uses bounded match-local observations without changing the combat rules.
+make adaptive_world := engine["place_world"](world, 400, 460)
+make initial_profile := ai["make_adaptation_profile"]()
+assert((initial_profile :: size()) == 5, "adaptive profile must have five bounded fields")
+
+make attacking_human := engine["fighter_replace"](
+    adaptive_world[0], adaptive_world[0][3], adaptive_world[0][4],
+    adaptive_world[0][5], adaptive_world[0][6], adaptive_world[0][7],
+    "attack", 0, 1, false, 0, false, adaptive_world[0][14], adaptive_world[0][15]
+)
+vary attack_profile := initial_profile
+vary attack_samples := 0
+loop while attack_samples < 16 {
+    change attack_profile := ai["observe_human_behavior"](
+        adaptive_world[1], attacking_human, attack_profile
+    )
+    change attack_samples := attack_samples + 1
+}
+make anti_rush_packet := ai["choose_cpu_input_adaptive"](
+    adaptive_world[1], attacking_human, 2, attack_profile
+)
+assert(anti_rush_packet[1] == true, "adaptive CPU must guard against repeated close-range aggression")
+
+make guarding_human := engine["fighter_replace"](
+    adaptive_world[0], adaptive_world[0][3], adaptive_world[0][4],
+    adaptive_world[0][5], adaptive_world[0][6], adaptive_world[0][7],
+    "block", 0, 0, false, 0, true, adaptive_world[0][14], adaptive_world[0][15]
+)
+vary guard_profile := initial_profile
+vary guard_samples := 0
+loop while guard_samples < 16 {
+    change guard_profile := ai["observe_human_behavior"](
+        adaptive_world[1], guarding_human, guard_profile
+    )
+    change guard_samples := guard_samples + 1
+}
+make anti_guard_packet := ai["choose_cpu_input_adaptive"](
+    adaptive_world[1], guarding_human, 2, guard_profile
+)
+assert(anti_guard_packet[2] == 2, "adaptive CPU must vary pressure against repeated guarding")
+
+make adaptive_tick := ai["step_vs_cpu_adaptive"](
+    adaptive_world, [0, false, 0], 2, initial_profile
+)
+assert((adaptive_tick :: size()) == 2, "adaptive tick must return world and updated profile")
+assert((adaptive_tick[1] :: size()) == 5, "adaptive tick must preserve profile shape")
+
 emit "POTREBY_IVAN_MORA_REAPER_TESTS: PASS"
