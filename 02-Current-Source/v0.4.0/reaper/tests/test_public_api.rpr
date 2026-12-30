@@ -16,6 +16,19 @@ assert(game["performance_telemetry_interval_ms"]() == 730,
 make config := game["stage_omega_config"]()
 assert(game["stage_omega_config_valid"](config),
        "Stage Omega configuration must be available through the public facade")
+assert(game["stage_omega_state_vault_valid"](
+    game["stage_omega_make_state_vault"](
+        [1, 0, 60, 0, -1, 15, 0, 300, 0, true, false,
+         [
+           [1, 0, 0, 0, 1000, 1000, 360, 0, 1, -1, 6, 4, 18, 0, 1000,
+            false, false, false, false, false, false],
+           [2, 2, 0, 0, 960, 960, 920, 0, -1, -1, 6, 4, 18, 0, 980,
+            false, false, false, false, false, false]
+         ], 0
+        ],
+        config
+    )
+), "State Vault functions are exported from the public API")
 assert(game["stage_omega_plan_valid"]([0, 1, 2, 0, 1, 2, 0, 1]),
        "public plan validator exposes Hand/Foot/Guard")
 
