@@ -31,7 +31,8 @@
     "architecture_update": "docs/status-2026-12-24.md",
     "audio_source_library": "../../Manifests/audio-source-library.v1.json",
     "music_playback": "source/music_player.cpp",
-    "music_playback_tests": "tests/music_director_tests.cpp"
+    "music_playback_tests": "tests/music_director_tests.cpp",
+    "combat_pose_atlas_source": "assets/fighters/combat_pose_atlas.b64/part-01.txt"
   },
   "roster": [
     "ivan",
@@ -112,7 +113,8 @@
     "expanded_pose_count": 15,
     "active_named_fighters": 29,
     "roster_capacity": 30,
-    "reserved_slot": 30
+    "reserved_slot": 30,
+    "expanded_pose_atlas_source_parts": "assets/fighters/combat_pose_atlas.b64/"
   },
   "release": {
     "source_archive": "source-package-v0.4.0.tar.xz",
