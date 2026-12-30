@@ -1,6 +1,7 @@
 // Native Windows desktop host for Potreby.
 // The combat rules are shared with the Linux host; only presentation/input differ.
 #include <windows.h>
+#include <windowsx.h>
 #include <gdiplus.h>
 #include <shellapi.h>
 
@@ -74,6 +75,11 @@ Color darken(Color value, float amount)
     };
     return Color(value.GetA(), channel(value.GetR()),
                  channel(value.GetG()), channel(value.GetB()));
+}
+
+std::wstring widen(const wchar_t* value)
+{
+    return value ? std::wstring(value) : std::wstring{};
 }
 
 std::wstring widen(std::string_view value)
@@ -789,7 +795,8 @@ private:
             const REAL x = 55.0F + static_cast<REAL>(slot) * 146.0F;
             const bool is_selected = player == active_drafter_ &&
                 draft_cursor_[index] == static_cast<int>(slot);
-            const bool is_filled = filled_[index][slot];
+            const bool hidden_cpu = player == 1 && mode_ != GameMode::Versus;
+            const bool is_filled = filled_[index][slot] && !hidden_cpu;
             const RectF rect(x, y, 138.0F, 66.0F);
             fillRound(graphics, rect, 10.0F,
                 is_filled ? Color(245, 22, 30, 42) : Color(175, 13, 18, 27));
@@ -812,7 +819,7 @@ private:
                          x + 6.0F, y + 48.0F, 126.0F, 15.0F,
                          9.0F, color, true, StringAlignmentCenter);
             } else {
-                drawText(graphics, L"EMPTY", x + 5.0F, y + 24.0F,
+                drawText(graphics, hidden_cpu ? L"CPU" : L"EMPTY", x + 5.0F, y + 24.0F,
                          128.0F, 24.0F, 11.0F, Color(255, 87, 101, 117),
                          true, StringAlignmentCenter);
             }
