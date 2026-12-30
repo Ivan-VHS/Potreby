@@ -1,0 +1,62 @@
+name: Windows native build
+
+on:
+  push:
+    branches: [main, feat/windows-native-best-of-three]
+    paths:
+      - "windows/**"
+      - "02-Current-Source/v0.4.0/source/**"
+      - "02-Current-Source/v0.4.0/data/**"
+      - "02-Current-Source/v0.4.0/tests/**"
+      - "02-Current-Source/v0.4.0/tools/generate_windows_data.py"
+      - ".github/workflows/windows-build.yml"
+  pull_request:
+    paths:
+      - "windows/**"
+      - "02-Current-Source/v0.4.0/source/**"
+      - "02-Current-Source/v0.4.0/data/**"
+      - "02-Current-Source/v0.4.0/tests/**"
+      - "02-Current-Source/v0.4.0/tools/generate_windows_data.py"
+      - ".github/workflows/windows-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-native-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: MSVC x64 / Release
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S windows -B build/windows -A x64 -DBUILD_TESTING=ON
+
+      - name: Build
+        run: cmake --build build/windows --config Release --parallel
+
+      - name: Run tests
+        run: ctest --test-dir build/windows -C Release --output-on-failure
+
+      - name: Smoke-test executable
+        run: |
+          .\build\windows\Release\Potreby.exe --version
+          .\build\windows\Release\Potreby.exe --self-test
+
+      - name: Package portable ZIP
+        run: cpack --config build/windows/CPackConfig.cmake -C Release -B build/windows
+
+      - name: Upload portable game
+        uses: actions/upload-artifact@v4
+        with:
+          name: Potreby-0.5.0-Windows-x86_64
+          path: build/windows/Potreby-0.5.0-Windows-x86_64.zip
+          if-no-files-found: error
+          retention-days: 14
