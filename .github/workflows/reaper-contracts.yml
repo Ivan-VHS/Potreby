@@ -114,7 +114,7 @@ jobs:
               if locale_field not in profile_text:
                   raise SystemExit("Expected Reaper syntax profile locale field not found")
               profile_text = profile_text.replace(
-                  locale_field, locale_field + "\n" + unicode_field, 1
+                  locale_field, locale_field + chr(10) + unicode_field, 1
               )
           compile(profile_text, str(profiles), "exec")
           profiles.write_text(profile_text)
@@ -131,8 +131,10 @@ jobs:
           python -m reaper --check 02-Current-Source/v0.4.0/reaper/source/potreby_match_bo3.rpr
           python -m reaper --check 02-Current-Source/v0.4.0/reaper/tests/test_potreby_round_8slots_v2.rpr
           python -m reaper --check 02-Current-Source/v0.4.0/reaper/tests/test_match_bo3.rpr
+          python -m reaper --check 02-Current-Source/v0.4.0/reaper/tests/test_replay.rpr
 
       - name: Run Potreby Reaper acceptance tests
         run: |
           python -m reaper 02-Current-Source/v0.4.0/reaper/tests/test_potreby_round_8slots_v2.rpr
           python -m reaper 02-Current-Source/v0.4.0/reaper/tests/test_match_bo3.rpr
+          python -m reaper 02-Current-Source/v0.4.0/reaper/tests/test_replay.rpr
