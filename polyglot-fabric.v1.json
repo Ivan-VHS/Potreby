@@ -1,0 +1,69 @@
+{
+  "schema": "ivhs.polyglot-fabric.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/Potreby",
+  "source_of_truth": "repository-source-inventory",
+  "mode": "parallel-host-readiness",
+  "parallelism": "auto",
+  "policy": {
+    "toolchain_discovery": "read-only-path-lookup",
+    "automatic_install": false,
+    "automatic_code_execution": false,
+    "adapter_verification": "separate-required-gate",
+    "language_tests": "existing-language-specific-workflows"
+  },
+  "surfaces": [
+    {
+      "id": "native-cpp-core",
+      "language": "C++ / CMake",
+      "kind": "native-runtime",
+      "maturity": "partial",
+      "execution": "toolchain-or-adapter",
+      "toolchains": [
+        "cpp",
+        "cmake"
+      ]
+    },
+    {
+      "id": "python-build-and-validation",
+      "language": "Python",
+      "kind": "workflow",
+      "maturity": "partial",
+      "execution": "toolchain-or-adapter",
+      "toolchains": [
+        "python"
+      ]
+    },
+    {
+      "id": "csharp-game-surface",
+      "language": "C#",
+      "kind": "language",
+      "maturity": "partial",
+      "execution": "toolchain-or-adapter",
+      "toolchains": [
+        "dotnet"
+      ]
+    },
+    {
+      "id": "javascript-package-surface",
+      "language": "JavaScript / Node.js",
+      "kind": "language",
+      "maturity": "partial",
+      "execution": "toolchain-or-adapter",
+      "toolchains": [
+        "node",
+        "npm"
+      ]
+    },
+    {
+      "id": "reaper-integration",
+      "language": "Reaper (.rpr)",
+      "kind": "adapter-set",
+      "maturity": "adapter",
+      "execution": "toolchain-or-adapter",
+      "toolchains": [
+        "reaper-cli"
+      ]
+    }
+  ]
+}
