@@ -1,49 +1,32 @@
-# Potreby — Commit-Then-Resolve Tactical Combat
+# Potreby — Eight-Cell Commit-Then-Resolve Fighting Game
 
-**Document type:** Product Core contract v1  
-**Status:** Architecture target for the existing Linux C++20 prototype. Roster and animation maturity remain as stated in the project README.
+**Signature feature:** both sides commit to exactly eight ordered actions—Hand, Foot or Guard—then the native simulation resolves the complete round deterministically at 60 Hz.
 
-## Signature feature
+## The recognizable gameplay loop
 
-Potreby's defining feature is a **simultaneous eight-cell combat plan**. Each side commits to exactly eight ordered Hand, Foot or Guard actions; once both plans are locked, one deterministic 60 Hz simulation resolves the round.
+**Choose fighter and arena → fill eight cells → lock plans → watch the round resolve → inspect the result.**
 
-## Canonical gameplay flow
+The mechanic is simultaneous and strategic rather than a conventional real-time button-combo fighter. Every side uses the same three-action vocabulary and eight-cell plan contract.
 
-1. Select a fighter and arena from the versioned content catalog.
-2. Validate each side's fighter state and available content.
-3. Collect exactly eight ordered Hand / Foot / Guard cells per side.
-4. Lock both plans; reject incomplete, overlong or invalid plans.
-5. Resolve the full round in the deterministic simulation without accepting manual movement or attacks.
-6. Publish the resulting state, events and round outcome to the presentation layer.
-7. Return to planning for the next round.
+## The product's defining core
 
-## One simulation core
+- **Plan:** eight ordered cells per side, each Hand / Foot / Guard.
+- **Simulation:** the authoritative C++20 procedural-combat engine; 60 Hz and 15 phases per cell.
+- **Content:** versioned fighters, arenas and resource manifests.
+- **Presentation:** Linux/Win32 host adapters, fighter motion, animation and sprite atlases.
+- **Inspection:** read-only combat snapshots for Training and replay diagnostics.
 
-- **Combat model:** owns fighter state, action semantics, timing, collision/interaction rules and round resolution.
-- **Plan validator:** owns the eight-slot invariant and legal action combinations.
-- **Content catalog:** owns fighter, arena and resource manifests with stable identifiers.
-- **Presentation layer:** displays the canonical simulation state and events; it does not decide hit outcomes or mutate combat rules.
-- **Asset pipeline:** assembles and validates sprites/poses against the content manifests without becoming a second gameplay database.
+## Canonical implementation authority
 
-## Integration rules
+- [Root architecture](ARCHITECTURE.md) — code ownership, state flow and platform boundaries.
+- [Controls and eight-cell plan](02-Current-Source/v0.4.0/docs/controls.md).
+- [Procedural Combat Debug Snapshot v1](02-Current-Source/v0.4.0/docs/PROCEDURAL_COMBAT_DEBUG_SNAPSHOT_V1.md).
+- [Repository documentation index](docs/README.md).
 
-- The simulation core is the sole authority for combat outcomes.
-- Both sides use the same plan schema and validation rules.
-- The eight ordered cells remain the defining gameplay mechanic; do not create a second real-time control system during round resolution.
-- Keep roster identity, animation coverage and playable status as separate fields.
-- A reserved or incomplete roster entry must not become selectable by presentation fallback.
-- Use deterministic fixtures to compare round outcomes across builds and supported hosts.
-- Keep optional soundtrack playback as a platform integration, not a duplicate audio-production engine.
+This is the product-facing identity card. The C++ simulation, test fixtures and versioned content contracts remain authoritative.
 
-## Acceptance gates
+## Verification
 
-- Plans with fewer or more than eight cells are rejected before locking.
-- Invalid action tokens and unavailable fighters/arenas fail with actionable diagnostics.
-- The same initial state and locked plans produce the same simulation result within the supported deterministic scope.
-- Rendering and asset fallbacks cannot change combat state.
-- Roster metadata, pose-atlas coverage and selectability are validated independently.
-- Round resolution accepts no direct attack/movement input once plans are locked.
+`cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON`, `cmake --build build --parallel`, `ctest --test-dir build --output-on-failure --no-tests=error`, and `python3 tools/validate_data.py`.
 
-## Product boundary
-
-Potreby is a native Linux x86_64 tactical fighting-game prototype. The catalog's roster count does not imply complete animation coverage, and the current project does not claim online PvP, rollback networking, spectator mode or Windows/macOS support.
+The README's supported release scope remains Linux x86_64/X11. A Windows CMake target exists, but is not represented as a verified released platform. Roster size does not imply full animation coverage; online PvP and rollback networking are not claimed.
