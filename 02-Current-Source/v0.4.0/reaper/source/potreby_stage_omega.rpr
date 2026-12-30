@@ -136,18 +136,27 @@ export craft snapshot_valid(snapshot, config) {
     when snapshot[0] != POTREBY_OMEGA_SCHEMA { yield false }
     when not omega_integer(snapshot[1]) or snapshot[1] < 0 { yield false }
     when snapshot[2] != config[1] { yield false }
-    when not omega_integer(snapshot[3]) or snapshot[3] < 0 or snapshot[3] >= config[2] {
+    when not omega_integer(snapshot[3]) or snapshot[3] < 0 or snapshot[3] > config[2] {
         yield false
     }
-    when not omega_integer(snapshot[4]) or snapshot[4] < -1 or snapshot[4] >= config[4] {
-        yield false
-    }
+    when not omega_integer(snapshot[4]) { yield false }
     when snapshot[5] != config[4] { yield false }
     when not omega_integer(snapshot[6]) or snapshot[6] < 0 { yield false }
     when not omega_integer(snapshot[7]) { yield false }
-    when snapshot[7] < config[5] * config[1] or
-         snapshot[7] > config[6] * config[1] { yield false }
-    when snapshot[6] > snapshot[7] { yield false }
+    when snapshot[3] == config[2] {
+        # The native resolver sets cell_index=8, procedure=-1 and duration=0
+        # after all eight cells complete; elapsed retains the final cell total.
+        when not snapshot[10] or snapshot[9] or snapshot[4] != -1 or snapshot[7] != 0 {
+            yield false
+        }
+        when snapshot[6] < config[5] * config[1] or
+             snapshot[6] > config[6] * config[1] { yield false }
+    } otherwise {
+        when snapshot[4] < -1 or snapshot[4] >= config[4] { yield false }
+        when snapshot[7] < config[5] * config[1] or
+             snapshot[7] > config[6] * config[1] { yield false }
+        when snapshot[6] > snapshot[7] { yield false }
+    }
     when not omega_integer(snapshot[8]) or snapshot[8] < 0 { yield false }
     when snapshot[9] != true and snapshot[9] != false { yield false }
     when snapshot[10] != true and snapshot[10] != false { yield false }
