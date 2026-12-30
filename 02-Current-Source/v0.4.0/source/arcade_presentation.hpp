@@ -14,6 +14,7 @@ namespace potreby {
 inline constexpr std::size_t kArcadeParticleCapacity = 128;
 inline constexpr std::size_t kArcadeRingCapacity = 12;
 inline constexpr std::size_t kArcadeAfterimageCapacity = 12;
+inline constexpr std::size_t kArcadeCalloutCapacity = 8;
 inline constexpr std::uint32_t kArcadePresentationMaxCatchUpTicks = 30;
 
 enum class ArcadeEffectQuality : std::uint8_t {
@@ -80,13 +81,33 @@ struct ArcadeAfterimage {
     bool active = false;
 };
 
+enum class ArcadeCalloutKind : std::uint8_t {
+    Damage, Counter, Block, GuardBreak, Signature, Ultimate, Round
+};
+
+struct ArcadeCombatCallout {
+    float x = 0.0F;
+    float y = 0.0F;
+    int value = 0;
+    std::uint16_t age_ticks = 0;
+    std::uint16_t lifetime_ticks = 1;
+    ArcadeCalloutKind kind = ArcadeCalloutKind::Damage;
+    std::uint8_t palette = 0;
+    std::uint8_t player = 0;
+    bool active = false;
+
+    [[nodiscard]] float opacity() const noexcept;
+};
+
 struct ArcadePresentationFrame {
     std::array<ArcadeParticle, kArcadeParticleCapacity> particles{};
     std::array<ArcadeImpactRing, kArcadeRingCapacity> rings{};
     std::array<ArcadeAfterimage, kArcadeAfterimageCapacity> afterimages{};
+    std::array<ArcadeCombatCallout, kArcadeCalloutCapacity> callouts{};
     std::size_t particle_count = 0;
     std::size_t ring_count = 0;
     std::size_t afterimage_count = 0;
+    std::size_t callout_count = 0;
     std::uint64_t simulation_tick = 0;
     float camera_offset_x = 0.0F;
     float camera_offset_y = 0.0F;
@@ -127,6 +148,7 @@ private:
     std::size_t particle_cursor_ = 0;
     std::size_t ring_cursor_ = 0;
     std::size_t afterimage_cursor_ = 0;
+    std::size_t callout_cursor_ = 0;
     float shake_impulse_ = 0.0F;
     float zoom_impulse_ = 0.0F;
 
@@ -146,6 +168,9 @@ private:
                     std::uint8_t palette) noexcept;
     void spawn_afterimage(std::size_t player,
                           const CombatDebugFighter& fighter) noexcept;
+    void spawn_callout(ArcadeCalloutKind kind, float x, float y,
+                       int value, std::uint8_t player,
+                       std::uint8_t palette) noexcept;
     void fixed_step(const CombatDebugSnapshot& snapshot) noexcept;
     void update_effects() noexcept;
     void refresh_counts() noexcept;

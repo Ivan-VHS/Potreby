@@ -68,6 +68,10 @@ void test_hit_feedback_and_event_idempotence()
     require(first.ring_count > 0, "a hit must create a shock ring");
     require(first.camera_zoom > 1.0F, "a hit must create a bounded camera impulse");
     require(first.impact_flash > 0.0F, "a hit must expose a post-processing flash");
+    require(first.callout_count == 1U, "a hit must create one damage callout");
+    require(first.callouts[0].kind == ArcadeCalloutKind::Damage &&
+            first.callouts[0].value == 120,
+            "damage callout must preserve the confirmed event value");
     require(presentation.last_event_sequence() == 1,
             "the event cursor must advance exactly to the latest sequence");
 
@@ -96,6 +100,19 @@ void test_counter_and_guard_break_layering()
     require(frame.particle_count > 0, "combat impacts must produce particles");
     require(frame.ring_count >= 3, "counter and guard break must layer impact rings");
     require(frame.vignette > 0.0F, "guard break must trigger a short vignette pulse");
+    require(frame.callout_count == 3U,
+            "block, counter and guard break each create one semantic callout");
+    bool found_block = false;
+    bool found_counter = false;
+    bool found_guard_break = false;
+    for (const auto& callout : frame.callouts) {
+        if (!callout.active) continue;
+        found_block |= callout.kind == ArcadeCalloutKind::Block && callout.value == 0;
+        found_counter |= callout.kind == ArcadeCalloutKind::Counter && callout.value == 220;
+        found_guard_break |= callout.kind == ArcadeCalloutKind::GuardBreak;
+    }
+    require(found_block && found_counter && found_guard_break,
+            "defense callouts must preserve event semantics and actual values");
     require(frame.chromatic_offset > 0.0F,
             "heavy impacts must expose a chromatic post-FX parameter");
 }
@@ -205,6 +222,8 @@ void test_fixed_capacity_and_expiry()
             "ring storage must stay within its compile-time capacity");
     require(full.afterimage_count <= kArcadeAfterimageCapacity,
             "afterimage storage must stay within its compile-time capacity");
+    require(full.callout_count <= kArcadeCalloutCapacity,
+            "callout storage must stay within its compile-time capacity");
 
     for (std::uint64_t tick = 30; tick <= 180; tick += 30) {
         presentation.synchronize(snapshot_at(tick), events);
@@ -214,6 +233,8 @@ void test_fixed_capacity_and_expiry()
             "particles must expire through simulation ticks without draw calls");
     require(expired.ring_count == 0,
             "impact rings must expire through simulation ticks without draw calls");
+    require(expired.callout_count == 0,
+            "combat callouts must expire through simulation ticks without draw calls");
 }
 
 void test_stale_snapshot_does_not_underflow()
@@ -269,6 +290,28 @@ void test_settings_survive_round_reset_and_motion_toggle()
             "flash intensity must return to the independent flash preference");
 }
 
+void test_callout_motion_respects_reduced_motion()
+{
+    ArcadePresentation presentation;
+    presentation.reset(0xC0110U);
+    ArcadePresentationSettings settings{};
+    settings.reduced_motion = true;
+    settings.motion_trails = false;
+    presentation.set_settings(settings);
+    const std::vector<CombatEvent> events{
+        event_with(1, CombatEventType::HitConnected, 90)
+    };
+    presentation.synchronize(snapshot_at(0), events);
+    const auto before = presentation.frame().callouts[0];
+    presentation.synchronize(snapshot_at(12), events);
+    const auto after = presentation.frame().callouts[0];
+    require(after.active, "callout remains visible during its bounded lifetime");
+    require(std::abs(after.y - before.y) < 0.0001F,
+            "reduced-motion disables floating callout translation");
+    require(after.opacity() >= 0.0F && after.opacity() <= 1.0F,
+            "callout fade remains in normalized range");
+}
+
 } // namespace
 
 int main()
@@ -282,6 +325,7 @@ int main()
         test_fixed_capacity_and_expiry();
         test_stale_snapshot_does_not_underflow();
         test_settings_survive_round_reset_and_motion_toggle();
+        test_callout_motion_respects_reduced_motion();
     } catch (const std::exception& error) {
         std::cerr << "[FAIL] " << error.what() << '\n';
         return 1;

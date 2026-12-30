@@ -996,6 +996,26 @@ class Game{
   if(frame.scanline_strength>0.0f){
    for(int y=204;y<578;y+=8)line(0,y,W,y,{15,17,21},1);
   }
+  for(const auto& callout:frame.callouts){
+   if(!callout.active||callout.opacity()<0.035f)continue;
+   const int x=cameraX(callout.x),y=cameraY(callout.y);
+   const int alpha=std::clamp(static_cast<int>(callout.opacity()*235.0f),0,235);
+   const Color tint=palette(callout.palette,callout.opacity());
+   std::string caption;
+   switch(callout.kind){
+    case ArcadeCalloutKind::Damage: caption="-"+std::to_string(callout.value);break;
+    case ArcadeCalloutKind::Counter: caption="COUNTER  -"+std::to_string(callout.value);break;
+    case ArcadeCalloutKind::Block: caption="BLOCK";break;
+    case ArcadeCalloutKind::GuardBreak: caption="GUARD BREAK";break;
+    case ArcadeCalloutKind::Signature: caption="SIGNATURE";break;
+    case ArcadeCalloutKind::Ultimate: caption="ULTIMATE";break;
+    case ArcadeCalloutKind::Round: caption="ROUND";break;
+   }
+   const int width=static_cast<int>(caption.size())*9;
+   rect(x-width/2-8,y-6,width+16,27,{16,18,24});
+   text(x-width/2,y,caption,
+        {std::min(tint.r,alpha),std::min(tint.g,alpha),std::min(tint.b,alpha)},15);
+  }
  }
  void drawFight(){
   drawArenaBackground();

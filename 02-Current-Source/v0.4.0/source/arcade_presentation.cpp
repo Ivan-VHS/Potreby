@@ -39,6 +39,17 @@ float ArcadeImpactRing::opacity() const noexcept
     return clamped_unit(1.0F - progress);
 }
 
+float ArcadeCombatCallout::opacity() const noexcept
+{
+    if (!active || lifetime_ticks == 0U) return 0.0F;
+    const float progress = static_cast<float>(age_ticks) /
+                           static_cast<float>(lifetime_ticks);
+    constexpr float kHoldProgress = 0.18F;
+    if (progress <= kHoldProgress) return 1.0F;
+    return std::clamp(1.0F - (progress - kHoldProgress) /
+                      (1.0F - kHoldProgress), 0.0F, 1.0F);
+}
+
 void ArcadePresentation::reset(std::uint32_t seed) noexcept
 {
     frame_ = {};
@@ -50,6 +61,7 @@ void ArcadePresentation::reset(std::uint32_t seed) noexcept
     particle_cursor_ = 0;
     ring_cursor_ = 0;
     afterimage_cursor_ = 0;
+    callout_cursor_ = 0;
     shake_impulse_ = 0.0F;
     zoom_impulse_ = 0.0F;
 }
@@ -247,6 +259,40 @@ void ArcadePresentation::spawn_afterimage(
     refresh_counts();
 }
 
+void ArcadePresentation::spawn_callout(
+    ArcadeCalloutKind kind, float x, float y, int value,
+    std::uint8_t player, std::uint8_t palette) noexcept
+{
+    ArcadeCombatCallout* selected = nullptr;
+    for (std::size_t attempt = 0; attempt < kArcadeCalloutCapacity; ++attempt) {
+        const std::size_t index = (callout_cursor_ + attempt) % kArcadeCalloutCapacity;
+        if (!frame_.callouts[index].active) {
+            selected = &frame_.callouts[index];
+            callout_cursor_ = (index + 1U) % kArcadeCalloutCapacity;
+            break;
+        }
+    }
+    if (selected == nullptr) {
+        selected = &frame_.callouts[0];
+        for (auto& candidate : frame_.callouts) {
+            if (candidate.age_ticks > selected->age_ticks) selected = &candidate;
+        }
+        callout_cursor_ = (static_cast<std::size_t>(
+            selected - frame_.callouts.data()) + 1U) % kArcadeCalloutCapacity;
+    }
+
+    selected->x = std::clamp(x, 0.0F, 1280.0F);
+    selected->y = std::clamp(y, 145.0F, 570.0F);
+    selected->value = std::clamp(value, 0, 99999);
+    selected->age_ticks = 0;
+    selected->lifetime_ticks = 48U;
+    selected->kind = kind;
+    selected->palette = static_cast<std::uint8_t>(palette % 5U);
+    selected->player = player == 1U ? 1U : 0U;
+    selected->active = true;
+    refresh_counts();
+}
+
 void ArcadePresentation::process_event(
     const CombatEvent& event, const CombatDebugSnapshot& snapshot) noexcept
 {
@@ -264,6 +310,8 @@ void ArcadePresentation::process_event(
                     ArcadeParticleStyle::Spark, intensity, 0U);
         spawn_ring(x, y, 54.0F + static_cast<float>(bounded_damage) * 0.32F,
                    3.0F, 22U, 0U);
+        spawn_callout(ArcadeCalloutKind::Damage, x, y - 34.0F,
+                      bounded_damage, static_cast<std::uint8_t>(event.actor == 1 ? 1 : 0), 0U);
         shake_impulse_ = std::max(shake_impulse_, 4.0F + intensity * 3.0F);
         zoom_impulse_ = std::max(zoom_impulse_, std::min(0.035F, intensity * 0.009F));
         frame_.impact_flash = std::max(frame_.impact_flash,
@@ -279,6 +327,8 @@ void ArcadePresentation::process_event(
         spawn_ring(x, y, 96.0F + static_cast<float>(bounded_damage) * 0.38F,
                    5.0F, 30U, 1U);
         spawn_ring(x, y, 48.0F, 2.0F, 18U, 0U);
+        spawn_callout(ArcadeCalloutKind::Counter, x, y - 42.0F,
+                      bounded_damage, static_cast<std::uint8_t>(event.actor == 1 ? 1 : 0), 1U);
         shake_impulse_ = std::max(shake_impulse_, 9.0F + intensity * 4.0F);
         zoom_impulse_ = std::max(zoom_impulse_, 0.045F);
         frame_.impact_flash = std::max(frame_.impact_flash,
@@ -291,6 +341,8 @@ void ArcadePresentation::process_event(
     case CombatEventType::AttackBlocked:
         spawn_burst(x, y, 5U, ArcadeParticleStyle::Spark, 0.72F, 2U);
         spawn_ring(x, y, 34.0F, 2.0F, 15U, 2U);
+        spawn_callout(ArcadeCalloutKind::Block, x, y - 28.0F,
+                      0, static_cast<std::uint8_t>(event.actor == 1 ? 1 : 0), 1U);
         shake_impulse_ = std::max(shake_impulse_, 2.4F);
         break;
 
@@ -298,6 +350,8 @@ void ArcadePresentation::process_event(
         spawn_burst(x, y, 18U, ArcadeParticleStyle::Shard, 1.65F, 3U);
         spawn_ring(x, y, 116.0F, 6.0F, 36U, 3U);
         spawn_ring(x, y, 68.0F, 3.0F, 22U, 0U);
+        spawn_callout(ArcadeCalloutKind::GuardBreak, x, y - 42.0F,
+                      0, static_cast<std::uint8_t>(event.actor == 1 ? 1 : 0), 3U);
         shake_impulse_ = std::max(shake_impulse_, 13.0F);
         zoom_impulse_ = std::max(zoom_impulse_, 0.052F);
         frame_.impact_flash = std::max(frame_.impact_flash,
@@ -317,6 +371,11 @@ void ArcadePresentation::process_event(
         spawn_burst(x, y - 18.0F, signature || desperation ? 18U : 8U,
                     style, power, signature ? 4U : 1U);
         if (signature || desperation) {
+            spawn_callout(desperation ? ArcadeCalloutKind::Ultimate
+                                      : ArcadeCalloutKind::Signature,
+                          x, y - 46.0F, 0,
+                          static_cast<std::uint8_t>(event.actor == 1 ? 1 : 0),
+                          desperation ? 3U : 4U);
             spawn_ring(x, y, 140.0F, 4.0F, 38U, 4U);
             shake_impulse_ = std::max(shake_impulse_, 8.5F);
             zoom_impulse_ = std::max(zoom_impulse_, 0.032F);
@@ -328,6 +387,8 @@ void ArcadePresentation::process_event(
         spawn_burst(640.0F, 330.0F, 28U, ArcadeParticleStyle::Ember,
                     1.35F, 4U);
         spawn_ring(640.0F, 340.0F, 220.0F, 3.0F, 48U, 4U);
+        spawn_callout(ArcadeCalloutKind::Round, 640.0F, 285.0F,
+                      0, 0U, 4U);
         break;
 
     case CombatEventType::CellStarted:
@@ -374,6 +435,16 @@ void ArcadePresentation::update_effects() noexcept
         if (!image.active) continue;
         image.alpha *= 0.79F;
         if (image.alpha < 0.035F) image.active = false;
+    }
+
+    for (auto& callout : frame_.callouts) {
+        if (!callout.active) continue;
+        if (callout.age_ticks < callout.lifetime_ticks) ++callout.age_ticks;
+        if (callout.age_ticks >= callout.lifetime_ticks) {
+            callout.active = false;
+            continue;
+        }
+        if (!settings_.reduced_motion) callout.y -= 0.78F;
     }
 
     shake_impulse_ *= 0.79F;
@@ -454,6 +525,10 @@ void ArcadePresentation::refresh_counts() noexcept
     frame_.afterimage_count = 0;
     for (const auto& image : frame_.afterimages) {
         if (image.active) ++frame_.afterimage_count;
+    }
+    frame_.callout_count = 0;
+    for (const auto& callout : frame_.callouts) {
+        if (callout.active) ++frame_.callout_count;
     }
 }
 

@@ -1286,6 +1286,32 @@ private:
             for (REAL y = 160.0F; y < 590.0F; y += 8.0F)
                 graphics.DrawLine(&scanline, 0.0F, y, 1280.0F, y);
         }
+        for (const auto& callout : frame.callouts) {
+            if (!callout.active || callout.opacity() < 0.035F) continue;
+            std::wstring caption;
+            switch (callout.kind) {
+            case ArcadeCalloutKind::Damage:
+                caption = L"-" + std::to_wstring(callout.value);
+                break;
+            case ArcadeCalloutKind::Counter:
+                caption = L"COUNTER  -" + std::to_wstring(callout.value);
+                break;
+            case ArcadeCalloutKind::Block: caption = L"BLOCK"; break;
+            case ArcadeCalloutKind::GuardBreak: caption = L"GUARD BREAK"; break;
+            case ArcadeCalloutKind::Signature: caption = L"SIGNATURE"; break;
+            case ArcadeCalloutKind::Ultimate: caption = L"ULTIMATE"; break;
+            case ArcadeCalloutKind::Round: caption = L"ROUND"; break;
+            }
+            const Color base = palette[callout.palette % palette.size()];
+            const BYTE alpha = static_cast<BYTE>(std::clamp(
+                callout.opacity() * 235.0F, 0.0F, 235.0F));
+            constexpr REAL kWindowsPresentationFloorOffset = 57.0F;
+            drawText(graphics, caption, callout.x - 105.0F,
+                callout.y + kWindowsPresentationFloorOffset - 18.0F,
+                210.0F, 34.0F, 17.0F,
+                Color(alpha, base.GetR(), base.GetG(), base.GetB()),
+                true, StringAlignmentCenter);
+        }
     }
 
     void drawFight(Graphics& graphics)
