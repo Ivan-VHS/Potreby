@@ -12,7 +12,7 @@
 
 ## Features
 
-- Optional native NVIDIA + OpenAI AI foundation: NVIDIA NIM-compatible inference, OpenAI Responses API transport, and opt-in Nsight Systems profiling. See [NVIDIA + OpenAI integration](docs/NVIDIA_OPENAI_INTEGRATION.md).
+- Optional native local-only AI assistant through the DAK Offline AI host; no hosted provider, API key, remote fallback or network endpoint is supported. CPU inference is the baseline; optional local NVIDIA profiling remains available through Nsight Systems. See [Potreby Local Offline AI Integration](docs/NVIDIA_OPENAI_INTEGRATION.md).
 
 - Native Linux application built with C++20, CMake and X11; no cloud service is required.
 - 29 named fighters in the roster catalog. The 30th roster slot is reserved and is not selectable.
