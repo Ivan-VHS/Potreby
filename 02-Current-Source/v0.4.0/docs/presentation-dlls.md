@@ -30,7 +30,6 @@ The module exports `potreby_presentation_profile_v1` and returns a static `Potre
 - a stable ASCII module ID;
 - an explicit presentation-only flag;
 - accent and impact RGB values;
-- a bounded screen-shake recommendation (maximum 12 pixels).
 
 Unknown ABI versions, flags, malformed IDs and undersized descriptors are rejected. The host copies the profile values and does not retain pointers into the DLL.
 
