@@ -62,8 +62,11 @@ assert(not omega["snapshot_valid"](
 make vault := omega["make_state_vault"](snapshot, config)
 assert(omega["state_vault_valid"](vault), "initial State Vault must validate")
 assert(omega["state_vault_read"](vault)[1] == 0, "State Vault exposes its snapshot")
-assert(vault[3] == omega["snapshot_checksum"](snapshot),
-       "State Vault checksum must be derived from the snapshot")
+assert(vault[3] == omega["state_vault_checksum"](snapshot, config),
+       "State Vault checksum covers both snapshot and configuration")
+make corrupted_vault := [vault[0], vault[1], vault[2], vault[3] + 1, vault[4]]
+assert(not omega["state_vault_valid"](corrupted_vault),
+       "State Vault rejects altered checksums")
 
 make fighter_one_next := [
     1, 0, 1, 0, 1000, 1000, 361, 0, 1, -1, 6, 4, 18, 0, 1000,
@@ -78,6 +81,15 @@ assert(committed[0], "next sequential tick must commit")
 assert(committed[1][2] == 1, "State Vault revision advances exactly once")
 assert(not omega["state_vault_commit"](vault, snapshot)[0],
        "stale snapshots must not overwrite current state")
+make changed_identity_snapshot := [
+    1, 1, 60, 0, 0, 15, 1, 300, 0, true, false,
+    [fighter_one_next,
+     [3, 2, 0, 0, 960, 960, 920, 0, -1, -1, 6, 4, 18, 0, 980,
+      false, false, false, false, false, false]],
+    0
+]
+assert(not omega["state_vault_commit"](vault, changed_identity_snapshot)[0],
+       "State Vault does not accept fighter identity replacement")
 assert(committed[1][3] != vault[3], "changed state must change the diagnostic checksum")
 
 # Signal Vault validates types, sequence order, capacity and dispatch sealing.
@@ -88,6 +100,12 @@ make event_three := [3, 3, 8, 0, 14, -1, 0]
 assert(omega["event_valid"](event_one), "typed CellStarted event is valid")
 make appended_one := omega["signal_vault_append"](signals, event_one)
 assert(appended_one[0], "first ordered event appends")
+assert(not omega["signal_vault_append"](
+    appended_one[1], [3, 2, 4, 0, 0, 0, 36]
+)[0], "signal journal rejects sequence gaps")
+assert(not omega["signal_vault_append"](
+    appended_one[1], [2, 0, 4, 0, 0, 0, 36]
+)[0], "signal journal rejects time moving backwards")
 make appended_two := omega["signal_vault_append"](appended_one[1], event_two)
 assert(appended_two[0], "second ordered event appends")
 make bounded := omega["signal_vault_append"](appended_two[1], event_three)
