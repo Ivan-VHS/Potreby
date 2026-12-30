@@ -13,7 +13,9 @@ This source snapshot is the active native game target included by the repository
 
 Potreby intentionally keeps its tactical eight-cell input. Before a round, each side locks eight ordered cells; every cell is exactly one of **Hand**, **Foot** or **Guard**. The plan is the player's strategic input, not a placeholder for direct movement keys or a conventional button-combo command list. Do not replace it with a standard real-time fighter control scheme.
 
-After the plans are locked, the entire round is resolved by the deterministic procedural combat simulation at 60 Hz. Each of the eight cells unfolds through fifteen procedural phases; fighters autonomously approach, retreat, jump, attack, defend, recover and react. Startup / active / recovery timing, hitbox–hurtbox contacts, pushboxes, hitstop, knockback, wall splats, combo routes and CPU decisions are resolved by the simulation. Keep improvements focused on deeper tactics, more distinct fighter behavior, better combat readability, animation, camera, VFX, arena presentation and training feedback while preserving the eight-cell / three-action contract.
+After the plans are locked, the entire round is resolved by the deterministic procedural combat simulation at 60 Hz. Each of the eight cells unfolds through fifteen procedural phases; fighters autonomously approach, retreat, jump, attack, defend, recover and react. Startup / active / recovery timing, hitbox–hurtbox contacts, pushboxes, hitstop, knockback, wall splats, combo routes and CPU decisions are resolved by the simulation.
+
+Character-specific signature moves and low-health desperation routes are also read from the same locked eight-cell sequence. A fighter can trigger a signature by completing its authored 3–5-cell P/K/G route; a five-cell desperation route becomes available below 35% health. These are resolved inside the simulation and require no extra buttons, direct-movement controls or alternate input mode. Signature and desperation events also switch to the dedicated special / ultimate motion clips and use the existing impact feedback layers.
 
 ## Roster and arenas
 
