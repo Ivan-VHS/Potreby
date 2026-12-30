@@ -21,6 +21,21 @@ Damage is applied only when an attack hitbox overlaps the opponent hurtbox. The 
 
 The combat renderer now samples per-fighter frame-driven skeletal motion clips at runtime. Each of the 29 fighters has an individual movement profile and 33 named clips (957 clip tracks total). Attack state carries a distinct anatomical side: right hand then left hand for Hand actions, right leg then left leg for Foot actions; hand and leg alternators are independent. The 60 Hz combat tick determines attack phase, while the pose rig samples at a nominal 12 frames per second. Live combat maps walk/run/backstep, dash, crouch, jump start/flight/land, guard/parry, hand/foot attacks, combos, fall/hitstun, get-up and defeat to their motion clips.
 
+## Windows host
+
+The active source also contains a native Windows 10/11 x64 host at `source/windows/main_win32.cpp`. It uses Win32 + GDI+ for the desktop window and 2D presentation while linking the same `source/procedural_combat.cpp` and `source/fighter_motion.cpp` modules as the Linux host. It does not replace the Linux/X11 target.
+
+Build from the repository root on Windows with Visual Studio 2022 C++ tools, CMake 3.20+ and Python 3:
+
+~~~powershell
+cmake -S . -B build-win -A x64 -DBUILD_TESTING=ON
+cmake --build build-win --config Release --parallel
+ctest --test-dir build-win -C Release --output-on-failure --no-tests=error
+.\build-win\bin\potreby.exe
+~~~
+
+Windows-specific controls, runtime scope, asset layout and save location are documented in [WINDOWS_BUILD.md](docs/WINDOWS_BUILD.md). The Windows CI job packages the executable and atlases into a portable ZIP; no user music is bundled.
+
 ## Build and test
 
 From the repository root:

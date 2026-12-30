@@ -2,13 +2,13 @@
 
 ## Product identity and source boundaries
 
-Potreby is a native C++20/X11 fighting-game project. The active product is **02-Current-Source/v0.4.0**. The historical C++0.1.0 project under **Potreby/** is an isolated compatibility and conformance target; do not merge its source files, generated data or build outputs into v0.4.0.
+Potreby is a native C++20 fighting-game project with Linux/X11 and Windows/Win32-GDI+ desktop hosts. The active product is **02-Current-Source/v0.4.0**. The historical C++0.1.0 project under **Potreby/** is an isolated compatibility and conformance target; do not merge its source files, generated data or build outputs into v0.4.0.
 
 Preserve the public game contracts: the 29-fighter roster, the eight-cell combat planner, the deterministic 60 Hz simulation target, versioned fighter/arena data, sprite manifests, atlas slot mapping and release-package identity. Do not claim every motion clip is authored or every animation route is fully populated unless asset validation proves it.
 
 ## Native code rules
 
-- Keep the application C++20 and Linux/X11-first. Use the declared CMake targets and the existing source-module boundaries.
+- Keep the application C++20. Preserve the Linux/X11 host and the native Windows Win32/GDI+ host as separate presentation adapters over the same portable combat rules. Use declared CMake targets and existing source-module boundaries.
 - Keep game rules and simulation deterministic; wall-clock time is for presentation scheduling only.
 - Treat asset loading as fallible. A missing optional atlas frame must use the documented portrait/vector fallback rather than leave stale or undefined rendering.
 - Keep file-system operations error-code aware and use explicit, unambiguous helper names. Avoid helper names that collide with std::filesystem through argument-dependent lookup.
@@ -30,6 +30,8 @@ python tools/repository_audit.py --check --json-out build/repository-audit.json
 ~~~
 
 For release work, also build the CMake package and run tools/release_quality.py verify-package plus tools/verify_release.py against the exact archive and executable produced from the same source SHA.
+
+The Windows workflow must build the native x64 target, run CTest and the executable self-test, validate project data, and package the executable with its atlases. Never report its result as green unless the matching run is green.
 
 The CI matrix also builds the historical C++0.1.0 tree separately and runs AddressSanitizer/UndefinedBehaviorSanitizer. Do not report those checks as passed unless the matching workflow run is green.
 

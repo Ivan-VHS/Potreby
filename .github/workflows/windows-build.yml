@@ -1,0 +1,50 @@
+name: Windows native build
+on:
+ push:
+  branches: [main, feat/potreby-windows-native-release-20261230]
+  paths: [".github/workflows/windows-build.yml", "CMakeLists.txt", "02-Current-Source/v0.4.0/**", "tools/validate_data.py", "tests/**"]
+ pull_request:
+  branches: [main]
+  paths: [".github/workflows/windows-build.yml", "CMakeLists.txt", "02-Current-Source/v0.4.0/**", "tools/validate_data.py", "tests/**"]
+ workflow_dispatch:
+permissions:
+ contents: read
+jobs:
+ windows-x64:
+  name: Windows 10/11 x64 — configure, build, test, package
+  runs-on: windows-latest
+  timeout-minutes: 25
+  steps:
+   - name: Check out source
+     uses: actions/checkout@v4
+   - name: Set up Python
+     uses: actions/setup-python@v5
+     with:
+      python-version: "3.12"
+   - name: Configure native Windows target
+     run: cmake -S . -B build -A x64 -DBUILD_TESTING=ON
+   - name: Build Release
+     run: cmake --build build --config Release --parallel
+   - name: Run C++ and repository tests
+     run: ctest --test-dir build -C Release --output-on-failure --no-tests=error
+   - name: Run deterministic game self-test
+     run: .\build\bin\potreby.exe --self-test
+   - name: Validate project data
+     run: python tools/validate_data.py
+   - name: Install release layout
+     run: cmake --install build --config Release --prefix package
+   - name: Assemble portable ZIP
+     shell: pwsh
+     run: |
+      $version = "0.4.0"
+      $archive = "Potreby-$version-Windows-x86_64.zip"
+      Compress-Archive -Path "package\*" -DestinationPath $archive -CompressionLevel Optimal
+      if (!(Test-Path $archive)) { throw "Windows release archive was not created." }
+      Get-FileHash $archive -Algorithm SHA256 | Format-List
+   - name: Upload Windows release artifact
+     uses: actions/upload-artifact@v4
+     with:
+      name: Potreby-0.4.0-Windows-x86_64
+      path: Potreby-0.4.0-Windows-x86_64.zip
+      if-no-files-found: error
+      retention-days: 30
