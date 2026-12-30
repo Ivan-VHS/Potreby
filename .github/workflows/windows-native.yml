@@ -31,6 +31,10 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 20
     steps:
+      - name: Configure repository object format
+        shell: pwsh
+        run: git config --global init.defaultObjectFormat sha256
+
       - name: Checkout
         uses: actions/checkout@v4
         with:
