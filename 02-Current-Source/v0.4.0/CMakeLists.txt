@@ -5,6 +5,61 @@ find_package(Python3 COMPONENTS Interpreter REQUIRED)
 option(POTREBY_ENABLE_AI_ASSISTANT "Build the optional native client for the local DAK Offline AI host" OFF)
 option(POTREBY_ENABLE_NVIDIA_NSIGHT_PROFILE "Enable the optional NVIDIA Nsight Systems profile target" OFF)
 option(POTREBY_INSTALL_USER_MUSIC "Install the selected user-supplied Potreby soundtrack for local installs" ON)
+option(POTREBY_ENABLE_VISUAL_MODULES
+    "Enable explicitly pinned presentation-profile DLLs in the native Windows host" OFF)
+set(POTREBY_REAPER_SOURCE_DIR "" CACHE PATH
+    "Optional Reaper source checkout providing the shared SHA-256-pinned DLL loader")
+
+if(POTREBY_ENABLE_VISUAL_MODULES)
+    if(NOT WIN32)
+        message(FATAL_ERROR "POTREBY_ENABLE_VISUAL_MODULES is a Windows DLL feature")
+    endif()
+    if(POTREBY_REAPER_SOURCE_DIR)
+        get_filename_component(_potreby_reaper_source "${POTREBY_REAPER_SOURCE_DIR}" REALPATH)
+        if(NOT EXISTS "${_potreby_reaper_source}/CMakeLists.txt")
+            message(FATAL_ERROR "POTREBY_REAPER_SOURCE_DIR must point to a Reaper source checkout")
+        endif()
+        if(NOT TARGET reaper_native_module)
+            set(_potreby_reaper_tests_defined FALSE)
+            if(DEFINED REAPER_BUILD_TESTS)
+                set(_potreby_reaper_tests_defined TRUE)
+                set(_potreby_reaper_tests_previous "${REAPER_BUILD_TESTS}")
+            endif()
+            set(REAPER_BUILD_TESTS OFF)
+            add_subdirectory(
+                "${_potreby_reaper_source}"
+                "${CMAKE_CURRENT_BINARY_DIR}/_deps/reaper"
+                EXCLUDE_FROM_ALL
+            )
+            if(_potreby_reaper_tests_defined)
+                set(REAPER_BUILD_TESTS "${_potreby_reaper_tests_previous}")
+            else()
+                unset(REAPER_BUILD_TESTS)
+            endif()
+        endif()
+    endif()
+    if(NOT TARGET reaper_native_module)
+        message(FATAL_ERROR
+            "POTREBY_ENABLE_VISUAL_MODULES requires a Reaper checkout exporting "
+            "reaper_native_module; set POTREBY_REAPER_SOURCE_DIR")
+    endif()
+
+    add_library(potreby_presentation_module STATIC
+        source/presentation_module.cpp
+        source/presentation_module.hpp
+        source/presentation_module_api.h
+    )
+    target_include_directories(potreby_presentation_module PUBLIC source)
+    target_link_libraries(potreby_presentation_module PUBLIC reaper_native_module)
+    target_compile_features(potreby_presentation_module PUBLIC cxx_std_20)
+    potreby_enable_warnings(potreby_presentation_module)
+    install(TARGETS potreby_presentation_module ARCHIVE DESTINATION lib)
+    install(FILES
+        source/presentation_module.hpp
+        source/presentation_module_api.h
+        DESTINATION include/potreby
+    )
+endif()
 
 set(POTREBY_RUNTIME_DIR "${CMAKE_BINARY_DIR}/bin")
 set(POTREBY_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/source")
@@ -71,6 +126,10 @@ if(WIN32)
     target_include_directories(Potreby PRIVATE "${POTREBY_SOURCE_DIR}" "${POTREBY_GENERATED_DIR}")
     target_compile_definitions(Potreby PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX POTREBY_VERSION="${PROJECT_VERSION}")
     target_link_libraries(Potreby PRIVATE gdiplus user32 gdi32 shell32)
+    if(POTREBY_ENABLE_VISUAL_MODULES)
+        target_link_libraries(Potreby PRIVATE potreby_presentation_module)
+        target_compile_definitions(Potreby PRIVATE POTREBY_ENABLE_VISUAL_MODULES=1)
+    endif()
     potreby_enable_warnings(Potreby)
 
     add_custom_command(TARGET Potreby POST_BUILD
@@ -171,6 +230,27 @@ if(POTREBY_ENABLE_NVIDIA_NSIGHT_PROFILE)
         USES_TERMINAL
         COMMENT "Profiling the native Potreby self-test with NVIDIA Nsight Systems"
         VERBATIM
+    )
+endif()
+
+if(BUILD_TESTING AND POTREBY_ENABLE_VISUAL_MODULES)
+    add_library(potreby-test-presentation-dll SHARED
+        tests/presentation_module_fixture.cpp
+    )
+    target_include_directories(potreby-test-presentation-dll PRIVATE source)
+    target_compile_features(potreby-test-presentation-dll PRIVATE cxx_std_20)
+
+    add_executable(potreby.presentation-module-tests
+        tests/presentation_module_tests.cpp
+    )
+    target_link_libraries(potreby.presentation-module-tests PRIVATE
+        potreby_presentation_module reaper_sha256)
+    add_dependencies(potreby.presentation-module-tests potreby-test-presentation-dll)
+    potreby_enable_warnings(potreby-test-presentation-dll)
+    potreby_enable_warnings(potreby.presentation-module-tests)
+    add_test(
+        NAME potreby.presentation-module-dll
+        COMMAND potreby.presentation-module-tests "$<TARGET_FILE:potreby-test-presentation-dll>"
     )
 endif()
 
