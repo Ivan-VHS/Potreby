@@ -71,3 +71,8 @@ Run:
 `python -m py_compile tools/validate_continuity_doctrine.py tests/test_continuity_doctrine.py`
 `python -m unittest discover -s tests -p "test_continuity_doctrine.py" -v`
 `python tools/validate_continuity_doctrine.py`
+
+ 
+## Repository completeness profile
+
+Keep [repository-completeness.v1.json](repository-completeness.v1.json) and [the completeness guide](docs/REPOSITORY_ENGINEERING_COMPLETENESS_V1.md) aligned with the real source tree and deployed workflows. The structural verifier is `tools/verify_repository_completeness.py`; run `python tools/verify_repository_completeness.py` after changing paths, documentation links or workflow contracts. Update the profile and its tests in the same change. A passing structural audit is not product-completion evidence.
