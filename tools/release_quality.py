@@ -54,7 +54,15 @@ def read_project_version(root: Path) -> str:
     root = root.resolve()
     active = root / "02-Current-Source" / "v0.4.0"
     root_version = cmake_version(root / "CMakeLists.txt")
-    runtime_version = cmake_version(active / "CMakeLists.txt")
+    runtime_cmake = active / "CMakeLists.txt"
+    try:
+        runtime_text = runtime_cmake.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise QualityError(f"cannot read {runtime_cmake}: {exc}") from exc
+    runtime_match = VERSION_RE.search(runtime_text)
+    # The active runtime is added with add_subdirectory(), so CMake inherits
+    # the repository-root PROJECT_VERSION unless this child declares a version.
+    runtime_version = runtime_match.group(1) if runtime_match else root_version
     project = read_json(active / "project.json")
     require(project.get("schema") == "potreby.project.v1", "unexpected project.json schema")
     require(project.get("id") == "potreby", "project.json id must be potreby")
