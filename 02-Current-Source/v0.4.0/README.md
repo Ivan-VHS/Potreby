@@ -89,3 +89,15 @@ The native X11 host assembles and loads the 15-slot transparent combat atlas dur
 The supplied artwork contains one pose per fighter, not animation sequences. The animation catalog maps combat states to future walk, backstep, jump, hand attack, foot attack, guard, combo (3–10), special, ultimate, hit-reaction and defeat clips. Until genuine frames satisfy the clip contract, the existing procedural fighter renderer remains active for those states. Combat simulation, hitboxes, fixed tick rate and replay logic are unchanged.
 
 Override the texture path with POTREBY_COMBAT_SPRITE_ATLAS. The build assembles the checked-in base64 parts and verifies the PNG SHA-256 before compiling; the runtime atlas is installed under share/potreby/assets/fighters.
+
+
+## Native Windows host
+
+The repository also contains a standalone Windows 10/11 x64 desktop target.
+It is not part of the Linux/X11 CMake target: configure it from the repository
+root with `cmake -S windows -B build/windows -A x64 -DBUILD_TESTING=ON`.
+It reuses this source tree's deterministic combat engine and fighter-motion
+module, reads the 29-fighter and nine-arena data from the versioned JSON
+manifests, and adds a Best-of-3 match lifecycle. See [the Windows guide](../../../../windows/README.md).
+The Windows renderer uses procedural skeletal poses; the reference atlases
+are not described as complete hand-authored animation sheets.
