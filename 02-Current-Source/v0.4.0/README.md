@@ -94,7 +94,7 @@ No online PvP, rollback, final sprite animation library, full audio backend or p
 
 ## Reaper Stage Omega contract layer
 
-The Reaper API now exposes the Stage Omega module as an executable architecture/conformance layer around the native game contract. It validates the 60 Hz / 8-cell / 3-action / 15-phase / 5–15 second configuration, owns versioned read-only state projections, bounds and seals typed event batches, constructs execution frames, and validates deterministic replay checkpoints. See [Stage Omega](reaper/docs/stage_omega.md) and the root [POTREBY_MANIFEST.md](../../../POTREBY_MANIFEST.md).
+The Reaper API now exposes the Stage Omega module as an executable architecture/conformance layer around the native game contract. It validates the 60 Hz / 8-cell / 3-action / 15-phase / 5–15 second configuration, owns versioned read-only state projections, bounds and seals typed event batches, constructs execution frames, and validates deterministic replay checkpoints. See [Stage Omega](reaper/docs/stage_omega.md) and the root [POTREBY_MANIFEST.md](../../POTREBY_MANIFEST.md).
 
 The Reaper layer is not loaded by the C++ game loop and does not duplicate the combat resolver. C++20 remains the shipped gameplay authority until the Reaper native ABI and cross-runtime parity gate are completed. CMake automatically runs the Stage Omega and public API Reaper acceptance tests when the Reaper CLI is installed.
 
