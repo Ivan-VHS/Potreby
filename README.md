@@ -104,3 +104,11 @@ No. Potreby is a prototype. Fighter presentation, animation coverage, combat tun
 No. The roster catalog contains 29 named entries. Fifteen added fighters have pose-atlas material; the original fourteen use portrait-atlas and vector/procedural fallbacks. A roster entry is not a claim that its complete animation set is finished.
 
 See the [Potreby SEO, Google visibility, SERM, SMM, CRM and ROI playbook](docs/GROWTH_VISIBILITY_PLAYBOOK_2026.md), the [offline Markdown visibility audit](growth/search_visibility_audit.py) and the [Google Sheets workbook](growth/google_sheets_dashboard.gs). The playbook preserves the canonical eight-slot Hand / Foot / Guard round mechanic.
+
+ 
+## Repository engineering map
+
+- [Engineering completeness profile](repository-completeness.v1.json)
+- [Repository engineering guide](docs/REPOSITORY_ENGINEERING_COMPLETENESS_V1.md)
+- [Continuity Doctrine](docs/CONTINUITY_DOCTRINE_V1.md)
+- [Continuity Evidence Ledger](docs/CONTINUITY_EVIDENCE_LEDGER_V1.json)
