@@ -135,29 +135,29 @@ Completion failure(std::string message, long status = 0)
 
 } // namespace
 
-ClientConfig ClientConfig::openai_from_environment()
+ClientConfig ClientConfig::local_from_environment()
 {
     ClientConfig config;
-    config.base_url = "https://api.openai.com/v1";
-    config.model = read_environment("OPENAI_MODEL");
-    config.api_key_environment_variable = "OPENAI_API_KEY";
-    config.protocol = ApiProtocol::Responses;
-    config.require_api_key = true;
+    config.base_url = read_environment("POTREBY_LOCAL_AI_BASE_URL");
+    if (config.base_url.empty()) {
+        config.base_url = "http://127.0.0.1:8765/v1";
+    }
+    config.model = read_environment("POTREBY_LOCAL_AI_MODEL");
+    if (config.model.empty()) {
+        config.model = "local-instruct-q4";
+    }
+    config.protocol = ApiProtocol::ChatCompletions;
     return config;
+}
+
+ClientConfig ClientConfig::openai_from_environment()
+{
+    return local_from_environment();
 }
 
 ClientConfig ClientConfig::nvidia_nim_from_environment()
 {
-    ClientConfig config;
-    const std::string endpoint = read_environment("POTREBY_NIM_BASE_URL");
-    config.base_url = endpoint.empty()
-        ? "http://127.0.0.1:8000/v1"
-        : endpoint;
-    config.model = read_environment("POTREBY_NIM_MODEL");
-    config.api_key_environment_variable = "NVIDIA_NIM_API_KEY";
-    config.protocol = ApiProtocol::Responses;
-    config.require_api_key = false;
-    return config;
+    return local_from_environment();
 }
 
 Client::Client(ClientConfig config)
@@ -167,10 +167,13 @@ Client::Client(ClientConfig config)
 
     if (!detail::is_valid_base_url(config_.base_url)) {
         throw std::invalid_argument(
-            "AI base URL must use HTTPS, or HTTP on the local loopback interface");
+            "AI base URL must use numeric loopback HTTP only (127.0.0.1 or [::1])");
+    }
+    if (config_.protocol != ApiProtocol::ChatCompletions) {
+        throw std::invalid_argument("The local DAK host supports Chat Completions only");
     }
     if (config_.model.empty()) {
-        throw std::invalid_argument("AI model name must not be empty");
+        throw std::invalid_argument("Local AI model id must not be empty");
     }
     if (config_.connect_timeout.count() <= 0 ||
         config_.request_timeout.count() <= 0 ||
@@ -200,13 +203,6 @@ Completion Client::generate(const Prompt& prompt) const noexcept
         if (prompt.user_input.size() > config_.max_prompt_bytes ||
             prompt.system_instruction.size() > config_.max_prompt_bytes) {
             return failure("AI prompt exceeds the configured size limit");
-        }
-
-        const std::string api_key =
-            read_environment(config_.api_key_environment_variable.c_str());
-        if (config_.require_api_key && api_key.empty()) {
-            return failure(
-                "The configured API key environment variable is not set");
         }
 
         if (!initialise_curl()) {
@@ -240,18 +236,10 @@ Completion Client::generate(const Prompt& prompt) const noexcept
         std::unique_ptr<curl_slist, decltype(&curl_slist_free_all)> headers(
             accepted_headers, &curl_slist_free_all);
 
-        if (!api_key.empty()) {
-            const std::string authorization = "Authorization: Bearer " + api_key;
-            curl_slist* appended = curl_slist_append(headers.get(), authorization.c_str());
-            if (appended == nullptr) {
-                return failure("The authorization header could not be allocated");
-            }
-            headers.release();
-            headers.reset(appended);
-        }
-
         const std::string url = endpoint_url(config_);
         curl_easy_setopt(handle.get(), CURLOPT_URL, url.c_str());
+        curl_easy_setopt(handle.get(), CURLOPT_PROXY, "");
+        curl_easy_setopt(handle.get(), CURLOPT_NOPROXY, "*");
         curl_easy_setopt(handle.get(), CURLOPT_HTTPHEADER, headers.get());
         curl_easy_setopt(handle.get(), CURLOPT_POST, 1L);
         curl_easy_setopt(handle.get(), CURLOPT_POSTFIELDS, request_body.data());
@@ -321,19 +309,8 @@ namespace detail {
 
 bool is_valid_base_url(std::string_view url) noexcept
 {
-    if (url.empty() || url.find_first_of(" \t\r\n?#") != std::string_view::npos) {
-        return false;
-    }
-
-    if (url.starts_with("https://")) {
-        const std::string_view authority_and_path = url.substr(8);
-        const std::size_t path_position = authority_and_path.find('/');
-        const std::string_view authority =
-            authority_and_path.substr(0, path_position);
-        return !authority.empty() && authority.find('@') == std::string_view::npos;
-    }
-
-    if (!url.starts_with("http://")) {
+    if (!url.starts_with("http://") ||
+        url.find_first_of(" \t\r\n?#") != std::string_view::npos) {
         return false;
     }
 
@@ -341,15 +318,48 @@ bool is_valid_base_url(std::string_view url) noexcept
     const std::size_t path_position = authority_and_path.find('/');
     const std::string_view host_port =
         authority_and_path.substr(0, path_position);
-    if (host_port.find('@') != std::string_view::npos) {
+    if (host_port.empty() || host_port.find('@') != std::string_view::npos) {
         return false;
     }
-    return host_port.starts_with("127.0.0.1:") ||
-           host_port == "127.0.0.1" ||
-           host_port.starts_with("localhost:") ||
-           host_port == "localhost" ||
-           host_port.starts_with("[::1]:") ||
-           host_port == "[::1]";
+
+    std::string_view host;
+    std::string_view port;
+    if (host_port.starts_with("[::1]")) {
+        host = "[::1]";
+        const std::string_view suffix = host_port.substr(5);
+        if (!suffix.empty()) {
+            if (suffix.front() != ':') {
+                return false;
+            }
+            port = suffix.substr(1);
+        }
+    } else {
+        const std::size_t separator = host_port.find(':');
+        host = host_port.substr(0, separator);
+        if (separator != std::string_view::npos) {
+            port = host_port.substr(separator + 1);
+        }
+    }
+
+    if (host != "127.0.0.1" && host != "[::1]") {
+        return false;
+    }
+    if (port.empty()) {
+        return host_port == host;
+    }
+    if (!std::all_of(port.begin(), port.end(), [](char value) {
+            return value >= '0' && value <= '9';
+        })) {
+        return false;
+    }
+    unsigned long number = 0;
+    for (char value : port) {
+        number = number * 10ul + static_cast<unsigned long>(value - '0');
+        if (number > 65535ul) {
+            return false;
+        }
+    }
+    return number >= 1ul;
 }
 
 std::string extract_response_text(std::string_view response_body,
