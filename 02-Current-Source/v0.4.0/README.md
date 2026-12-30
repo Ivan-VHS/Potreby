@@ -9,6 +9,12 @@ This source snapshot is the active native game target included by the repository
 - Training mode, Character Archive and the in-game Atlas Library.
 - Procedural match loop: each player locks exactly eight cells, each set to Hand, Foot or Guard; each cell lasts 5–15 seconds and contains fifteen procedural decision phases at a deterministic 60 Hz simulation rate.
 
+## Canonical play model — do not replace
+
+Potreby intentionally keeps its tactical eight-cell input. Before a round, each side locks eight ordered cells; every cell is exactly one of **Hand**, **Foot** or **Guard**. The plan is the player's strategic input, not a placeholder for direct movement keys or a conventional button-combo command list. Do not replace it with a standard real-time fighter control scheme.
+
+After the plans are locked, the entire round is resolved by the deterministic procedural combat simulation at 60 Hz. Each of the eight cells unfolds through fifteen procedural phases; fighters autonomously approach, retreat, jump, attack, defend, recover and react. Startup / active / recovery timing, hitbox–hurtbox contacts, pushboxes, hitstop, knockback, wall splats, combo routes and CPU decisions are resolved by the simulation. Keep improvements focused on deeper tactics, more distinct fighter behavior, better combat readability, animation, camera, VFX, arena presentation and training feedback while preserving the eight-cell / three-action contract.
+
 ## Roster and arenas
 
 This source contains 29 named fighters: VAYN, MORVA, KAIRO, VYRA, RUNE, BRIX, SHADE, KREO, VEXA, LYRA, MARZ, NYX, BORO, MAKO, GRIP, DUKA, KLO, ILIX, HELIX, BRUT, VANTA, NULL, SAINT, FRAY, LUX, KLYRA, TORQ, RIOT and OXIDE. Legacy names remain available in the data manifests. Roster capacity is 30; slot 30 is reserved and not selectable. Nine arenas remain. Added fighter stats are first-pass tuning defaults.
