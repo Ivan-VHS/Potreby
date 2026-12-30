@@ -29,6 +29,7 @@
 #include "fighter_animation.hpp"
 #include "fighter_sprite_atlas_x11.hpp"
 #include "native_policy.hpp"
+#include "native_game_input.hpp"
 #ifdef POTREBY_ENABLE_AUTHORED_ANIMATIONS
 #include "animation_content_registry.hpp"
 #endif
@@ -1127,11 +1128,11 @@ class Game{
   else if(k==XK_Tab)nightPreset=!nightPreset;
   else if(k==XK_Return){if(mode!=Mode::Versus&&p2==p1)p2=(p1+1)%(int)FIGHTERS.size();player2Local=mode==Mode::Versus;initFight();}
  }
- void addInput(int who,char c){
+ void addInput(int who,PlannerButton button){
   auto& n=who==1?n1:n2;auto& sequence=who==1?seq1:seq2;
   if(n>=8)return;
-  if(c!='P'&&c!='K'&&c!='G')return;
-  sequence[static_cast<std::size_t>(n++)]=c;lastPlanner=who;
+  sequence[static_cast<std::size_t>(n++)]=combatActionCodeForPlannerButton(button);
+  lastPlanner=who;
  }
  void planKey(KeySym k){
   if(k==XK_Escape){screen=Screen::Select;return;}
@@ -1142,12 +1143,12 @@ class Game{
    return;
   }
   if(k==XK_Return){if(n1==8&&(!player2Local||n2==8))startResolution();return;}
-  if(k==XK_z||k==XK_Z)addInput(1,'P');
-  else if(k==XK_x||k==XK_X)addInput(1,'K');
-  else if(k==XK_c||k==XK_C)addInput(1,'G');
-  else if(player2Local&&(k==XK_n||k==XK_N))addInput(2,'P');
-  else if(player2Local&&(k==XK_m||k==XK_M))addInput(2,'K');
-  else if(player2Local&&(k==XK_comma||k==XK_less))addInput(2,'G');
+  if(k==XK_z||k==XK_Z)addInput(1,PlannerButton::Hand);
+  else if(k==XK_x||k==XK_X)addInput(1,PlannerButton::Foot);
+  else if(k==XK_c||k==XK_C)addInput(1,PlannerButton::Guard);
+  else if(player2Local&&(k==XK_n||k==XK_N))addInput(2,PlannerButton::Hand);
+  else if(player2Local&&(k==XK_m||k==XK_M))addInput(2,PlannerButton::Foot);
+  else if(player2Local&&(k==XK_comma||k==XK_less))addInput(2,PlannerButton::Guard);
  }
  void handle(KeySym k){switch(screen){case Screen::Title:if(k==XK_1||k==XK_Return){mode=Mode::Arcade;storyStage=0;arena=0;p2=(p1+1)%(int)FIGHTERS.size();screen=Screen::Select;}else if(k==XK_2){mode=Mode::Versus;storyStage=0;screen=Screen::Select;}else if(k==XK_3)screen=Screen::Training;else if(k==XK_4)screen=Screen::Gallery;else if(k==XK_Escape)running=false;break;case Screen::Select:selectKey(k);break;case Screen::Plan:planKey(k);break;case Screen::Fight:
   // The eight-cell plans are locked before the round. Combat is fully
