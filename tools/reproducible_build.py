@@ -131,6 +131,8 @@ def main() -> int:
     parser.add_argument("--skip-repository-audits", action="store_true")
     parser.add_argument("--enable-crypto", action="store_true",
                         help="compile and test the libsodium Ed25519 path")
+    parser.add_argument("--enable-authored-animations", action="store_true",
+                        help="compile the native authored-atlas renderer and Sprite Forge")
     args = parser.parse_args()
 
     output_dir = REPORT_ROOT / args.preset
@@ -149,6 +151,8 @@ def main() -> int:
     configure_command = ["cmake", "--preset", args.preset]
     if args.enable_crypto:
         configure_command.append("-DPOTREBY_ENABLE_REPLAY_SIGNATURES=ON")
+    if args.enable_authored_animations:
+        configure_command.append("-DPOTREBY_ENABLE_AUTHORED_ANIMATIONS=ON")
     configure = run(configure_command, env, ROOT)
     steps.append(configure)
     if configure["exit_code"] == 0:
