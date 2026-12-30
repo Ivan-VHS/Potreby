@@ -3,21 +3,23 @@
   "version": "1.0.0",
   "repository": "Ivan-VHS/Potreby",
   "product": "Potreby Fighting Game",
-  "status": "native-game-ui-needs-source-validation",
-  "primary_surface": "Potreby/02-Current-Source/v0.4.0 (active-source contract); root CMake target is an older combat-core prototype",
+  "status": "existing-native-game-ui",
+  "primary_surface": "02-Current-Source/v0.4.0/source/main.cpp (active root CMake target)",
   "renderer": {
-    "framework": "SDL3 native window/input/gamepad proposed; custom game renderer; Dear ImGui developer overlay only",
+    "framework": "Native X11/Xlib + PNG custom renderer; separate native Win32/GDI+ host shares the same combat engine",
     "language": "C++20",
-    "platform": "Linux/X11-first native game client",
-    "maturity": "proposed"
+    "platform": "Linux/X11 native game client and Windows 10/11 x64 Win32 host",
+    "maturity": "implemented"
   },
   "supporting_stack": [
     "C++20",
-    "CMake",
-    "SDL3",
-    "custom sprite/atlas renderer",
-    "gamepad input",
-    "Dear ImGui developer diagnostics (optional)"
+    "CMake root composition",
+    "X11/Xlib and PNG",
+    "Win32/GDI+ host adapter",
+    "ProceduralCombat deterministic 60 Hz simulation",
+    "CombatPlanner and eight-cell tactical plans",
+    "29-fighter / nine-arena versioned data and sprite atlases",
+    "Reaper combat-calibration and replay-dump source contracts"
   ],
   "shared_contracts": [
     "Ivan-VHS/Reaper:docs/UI_ECOSYSTEM_REWORK_V1.md",
@@ -43,28 +45,35 @@
     }
   ],
   "owned_surfaces": [
-    "fighter roster",
-    "arena presentation",
-    "combat HUD",
-    "eight-cell combat planner",
-    "training/replay panels",
-    "controller navigation"
+    "Main Menu: Arcade/Story, Local Versus, Training, Fighter Gallery",
+    "Fighter Select: 29 selectable fighters, P1/P2 or CPU, nine arenas and CPU difficulty",
+    "Eight-Cell Planner: one of Hand, Foot or Guard in each of exactly eight slots per player",
+    "Automatic Fight: fully procedural 60 Hz resolution and combat HUD",
+    "Match Result: score, winner, arena finisher and story progression",
+    "Training Dojo: action vocabulary, routes and test-match entry",
+    "Fighter Gallery: all 29 named fighters, identities and signature moves"
   ],
   "guardrails": [
-    "Keep combat simulation deterministic at the declared 60 Hz target.",
-    "Presentation time must not alter game-rule timing.",
-    "Preserve the 29-fighter roster and sprite-atlas slot mapping.",
-    "Missing optional frames use the documented fallback; never show stale textures."
+    "Both players commit exactly eight ordered Hand/Foot/Guard cells before the round starts.",
+    "The fight resolves autonomously from the locked plans through the procedural simulation; no live P/K/G commands are accepted during resolution.",
+    "The combat simulation remains deterministic at 60 Hz; display refresh does not change game rules.",
+    "Preserve the 29-fighter roster, nine arenas and reserved non-selectable slot 30.",
+    "Preserve the exact roster/atlas slot mapping and documented missing-frame fallback.",
+    "Audio playback remains an external playback integration; no second DSP/audio engine is introduced."
   ],
   "next_steps": [
-    "Locate and qualify the active v0.4.0 window/render source before adding SDL3 to the build graph.",
-    "Implement the game shell around existing asset and combat contracts only after source qualification.",
-    "Use Dear ImGui only for developer profiling, never as the shipping game interface."
+    "Add an explicit in-game Help/Controls view and a tested keyboard-focus path for all current screens.",
+    "Add a native match replay browser only after the canonical replay dump can be loaded and deterministically re-simulated; until then, do not advertise replay playback as available.",
+    "Qualify and connect the Windows host in its own native CMake target while sharing the exact same combat engine.",
+    "Expose remaining implemented game settings and match-series operations through native controls and verified receipts."
   ],
   "validation": [
-    "Run the active v0.4.0 build and game simulation tests.",
-    "Verify deterministic replay before and after UI changes.",
-    "Validate fighter/arena manifests and every referenced sprite atlas slot.",
-    "Test keyboard/gamepad focus, controller disconnect and missing-asset fallback."
+    "Run the root CMake configure/build and all Potreby CTest targets on Linux/X11.",
+    "Run the Windows native host build and the portable combat/motion/series tests.",
+    "Verify each round accepts exactly eight actions per player and rejects a ninth.",
+    "Verify no live input mutates the locked plan during automatic Fight resolution.",
+    "Compare deterministic simulation/replay outputs before and after UI-only changes.",
+    "Validate all 29 fighter and nine arena records plus every referenced sprite-atlas slot.",
+    "Test keyboard focus, display resize, controller disconnect and missing-asset fallback."
   ]
 }
