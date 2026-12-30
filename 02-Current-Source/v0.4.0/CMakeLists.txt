@@ -59,6 +59,7 @@ if(WIN32)
         "${POTREBY_SOURCE_DIR}/windows_main.cpp"
         "${POTREBY_SOURCE_DIR}/procedural_combat.cpp"
         "${POTREBY_SOURCE_DIR}/fighter_motion.cpp"
+        "${POTREBY_SOURCE_DIR}/procedural_effects.cpp"
         "${POTREBY_SOURCE_DIR}/match_series.cpp"
         "${POTREBY_GENERATED_DATA}"
     )
@@ -94,6 +95,7 @@ else()
         "${POTREBY_SOURCE_DIR}/procedural_combat.cpp"
         "${POTREBY_SOURCE_DIR}/fighter_animation.cpp"
         "${POTREBY_SOURCE_DIR}/fighter_motion.cpp"
+        "${POTREBY_SOURCE_DIR}/procedural_effects.cpp"
         "${POTREBY_SOURCE_DIR}/fighter_sprite_atlas_x11.cpp"
         "${POTREBY_SOURCE_DIR}/music_player.cpp"
     )
@@ -165,6 +167,14 @@ if(BUILD_TESTING)
     target_compile_features(potreby.fighter-motion-tests PRIVATE cxx_std_20)
     potreby_enable_warnings(potreby.fighter-motion-tests)
     add_test(NAME potreby.fighter-motion COMMAND potreby.fighter-motion-tests)
+
+    add_executable(potreby.procedural-effects-tests
+        "${POTREBY_TEST_DIR}/procedural_effects_tests.cpp"
+        "${POTREBY_SOURCE_DIR}/procedural_effects.cpp")
+    target_include_directories(potreby.procedural-effects-tests PRIVATE "${POTREBY_SOURCE_DIR}")
+    target_compile_features(potreby.procedural-effects-tests PRIVATE cxx_std_20)
+    potreby_enable_warnings(potreby.procedural-effects-tests)
+    add_test(NAME potreby.procedural-effects COMMAND potreby.procedural-effects-tests)
 
     add_test(NAME potreby.self-test COMMAND ${POTREBY_APP_TARGET} --self-test)
 
