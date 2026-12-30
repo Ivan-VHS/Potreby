@@ -96,6 +96,20 @@ if(BUILD_TESTING)
     add_test(NAME potreby.procedural-combat
         COMMAND potreby.procedural-combat-tests)
 
+    add_executable(potreby.match-series-tests
+        tests/match_series_tests.cpp
+        source/match_series.cpp
+        source/procedural_combat.cpp)
+    target_include_directories(potreby.match-series-tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/source)
+    target_compile_features(potreby.match-series-tests PRIVATE cxx_std_20)
+    if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(potreby.match-series-tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wno-sign-conversion)
+    endif()
+    add_test(NAME potreby.match-series
+        COMMAND potreby.match-series-tests)
+
     add_executable(potreby.fighter-animation-tests
         tests/fighter_animation_tests.cpp
         source/fighter_animation.cpp)
