@@ -694,6 +694,7 @@ void ProceduralCombat::apply_contact(const Contact& contact)
     defender.state.hit_applied = false;
     defender.state.special_attack = false;
     defender.state.ultimate_attack = false;
+    defender.attack_unblockable = false;
     defender.pending_special_damage = 0;
     defender.pending_special_unblockable = false;
     defender.pending_special_name.clear();
