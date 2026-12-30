@@ -111,7 +111,7 @@ class Game{
  std::unordered_map<unsigned,unsigned long> colorCache;
  Screen screen=Screen::Title; Mode mode=Mode::Arcade;
  int p1=0,p2=1,arena=0; int round=1,cell=0,wins=0,losses=0,storyStage=0;
- int hp1=1000,hp2=1000; bool p1Won=false,paused=false,player2Local=false;
+ int hp1=1000,hp2=1000; bool p1Won=false,paused=false,player2Local=false,debugOverlay=false;
  std::array<char,10> seq1{},seq2{}; int n1=0,n2=0;
  std::array<CombatAction,8> combatPlanOne{},combatPlanTwo{};
  PlannedRound plannedRoundOne{},plannedRoundTwo{};
@@ -956,6 +956,47 @@ class Game{
   drawProceduralFighter(x,baseline,fighterIndex,faceRight,proceduralPose,fallbackScale);
  }
 
+ void drawCombatInspector(){
+  const CombatDebugSnapshot snapshot=proceduralCombat.debug_snapshot();
+  const auto drawBox=[&](const CombatDebugRect& box,Color color){
+   if(box.right<=box.left||box.top<=box.bottom)return;
+   rect(box.left,505-box.top,box.right-box.left,box.top-box.bottom,color,false);
+  };
+  for(const auto& fighter:snapshot.fighters){
+   drawBox(fighter.pushbox,{255,205,65});
+   drawBox(fighter.hurtbox,{65,215,245});
+   if(fighter.hitbox_active)drawBox(fighter.hitbox,{255,82,75});
+  }
+
+  rect(24,164,600,118,{13,17,25});
+  rect(24,164,600,118,{255,214,0},false);
+  text(42,188,"COMBAT INSPECTOR  /  F3 TO HIDE",{255,214,0},13);
+  text(42,211,"TICK "+std::to_string(snapshot.authoritative_tick)+
+       "   CELL "+std::to_string(snapshot.cell_index+1)+"/8"+
+       "   PROC "+std::to_string(snapshot.procedure_index+1)+"/"+
+       std::to_string(snapshot.procedures_per_cell)+
+       "   HITSTOP "+std::to_string(snapshot.hitstop_ticks),{230,235,242},11);
+  const auto phaseName=[](CombatAttackPhase phase)->const char*{
+   switch(phase){
+    case CombatAttackPhase::Startup:return "STARTUP";
+    case CombatAttackPhase::Active:return "ACTIVE";
+    case CombatAttackPhase::Recovery:return "RECOVERY";
+    case CombatAttackPhase::None:return "NEUTRAL";
+   }
+   return "UNKNOWN";
+  };
+  const auto& first=snapshot.fighters[0];
+  const auto& second=snapshot.fighters[1];
+  text(42,235,"P1 "+first.name+"  "+ProceduralCombat::action_name(first.selected_action)+
+       " / "+phaseName(first.attack_phase)+" / "+motionName(first.motion)+
+       "   HP "+std::to_string(first.health)+"/"+std::to_string(first.max_health),
+       {246,246,246},11);
+  text(42,256,"P2 "+second.name+"  "+ProceduralCombat::action_name(second.selected_action)+
+       " / "+phaseName(second.attack_phase)+" / "+motionName(second.motion)+
+       "   HP "+std::to_string(second.health)+"/"+std::to_string(second.max_health),
+       {246,246,246},11);
+  text(42,274,"HITBOX  /  HURTBOX  /  PUSHBOX",{255,100,90},9);
+ }
  void drawFight(){
   drawArenaBackground();
   if(shake>0){shake*=.84f;if(shake<.6f)shake=0;}
@@ -975,6 +1016,7 @@ class Game{
    circle((int)particle.x,(int)particle.y,2,particle.kind==0?Color{255,234,180}:Color{235,83,47});
   }
   particles.erase(std::remove_if(particles.begin(),particles.end(),[](auto&p){return p.life<=0;}),particles.end());
+  if(debugOverlay)drawCombatInspector();
   rect(30,22,550,62,{20,22,28});rect(700,22,550,62,{20,22,28});
   drawPortrait(40,27,p1);drawPortrait(705,27,p2);
   text(116,48,FIGHTERS[p1].name,{255,255,246});text(780,48,FIGHTERS[p2].name,{255,255,246});
@@ -1086,7 +1128,8 @@ class Game{
  void handle(KeySym k){switch(screen){case Screen::Title:if(k==XK_1||k==XK_Return){mode=Mode::Arcade;storyStage=0;arena=0;p2=(p1+1)%(int)FIGHTERS.size();screen=Screen::Select;}else if(k==XK_2){mode=Mode::Versus;storyStage=0;screen=Screen::Select;}else if(k==XK_3)screen=Screen::Training;else if(k==XK_4)screen=Screen::Gallery;else if(k==XK_Escape)running=false;break;case Screen::Select:selectKey(k);break;case Screen::Plan:planKey(k);break;case Screen::Fight:
   // The eight-cell plans are locked before the round. Combat is fully
   // procedural; there are no additional live P/K/G inputs during resolution.
-  if(k==XK_Escape)paused=!paused;
+  if(k==XK_F3)debugOverlay=!debugOverlay;
+  else if(k==XK_Escape)paused=!paused;
   else if(paused&&k==XK_Return)paused=false;
   break;case Screen::Result:if(k==XK_Return){if(mode==Mode::Arcade&&p1Won){if(storyStage<8){storyStage++;arena=storyStage;p2=(p1+1+storyStage)%(int)FIGHTERS.size();initFight();}else{screen=Screen::Title;titleMessage="STORY CLEARED — ENTER TO PLAY AGAIN";}}else initFight();}else if(k==XK_Escape)screen=Screen::Title;break;case Screen::Training:if(k==XK_Return){mode=Mode::Training;player2Local=false;screen=Screen::Select;}else if(k==XK_Escape)screen=Screen::Title;break;case Screen::Gallery:if(k==XK_Escape)screen=Screen::Title;break;}}
  bool running=true;
