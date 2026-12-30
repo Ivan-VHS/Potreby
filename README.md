@@ -1,6 +1,10 @@
 # Potreby: Native 2D Arcade Fighting Game
 
-> A C++20 2D arcade fighting game with native Windows (Win32/GDI+) and Linux (X11) hosts, a 29-fighter roster and deterministic round-based combat.
+> **Project Atlas:** [Interactive module explorer](PROJECT_ATLAS.html) · [Architecture map](PROJECT_ATLAS.md)
+
+
+<p align="center"><strong>A native tactical fighting-game prototype with a 29-fighter roster.</strong></p>
+<p align="center">[English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Українська](README.uk.md)</p>
 
 **English** · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
