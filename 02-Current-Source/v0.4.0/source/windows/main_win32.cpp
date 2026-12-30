@@ -174,8 +174,8 @@ public:
         windowClass.style = CS_HREDRAW | CS_VREDRAW | CS_OWNDC;
         windowClass.lpfnWndProc = &App::windowProc;
         windowClass.hInstance = instance;
-        windowClass.hCursor = LoadCursorW(nullptr, IDC_ARROW);
-        windowClass.hIcon = LoadIconW(nullptr, IDI_APPLICATION);
+        windowClass.hCursor = LoadCursorW(nullptr, MAKEINTRESOURCEW(32512));
+        windowClass.hIcon = LoadIconW(nullptr, MAKEINTRESOURCEW(32512));
         windowClass.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_WINDOW + 1);
         windowClass.lpszClassName = kWindowClass;
         if (!RegisterClassExW(&windowClass) && GetLastError() != ERROR_CLASS_ALREADY_EXISTS) {
@@ -771,7 +771,8 @@ private:
             const int sy = (slot / columns) * cell;
             graphics.DrawImage(atlas,
                 RectF(destination.x, destination.y, destination.w, destination.h),
-                sx, sy, cell, cell, UnitPixel);
+                static_cast<REAL>(sx), static_cast<REAL>(sy),
+                static_cast<REAL>(cell), static_cast<REAL>(cell), UnitPixel);
             return;
         }
 
