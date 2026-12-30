@@ -1,92 +1,72 @@
 # Potreby: Native 2D Arcade Fighting Game
 
-> **Project Atlas:** [Interactive module explorer](PROJECT_ATLAS.html) · [Architecture map](PROJECT_ATLAS.md)
+**Potreby** is a tactical fighting game for **DAK**. The repository has one default product build: the native C++20/X11 game in `02-Current-Source/v0.4.0`.
 
+## The playable game
 
-<p align="center"><strong>A native tactical fighting-game prototype with a 29-fighter roster.</strong></p>
-<p align="center">[English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Українська](README.uk.md)</p>
+The canonical gameplay path is a tactical duel: choose a fighter, plan a ten-input sequence, then watch the resolver play it across eight combat cells. This is the selected game loop; the separate real-time Reaper path remains a technical prototype, not a second game.
 
-**English** · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
+The native game includes:
 
-![Potreby demo preview — Illidia vs Blob](POTREBY_Impact_03_Illidia_vs_Blob.gif)
+- Arcade / story run against adaptive CPU opponents;
+- local two-player Versus;
+- Training mode and a fighter Gallery;
+- 14 named fighters and 9 arenas;
+- fighter-specific signature routes, comeback routes, guard, evasion, Fake-Out, Just Guard, anti-spam and arena wall-splat mechanics;
+- local win/loss profile and last-match log.
 
-## Features
+This is a playable tactical prototype. It is not a claim of finished production art, online PvP, rollback netcode, final sprite animation or DAK release certification.
 
-- Native Windows desktop host (Win32/GDI+) and native Linux desktop host (X11), both built from C++20 game code.
-- Windows Best-of-3 series: every round begins with a fresh eight-cell plan; first to two round wins takes the match.
-- 29 named fighters in the roster catalog. The 30th roster slot is reserved and is not selectable.
-- 15 added fighter entries have pose-atlas material; the original 14 use the portrait atlas and vector/procedural fallbacks while animation work continues.
-- Round planning uses eight action slots per fighter: Hand, Foot and Guard.
-- Combat simulation follows a fixed 60 Hz timing contract.
-- Authored fighter signature routes and low-health desperation routes reuse the same Hand/Foot/Guard plan; no extra buttons or cells are added.
-- Fighter data, arena definitions and sprite/resource manifests are versioned with the source.
+## Build on Linux
 
-## Project status
+Requirements: CMake 3.20+, a C++20 compiler, X11 development headers and libpng.
 
-**Unified native build.** Windows 10/11 x64 and Linux/X11 are selected by the same repository-root CMake project. The Win32/GDI+ host shares the active C++20 combat engine, fighter-motion rig, versioned roster and arena manifests; platform-specific code stays inside its host adapter. The Windows CI builds the complete root project, runs native and repository tests, validates the executable and creates a portable ZIP.
+On Ubuntu/Debian:
 
-The Windows renderer uses deterministic procedural skeletal poses; the repository's pose atlases are reference artwork, not complete artist-authored frame-by-frame action sheets. Online PvP, rollback networking and spectator mode are not included. macOS is not a supported target.
+```sh
+sudo apt-get update
+sudo apt-get install -y build-essential cmake libx11-dev libpng-dev
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+```
 
-## Requirements
+Run the game from a graphical X11 desktop:
 
-**Windows:** Windows 10/11 x64, Visual Studio 2022 with Desktop development with C++, CMake 3.20+ and Python 3.10+.
+```sh
+./build/bin/potreby
+```
 
-**Linux:** Linux x86_64 with X11, a C++20 compiler, CMake 3.20+, X11/libpng development packages and Python 3. FFplay is optional for the Linux soundtrack player.
+CLI checks:
 
-On Debian or Ubuntu, Linux dependencies can be installed with:
+```sh
+./build/bin/potreby --help
+./build/bin/potreby --version
+./build/bin/potreby --self-test
+```
 
-~~~bash
-sudo apt update
-sudo apt install build-essential cmake libx11-dev libpng-dev python3
-~~~
-
-## Quick start
-
-Clone the repository:
-
-~~~bash
-git clone https://github.com/Ivan-VHS/Potreby.git
-cd Potreby
-~~~
-
-On Linux, run `bash run-potreby.sh` from an X11 desktop session.
-
-On Windows, open Developer PowerShell for Visual Studio 2022 and run:
-
-~~~powershell
-cmake -S . -B build/windows -A x64 -DBUILD_TESTING=ON
-cmake --build build/windows --config Release --parallel
-ctest --test-dir build/windows -C Release --output-on-failure
-.\\build\\windows\\bin\\Release\\Potreby.exe
-cpack --config build/windows/CPackConfig.cmake -C Release -B build/windows
-~~~
-
-See the [integrated Windows build guide](02-Current-Source/v0.4.0/docs/windows-build.md) for controls, assets, tests and portable ZIP packaging.
-
-## Build and test
-
-Both native hosts use the root CMake entry point: `cmake -S . -B build`. CMake selects Win32/GDI+ on Windows and X11 on Linux while keeping combat, fighter-motion, roster and arena data shared. Run CTest on the selected platform; the Windows workflow additionally assembles and uploads the portable ZIP.
+The interactive window needs an X11 display. The automated self-test and CLI checks do not.
 
 ## Controls
 
-See the [Potreby controls guide](02-Current-Source/v0.4.0/docs/controls.md) and the [Windows build guide](02-Current-Source/v0.4.0/docs/windows-build.md) for menu navigation, fighter and arena selection, the eight-slot round plan, and in-match controls.
+The title screen lists the four modes. In fighter select, Player 1 uses the arrow keys or A/D/W/S; Player 2 uses I/J/K/L. During planning, Player 1 uses Z (punch), X (kick), C (guard), Space (one-shot fake-out), Backspace (undo) and Enter (resolve). Local Player 2 uses N, M, comma and period.
 
-## Project layout
+## Build artifacts
 
-**Explore:** [Sprite animation contract](02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md) · [Fighter roster](02-Current-Source/v0.4.0/assets/fighters/fighter_roster_30.json) · [Releases](https://github.com/Ivan-VHS/Potreby/releases) · [License](LICENSE)
-## Repository Atlas
+GitHub Actions builds and tests the Linux x86_64 executable, then uploads both the raw executable and a TGZ package as workflow artifacts. The package contains the executable, this README and the Apache-2.0 license.
 
-A generated map of the product surfaces, module roots, architecture registries, entry points, tests and CI delivery paths.
+The portable package excludes the historical portrait atlas until its redistribution rights have been verified per asset. A source checkout can load the local atlas; the binary package uses a built-in monogram fallback and does not require archived artwork.
 
-Run `python tools/repository_atlas.py` to create `ATLAS.html` (interactive dashboard) and `ATLAS.md` (GitHub-renderable map). Run `python tools/repository_atlas.py --check` to validate discovered architecture JSON files.
+## Repository map
 
-The **Repository Atlas** GitHub Actions workflow publishes both reports as a downloadable artifact on pushes to `main`; it can also be started manually from Actions.
+- `02-Current-Source/v0.4.0/` — the one active native game, roster data, Reaper source material and native self-tests.
+- `01-Product-Canon/` — product decisions, identity, visual contract and asset provenance.
+- `03-DAK-Integration/` — DAK adapter contracts; these require the corresponding DAK source tree and are not standalone builds.
+- `Art/`, `Manifests/`, `2026-12-22-23/`, `Project-Source-Snapshots/` and dated archives — preserved source/reference material, not extra game executables.
+- root `src/`, `include/`, `tests/` and `tools/` — retained deterministic runtime/replay research foundation; they are not built as a second game target.
 
-## Visual help and quick reference
+Historical prototypes and input archives are preserved for provenance, not presented as active competing products.
 
-Open the [Visual Help Atlas](VISUAL_HELP_ATLAS.md) for a compact project overview, the relevant visual reference or screenshot, a workflow diagram, first steps, and troubleshooting links.
+## License and content
 
-
-## Product visibility and growth
-
-See the [Potreby SEO, Google visibility, SERM, SMM, CRM and ROI playbook](docs/GROWTH_VISIBILITY_PLAYBOOK_2026.md), the [offline HTML audit](growth/search_visibility_audit.py) and the [Google Sheets workbook](growth/google_sheets_dashboard.gs). The playbook preserves the canonical eight-slot Hand / Foot / Guard round mechanic.
+The code distribution includes the repository's Apache License 2.0. Third-party libraries retain their own licenses. Archived artwork and media remain subject to the per-asset provenance and redistribution audit; their presence in Git does not grant permission to bundle them.

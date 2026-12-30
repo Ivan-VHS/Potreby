@@ -55,7 +55,7 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 
 # Build output belongs in the build tree, never in tracked source folders.
-set(POTREBY_RUNTIME_DIR "\${CMAKE_BINARY_DIR}/bin")
+set(POTREBY_RUNTIME_DIR "${CMAKE_BINARY_DIR}/bin")
 set_target_properties(potreby PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "\${POTREBY_RUNTIME_DIR}")
 
@@ -128,8 +128,8 @@ if(BUILD_TESTING)
 endif()
 
 install(TARGETS potreby RUNTIME DESTINATION bin)
-install(FILES "${POTREBY_SPRITE_ATLAS_OUTPUT}"
-    DESTINATION "${CMAKE_INSTALL_DATADIR}/potreby/assets/fighters")
+# Historical image/media assets are deliberately not redistributed in the
+# runtime archive until their individual rights have been audited.
 install(FILES "${CMAKE_SOURCE_DIR}/README.md"
               "${CMAKE_SOURCE_DIR}/LICENSE"
         DESTINATION share/doc/potreby)

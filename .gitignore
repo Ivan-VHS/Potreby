@@ -9,9 +9,11 @@
 /compile_commands.json
 cmake_install.cmake
 Makefile
-*.ninja
-.ninja_deps
-.ninja_log
+compile_commands.json
+CPackConfig.cmake
+CPackSourceConfig.cmake
+*.tar.gz
+/dist/
 
 # IDE and operating-system metadata
 .vs/

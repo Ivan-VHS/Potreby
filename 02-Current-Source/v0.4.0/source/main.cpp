@@ -187,17 +187,6 @@ class Game{
  }
  void drawPortrait(int x,int y,int fighter){
   if(fighter<0||fighter>=(int)FIGHTERS.size())return;
-  if(static_cast<std::size_t>(fighter)>=kOriginalFighterCount){
-   const auto atlasSlot=static_cast<std::size_t>(fighter)-kOriginalFighterCount;
-   if(combatSpriteAtlas.loaded()&&combatSpriteAtlas.drawScaled(w,gc,poseFrameForSlot(atlasSlot),x+32,y+62,60,60,false))return;
-   const Fighter& person=FIGHTERS[static_cast<std::size_t>(fighter)];
-   const std::string initials=std::string(person.name).substr(0,2);
-   rect(x,y,64,64,{12,15,21});rect(x,y,64,64,person.accent,false);
-   circle(x+32,y+30,21,person.ink,false);
-   text(x+32-(int)initials.size()*4,y+36,initials,person.accent,20);
-   line(x+10,y+49,x+54,y+49,person.accent,2);
-   return;
-  }
   if(!portraitAtlas){
    const Fighter&person=FIGHTERS[(std::size_t)fighter];
    const std::string initials=std::string(person.name).substr(0,2);
@@ -1253,15 +1242,8 @@ void drawFight(){
    if(activeOne.procedures_started(7)!=kProceduresPerCell)return 27;
    return 0;
   }
-  explicit Game(bool self=false){if(!self)loadProfile();if(!self){d=XOpenDisplay(nullptr);if(!d)throw std::runtime_error("Cannot open X display. Run from a graphical Linux desktop.");int sn=DefaultScreen(d);w=XCreateSimpleWindow(d,RootWindow(d,sn),30,30,SW,SH,2,BlackPixel(d,sn),WhitePixel(d,sn));
-  // The current UI is authored on a fixed 16:9 canvas; prevent destructive non-16:9 resizing.
-  XSizeHints windowHints{};
-  windowHints.flags=PMinSize|PMaxSize;
-  windowHints.min_width=SW;windowHints.min_height=SH;
-  windowHints.max_width=SW;windowHints.max_height=SH;
-  XSetWMNormalHints(d,w,&windowHints);
-  XStoreName(d,w,"Potreby — 29 fighters / 30 slots");XSelectInput(d,w,ExposureMask|KeyPressMask|StructureNotifyMask);wmDelete=XInternAtom(d,"WM_DELETE_WINDOW",False);XSetWMProtocols(d,w,&wmDelete,1);gc=XCreateGC(d,w,0,nullptr);titleFont=XLoadQueryFont(d,"12x24");if(!titleFont)titleFont=XLoadQueryFont(d,"10x20");font=XLoadQueryFont(d,"9x15bold");if(!font)font=XLoadQueryFont(d,"fixed");if(!titleFont)titleFont=font;loadPortraitAtlas();loadCombatSpriteAtlas();XMapWindow(d,w);XFlush(d);}}
-  ~Game(){if(d){combatSpriteAtlas.reset();if(portraitAtlas)XDestroyImage(portraitAtlas);if(titleFont&&titleFont!=font)XFreeFont(d,titleFont);if(font)XFreeFont(d,font);XFreeGC(d,gc);XDestroyWindow(d,w);XCloseDisplay(d);}}
+  explicit Game(bool self=false){if(!self)loadProfile();if(!self){d=XOpenDisplay(nullptr);if(!d)throw std::runtime_error("Cannot open X display. Run from a graphical Linux desktop.");int sn=DefaultScreen(d);w=XCreateSimpleWindow(d,RootWindow(d,sn),30,30,SW,SH,2,BlackPixel(d,sn),WhitePixel(d,sn));XStoreName(d,w,"Potreby — 14 fighters");XSelectInput(d,w,ExposureMask|KeyPressMask|StructureNotifyMask);wmDelete=XInternAtom(d,"WM_DELETE_WINDOW",False);XSetWMProtocols(d,w,&wmDelete,1);gc=XCreateGC(d,w,0,nullptr);font=XLoadQueryFont(d,"9x15bold");if(!font)font=XLoadQueryFont(d,"fixed");loadPortraitAtlas();XMapWindow(d,w);XFlush(d);}}
+  ~Game(){if(d){if(portraitAtlas)XDestroyImage(portraitAtlas);if(font)XFreeFont(d,font);XFreeGC(d,gc);XDestroyWindow(d,w);XCloseDisplay(d);}}
   int run(){while(running){while(XPending(d)){XEvent e;XNextEvent(d,&e);if(e.type==ClientMessage&&(Atom)e.xclient.data.l[0]==wmDelete)running=false;else if(e.type==KeyPress){KeySym k=XLookupKeysym(&e.xkey,0);handle(k);}}tick();render();usleep(16000);}return 0;}
 };
 }

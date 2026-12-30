@@ -1,64 +1,18 @@
 cmake_minimum_required(VERSION 3.20)
 
-if(MSVC)
-    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
-endif()
-
-project(Potreby VERSION 0.5.0 LANGUAGES CXX)
+project(Potreby VERSION 0.4.0 LANGUAGES CXX)
 
 include(CTest)
+
+# Exactly one default product target: the native tactical fighting game.
 add_subdirectory(02-Current-Source/v0.4.0)
 
-if(BUILD_TESTING)
-    find_package(Python3 COMPONENTS Interpreter REQUIRED)
-    # The generic repository gates are shared. ELF/TGZ release and installer
-    # checks are Linux package contracts; Windows has its own PE/ZIP verification
-    # step in the Windows workflow.
-    set(POTREBY_PYTHON_TESTS
-        "ecosystem-calibration|tools|test_ecosystem_calibration.py"
-        "repository-audit|tools|test_repository_audit.py"
-    )
-    if(NOT WIN32)
-        list(APPEND POTREBY_PYTHON_TESTS
-            "release-quality|tests|test_release_quality.py"
-            "release-artifact-verifier|tools|test_verify_release.py"
-            "installer|tests|test_install_potreby.py"
-            "music-asset-import|tools|test_install_potreby_music_assets.py"
-        )
-    endif()
-    foreach(test_spec IN LISTS POTREBY_PYTHON_TESTS)
-        string(REPLACE "|" ";" test_parts "${test_spec}")
-        list(GET test_parts 0 test_name)
-        list(GET test_parts 1 test_directory)
-        list(GET test_parts 2 test_pattern)
-        add_test(NAME "potreby.${test_name}"
-            COMMAND "${Python3_EXECUTABLE}" -m unittest discover
-                -s "${test_directory}" -p "${test_pattern}" -v)
-        set_tests_properties("potreby.${test_name}" PROPERTIES
-            WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
-            TIMEOUT 120)
-    endforeach()
-endif()
-
+# Keep CPack at the repository root so "cmake --build build --target package"
+# is always available from the documented top-level build directory.
 set(CPACK_PACKAGE_NAME "Potreby")
 set(CPACK_PACKAGE_VENDOR "Ivan-VHS")
 set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
-set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Potreby native 2D arcade fighting game")
-set(CPACK_INCLUDE_TOPLEVEL_DIRECTORY FALSE)
-
-if(WIN32)
-    set(CPACK_PACKAGE_FILE_NAME "Potreby-${PROJECT_VERSION}-Windows-x86_64")
-    set(CPACK_GENERATOR "ZIP")
-    set(CPACK_PACKAGING_INSTALL_PREFIX ".")
-else()
-    if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|amd64|AMD64)$")
-        set(POTREBY_PACKAGE_ARCH "x86_64")
-    else()
-        set(POTREBY_PACKAGE_ARCH "${CMAKE_SYSTEM_PROCESSOR}")
-    endif()
-    set(CPACK_PACKAGE_FILE_NAME "Potreby-${PROJECT_VERSION}-${CMAKE_SYSTEM_NAME}-${POTREBY_PACKAGE_ARCH}")
-    set(CPACK_GENERATOR "TGZ")
-    set(CPACK_PACKAGING_INSTALL_PREFIX "/")
-endif()
-
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Potreby native tactical fighting game")
+set(CPACK_PACKAGE_FILE_NAME "Potreby-${PROJECT_VERSION}-${CMAKE_SYSTEM_NAME}-${CMAKE_SYSTEM_PROCESSOR}")
+set(CPACK_GENERATOR "TGZ")
 include(CPack)
