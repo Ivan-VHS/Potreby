@@ -4,6 +4,7 @@
 #include <iostream>
 #include <vector>
 #include <stdexcept>
+#include <string>
 
 namespace {
 void require(bool condition,const char* message){
@@ -60,6 +61,41 @@ int main(){
                 == potreby::AnimationClip::Fall, "falling must map to the fall clip");
         require(potreby::clipForCombatMotion(potreby::CombatMotion::Recovering, potreby::CombatAction::Guard)
                 == potreby::AnimationClip::Reaction, "recovery must map to the reaction clip");
+
+        auto authored_catalog = potreby::makePoseOnlyCatalog();
+        std::vector<potreby::SpriteFrame> authored_idle;
+        for (std::size_t frame = 0;
+             frame < potreby::requiredFrameCount(potreby::AnimationClip::Idle);
+             ++frame) {
+            authored_idle.push_back(potreby::SpriteFrame{
+                static_cast<int>(frame * 128U), 0, 128, 128, 4,
+                7, static_cast<int>(frame * 128U), 128});
+        }
+        std::string authored_error;
+        require(authored_catalog.defineClip(
+                    0, potreby::AnimationClip::Idle, authored_idle, true,
+                    &authored_error),
+                "authored frame sequence must register with AnimationCatalog");
+        require(authored_catalog.clipIsComplete(0, potreby::AnimationClip::Idle),
+                "complete authored sequence must pass the clip contract");
+        potreby::AnimationPlayer authored_player;
+        authored_player.bind(authored_catalog, 0);
+        require(authored_player.play(potreby::AnimationClip::Idle),
+                "AnimationPlayer must accept the generated authored clip");
+        require(authored_player.productionReady(),
+                "registered authored clip must be production-ready");
+        require(authored_player.currentFrame() != nullptr &&
+                    authored_player.currentFrame()->atlas_page == 7 &&
+                    authored_player.currentFrame()->left_x == 0 &&
+                    authored_player.currentFrame()->left_y == 128,
+                "AnimationPlayer must preserve atlas-page and left-facing frame metadata");
+
+        const potreby::SpriteFrame legacy_frame{};
+        require(legacy_frame.atlas_page == 0 &&
+                    legacy_frame.left_x == -1 &&
+                    legacy_frame.left_y == -1,
+                "legacy frames must retain page-zero and safe mirror defaults");
+
 
     }catch(const std::exception& error){
         std::cerr<<"[FAIL] "<<error.what()<<'\n';
