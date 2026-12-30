@@ -39,7 +39,7 @@ ctest --test-dir build -C Release --output-on-failure --no-tests=error
 cpack --config build/CPackConfig.cmake -C Release
 ~~~
 
-Run `build/bin/potreby.exe`. The package is
+Run `build/bin/Release/potreby.exe`. The package is
 `Potreby-0.4.0-Windows-x64.zip`. See
 [Windows build and game controls](02-Current-Source/v0.4.0/docs/windows.md).
 
