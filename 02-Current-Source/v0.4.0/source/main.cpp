@@ -204,11 +204,19 @@ class Game{
   if(!std::filesystem::exists(path))path="/usr/share/potreby/assets/fighters/combat_pose_atlas.png";
   std::vector<std::filesystem::path> atlasPages{path};
 #ifdef POTREBY_ENABLE_AUTHORED_ANIMATIONS
-  const std::filesystem::path pageListPath{POTREBY_AUTHORED_ANIMATION_PAGE_LIST};
+  std::filesystem::path pageListPath{POTREBY_AUTHORED_ANIMATION_PAGE_LIST};
+  if(!std::filesystem::is_regular_file(pageListPath)){
+#ifdef POTREBY_INSTALL_ASSET_DIR
+   pageListPath=std::filesystem::path(POTREBY_INSTALL_ASSET_DIR)/
+       "authored-atlases"/"atlas-pages.txt";
+#else
+   pageListPath=path.parent_path()/"authored-atlases"/"atlas-pages.txt";
+#endif
+  }
   std::ifstream pageList(pageListPath);
   std::string pageName;
   while(std::getline(pageList,pageName)){
-   if(!pageName.empty()&&pageName.back()=='\\r')pageName.pop_back();
+   if(!pageName.empty()&&pageName.back()=='\r')pageName.pop_back();
    if(!pageName.empty()&&pageName.front()!='#')
     atlasPages.push_back(pageListPath.parent_path()/pageName);
   }
