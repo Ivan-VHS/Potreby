@@ -151,9 +151,12 @@ class Game{
  void center(int y,const std::string&s,Color c,int size=14){XFontStruct* selected=fontForSize(size);int width=selected?XTextWidth(selected,s.c_str(),(int)s.size()):(int)s.size()*8;text((W-width)/2,y,s,c,size);}
  void panel(int x,int y,int ww,int hh){
   rect(x+ui::panelShadowOffset,y+ui::panelShadowOffset,ww,hh,ui::panelShadow);
-  rect(x,y,ww,hh,ui::panelSurface);
-  // A narrow raised lip catches light without competing with the game artwork.
-  if(ww>2&&hh>6)rect(x+1,y+1,ww-2,4,ui::panelSurfaceRaised);
+  // Floating rim, recessed face and a fine specular lip create four visible
+  // material levels without competing with the fighter artwork.
+  rect(x,y,ww,hh,ui::panelSurfaceFloating);
+  if(ww>4&&hh>4)rect(x+1,y+1,ww-2,hh-2,ui::panelSurface);
+  if(ww>6&&hh>8)rect(x+2,y+2,ww-4,3,ui::panelHighlight);
+  if(ww>2&&hh>6)rect(x+1,y+1,ww-2,2,ui::panelSurfaceRaised);
   rect(x,y,ww,hh,ui::panelOutline,false);
   line(x+ui::panelCornerInset,y+1,x+ww-ui::panelCornerInset,y+1,ui::signalYellow,2);
   line(x+2,y+hh-2,x+ww-3,y+hh-2,ui::panelShadow,1);
