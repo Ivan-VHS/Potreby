@@ -98,6 +98,6 @@ It is not part of the Linux/X11 CMake target: configure it from the repository
 root with `cmake -S windows -B build/windows -A x64 -DBUILD_TESTING=ON`.
 It reuses this source tree's deterministic combat engine and fighter-motion
 module, reads the 29-fighter and nine-arena data from the versioned JSON
-manifests, and adds a Best-of-3 match lifecycle. See [the Windows guide](../../../../windows/README.md).
+manifests, and adds a Best-of-3 match lifecycle. See [the Windows guide](../../windows/README.md).
 The Windows renderer uses procedural skeletal poses; the reference atlases
 are not described as complete hand-authored animation sheets.
