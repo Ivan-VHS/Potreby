@@ -19,44 +19,44 @@
 
 | Module | Layer | Responsibility | Source |
 |---|---|---|---|
-| **Combat simulation** | Game core | Authoritative 60 Hz combat-state and attack timing contract. | [`README.md`](README.md) |
-| **Stable fighter roster** | Identity data | 29 named fighters with fixed slot order and a reserved slot. | [`02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md`](02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md) |
-| **Native motion runtime** | Animation | Deterministic runtime-generated skeletal/vector frame tracks. | [`02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md`](02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md) |
-| **Character and motion atlas** | Assets | Separate raster references, motion profiles and clip contracts. | [`02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md`](02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md) |
-| **Data and release validation** | Quality | Versioned data, sprite manifests and release-quality checks. | [`README.md`](README.md) |
+| **Combat simulation** | Game core | Authoritative 60 Hz combat-state and attack timing contract. | [README.md](README.md) |
+| **Stable fighter roster** | Identity data | 29 named fighters with fixed slot order and a reserved slot. | [02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md](02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md) |
+| **Native motion runtime** | Animation | Deterministic runtime-generated skeletal/vector frame tracks. | [02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md](02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md) |
+| **Character and motion atlas** | Assets | Separate raster references, motion profiles and clip contracts. | [02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md](02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md) |
+| **Data and release validation** | Quality | Versioned data, sprite manifests and release-quality checks. | [README.md](README.md) |
 
 ## Source of truth
 
 | Source | Kind | Purpose | Path |
 |---|---|---|---|
-| **Product overview** | overview | Active product location, build steps and feature boundaries. | [`README.md`](README.md) |
-| **Motion and sprite integration** | contract | Roster binding, runtime motion model and authored-raster acceptance gate. | [`02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md`](02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md) |
-| **Fighter roster manifest** | data | Stable fighter identity and slot data. | [`02-Current-Source/v0.4.0/assets/fighters/fighter_roster_30.json`](02-Current-Source/v0.4.0/assets/fighters/fighter_roster_30.json) |
-| **Data validator** | tool | Repository data validation entry point. | [`tools/validate_data.py`](tools/validate_data.py) |
+| **Product overview** | overview | Active product location, build steps and feature boundaries. | [README.md](README.md) |
+| **Motion and sprite integration** | contract | Roster binding, runtime motion model and authored-raster acceptance gate. | [02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md](02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md) |
+| **Fighter roster manifest** | data | Stable fighter identity and slot data. | [02-Current-Source/v0.4.0/assets/fighters/fighter_roster_30.json](02-Current-Source/v0.4.0/assets/fighters/fighter_roster_30.json) |
+| **Data validator** | tool | Repository data validation entry point. | [tools/validate_data.py](tools/validate_data.py) |
 
 ## Verification
 
 ### Configure
 
-`cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON`
+> cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 
 Creates the Release test build.
 
 ### Build
 
-`cmake --build build --config Release --parallel`
+> cmake --build build --config Release --parallel
 
 Builds the native game.
 
 ### Run tests
 
-`ctest --test-dir build --build-config Release --output-on-failure --no-tests=error`
+> ctest --test-dir build --build-config Release --output-on-failure --no-tests=error
 
 Runs the registered native test suite and requires at least one test.
 
 ### Validate data
 
-`python tools/validate_data.py`
+> python tools/validate_data.py
 
 Checks versioned game data.
 
@@ -83,5 +83,5 @@ The README identifies 02-Current-Source/v0.4.0 as the active product; historical
 
 ---
 
-Generated from `project-atlas/atlas.json` by `tools/project_atlas.py`.
-This document is Markdown-only; the product UI and project maps are native/documentation surfaces, not browser applications.
+Generated from project-atlas/atlas.json by tools/project_atlas.py.
+This is a Markdown-only architecture map. Application interfaces are owned by native product modules.
