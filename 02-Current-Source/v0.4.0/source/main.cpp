@@ -29,6 +29,9 @@
 #include "fighter_animation.hpp"
 #include "fighter_sprite_atlas_x11.hpp"
 #include "native_policy.hpp"
+#ifdef POTREBY_ENABLE_AUTHORED_ANIMATIONS
+#include "animation_content_registry.hpp"
+#endif
 
 #ifndef POTREBY_VERSION
 #define POTREBY_VERSION "0.4.0"
@@ -199,8 +202,19 @@ class Game{
   if(!std::filesystem::exists(path))path=std::filesystem::path(POTREBY_INSTALL_ASSET_DIR)/"combat_pose_atlas.png";
 #endif
   if(!std::filesystem::exists(path))path="/usr/share/potreby/assets/fighters/combat_pose_atlas.png";
+  std::vector<std::filesystem::path> atlasPages{path};
+#ifdef POTREBY_ENABLE_AUTHORED_ANIMATIONS
+  const std::filesystem::path pageListPath{POTREBY_AUTHORED_ANIMATION_PAGE_LIST};
+  std::ifstream pageList(pageListPath);
+  std::string pageName;
+  while(std::getline(pageList,pageName)){
+   if(!pageName.empty()&&pageName.back()=='\\r')pageName.pop_back();
+   if(!pageName.empty()&&pageName.front()!='#')
+    atlasPages.push_back(pageListPath.parent_path()/pageName);
+  }
+#endif
   std::string error;
-  if(!combatSpriteAtlas.load(d,DefaultScreen(d),path,&error))
+  if(!combatSpriteAtlas.loadPages(d,DefaultScreen(d),atlasPages,&error))
    std::cerr<<"POTREBY sprite atlas: "<<error<<"\n";
  }
  void drawPortrait(int x,int y,int fighter){
@@ -963,6 +977,40 @@ class Game{
    const float frameClock=std::max(0.0F,anim)*12.0F*rate;
    frameIndex=static_cast<std::size_t>(frameClock)%count;
   }
+  if(animation.productionReady()){
+   const SpriteFrame* currentFrame=animation.currentFrame();
+   if(currentFrame){
+    const auto orient=[faceRight](const SpriteFrame& source,bool& flip){
+     SpriteFrame frame=source;
+     flip=false;
+     if(!faceRight){
+      if(frame.left_x>=0&&frame.left_y>=0){frame.x=frame.left_x;frame.y=frame.left_y;}
+      else flip=true;
+     }
+     return frame;
+    };
+    bool currentFlip=false;
+    const SpriteFrame current=orient(*currentFrame,currentFlip);
+    const int spriteWidth=std::max(1,static_cast<int>(std::lround(current.width*fallbackScale)));
+    const int spriteHeight=std::max(1,static_cast<int>(std::lround(current.height*fallbackScale)));
+    bool drawn=false;
+    const SpriteFrame* previousFrame=animation.previousFrame();
+    if(animation.transitioning()&&previousFrame){
+     bool previousFlip=false;
+     const SpriteFrame previous=orient(*previousFrame,previousFlip);
+     if(previousFlip==currentFlip){
+      drawn=combatSpriteAtlas.drawBlended(
+          w,gc,previous,current,x,baseline,spriteWidth,spriteHeight,
+          animation.transitionProgress(),currentFlip);
+     }
+    }
+    if(!drawn){
+     drawn=combatSpriteAtlas.drawScaled(
+         w,gc,current,x,baseline,spriteWidth,spriteHeight,currentFlip);
+    }
+    if(drawn)return;
+   }
+  }
   drawProceduralFighter(x,baseline,fighterIndex,faceRight,proceduralPose,fallbackScale);
  }
 
@@ -1122,8 +1170,10 @@ class Game{
    for(std::size_t i=0;i<addedNames.size();++i)
     if(std::string(FIGHTERS[kOriginalFighterCount+i].name)!=addedNames[i])return 28;
    if(combatAnimationCatalog.fighterCount()!=FIGHTERS.size())return 29;
+#ifndef POTREBY_ENABLE_AUTHORED_ANIMATIONS
    for(std::size_t i=0;i<kOriginalFighterCount;++i)
     if(combatAnimationCatalog.hasClip(i,AnimationClip::ReadyPose))return 30;
+#endif
    for(std::size_t i=kOriginalFighterCount;i<FIGHTERS.size();++i)
     if(!combatAnimationCatalog.hasClip(i,AnimationClip::ReadyPose))return 31;
    for(std::size_t i=0;i<FIGHTERS.size();++i){
@@ -1224,7 +1274,11 @@ class Game{
    if(activeOne.procedures_started(7)!=kProceduresPerCell)return 27;
    return 0;
   }
-  explicit Game(bool self=false){if(!self)loadProfile();if(!self){d=XOpenDisplay(nullptr);if(!d)throw std::runtime_error("Cannot open X display. Run from a graphical Linux desktop.");int sn=DefaultScreen(d);w=XCreateSimpleWindow(d,RootWindow(d,sn),30,30,SW,SH,2,BlackPixel(d,sn),WhitePixel(d,sn));
+  explicit Game(bool self=false){
+#ifdef POTREBY_ENABLE_AUTHORED_ANIMATIONS
+   register_potreby_authored_animation_content(combatAnimationCatalog);
+#endif
+   if(!self)loadProfile();if(!self){d=XOpenDisplay(nullptr);if(!d)throw std::runtime_error("Cannot open X display. Run from a graphical Linux desktop.");int sn=DefaultScreen(d);w=XCreateSimpleWindow(d,RootWindow(d,sn),30,30,SW,SH,2,BlackPixel(d,sn),WhitePixel(d,sn));
   // The current UI is authored on a fixed 16:9 canvas; prevent destructive non-16:9 resizing.
   XSizeHints windowHints{};
   windowHints.flags=PMinSize|PMaxSize;
