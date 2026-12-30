@@ -18,14 +18,16 @@ jobs:
     name: Linux Debug and Release acceptance
     runs-on: ubuntu-24.04
     steps:
-      - name: Configure SHA-256 Git object format
-        run: git config --global init.defaultObjectFormat sha256
-      - name: Check out the exact GitHub commit
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.sha }}
-          fetch-depth: 0
-          persist-credentials: false
+      - name: Check out exact SHA-256 source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init --quiet --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "+${GITHUB_REF}:refs/remotes/origin/ci-source"
+          git checkout --quiet --detach refs/remotes/origin/ci-source
+          test "$(git rev-parse --show-object-format)" = "sha256"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
 
       - name: Verify the checked-out object format and commit
         shell: bash
@@ -94,14 +96,16 @@ jobs:
     name: Isolated historical C++0.1.0 core conformance
     runs-on: ubuntu-24.04
     steps:
-      - name: Configure SHA-256 Git object format
-        run: git config --global init.defaultObjectFormat sha256
-      - name: Check out the exact GitHub commit
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.sha }}
-          fetch-depth: 0
-          persist-credentials: false
+      - name: Check out exact SHA-256 source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init --quiet --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "+${GITHUB_REF}:refs/remotes/origin/ci-source"
+          git checkout --quiet --detach refs/remotes/origin/ci-source
+          test "$(git rev-parse --show-object-format)" = "sha256"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
 
       - name: Verify the checked-out object format and commit
         shell: bash
@@ -127,14 +131,16 @@ jobs:
     name: Linux AddressSanitizer and UndefinedBehaviorSanitizer
     runs-on: ubuntu-24.04
     steps:
-      - name: Configure SHA-256 Git object format
-        run: git config --global init.defaultObjectFormat sha256
-      - name: Check out the exact GitHub commit
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.sha }}
-          fetch-depth: 0
-          persist-credentials: false
+      - name: Check out exact SHA-256 source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init --quiet --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "+${GITHUB_REF}:refs/remotes/origin/ci-source"
+          git checkout --quiet --detach refs/remotes/origin/ci-source
+          test "$(git rev-parse --show-object-format)" = "sha256"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
 
       - name: Verify the checked-out object format and commit
         shell: bash
