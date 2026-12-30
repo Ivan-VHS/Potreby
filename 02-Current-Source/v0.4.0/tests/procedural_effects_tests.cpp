@@ -1,5 +1,7 @@
 #include "procedural_effects.hpp"
 
+#include <array>
+
 #include <cmath>
 #include <cstdlib>
 #include <iostream>
