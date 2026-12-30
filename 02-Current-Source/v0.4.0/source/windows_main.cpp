@@ -192,18 +192,29 @@ std::wstring actionLabel(CombatAction action)
 wchar_t actionCode(CombatAction action)
 {
     switch (action) {
-    case CombatAction::Hand: return L"H";
-    case CombatAction::Foot: return L"F";
-    case CombatAction::Guard: return L"G";
+    case CombatAction::Hand: return L'H';
+    case CombatAction::Foot: return L'F';
+    case CombatAction::Guard: return L'G';
     }
     return L'?';
+}
+
+std::string narrow(std::wstring_view value)
+{
+    std::string result;
+    result.reserve(value.size());
+    for (const wchar_t character : value) {
+        result.push_back(character >= 0 && character <= 0x7f
+            ? static_cast<char>(character) : '?');
+    }
+    return result;
 }
 
 FighterCombatDefinition definitionFor(std::size_t index)
 {
     const auto& fighter = kFighters[std::min(index, kFighters.size() - 1)];
     return {
-        widen(fighter.name),
+        narrow(fighter.name),
         fighter.max_health,
         fighter.hand_damage,
         fighter.foot_damage,
