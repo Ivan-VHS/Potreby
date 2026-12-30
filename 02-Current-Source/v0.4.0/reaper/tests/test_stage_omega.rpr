@@ -24,15 +24,29 @@ assert(not omega["plan_valid"]([0, 1, 2, 0, 1, 2, 0, 1.5]),
 # CombatDebugSnapshot; they do not become a second authoritative combat state.
 make fighter_one := [
     1, 0, 0, 0, 1000, 1000, 360, 0, 1, -1, 6, 4, 18, 0, 1000,
-    false, false, false, false, false, false,\n    0, 0, 0, 0, 330, 390, 0, 160, 300, 420, 0, 180\n]
+    false, false, false, false, false, false,
+    0, 0, 0, 0, 330, 390, 0, 160, 300, 420, 0, 180
+]
 make fighter_two := [
     2, 2, 0, 0, 960, 960, 920, 0, -1, -1, 6, 4, 18, 0, 980,
-    false, false, false, false, false, false,\n    0, 0, 0, 0, 890, 950, 0, 160, 860, 980, 0, 180\n]
+    false, false, false, false, false, false,
+    0, 0, 0, 0, 890, 950, 0, 160, 860, 980, 0, 180
+]
 make snapshot := [
     1, 0, 60, 0, -1, 15, 0, 300, 0, true, false,
     [fighter_one, fighter_two], 0
 ]
 assert(omega["fighter_snapshot_valid"](fighter_one), "fighter projection validates")
+assert(not omega["fighter_snapshot_valid"]([
+    1, 0, 0, 0, 1000, 1000, 360, 0, 1, -1, 6, 4, 18, 0, 1000,
+    false, false, false, false, false, false,
+    10, 0, 0, 0, 330, 390, 0, 160, 300, 420, 0, 180
+]), "inverted hitbox geometry must be rejected")
+assert(not omega["fighter_snapshot_valid"]([
+    1, 0, 0, 0, 1000, 1000, 360, 0, 1, -1, 6, 4, 18, 0, 1000,
+    false, false, false, false, false, true,
+    330, 390, 0, 160, 330, 390, 0, 160, 300, 420, 0, 180
+]), "an inactive fighter cannot expose an active hitbox")
 assert(omega["snapshot_valid"](snapshot, config), "native snapshot projection validates")
 assert(not omega["snapshot_valid"](
     [1, 0, 30, 0, -1, 15, 0, 300, 0, true, false, [fighter_one, fighter_two], 0],
@@ -68,7 +82,9 @@ assert(not omega["state_vault_valid"](corrupted_vault),
 
 make fighter_one_next := [
     1, 0, 1, 0, 1000, 1000, 361, 0, 1, -1, 6, 4, 18, 0, 1000,
-    false, false, false, false, false, false,\n    0, 0, 0, 0, 331, 391, 0, 160, 301, 421, 0, 180\n]
+    false, false, false, false, false, false,
+    0, 0, 0, 0, 331, 391, 0, 160, 301, 421, 0, 180
+]
 make next_snapshot := [
     1, 1, 60, 0, 0, 15, 1, 300, 0, true, false,
     [fighter_one_next, fighter_two], 0
