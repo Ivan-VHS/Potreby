@@ -285,32 +285,11 @@ class Game{
   const auto cellIndex=static_cast<std::size_t>(activeCell);
   const std::uint8_t comboOne=one.motion==CombatMotion::Attacking?plannedComboLength(combatPlanOne,activeCell):std::uint8_t{0};
   const std::uint8_t comboTwo=two.motion==CombatMotion::Attacking?plannedComboLength(combatPlanTwo,activeCell):std::uint8_t{0};
-  combatAnimationTickAccumulator+=std::max(0.0,frameDt)*kCombatTicksPerSecond;
-  const auto ticks=static_cast<std::uint32_t>(std::min(120.0,std::floor(combatAnimationTickAccumulator)));
-  combatAnimationTickAccumulator-=static_cast<double>(ticks);
-  const std::uint64_t simulationTick=static_cast<std::uint64_t>(activeCell)*900U+
-      static_cast<std::uint64_t>(std::max(0,proceduralCombat.current_cell_elapsed_ticks()));
-  ProceduralPoseInput poseOne{};
-  poseOne.motion=one.motion;poseOne.action=combatPlanOne[cellIndex];
-  poseOne.attack_elapsed_ticks=one.attack_elapsed_ticks;
-  poseOne.attack_startup_ticks=one.attack_startup_ticks;
-  poseOne.attack_active_ticks=one.attack_active_ticks;
-  poseOne.attack_recovery_ticks=one.attack_recovery_ticks;
-  poseOne.jump_height=one.jump_height;poseOne.stun_ticks=one.stun_ticks;
-  poseOne.combo_length=comboOne;poseOne.simulation_tick=simulationTick;
-  ProceduralPoseInput poseTwo{};
-  poseTwo.motion=two.motion;poseTwo.action=combatPlanTwo[cellIndex];
-  poseTwo.attack_elapsed_ticks=two.attack_elapsed_ticks;
-  poseTwo.attack_startup_ticks=two.attack_startup_ticks;
-  poseTwo.attack_active_ticks=two.attack_active_ticks;
-  poseTwo.attack_recovery_ticks=two.attack_recovery_ticks;
-  poseTwo.jump_height=two.jump_height;poseTwo.stun_ticks=two.stun_ticks;
-  poseTwo.combo_length=comboTwo;poseTwo.simulation_tick=simulationTick;
-  proceduralPosePlayerOne.update(poseOne,ticks);
-  proceduralPosePlayerTwo.update(poseTwo,ticks);
-  if(!combatSpriteAtlas.loaded())return;
-  (void)combatSpritePlayerOne.play(clipForCombatMotion(one.motion,combatPlanOne[cellIndex],comboOne));
-  (void)combatSpritePlayerTwo.play(clipForCombatMotion(two.motion,combatPlanTwo[cellIndex],comboTwo));
+  (void)combatSpritePlayerOne.play(clipForCombatMotion(
+      one.motion,combatPlanOne[cellIndex],comboOne,one.special_attack,one.ultimate_attack));
+  (void)combatSpritePlayerTwo.play(clipForCombatMotion(
+      two.motion,combatPlanTwo[cellIndex],comboTwo,two.special_attack,two.ultimate_attack));
+  const auto ticks=static_cast<std::uint32_t>(std::max<long>(0L,std::lround(frameDt*kCombatTicksPerSecond)));
   combatSpritePlayerOne.advance(ticks);
   combatSpritePlayerTwo.advance(ticks);
  }
@@ -472,9 +451,9 @@ class Game{
    }else if(event.type==CombatEventType::ComboActivated&&
             (event.message.find("SIGNATURE")!=std::string::npos||
              event.message.find("DESPERATION")!=std::string::npos)){
+    const int actorX=event.actor==0?p1X:event.actor==1?p2X:(p1X+p2X)/2;
     shake=std::max(shake,16.0f);
     hitFlash=std::max(hitFlash,.45f);
-    const int actorX=event.actor==0?p1X:event.actor==1?p2X:(p1X+p2X)/2;
     makeParticles(static_cast<float>(actorX),420.0f,22,2);
    }else if(event.type==CombatEventType::GuardBreak){
     const int targetX=event.actor==0?p1X:event.actor==1?p2X:(p1X+p2X)/2;
@@ -934,9 +913,9 @@ class Game{
                         std::uint8_t comboLength,AnimationPlayer& animation,float fallbackScale){
   (void)animation.play(clipForCombatMotion(
       state.motion,action,comboLength,state.special_attack,state.ultimate_attack));
-  const MotionClip clip=state.ultimate_attack?MotionClip::Ultimate:
-      state.special_attack?MotionClip::Special:
-      motionClipForCombat(state.motion,state.attack_action,state.attack_side,comboLength);
+  const MotionClip clip=motionClipForCombat(
+      state.motion,state.attack_action,state.attack_side,comboLength,
+      state.special_attack,state.ultimate_attack);
   const std::size_t count=std::max<std::size_t>(1U,motionFrameCount(clip));
   std::size_t frameIndex=0U;
   if(state.motion==CombatMotion::Attacking&&state.attack_total_ticks>0){
