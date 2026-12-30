@@ -1,0 +1,74 @@
+{
+  "schema": "ivan-vhs.product-profile.v1",
+  "version": 1,
+  "identity": {
+    "brand": "Ivan-VHS",
+    "product_id": "potreby",
+    "product_name": "Potreby Fighting Game",
+    "domain": "native-fighting-game"
+  },
+  "purpose": "Native tactical fighting-game prototype with roster, deterministic round simulation, presentation, replay and quality validation.",
+  "runtime_stack": [
+    "C++20 native application",
+    "CMake",
+    "X11 and platform host adapters",
+    "Versioned fighter, arena, replay and sprite data"
+  ],
+  "visual_contract": {
+    "structure_dark": "#0F1116",
+    "editorial_light": "#F5F2E9",
+    "signal_yellow": "#FFE600",
+    "product_accent": "#E5B545",
+    "material": [
+      "layered surfaces",
+      "glass edge highlights",
+      "controlled translucency",
+      "tactile controls where physically meaningful"
+    ],
+    "layout": [
+      "4px/8px spacing rhythm",
+      "clear information hierarchy",
+      "high-density work areas",
+      "visible focus and keyboard navigation"
+    ],
+    "accessibility": {
+      "body_text_contrast_minimum": "4.5:1",
+      "focus_visible": true,
+      "color_never_only_signal": true,
+      "reduced_motion": true
+    },
+    "motion_ms": {
+      "micro": [
+        80,
+        140
+      ],
+      "panel": [
+        160,
+        240
+      ],
+      "context": [
+        260,
+        380
+      ]
+    }
+  },
+  "product_focus": [
+    "Deterministic 60 Hz combat resolution",
+    "Roster and fighter identity separation",
+    "Eight-slot Hand/Foot/Guard round planning",
+    "Replay verification and combat calibration",
+    "Readable HUD, frame data and VFX hierarchy"
+  ],
+  "non_negotiable_boundaries": [
+    "Keep combat state and presentation state separate",
+    "Do not claim full animation coverage from a roster entry",
+    "Replay hashes and simulation evidence remain deterministic",
+    "Respect existing fighter data and copyright provenance"
+  ],
+  "implementation": {
+    "architecture": "Integrate existing subsystems and contracts before adding components. Preserve module boundaries and use adapters only where toolkits differ.",
+    "application_ui": "Native framework owned by the repository. HTML/CSS/JavaScript are not application-runtime UI.",
+    "tests": "Add regression tests at the owning module boundary; distinguish unit, integration, host and hardware evidence.",
+    "portability": "Keep optional platform and vendor accelerators optional; disclose unavailable providers."
+  }
+}
