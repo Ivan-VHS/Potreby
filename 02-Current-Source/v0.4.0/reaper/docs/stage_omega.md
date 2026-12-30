@@ -29,9 +29,9 @@ The native C++ core remains the authority for combat decisions. Reaper validates
 
 ### Fighter projection
 
-`[fighter_id, selected_action, motion, attack_phase, health, max_health, x, jump_height, facing, attack_elapsed, startup, active, recovery, guard_pressure, guard_pressure_limit, guarding, attacking, hit_applied, special_attack, ultimate_attack, hitbox_active]`
+`[fighter_id, selected_action, motion, attack_phase, health, max_health, x, jump_height, facing, attack_elapsed, startup, active, recovery, guard_pressure, guard_pressure_limit, guarding, attacking, hit_applied, special_attack, ultimate_attack, hitbox_active, hitbox_left, hitbox_right, hitbox_bottom, hitbox_top, hurtbox_left, hurtbox_right, hurtbox_bottom, hurtbox_top, pushbox_left, pushbox_right, pushbox_bottom, pushbox_top]`
 
-IDs are 1–29. Action IDs are Hand=0, Foot=1, Guard=2. Motion IDs follow `CombatMotion`; attack-phase IDs follow `CombatAttackPhase`.
+IDs are 1–29. Action IDs are Hand=0, Foot=1, Guard=2. Motion IDs follow `CombatMotion`; attack-phase IDs follow `CombatAttackPhase`. Each rectangle is ordered `[left, right, bottom, top]`; the validator rejects inverted geometry and rejects an active hitbox unless the fighter is attacking in the Active phase and has not already applied the hit. Geometry is copied from the native `CombatDebugFighter` snapshot.
 
 ### Snapshot
 
