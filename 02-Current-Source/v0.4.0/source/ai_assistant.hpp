@@ -15,16 +15,17 @@ enum class ApiProtocol : std::uint8_t {
 struct ClientConfig {
     std::string base_url;
     std::string model;
-    std::string api_key_environment_variable;
-    ApiProtocol protocol = ApiProtocol::Responses;
-    bool require_api_key = true;
+    ApiProtocol protocol = ApiProtocol::ChatCompletions;
     std::chrono::milliseconds connect_timeout{5000};
     std::chrono::milliseconds request_timeout{30000};
     std::size_t max_prompt_bytes = 32u * 1024u;
     std::size_t max_response_bytes = 1024u * 1024u;
     std::uint32_t max_output_tokens = 768;
 
+    [[nodiscard]] static ClientConfig local_from_environment();
+    [[deprecated("Use local_from_environment(); only numeric loopback AI hosts are supported.")]]
     [[nodiscard]] static ClientConfig openai_from_environment();
+    [[deprecated("Use local_from_environment(); only numeric loopback AI hosts are supported.")]]
     [[nodiscard]] static ClientConfig nvidia_nim_from_environment();
 };
 
