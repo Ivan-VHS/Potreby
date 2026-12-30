@@ -45,15 +45,19 @@ assert(not omega["snapshot_valid"](
     config
 ), "cell duration must stay inside the 5–15 second contract")
 make completed_snapshot := [
-    1, 300, 60, 8, -1, 15, 300, 0, 0, false, true,
+    1, 2400, 60, 8, -1, 15, 300, 0, 0, false, true,
     [fighter_one, fighter_two], 7
 ]
 assert(omega["snapshot_valid"](completed_snapshot, config),
        "the native terminal cell=8 snapshot must remain representable")
 assert(not omega["snapshot_valid"](
-    [1, 300, 60, 8, -1, 15, 300, 0, 0, true, false,
+    [1, 2400, 60, 8, -1, 15, 300, 0, 0, true, false,
      [fighter_one, fighter_two], 7], config
 ), "cell=8 is never an active match state")
+assert(not omega["snapshot_valid"](
+    [1, 300, 60, 8, -1, 15, 300, 0, 0, false, true,
+     [fighter_one, fighter_two], 7], config
+), "eight completed cells require at least eight minimum cell durations")
 
 make vault := omega["make_state_vault"](snapshot, config)
 assert(omega["state_vault_valid"](vault), "initial State Vault must validate")
