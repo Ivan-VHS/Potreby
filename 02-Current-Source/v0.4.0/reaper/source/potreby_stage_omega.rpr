@@ -10,7 +10,9 @@
 # [fighter_id, selected_action, motion, attack_phase, health, max_health,
 #  x, jump_height, facing, attack_elapsed, startup, active, recovery,
 #  guard_pressure, guard_pressure_limit, guarding, attacking, hit_applied,
-#  special_attack, ultimate_attack, hitbox_active]
+#  special_attack, ultimate_attack, hitbox_active,
+#  hitbox[left,right,bottom,top], hurtbox[left,right,bottom,top],
+#  pushbox[left,right,bottom,top]]
 #
 # Snapshot row:
 # [schema, tick, tick_hz, cell, procedure, procedures_per_cell,
@@ -127,6 +129,18 @@ export craft fighter_snapshot_valid(fighter) {
     when fighter[18] != true and fighter[18] != false { yield false }
     when fighter[19] != true and fighter[19] != false { yield false }
     when fighter[20] != true and fighter[20] != false { yield false }
+    when fighter[20] and
+         (fighter[16] != true or fighter[3] != 2 or fighter[17]) {
+        yield false
+    }
+    when fighter[3] != 0 and fighter[16] != true { yield false }
+    each index in [21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32] {
+        when not omega_integer(fighter[index]) { yield false }
+    }
+    each start in [21, 25, 29] {
+        when fighter[start] > fighter[start + 1] or
+             fighter[start + 2] > fighter[start + 3] { yield false }
+    }
     yield true
 }
 
@@ -186,6 +200,9 @@ export craft fighter_checksum(fighter, checksum) {
     }
     each index in [15, 16, 17, 18, 19, 20] {
         change result := checksum_fold(result, bool_code(fighter[index]))
+    }
+    each index in [21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32] {
+        change result := checksum_fold(result, fighter[index])
     }
     yield result
 }
