@@ -217,7 +217,7 @@ export craft make_state_vault(snapshot, config) {
     assert(snapshot_valid(snapshot, config), "POTREBY_OMEGA_E002: invalid initial snapshot")
     yield [
         POTREBY_OMEGA_SCHEMA, config, 0,
-        snapshot_checksum(snapshot), snapshot
+        state_vault_checksum(snapshot, config), snapshot
     ]
 }
 
@@ -227,7 +227,7 @@ export craft state_vault_valid(vault) {
     when not config_valid(vault[1]) { yield false }
     when not omega_integer(vault[2]) or vault[2] < 0 { yield false }
     when not snapshot_valid(vault[4], vault[1]) { yield false }
-    when vault[3] != snapshot_checksum(vault[4]) { yield false }
+    when vault[3] != state_vault_checksum(vault[4], vault[1]) { yield false }
     yield true
 }
 
@@ -248,7 +248,7 @@ export craft state_vault_commit(vault, next_snapshot) {
     yield [
         true,
         [vault[0], vault[1], vault[2] + 1,
-         snapshot_checksum(next_snapshot), next_snapshot]
+         state_vault_checksum(next_snapshot, vault[1]), next_snapshot]
     ]
 }
 
@@ -285,6 +285,8 @@ export craft signal_vault_valid(vault) {
     when kind(vault[5]) != "list" or size(vault[5]) > vault[1] { yield false }
     when vault[4] > size(vault[5]) { yield false }
     when not vault[3] and vault[4] != 0 { yield false }
+    when size(vault[5]) > 0 and
+         vault[5][size(vault[5]) - 1][0] + 1 != vault[2] { yield false }
     vary previous_sequence := 0
     vary previous_tick := 0
     vary first_event := true
@@ -479,8 +481,8 @@ export craft replay_header_valid(header) {
 export craft make_replay_frame(snapshot, config, state_vault) {
     assert(snapshot_valid(snapshot, config), "POTREBY_OMEGA_E020: invalid replay snapshot")
     assert(state_vault_valid(state_vault), "POTREBY_OMEGA_E021: invalid replay state")
-    assert(snapshot_checksum(snapshot) == state_vault[3],
-        "POTREBY_OMEGA_E022: snapshot is not the current State Vault value")
+    assert(state_vault_checksum(snapshot, config) == state_vault[3],
+        "POTREBY_OMEGA_E022: snapshot/config is not the current State Vault value")
     yield [
         snapshot[1], snapshot[3], snapshot[4],
         state_vault[3], snapshot[12]
