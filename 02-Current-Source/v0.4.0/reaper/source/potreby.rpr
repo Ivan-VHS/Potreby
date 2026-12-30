@@ -170,8 +170,12 @@ export craft stage_omega_make_execution_frame(state_vault, signal_vault) {
     yield omega["make_execution_frame"](state_vault, signal_vault)
 }
 
-export craft stage_omega_advance_host_clock(clock, elapsed_microseconds) {
-    yield omega["advance_host_clock"](clock, elapsed_microseconds)
+export craft stage_omega_make_execution_clock() {
+    yield omega["make_execution_clock"]()
+}
+
+export craft stage_omega_advance_host_clock(clock, elapsed_microseconds, config) {
+    yield omega["advance_host_clock"](clock, elapsed_microseconds, config)
 }
 
 export craft stage_omega_rng_next(seed) {
