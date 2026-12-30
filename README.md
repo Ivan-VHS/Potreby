@@ -26,7 +26,15 @@ Current: 29 named fighters, native archive/library, combat data and sprite manif
 
 ## 5. ⚙️ BOOTSTRAP CHAIN
 
-The active product source is `02-Current-Source/v0.4.0`. Build uses CMake and the target Linux toolchain. Historical prototypes and integration folders are not the active runtime; no C89 self-hosting chain is claimed.
+The active product source is `02-Current-Source/v0.4.0`. It compiles into one native application executable, `build/bin/potreby`; combat, motion, sprite-atlas and soundtrack code are linked as internal application modules, not separate products. The repository's historical prototypes and integration folders remain isolated compatibility, data and evidence sources.
+
+Use the root launcher as the single configure/build/run entry point:
+
+~~~sh
+bash run-potreby.sh
+~~~
+
+For explicit engineering verification, configure the same application source and run its test suite:
 
 ~~~sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
