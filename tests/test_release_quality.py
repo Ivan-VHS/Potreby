@@ -15,7 +15,11 @@ def make_project(root: Path) -> Path:
     (active / "source").mkdir(parents=True)
     cmake = "cmake_minimum_required(VERSION 3.20)\nproject(Potreby VERSION 0.4.0 LANGUAGES CXX)\n"
     (root / "CMakeLists.txt").write_text(cmake, encoding="utf-8")
-    (active / "CMakeLists.txt").write_text(cmake, encoding="utf-8")
+    # The active runtime is added with add_subdirectory() and inherits
+    # the root PROJECT_VERSION. It deliberately does not redeclare project().
+    (active / "CMakeLists.txt").write_text(
+        "cmake_minimum_required(VERSION 3.20)\\n", encoding="utf-8"
+    )
     (active / "project.json").write_text(
         '{"schema":"potreby.project.v1","id":"potreby","version":"0.4.0"}\n',
         encoding="utf-8",
@@ -82,6 +86,18 @@ class ReleaseQualityTests(unittest.TestCase):
             root = make_project(Path(tmp))
             (root / "CMakeLists.txt").write_text(
                 "project(Potreby VERSION 0.5.0 LANGUAGES CXX)\n", encoding="utf-8"
+            )
+            with self.assertRaisesRegex(release_quality.QualityError, "version drift"):
+                release_quality.read_project_version(root)
+
+    def test_explicit_runtime_project_version_drift_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_project(Path(tmp))
+            active = root / "02-Current-Source" / "v0.4.0"
+            (active / "CMakeLists.txt").write_text(
+                "cmake_minimum_required(VERSION 3.20)\\n"
+                "project(Potreby VERSION 0.4.1 LANGUAGES CXX)\\n",
+                encoding="utf-8",
             )
             with self.assertRaisesRegex(release_quality.QualityError, "version drift"):
                 release_quality.read_project_version(root)
