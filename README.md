@@ -1,56 +1,58 @@
-# Potreby: Native 2D Arcade Fighting Game
+# Potreby
 
-Potreby is the fighting game and canonical home for its game-specific canon, roster, combat rules, match state, replay semantics, presentation assets and player-facing experience.
+Potreby is a native tactical fighting-game prototype. The default product target is the C++20/X11 application in `02-Current-Source/v0.4.0/`; the root CMake project builds that target and packages a minimal Linux x86_64 runtime.
 
-The complete tracked source trees of **DAK** and **Reaper** are being consolidated into this repository as ordinary directories under `integrated/`. This preserves their source files alongside Potreby's own material without confusing operating-system or language-toolchain code with the game's combat authority. See [DAK and Reaper source consolidation](MIGRATION_DAK_REAPER.md).
+This repository also preserves versioned combat/data references, Reaper source contracts, DAK integration material, presentation references and a historical C++20 core prototype under `Potreby/` (version 0.1.0). These layers have different maturity and runtime boundaries: a source file or manifest being present does not mean it is part of the shipped executable.
 
-## The playable game
+## Build and test
 
-- `Art/Original-User-Sheets/` — both new 15-cell fighter design sheets.
-- `Art/Processed-Fighter-Atlases/` — transparent PNG atlases for IDs 1–15 and 16–30 (5×3, 256×288 cells).
-- `Art/References/` — older character sheets, portraits, animation strip and runtime/UI references.
-- `Art/Legacy-Packs/` — the three original ZIP art/source collections preserved byte-for-byte.
-- `Audio/WAV/` — all nine uploaded WAV files.
-- `Audio/MP3/` — all unique uploaded MP3 music references.
-- `Project-Canon/` and `Project-Source-Snapshots/` — user canon and preserved 0.3 code/data/policy snapshot.
-- `Manifests/` — atlas/source-audio manifests, full per-file SHA-256 index, and original artwork index.
-- `integrated/DAK/` — full tracked DAK source tree.
-- `integrated/Reaper/` — full tracked Reaper source tree.
+Requirements: CMake 3.20+, a C++20 compiler, X11 development headers, libpng development headers, and Python 3 for the complete quality suite.
 
-The native game includes:
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build --config Release --parallel
+ctest --test-dir build --build-config Release --output-on-failure --no-tests=error
+```
 
-- Arcade / story run against adaptive CPU opponents;
-- local two-player Versus;
-- Training mode and a fighter Gallery;
-- 14 named fighters and 9 arenas;
-- eight-cell hand/foot/guard planning, procedural movement and jumping, hitbox-accurate contacts, blocking, knockback, wall-splat and neighbor-cell combo routes;
-- local win/loss profile and last-match log.
+Run the data and integration-contract checks directly:
 
-This is a playable tactical prototype. It is not a claim of finished production art, online PvP, rollback netcode, final sprite animation or DAK release certification.
+```sh
+python tools/validate_data.py
+python tools/validate_assets.py \
+  --sprite-manifest Manifests/sprite-atlas-manifest.v1.json \
+  --audio-manifest Manifests/audio-source-library.v1.json \
+  --layer-manifest Manifests/presentation-layers.v1.json \
+  --moveset Manifests/default-moveset.v1.json \
+  --asset-root .
+python tools/validate_ecosystem_calibration.py
+python tools/repository_audit.py --check
+```
 
-## Install a published release (Linux x86_64)
+The registered Python CTest gates cover the release-bundle verifier, source/version calibration, cross-repository policy manifest and repository hygiene helpers. CI installs Python and fails if the test suite is empty.
 
-The normal user path is the prebuilt release installer; it does not compile the source tree.
+## Release package
 
-From a Potreby checkout:
+The supported release artifact is `Potreby-<version>-Linux-x86_64.tar.gz`. It has a root-relative `bin/` and `share/` layout so the existing installer can verify and install it without unpacking a version-wrapper directory. The package contains only the executable, this README and the project license; historical or candidate media is excluded unless its provenance and redistribution rights are individually approved.
 
-    python3 tools/install_potreby.py
+A release build runs the native build and CTest suite, validates the project data/assets and the eight-repository calibration manifest, smoke-tests the X11 window under Xvfb, builds the TGZ, checks the packaged CLI, compares package documentation with the source checkout, verifies ELF64 little-endian x86_64 identity and byte-for-byte binary parity, then writes `RELEASE-MANIFEST.json` and `SHA256SUMS`.
 
-The installer selects the newest stable GitHub Release containing both the Linux x86_64 TGZ package and SHA256SUMS. It verifies the archive before extraction and rejects unsafe archive entries.
+```sh
+python tools/release_quality.py version
+cmake --build build --target package
+```
 
-Installed files go to ~/.local/opt/potreby/<release-tag>/. The launcher is placed at ~/.local/bin/potreby; add ~/.local/bin to PATH when needed. To install a specific preview or tagged release, pass --release <tag>.
+Tagged publication is gated on the exact source version (`v<version>`) and a second verification of the downloaded release assets before attaching them to GitHub Release.
 
-- **HYR (`integrated/Reaper/hyr`):** reusable C17 engine runtime and CPU reference renderer.
-- **Reaper (`integrated/Reaper`):** programming language, language-level game policies and versioned presentation contracts.
-- **DAK (`integrated/DAK`):** operating-system and native user-space host source, sessions, input/surface callbacks and presentation lifecycle.
-- **Potreby:** authoritative fighter roster, match/combat state, hit confirmation, damage, rounds, replay and game-specific assets.
+## Project boundaries and maturity
 
-## Developer build on Linux
+- **Native product:** C++20/X11, Linux x86_64 release target, 60 Hz combat simulation contract.
+- **Reaper:** canonical source-contract and reference-test plane; it does not replace the active C++ host without parity evidence.
+- **DAK:** OS and desktop ownership stays in DAK. A Potreby adapter contract is not DAK desktop certification.
+- **Pytyliki, OPlague, Kaskad, SAM and Kungen:** provide reviewed engineering, validation, evidence and documentation patterns, not runtime dependencies for the game.
+- **VentuSample:** retains ownership of audio production and DSP. Potreby does not embed an audio-production subsystem.
+- **Art and media:** archival/candidate assets are not automatically shipped. Asset presence is not proof of redistribution rights or animation completeness.
+- **Online PvP, rollback, Windows/macOS builds and DAK-native launch:** not claimed by the current Linux/X11 release contract.
 
-Requirements: CMake 3.20+, a C++20 compiler, X11 development headers and libpng.
+See `docs/REPOSITORY_PROFILE.md`, `docs/REPO_MAP.md`, `docs/RELEASE_ENGINEERING_V1.md` and `docs/ECOSYSTEM_CALIBRATION_V1.md` for architecture, evidence boundaries and the pinned peer-repository audit.
 
-On Ubuntu/Debian:
-
-See [HYR integration contract](docs/HYR_INTEGRATION_V1.md), [machine-readable contract](contracts/hyr/potreby-engine.v1.json) and [source consolidation record](MIGRATION_DAK_REAPER.md).
-
-The active Potreby implementation will be available in the imported source tree at `integrated/DAK/projects/potreby`. The standalone HYR engine source will be available at `integrated/Reaper/hyr`. The original repositories remain unchanged upstream. DAK PR #767, Potreby bridge proposal PR #768 and deferral record PR #898 remain historical integration references; none should be described as a qualified live-window integration.
+The historical `Potreby/` 0.1.0 core remains a separate CMake project. CI builds and tests it independently; it is not linked into the active 0.4.0 game or included in the root CPack package. Root-level `include/`, `src/` and `tests/` are preserved research material and are not part of the default root build graph.

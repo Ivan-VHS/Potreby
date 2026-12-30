@@ -14,117 +14,103 @@ concurrency:
 
 jobs:
   release-package:
-    name: Build, test and verify Linux x86_64 release
+    name: Build and qualify Linux x86_64 release artifacts
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     permissions:
       contents: read
     steps:
-      - name: Check out the exact tagged source revision
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ github.sha }}
-          fetch-depth: 0
-          persist-credentials: false
+      - name: Check out exact SHA-256 Git commit
+        shell: bash
+        env:
+          REPOSITORY: ${{ github.repository }}
+          EVENT_REF: ${{ github.ref }}
+          EVENT_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          git init --object-format=sha256 .
+          git remote add origin "https://github.com/$REPOSITORY.git"
+          git fetch --no-tags origin "$EVENT_REF"
+          git checkout --detach "$EVENT_SHA"
+          test "$(git rev-parse --show-object-format)" = "sha256"
+          test "$(git rev-parse HEAD)" = "$EVENT_SHA"
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: "3.x"
 
-      - name: Install native host dependencies
+      - name: Install native build and X11 smoke-test dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential cmake libx11-dev libpng-dev xvfb
 
-      - name: Validate release tag and canonical project version
-        id: release
-        env:
-          RELEASE_REF_TYPE: ${{ github.ref_type }}
-          RELEASE_TAG: ${{ github.ref_name }}
-          SOURCE_COMMIT: ${{ github.sha }}
-        run: |
-          python - <<'PY'
-          import os
-          import re
-          from pathlib import Path
-
-          if os.environ["RELEASE_REF_TYPE"] != "tag":
-              raise SystemExit("A release build must run from a Git tag, not a branch.")
-          tag = os.environ["RELEASE_TAG"]
-          if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag):
-              raise SystemExit(f"Unsupported release tag: {tag!r}")
-
-          text = Path("CMakeLists.txt").read_text(encoding="utf-8")
-          match = re.search(r"^project\(Potreby VERSION ([0-9]+\.[0-9]+\.[0-9]+) LANGUAGES CXX\)$", text, re.MULTILINE)
-          if not match:
-              raise SystemExit("Could not find the canonical Potreby CMake project version.")
-          version = match.group(1)
-          if tag != f"v{version}":
-              raise SystemExit(f"Tag {tag} does not match project version v{version}.")
-          if not re.fullmatch(r"[0-9a-f]{64}", os.environ["SOURCE_COMMIT"]):
-              raise SystemExit("Expected a full SHA-256 Git commit ID.")
-
-          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write(f"version={version}\n")
-          print(f"Verified Potreby release tag {tag} at {os.environ['SOURCE_COMMIT']}.")
-          PY
-
-      - name: Capture reproducible source and toolchain metadata
+      - name: Calibrate source version against the release tag
         shell: bash
-        env:
-          SOURCE_COMMIT: ${{ github.sha }}
         run: |
           set -euo pipefail
-          export TZ=UTC
-          export LC_ALL=C
-          epoch="$(git log -1 --format=%ct "${SOURCE_COMMIT}")"
-          printf 'SOURCE_DATE_EPOCH=%s\n' "$epoch" >> "$GITHUB_ENV"
-          printf 'CMAKE_VERSION=%s\n' "$(cmake --version | head -n 1)" >> "$GITHUB_ENV"
-          printf 'CXX_VERSION=%s\n' "$(c++ --version | head -n 1)" >> "$GITHUB_ENV"
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            VERSION="$(python tools/release_quality.py preflight --root . --tag "$GITHUB_REF_NAME")"
+          else
+            VERSION="$(python tools/release_quality.py version --root .)"
+          fi
+          printf 'POTREBY_VERSION=%s\n' "$VERSION" >> "$GITHUB_ENV"
 
-      - name: Configure canonical release build
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DCMAKE_INSTALL_PREFIX=/usr
+      - name: Configure optimized Release build
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
 
-      - name: Build
+      - name: Build native game
         run: cmake --build build --config Release --parallel
 
-      - name: Run native tests
+      - name: Run native and registered Python acceptance gates
+        run: ctest --test-dir build --build-config Release --output-on-failure --no-tests=error
+
+      - name: Validate data, assets, ecosystem policy and repository hygiene
         run: |
           python tools/validate_data.py
-          python tools/install_transaction.py --self-test
-          python -m unittest discover -s tests -p 'test_release_verifier.py' -v
-          ctest --test-dir build -C Release --output-on-failure
+          python tools/validate_assets.py --sprite-manifest Manifests/sprite-atlas-manifest.v1.json --audio-manifest Manifests/audio-source-library.v1.json --layer-manifest Manifests/presentation-layers.v1.json --moveset Manifests/default-moveset.v1.json --asset-root .
+          python tools/validate_ecosystem_calibration.py
+          python tools/repository_audit.py --check --json-out "$RUNNER_TEMP/repository-audit.json"
 
       - name: Smoke-test the X11 game window
         shell: bash
         run: |
           set +e
-          timeout 3s xvfb-run -a build/bin/potreby > /tmp/potreby-window.log 2>&1
-          result=$?
-          if [ "$result" -ne 124 ]; then
-            cat /tmp/potreby-window.log
+          timeout 3s xvfb-run -a build/bin/potreby > "$RUNNER_TEMP/potreby-window.log" 2>&1
+          RESULT=$?
+          set -e
+          if [[ "$RESULT" -ne 124 ]]; then
+            cat "$RUNNER_TEMP/potreby-window.log"
             exit 1
           fi
           echo "Potreby opened and kept its X11 window alive for three seconds."
 
-      - name: Create the portable TGZ package
+      - name: Build the installer's TGZ package
         run: cmake --build build --target package
 
-      - name: Stage and verify the exact release payload
+      - name: Stage and verify the package and executable
         shell: bash
-        env:
-          VERSION: ${{ steps.release.outputs.version }}
-          SOURCE_REF: ${{ github.ref }}
-          SOURCE_COMMIT: ${{ github.sha }}
         run: |
           set -euo pipefail
           mkdir -p dist
           archive="build/Potreby-${VERSION}-Linux-x86_64.tar.gz"
           test -s "$archive"
           install -m 0755 build/bin/potreby dist/potreby-linux-x86_64
-          install -m 0644 "$archive" "dist/$(basename "$archive")"
+          cp "build/Potreby-$POTREBY_VERSION-Linux-x86_64.tar.gz" dist/
+          ARCHIVE="dist/Potreby-$POTREBY_VERSION-Linux-x86_64.tar.gz"
+          python tools/release_quality.py verify-package --archive "$ARCHIVE" --version "$POTREBY_VERSION" --root .
+          python tools/verify_release.py --archive "$ARCHIVE" --binary dist/potreby-linux-x86_64 --version "$POTREBY_VERSION" --source-ref "$GITHUB_REF" --source-sha "$GITHUB_SHA" --manifest "$RUNNER_TEMP/package-integrity.json" --checksums "$RUNNER_TEMP/package-integrity.SHA256SUMS"
 
-      - name: Upload release candidate
+      - name: Generate provenance manifest and checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          SOURCE_DATE_EPOCH="$(git show -s --format=%ct "$GITHUB_SHA")"
+          CMAKE_VERSION="$(cmake --version | head -n 1)"
+          COMPILER_VERSION="$(c++ --version | head -n 1)"
+          python tools/release_quality.py manifest --directory dist --root . --tag "$GITHUB_REF_NAME" --version "$POTREBY_VERSION" --commit "$GITHUB_SHA" --source-commit "$GITHUB_SHA" --source-date-epoch "$SOURCE_DATE_EPOCH" --cmake-version "$CMAKE_VERSION" --compiler-version "$COMPILER_VERSION"
+          python tools/release_quality.py verify-release --directory dist --root . --tag "$GITHUB_REF_NAME" --version "$POTREBY_VERSION" --commit "$GITHUB_SHA"
+
+      - name: Upload only verified release assets
         uses: actions/upload-artifact@v7
         with:
           name: Potreby-release-linux-x86_64-${{ github.ref_name }}
@@ -132,28 +118,83 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
+  historical-core:
+    name: Verify preserved historical C++0.1.0 core separately
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Check out exact SHA-256 Git commit
+        shell: bash
+        env:
+          REPOSITORY: ${{ github.repository }}
+          EVENT_REF: ${{ github.ref }}
+          EVENT_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          git init --object-format=sha256 .
+          git remote add origin "https://github.com/$REPOSITORY.git"
+          git fetch --no-tags origin "$EVENT_REF"
+          git checkout --detach "$EVENT_SHA"
+          test "$(git rev-parse --show-object-format)" = "sha256"
+          test "$(git rev-parse HEAD)" = "$EVENT_SHA"
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+
+      - name: Build and test historical core without linking it into release
+        working-directory: Potreby
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmake -S . -B ../build-historical -DCMAKE_BUILD_TYPE=Release -DPOTREBY_BUILD_TESTS=ON -DPOTREBY_BUILD_DEMO=ON
+          cmake --build ../build-historical --config Release --parallel
+          ctest --test-dir ../build-historical --build-config Release --output-on-failure --no-tests=error
+          python -m unittest discover -s tests -p "test_release_manifest.py" -v
+
   publish-release:
-    name: Publish verified GitHub Release
+    name: Re-verify downloaded assets and publish GitHub Release
     if: startsWith(github.ref, 'refs/tags/')
-    needs: release-package
+    needs: [release-package, historical-core]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
-      - name: Download verified release assets
-        uses: actions/download-artifact@v4
+      - name: Check out exact SHA-256 Git commit
+        shell: bash
+        env:
+          REPOSITORY: ${{ github.repository }}
+          EVENT_REF: ${{ github.ref }}
+          EVENT_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          git init --object-format=sha256 .
+          git remote add origin "https://github.com/$REPOSITORY.git"
+          git fetch --no-tags origin "$EVENT_REF"
+          git checkout --detach "$EVENT_SHA"
+          test "$(git rev-parse --show-object-format)" = "sha256"
+          test "$(git rev-parse HEAD)" = "$EVENT_SHA"
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+
+      - name: Download verified release candidate
+        uses: actions/download-artifact@v8
         with:
           name: Potreby-release-linux-x86_64-${{ github.ref_name }}
           path: release-assets
 
-      - name: Re-check checksums before publication
+      - name: Re-verify checksums, package and exact source identity
+        shell: bash
         run: |
           set -euo pipefail
-          cd release-assets
-          sha256sum --check SHA256SUMS
-          test -s RELEASE-MANIFEST.json
+          VERSION="$(python tools/release_quality.py preflight --root . --tag "$GITHUB_REF_NAME")"
+          python tools/release_quality.py verify-release --directory release-assets --root . --tag "$GITHUB_REF_NAME" --version "$VERSION" --commit "$GITHUB_SHA"
+          python tools/verify_release.py --archive "release-assets/Potreby-$VERSION-Linux-x86_64.tar.gz" --binary release-assets/potreby-linux-x86_64 --version "$VERSION" --source-ref "$GITHUB_REF" --source-sha "$GITHUB_SHA" --manifest "$RUNNER_TEMP/published-package-integrity.json" --checksums "$RUNNER_TEMP/published-package-integrity.SHA256SUMS"
 
-      - name: Publish release and attach verified files
+      - name: Publish verified assets
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}

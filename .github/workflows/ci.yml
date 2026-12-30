@@ -2,7 +2,7 @@ name: Potreby CI and Linux build
 
 on:
   push:
-    branches: [main, "feat/**", "fix/**", "audit/**"]
+    branches: [main, "feat/**", "fix/**", "audit/**", "codex/**"]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - name: Check out the SHA-256 Git repository
+      - name: Check out exact SHA-256 Git commit
         shell: bash
         env:
           REPOSITORY: ${{ github.repository }}
@@ -33,54 +33,61 @@ jobs:
         run: |
           set -euo pipefail
           git init --object-format=sha256 .
-          git remote add origin "https://github.com/${REPOSITORY}.git"
-          git fetch --no-tags origin "${EVENT_REF}"
-          git checkout --detach "${EVENT_SHA}"
+          git remote add origin "https://github.com/$REPOSITORY.git"
+          git fetch --no-tags origin "$EVENT_REF"
+          git checkout --detach "$EVENT_SHA"
           test "$(git rev-parse --show-object-format)" = "sha256"
+          test "$(git rev-parse HEAD)" = "$EVENT_SHA"
 
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
-      - name: Install native host dependencies
+      - name: Install native build and X11 test dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential cmake libx11-dev libpng-dev
+          sudo apt-get install -y build-essential cmake libx11-dev libpng-dev xvfb
 
-      - name: Configure canonical Release target
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+      - name: Configure Debug
+        run: cmake -S . -B build-debug -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
 
       - name: Build native game and tests
         run: cmake --build build --config Release --parallel
 
-      - name: Run CTest with machine-readable report
-        run: ctest --test-dir build -C Release --output-on-failure --output-junit build/ctest-results.xml
+      - name: Test Debug and Python quality gates
+        run: ctest --test-dir build-debug --build-config Debug --output-on-failure --no-tests=error
 
-      - name: Validate source data and repository tools
+      - name: Configure Release
+        run: cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+
+      - name: Build Release
+        run: cmake --build build-release --config Release --parallel
+
+      - name: Test Release and Python quality gates
+        run: ctest --test-dir build-release --build-config Release --output-on-failure --no-tests=error
+
+      - name: Validate authoritative data, assets and ecosystem calibration
         run: |
           set -euo pipefail
           python -m py_compile tools/install_potreby.py tools/install_transaction.py tools/validate_data.py tools/validate_assets.py tools/verify_release.py tests/test_release_verifier.py
           python tools/validate_data.py
-          python tools/install_transaction.py --self-test
-          python -m unittest discover -s tests -p 'test_release_verifier.py' -v
-
-      - name: Validate move, sprite, audio-source and presentation manifests
-        run: |
-          python tools/validate_assets.py \
-            --sprite-manifest Manifests/sprite-atlas-manifest.v1.json \
-            --audio-manifest Manifests/audio-source-library.v1.json \
-            --layer-manifest Manifests/presentation-layers.v1.json \
-            --moveset Manifests/default-moveset.v1.json \
-            --asset-root .
-
-      - name: Test repository audit helpers
-        run: python -m unittest discover -s tools -p "test_repository_audit.py" -v
+          python tools/validate_assets.py --sprite-manifest Manifests/sprite-atlas-manifest.v1.json --audio-manifest Manifests/audio-source-library.v1.json --layer-manifest Manifests/presentation-layers.v1.json --moveset Manifests/default-moveset.v1.json --asset-root .
+          python tools/validate_ecosystem_calibration.py
 
       - name: Audit tracked repository content and visible Git history
         run: python tools/repository_audit.py --check --json-out build-release/repository-audit.json
 
-      - name: Package smoke-tested native game
-        run: cpack --config build-release/CPackConfig.cmake -G ZIP
+      - name: Build installer-compatible TGZ
+        run: cmake --build build-release --target package
+
+      - name: Qualify TGZ and exact executable identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="$(python tools/release_quality.py version --root .)"
+          ARCHIVE="build-release/Potreby-$VERSION-Linux-x86_64.tar.gz"
+          python tools/release_quality.py verify-package --archive "$ARCHIVE" --version "$VERSION" --root .
+          python tools/verify_release.py --archive "$ARCHIVE" --binary build-release/bin/potreby --version "$VERSION" --source-ref "$GITHUB_REF" --source-sha "$GITHUB_SHA" --manifest "$RUNNER_TEMP/ci-package-integrity.json" --checksums "$RUNNER_TEMP/ci-package-integrity.SHA256SUMS"
 
       - name: Upload repository audit report
         uses: actions/upload-artifact@v7
@@ -90,11 +97,11 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-  sanitizer:
-    name: Linux AddressSanitizer and UndefinedBehaviorSanitizer
+  historical-core:
+    name: Isolated historical C++0.1.0 core conformance
     runs-on: ubuntu-24.04
     steps:
-      - name: Check out the SHA-256 Git repository
+      - name: Check out exact SHA-256 Git commit
         shell: bash
         env:
           REPOSITORY: ${{ github.repository }}
@@ -102,45 +109,62 @@ jobs:
           EVENT_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          cpack --config build/CPackConfig.cmake -G TGZ
-          test -s build/Potreby-0.4.0-Linux-x86_64.tar.gz
-          tar -tzf build/Potreby-0.4.0-Linux-x86_64.tar.gz
+          git init --object-format=sha256 .
+          git remote add origin "https://github.com/$REPOSITORY.git"
+          git fetch --no-tags origin "$EVENT_REF"
+          git checkout --detach "$EVENT_SHA"
+          test "$(git rev-parse --show-object-format)" = "sha256"
+          test "$(git rev-parse HEAD)" = "$EVENT_SHA"
 
-      - name: Upload test report
-        if: always()
-        uses: actions/upload-artifact@v4
+      - uses: actions/setup-python@v7
         with:
-          name: potreby-ci-report-${{ github.sha }}
-          path: build/ctest-results.xml
-          if-no-files-found: ignore
-          retention-days: 14
+          python-version: "3.x"
 
-  sanitized:
-    name: AddressSanitizer and UndefinedBehaviorSanitizer
+      - name: Build and test historical core as a separate project
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmake -S Potreby -B build-historical -DCMAKE_BUILD_TYPE=Release -DPOTREBY_BUILD_TESTS=ON -DPOTREBY_BUILD_DEMO=ON
+          cmake --build build-historical --config Release --parallel
+          ctest --test-dir build-historical --build-config Release --output-on-failure --no-tests=error
+          (cd Potreby && python -m unittest discover -s tests -p "test_release_manifest.py" -v)
+
+  sanitizer:
+    name: Linux AddressSanitizer and UndefinedBehaviorSanitizer
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
+      - name: Check out exact SHA-256 Git commit
+        shell: bash
+        env:
+          REPOSITORY: ${{ github.repository }}
+          EVENT_REF: ${{ github.ref }}
+          EVENT_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          git init --object-format=sha256 .
+          git remote add origin "https://github.com/$REPOSITORY.git"
+          git fetch --no-tags origin "$EVENT_REF"
+          git checkout --detach "$EVENT_SHA"
+          test "$(git rev-parse --show-object-format)" = "sha256"
+          test "$(git rev-parse HEAD)" = "$EVENT_SHA"
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: "3.x"
 
-      - name: Install native host dependencies
+      - name: Install native dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential cmake libx11-dev libpng-dev
 
-      - name: Configure sanitizer build
-        run: cmake -S . -B build-sanitized -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DPOTREBY_ENABLE_SANITIZERS=ON
+      - name: Configure ASan and UBSan build
+        run: cmake -S . -B build-asan -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer" -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
 
       - name: Build with AddressSanitizer and UndefinedBehaviorSanitizer
         run: cmake --build build-sanitized --config Debug --parallel
 
-      - name: Run sanitizer-backed tests
+      - name: Test instrumented native and Python targets
         env:
           ASAN_OPTIONS: detect_leaks=1:strict_string_checks=1
           UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
-        run: ctest --test-dir build-sanitized -C Debug --output-on-failure
+        run: ctest --test-dir build-asan --output-on-failure --no-tests=error
