@@ -2,6 +2,8 @@ cmake_minimum_required(VERSION 3.20)
 include(GNUInstallDirs)
 
 find_package(Python3 COMPONENTS Interpreter REQUIRED)
+option(POTREBY_ENABLE_AI_ASSISTANT "Build the optional native OpenAI / NVIDIA NIM client" OFF)
+option(POTREBY_ENABLE_NVIDIA_NSIGHT_PROFILE "Enable the optional NVIDIA Nsight Systems profile target" OFF)
 option(POTREBY_INSTALL_USER_MUSIC "Install the selected user-supplied Potreby soundtrack for local installs" ON)
 
 set(POTREBY_RUNTIME_DIR "${CMAKE_BINARY_DIR}/bin")
@@ -141,6 +143,37 @@ else()
     include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/ImageForge.cmake")
 endif()
 
+
+if(POTREBY_ENABLE_AI_ASSISTANT)
+    find_package(CURL REQUIRED)
+    find_package(nlohmann_json 3.11 CONFIG REQUIRED)
+
+    add_library(potreby-ai-assistant STATIC
+        "\${POTREBY_SOURCE_DIR}/ai_assistant.cpp"
+    )
+    target_compile_features(potreby-ai-assistant PUBLIC cxx_std_20)
+    target_include_directories(potreby-ai-assistant PUBLIC "\${POTREBY_SOURCE_DIR}")
+    target_link_libraries(potreby-ai-assistant
+        PUBLIC CURL::libcurl nlohmann_json::nlohmann_json)
+    potreby_enable_warnings(potreby-ai-assistant)
+    target_link_libraries(\${POTREBY_APP_TARGET} PRIVATE potreby-ai-assistant)
+endif()
+
+if(POTREBY_ENABLE_NVIDIA_NSIGHT_PROFILE)
+    find_program(POTREBY_NSYS_EXECUTABLE NAMES nsys REQUIRED)
+    add_custom_target(potreby-nvidia-nsight-profile
+        COMMAND "\${CMAKE_COMMAND}" -E make_directory "\${CMAKE_BINARY_DIR}/profiles"
+        COMMAND "\${POTREBY_NSYS_EXECUTABLE}" profile
+            --force-overwrite=true
+            --trace=osrt
+            --output "\${CMAKE_BINARY_DIR}/profiles/potreby-self-test"
+            "$<TARGET_FILE:\${POTREBY_APP_TARGET}>" --self-test
+        USES_TERMINAL
+        COMMENT "Profiling the native Potreby self-test with NVIDIA Nsight Systems"
+        VERBATIM
+    )
+endif()
+
 if(BUILD_TESTING)
     add_executable(potreby.procedural-combat-tests "${POTREBY_TEST_DIR}/procedural_combat_tests.cpp" "${POTREBY_SOURCE_DIR}/procedural_combat.cpp")
     target_include_directories(potreby.procedural-combat-tests PRIVATE "${POTREBY_SOURCE_DIR}")
@@ -199,6 +232,19 @@ if(BUILD_TESTING)
         if(POTREBY_XVFB_RUN_EXECUTABLE)
             add_test(NAME potreby.sprite-atlas-x11 COMMAND "${POTREBY_XVFB_RUN_EXECUTABLE}" -a $<TARGET_FILE:potreby.sprite-atlas-x11-tests> "${POTREBY_LINUX_COMBAT_ATLAS}")
         endif()
+    endif()
+
+
+    if(POTREBY_ENABLE_AI_ASSISTANT)
+        add_executable(potreby.ai-assistant-tests
+            "\${POTREBY_TEST_DIR}/ai_assistant_tests.cpp"
+            "\${POTREBY_SOURCE_DIR}/ai_assistant.cpp")
+        target_include_directories(potreby.ai-assistant-tests PRIVATE "\${POTREBY_SOURCE_DIR}")
+        target_compile_features(potreby.ai-assistant-tests PRIVATE cxx_std_20)
+        target_link_libraries(potreby.ai-assistant-tests PRIVATE CURL::libcurl nlohmann_json::nlohmann_json)
+        potreby_enable_warnings(potreby.ai-assistant-tests)
+        add_test(NAME potreby.ai-assistant COMMAND potreby.ai-assistant-tests)
+        set_tests_properties(potreby.ai-assistant PROPERTIES TIMEOUT 10)
     endif()
 
     add_test(NAME potreby.fighter-motion-manifest COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/validate_motion_library.py" --manifest "${POTREBY_ASSET_DIR}/production-motion-library.v1.json" --roster "${POTREBY_ASSET_DIR}/fighter_roster_30.json")
