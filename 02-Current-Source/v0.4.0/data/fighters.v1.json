@@ -1,7 +1,7 @@
 {
   "schema": "potreby.fighters.v1",
-  "version": 2,
-  "roster_policy": "14-named-fighters-from-approved-artwork",
+  "version": 3,
+  "roster_policy": "29-named-fighters: 14 original portrait entries plus 15 reference-pose atlas additions",
   "portrait_atlas": "assets/fighters/fighters_atlas.png",
   "fighters": [
     {
@@ -577,6 +577,446 @@
       },
       "legacy_name": "Макс",
       "legacy_name_en": "Max"
+    },
+    {
+      "id": "sambo",
+      "fighter_id": 15,
+      "name": "GRIP",
+      "display_name_en": "GRIP",
+      "alias": "THE IRON GRAPPLER",
+      "archetype": "GRIP / Counter grappler",
+      "identity_accent": "#E84937",
+      "portrait": {
+        "atlas": "assets/fighters/combat_pose_atlas.png",
+        "index": 0,
+        "cell": 128
+      },
+      "native_tactical": {
+        "hp": 1060,
+        "punch": 82,
+        "kick": 78,
+        "speed_rating": 6,
+        "guard": 101,
+        "signature_input": "PGKP",
+        "signature_name": "GRIP SLAM",
+        "signature_damage": 276,
+        "signature_priority": 9,
+        "desperation_input": "GPKPK",
+        "passive": "Clean hand-to-leg links build a heavy throw punish; slower chase speed"
+      },
+      "legacy_name": "SAMBO",
+      "legacy_name_en": "SAMBO"
+    },
+    {
+      "id": "utka",
+      "fighter_id": 16,
+      "name": "DUKA",
+      "display_name_en": "DUKA",
+      "alias": "THE QUICK WING",
+      "archetype": "Agile / Rushdown feinter",
+      "identity_accent": "#FFCA30",
+      "portrait": {
+        "atlas": "assets/fighters/combat_pose_atlas.png",
+        "index": 1,
+        "cell": 128
+      },
+      "native_tactical": {
+        "hp": 950,
+        "punch": 64,
+        "kick": 84,
+        "speed_rating": 9,
+        "guard": 91,
+        "signature_input": "KPPG",
+        "signature_name": "WING FLASH",
+        "signature_damage": 244,
+        "signature_priority": 9,
+        "desperation_input": "PKGKP",
+        "passive": "Fast step-ins and evasive low routes; lighter guard under sustained pressure"
+      },
+      "legacy_name": "UTKA",
+      "legacy_name_en": "UTKA"
+    },
+    {
+      "id": "kloz",
+      "fighter_id": 17,
+      "name": "KLO",
+      "display_name_en": "KLO",
+      "alias": "THE TACTICAL MIND",
+      "archetype": "Technical / Trap builder",
+      "identity_accent": "#BF975F",
+      "portrait": {
+        "atlas": "assets/fighters/combat_pose_atlas.png",
+        "index": 2,
+        "cell": 128
+      },
+      "native_tactical": {
+        "hp": 970,
+        "punch": 76,
+        "kick": 70,
+        "speed_rating": 6,
+        "guard": 104,
+        "signature_input": "GPKK",
+        "signature_name": "GEAR LOCK",
+        "signature_damage": 250,
+        "signature_priority": 8,
+        "desperation_input": "GKKPK",
+        "passive": "Guard feints add priority to the next hand strike; weak raw chase"
+      },
+      "legacy_name": "KLOZ",
+      "legacy_name_en": "KLOZ"
+    },
+    {
+      "id": "illidia",
+      "fighter_id": 18,
+      "name": "ILIX",
+      "display_name_en": "ILIX",
+      "alias": "THE BLUE VECTOR",
+      "archetype": "Agile / Precision striker",
+      "identity_accent": "#5BA9EB",
+      "portrait": {
+        "atlas": "assets/fighters/combat_pose_atlas.png",
+        "index": 3,
+        "cell": 128
+      },
+      "native_tactical": {
+        "hp": 955,
+        "punch": 70,
+        "kick": 87,
+        "speed_rating": 9,
+        "guard": 90,
+        "signature_input": "PKPP",
+        "signature_name": "AZURE DRIVE",
+        "signature_damage": 252,
+        "signature_priority": 9,
+        "desperation_input": "KGPKP",
+        "passive": "Fast angle changes feed high-kick pressure; lower guard stability"
+      },
+      "legacy_name": "ILLIDIA",
+      "legacy_name_en": "ILLIDIA"
+    },
+    {
+      "id": "hellduck",
+      "fighter_id": 19,
+      "name": "HELIX",
+      "display_name_en": "HELIX",
+      "alias": "THE STEEL WALL",
+      "archetype": "Heavy / Armored machine",
+      "identity_accent": "#E6BE4A",
+      "portrait": {
+        "atlas": "assets/fighters/combat_pose_atlas.png",
+        "index": 4,
+        "cell": 128
+      },
+      "native_tactical": {
+        "hp": 1130,
+        "punch": 86,
+        "kick": 72,
+        "speed_rating": 3,
+        "guard": 118,
+        "signature_input": "GKPK",
+        "signature_name": "CORE BREAKER",
+        "signature_damage": 286,
+        "signature_priority": 9,
+        "desperation_input": "PPGKP",
+        "passive": "High endurance and guard; slow starts and vulnerable to repeated sidesteps"
+      },
+      "legacy_name": "HELLDUCK",
+      "legacy_name_en": "HELLDUCK"
+    },
+    {
+      "id": "blob",
+      "fighter_id": 20,
+      "name": "BRUT",
+      "display_name_en": "BRUT",
+      "alias": "THE BIG IMPACT",
+      "archetype": "Power / Heavy brawler",
+      "identity_accent": "#F4A437",
+      "portrait": {
+        "atlas": "assets/fighters/combat_pose_atlas.png",
+        "index": 5,
+        "cell": 128
+      },
+      "native_tactical": {
+        "hp": 1100,
+        "punch": 88,
+        "kick": 68,
+        "speed_rating": 4,
+        "guard": 106,
+        "signature_input": "PPKP",
+        "signature_name": "GOLD KNUCKLE",
+        "signature_damage": 290,
+        "signature_priority": 8,
+        "desperation_input": "KPGPK",
+        "passive": "Heavy hand contact pushes the opponent back; slow recovery after a miss"
+      },
+      "legacy_name": "BLOB",
+      "legacy_name_en": "BLOB"
+    },
+    {
+      "id": "reaper",
+      "fighter_id": 21,
+      "name": "VANTA",
+      "display_name_en": "VANTA",
+      "alias": "THE VIOLET HUNT",
+      "archetype": "Evasive / Ambush rushdown",
+      "identity_accent": "#B36FE7",
+      "portrait": {
+        "atlas": "assets/fighters/combat_pose_atlas.png",
+        "index": 6,
+        "cell": 128
+      },
+      "native_tactical": {
+        "hp": 930,
+        "punch": 73,
+        "kick": 86,
+        "speed_rating": 9,
+        "guard": 89,
+        "signature_input": "GPPK",
+        "signature_name": "SCYTHE STEP",
+        "signature_damage": 254,
+        "signature_priority": 9,
+        "desperation_input": "PKKGP",
+        "passive": "Backstep into strike gains priority; low health and guard"
+      },
+      "legacy_name": "REAPER",
+      "legacy_name_en": "REAPER"
+    },
+    {
+      "id": "nun",
+      "fighter_id": 22,
+      "name": "NULL",
+      "display_name_en": "NULL",
+      "alias": "THE QUIET END",
+      "archetype": "Defensive / Punish specialist",
+      "identity_accent": "#B1B8C2",
+      "portrait": {
+        "atlas": "assets/fighters/combat_pose_atlas.png",
+        "index": 7,
+        "cell": 128
+      },
+      "native_tactical": {
+        "hp": 1010,
+        "punch": 66,
+        "kick": 77,
+        "speed_rating": 5,
+        "guard": 120,
+        "signature_input": "KPGP",
+        "signature_name": "VEIL COUNTER",
+        "signature_damage": 248,
+        "signature_priority": 9,
+        "desperation_input": "GPKKG",
+        "passive": "Stable guard opens measured punish windows; poor chase speed"
+      },
+      "legacy_name": "NUN",
+      "legacy_name_en": "NUN"
+    },
+    {
+      "id": "saintsi",
+      "fighter_id": 23,
+      "name": "SAINT",
+      "display_name_en": "SAINT",
+      "alias": "THE GOLDEN FORM",
+      "archetype": "Balanced / Chain technician",
+      "identity_accent": "#C8B870",
+      "portrait": {
+        "atlas": "assets/fighters/combat_pose_atlas.png",
+        "index": 8,
+        "cell": 128
+      },
+      "native_tactical": {
+        "hp": 975,
+        "punch": 76,
+        "kick": 80,
+        "speed_rating": 8,
+        "guard": 97,
+        "signature_input": "PGGKK",
+        "signature_name": "GOLDEN FORM",
+        "signature_damage": 270,
+        "signature_priority": 8,
+        "desperation_input": "GGPKP",
+        "passive": "Clean alternating links build pressure without sacrificing defense"
+      },
+      "legacy_name": "SAINTSI",
+      "legacy_name_en": "SAINTSI"
+    },
+    {
+      "id": "fragile",
+      "fighter_id": 24,
+      "name": "FRAY",
+      "display_name_en": "FRAY",
+      "alias": "THE BREAKING POINT",
+      "archetype": "Counter / Evasive recovery",
+      "identity_accent": "#E07B9A",
+      "portrait": {
+        "atlas": "assets/fighters/combat_pose_atlas.png",
+        "index": 9,
+        "cell": 128
+      },
+      "native_tactical": {
+        "hp": 940,
+        "punch": 67,
+        "kick": 84,
+        "speed_rating": 9,
+        "guard": 90,
+        "signature_input": "PKGKG",
+        "signature_name": "GLASS TURN",
+        "signature_damage": 248,
+        "signature_priority": 9,
+        "desperation_input": "KPGKP",
+        "passive": "Quick recovery and angle breaks punish overextended attacks"
+      },
+      "legacy_name": "FRAGILE",
+      "legacy_name_en": "FRAGILE"
+    },
+    {
+      "id": "luci",
+      "fighter_id": 25,
+      "name": "LUX",
+      "display_name_en": "LUX",
+      "alias": "THE CIRCUIT SPARK",
+      "archetype": "Technical / Rhythm pressure",
+      "identity_accent": "#58C1BF",
+      "portrait": {
+        "atlas": "assets/fighters/combat_pose_atlas.png",
+        "index": 10,
+        "cell": 128
+      },
+      "native_tactical": {
+        "hp": 960,
+        "punch": 79,
+        "kick": 74,
+        "speed_rating": 8,
+        "guard": 94,
+        "signature_input": "GPKGP",
+        "signature_name": "CIRCUIT POP",
+        "signature_damage": 258,
+        "signature_priority": 8,
+        "desperation_input": "PPKGP",
+        "passive": "Rhythm links gain priority when hand and foot inputs alternate"
+      },
+      "legacy_name": "LUCI",
+      "legacy_name_en": "LUCI"
+    },
+    {
+      "id": "klipot",
+      "fighter_id": 26,
+      "name": "KLYRA",
+      "display_name_en": "KLYRA",
+      "alias": "THE PURPLE THREAD",
+      "archetype": "Control / Mid-range specialist",
+      "identity_accent": "#AC84DA",
+      "portrait": {
+        "atlas": "assets/fighters/combat_pose_atlas.png",
+        "index": 11,
+        "cell": 128
+      },
+      "native_tactical": {
+        "hp": 955,
+        "punch": 72,
+        "kick": 86,
+        "speed_rating": 7,
+        "guard": 98,
+        "signature_input": "KPKG",
+        "signature_name": "PURPLE THREAD",
+        "signature_damage": 254,
+        "signature_priority": 9,
+        "desperation_input": "PKPGK",
+        "passive": "Mid-range foot routes interrupt predictable approaches; modest raw health"
+      },
+      "legacy_name": "KLIPOT",
+      "legacy_name_en": "KLIPOT"
+    },
+    {
+      "id": "toolng",
+      "fighter_id": 27,
+      "name": "TORQ",
+      "display_name_en": "TORQ",
+      "alias": "THE WORKSHOP BRUTE",
+      "archetype": "Heavy / Utility grappler",
+      "identity_accent": "#E1BE4A",
+      "portrait": {
+        "atlas": "assets/fighters/combat_pose_atlas.png",
+        "index": 12,
+        "cell": 128
+      },
+      "native_tactical": {
+        "hp": 1090,
+        "punch": 84,
+        "kick": 71,
+        "speed_rating": 4,
+        "guard": 110,
+        "signature_input": "PPPK",
+        "signature_name": "WRENCH DRIVER",
+        "signature_damage": 282,
+        "signature_priority": 8,
+        "desperation_input": "KPGGP",
+        "passive": "Heavy hand chains cause high stagger; slow movement and startup"
+      },
+      "legacy_name": "TOOLNG",
+      "legacy_name_en": "TOOLNG"
+    },
+    {
+      "id": "reapercripple",
+      "fighter_id": 28,
+      "name": "RIOT",
+      "display_name_en": "RIOT",
+      "alias": "THE PINK RIOT",
+      "archetype": "Rushdown / Stylish mix-up",
+      "identity_accent": "#E85BA6",
+      "portrait": {
+        "atlas": "assets/fighters/combat_pose_atlas.png",
+        "index": 13,
+        "cell": 128
+      },
+      "native_tactical": {
+        "hp": 935,
+        "punch": 81,
+        "kick": 76,
+        "speed_rating": 9,
+        "guard": 88,
+        "signature_input": "PKKPG",
+        "signature_name": "PINK RIOT",
+        "signature_damage": 268,
+        "signature_priority": 9,
+        "desperation_input": "PGKGP",
+        "passive": "Fast mix-ups and strong chase; vulnerable when blocked cleanly"
+      },
+      "legacy_name": "REAPERCRIPPLE",
+      "legacy_name_en": "REAPERCRIPPLE"
+    },
+    {
+      "id": "oplague",
+      "fighter_id": 29,
+      "name": "OXIDE",
+      "display_name_en": "OXIDE",
+      "alias": "THE TOXIC VEIL",
+      "archetype": "Control / Debuff specialist",
+      "identity_accent": "#77B14C",
+      "portrait": {
+        "atlas": "assets/fighters/combat_pose_atlas.png",
+        "index": 14,
+        "cell": 128
+      },
+      "native_tactical": {
+        "hp": 985,
+        "punch": 74,
+        "kick": 82,
+        "speed_rating": 6,
+        "guard": 104,
+        "signature_input": "GKKP",
+        "signature_name": "PLAGUE MARK",
+        "signature_damage": 258,
+        "signature_priority": 8,
+        "desperation_input": "KPGGK",
+        "passive": "Marked opponents lose pressure on repeated guard; balanced movement"
+      },
+      "legacy_name": "OPLAGUE",
+      "legacy_name_en": "OPLAGUE"
     }
-  ]
+  ],
+  "active_named_fighters": 29,
+  "roster_capacity": 30,
+  "reserved_slot": 30,
+  "expanded_pose_atlas": "assets/fighters/combat_pose_atlas.png",
+  "expanded_pose_count": 15
 }
