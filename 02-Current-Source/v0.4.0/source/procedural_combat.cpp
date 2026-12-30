@@ -421,10 +421,12 @@ void ProceduralCombat::update_fighter(int index)
         opponent.state.attack_elapsed_ticks >= opponent.attack_startup_ticks - 2;
 
     if (action == CombatAction::Guard) {
-        if (opponent_threatening && gap < 170 &&
-            fighter.tactical_variant == 0 && fighter.jump_remaining_ticks == 0) {
-            start_jump(fighter, -direction, true);
-            move_away(fighter, direction, 1);
+        // A committed Guard cell must hold its defensive posture when an attack
+        // is already threatening. Evasive movement is reserved for neutral space;
+        // otherwise a fighter could bypass guard pressure by auto-dodging every
+        // incoming strike instead of actually blocking it.
+        if (opponent_threatening && gap < 170) {
+            state.motion = CombatMotion::Guarding;
         } else if (gap > 270) {
             if (gap > 390 && fighter.tactical_variant == 1 &&
                 fighter.jump_remaining_ticks == 0) start_jump(fighter, direction, false);
