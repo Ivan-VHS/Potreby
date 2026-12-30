@@ -48,7 +48,7 @@ void test_limb_side_sequences_alternate_independently()
             "the first kick must use the right leg");
     require(nextLimbSide(next_foot_right) == LimbSide::Left,
             "the second kick must use the left leg");
-    require(next_hand_right && next_foot_right,
+    require(!next_hand_right && next_foot_right,
             "hand and leg alternation state must remain independent");
 }
 
