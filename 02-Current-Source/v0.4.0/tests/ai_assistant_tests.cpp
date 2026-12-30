@@ -1,7 +1,6 @@
 #include "ai_assistant.hpp"
 #include "ai_assistant_internal.hpp"
 
-#include <cstdlib>
 #include <iostream>
 #include <stdexcept>
 #include <string>
@@ -135,12 +134,6 @@ void test_empty_prompt_fails_without_network_access()
     config.model = "test-model";
     config.api_key_environment_variable = "POTREBY_TEST_MISSING_KEY";
     config.require_api_key = true;
-
-#ifdef _WIN32
-    _putenv_s("POTREBY_TEST_MISSING_KEY", "");
-#else
-    unsetenv("POTREBY_TEST_MISSING_KEY");
-#endif
 
     const potreby::ai::Client client{config};
     const auto result = client.generate({});
