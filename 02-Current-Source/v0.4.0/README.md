@@ -39,7 +39,7 @@ ctest --test-dir build -C Release --output-on-failure --no-tests=error
 cpack --config build/CPackConfig.cmake -C Release
 ```
 
-Run `build/bin/potreby.exe`. The CPack artifact is
+Run `build/bin/Release/potreby.exe`. The CPack artifact is
 `Potreby-0.4.0-Windows-x64.zip`. Windows-specific controls and the gameplay
 flow are described in [docs/windows.md](docs/windows.md).
 
