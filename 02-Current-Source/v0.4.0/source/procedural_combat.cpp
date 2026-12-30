@@ -326,6 +326,87 @@ std::uint64_t ProceduralCombat::state_hash() const noexcept
     return hash;
 }
 
+CombatDebugSnapshot ProceduralCombat::debug_snapshot() const
+{
+    CombatDebugSnapshot snapshot;
+    snapshot.authoritative_tick = static_cast<std::uint64_t>(total_ticks_);
+    snapshot.cell_elapsed_ticks = cell_elapsed_ticks_;
+    snapshot.hitstop_ticks = hitstop_ticks_;
+    snapshot.active = active();
+    snapshot.finished = finished_;
+
+    if (current_cell_ < kCombatCellCount) {
+        snapshot.cell_index = static_cast<int>(current_cell_);
+        snapshot.procedure_index = current_procedure_;
+        snapshot.cell_duration_ticks = cell_duration_ticks_[current_cell_];
+        snapshot.selected_actions = {
+            plans_[0][current_cell_],
+            plans_[1][current_cell_]
+        };
+    } else {
+        snapshot.cell_index = static_cast<int>(kCombatCellCount);
+        snapshot.procedure_index = -1;
+    }
+
+    for (std::size_t index = 0; index < fighters_.size(); ++index) {
+        const auto& fighter = fighters_[index];
+        const auto& state = fighter.state;
+        auto& view = snapshot.fighters[index];
+
+        view.name = fighter.definition.name;
+        view.selected_action = snapshot.selected_actions[index];
+        view.motion = state.motion;
+        view.health = state.health;
+        view.max_health = fighter.definition.max_health;
+        view.x = state.x;
+        view.jump_height = state.jump_height;
+        view.facing = state.facing;
+        view.attack_elapsed_ticks = state.attack_elapsed_ticks;
+        view.startup_ticks = fighter.attack_startup_ticks;
+        view.active_ticks = fighter.attack_active_ticks;
+        view.recovery_ticks = fighter.attack_recovery_ticks;
+        view.guard_pressure = state.guard_pressure;
+        view.guard_pressure_limit = state.guard_pressure_limit;
+        view.guarding = state.guarding;
+        view.attacking = state.attacking;
+        view.hit_applied = state.hit_applied;
+        view.special_attack = state.special_attack;
+        view.ultimate_attack = state.ultimate_attack;
+        view.combo_name = fighter.active_combo_name;
+
+        const bool has_attack = state.attacking && state.attack_elapsed_ticks >= 0;
+        if (!has_attack) {
+            view.attack_phase = CombatAttackPhase::None;
+        } else if (state.attack_elapsed_ticks < fighter.attack_startup_ticks) {
+            view.attack_phase = CombatAttackPhase::Startup;
+        } else if (state.attack_elapsed_ticks <
+                   fighter.attack_startup_ticks + fighter.attack_active_ticks) {
+            view.attack_phase = CombatAttackPhase::Active;
+        } else {
+            view.attack_phase = CombatAttackPhase::Recovery;
+        }
+
+        const Rect hit = make_hitbox(fighter);
+        const Rect hurt = make_hurtbox(fighter);
+        const Rect push{
+            state.x - kFighterHalfWidth,
+            state.x + kFighterHalfWidth,
+            state.jump_height,
+            state.jump_height + kFighterBodyHeight
+        };
+        view.hitbox = {hit.left, hit.right, hit.bottom, hit.top};
+        view.hurtbox = {hurt.left, hurt.right, hurt.bottom, hurt.top};
+        view.pushbox = {push.left, push.right, push.bottom, push.top};
+        view.hitbox_active = has_attack &&
+            state.attack_elapsed_ticks >= fighter.attack_startup_ticks &&
+            state.attack_elapsed_ticks <
+                fighter.attack_startup_ticks + fighter.attack_active_ticks &&
+            !state.hit_applied;
+    }
+
+    return snapshot;
+}
+
 const char* ProceduralCombat::action_name(CombatAction action) noexcept
 {
     switch (action) {
@@ -485,6 +566,7 @@ void ProceduralCombat::begin_cell()
         fighter.pending_special_damage = 0;
         fighter.pending_special_unblockable = false;
         fighter.pending_special_name.clear();
+        fighter.active_combo_name.clear();
         fighter.state.guarding = false;
         const CellSlot& slot = detailed_plans_[player].plan.cells[current_cell_];
         fighter.cancel_window_ticks = slot.cancel_window_ticks;
@@ -548,6 +630,7 @@ void ProceduralCombat::begin_procedure(int procedure)
         if (procedure == 0) {
             const ComboInfo combo = combo_for_cell(player, current_cell_);
             if (!combo.name.empty()) {
+                fighter.active_combo_name = combo.name;
                 if (combo.special_damage > 0) {
                     fighter.pending_special_damage = combo.special_damage;
                     fighter.pending_special_unblockable = combo.unblockable;

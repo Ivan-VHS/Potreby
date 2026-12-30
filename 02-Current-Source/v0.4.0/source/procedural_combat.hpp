@@ -91,6 +91,65 @@ struct CombatEvent {
     std::string message;
 };
 
+struct CombatDebugRect {
+    int left = 0;
+    int right = 0;
+    int bottom = 0;
+    int top = 0;
+};
+
+enum class CombatAttackPhase : std::uint8_t {
+    None,
+    Startup,
+    Active,
+    Recovery
+};
+
+struct CombatDebugFighter {
+    std::string name;
+    CombatAction selected_action = CombatAction::Guard;
+    CombatMotion motion = CombatMotion::Idle;
+    CombatAttackPhase attack_phase = CombatAttackPhase::None;
+    int health = 0;
+    int max_health = 0;
+    int x = 0;
+    int jump_height = 0;
+    int facing = 1;
+    int attack_elapsed_ticks = -1;
+    int startup_ticks = 0;
+    int active_ticks = 0;
+    int recovery_ticks = 0;
+    int guard_pressure = 0;
+    int guard_pressure_limit = 0;
+    bool guarding = false;
+    bool attacking = false;
+    bool hit_applied = false;
+    bool special_attack = false;
+    bool ultimate_attack = false;
+    bool hitbox_active = false;
+    std::string combo_name;
+    CombatDebugRect hitbox;
+    CombatDebugRect hurtbox;
+    CombatDebugRect pushbox;
+};
+
+struct CombatDebugSnapshot {
+    std::uint64_t authoritative_tick = 0;
+    int ticks_per_second = kCombatTicksPerSecond;
+    int cell_index = -1;
+    int procedure_index = -1;
+    int procedures_per_cell = kProceduresPerCell;
+    int cell_elapsed_ticks = 0;
+    int cell_duration_ticks = 0;
+    int hitstop_ticks = 0;
+    bool active = false;
+    bool finished = false;
+    std::array<CombatAction, 2> selected_actions{
+        CombatAction::Guard, CombatAction::Guard
+    };
+    std::array<CombatDebugFighter, 2> fighters;
+};
+
 struct ProceduralCombatConfig {
     FighterCombatDefinition player_one;
     FighterCombatDefinition player_two;
@@ -130,10 +189,8 @@ public:
     [[nodiscard]] const FighterCombatState& player_two() const noexcept;
     [[nodiscard]] const std::vector<CombatEvent>& events() const noexcept;
     [[nodiscard]] const CombatEvent* latest_event() const noexcept;
-    [[nodiscard]] CombatTelemetrySnapshot telemetry() const noexcept;
-    [[nodiscard]] std::uint64_t state_hash() const noexcept;
-    [[nodiscard]] std::uint64_t replay_digest() const noexcept;
-    [[nodiscard]] std::uint64_t journaled_frames() const noexcept;
+    // Read-only projection for Training/inspection UI; never advances simulation.
+    [[nodiscard]] CombatDebugSnapshot debug_snapshot() const;
     [[nodiscard]] static const char* action_name(CombatAction action) noexcept;
     [[nodiscard]] static char action_code(CombatAction action) noexcept;
 
@@ -157,6 +214,7 @@ private:
         bool pending_special_unblockable = false;
         bool attack_unblockable = false;
         std::string pending_special_name;
+        std::string active_combo_name;
         CombatAction attack_action = CombatAction::Hand;
         std::optional<CombatAction> action_override;
         bool combo_active = false;
