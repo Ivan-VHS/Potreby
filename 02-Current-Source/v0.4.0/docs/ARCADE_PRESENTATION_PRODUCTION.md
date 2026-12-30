@@ -58,7 +58,7 @@ Sequences at or below the last consumed sequence are rejected. Event sequence re
 
 The director advances only on integer presentation ticks. It does not take a variable floating-point gameplay delta. Event randomness is derived from match seed, event sequence, particle index and seed hint; no global random generator is consumed.
 
-The presentation clock may pause with the scene or be driven by host render scheduling. It is intentionally separate from the authoritative combat tick and must never feed back into it. The same event list, match seed and integer presentation tick produce the same camera sample and particle trajectories on a given C++ implementation.
+The director owns a separate integer presentation clock, but the native combat hosts advance it from the read-only authoritative simulation tick. This aligns visual events with the deterministic round timeline without giving presentation code write access to gameplay state. The same event list, match seed and integer tick produce the same camera sample and particle trajectories on a given C++ implementation.
 
 A rewind is rejected. A suspended host that resumes after a very large gap expires transient effects instead of iterating an unbounded catch-up loop.
 

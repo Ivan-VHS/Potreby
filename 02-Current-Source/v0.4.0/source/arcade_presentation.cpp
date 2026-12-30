@@ -156,8 +156,7 @@ bool ArcadePresentationDirector::emit(const ArcadePresentationEvent& event) noex
     const float quality_scale = static_cast<float>(quality_) / 3.0F;
     const float scaled = power * quality_scale;
     const ArcadeColorRole color = event_color(event.kind);
-    const std::size_t standard_burst = quality_ == 0U ? 0U :
-        quality_ == 1U ? 5U : quality_ == 2U ? 10U : 16U;
+    const std::size_t standard_burst = 16U;
 
     switch (event.kind) {
     case ArcadeEventKind::RoundStart:
@@ -351,6 +350,9 @@ void ArcadePresentationDirector::spawn_burst(
     const ArcadePresentationEvent& event, std::size_t count, float speed,
     ArcadeColorRole color, std::uint16_t lifetime) noexcept
 {
+    if (quality_ == 0U) return;
+    if (quality_ == 1U) count = (count + 2U) / 3U;
+    else if (quality_ == 2U) count = (count * 2U + 2U) / 3U;
     count = std::min(count, kArcadeParticleCapacity);
     for (std::size_t index = 0; index < count; ++index) {
         const auto slot = next_particle_++ % particles_.size();
@@ -481,8 +483,8 @@ bool ArcadePostProcessor::apply(
 
     const int width = surface.width;
     const int height = surface.height;
-    const int red_gain = std::clamp<int>(settings.contrast_permille, 500, 1600);
-    const int green_gain = std::clamp<int>(settings.saturation_permille, 500, 1600);
+    const int contrast = std::clamp<int>(settings.contrast_permille, 500, 1600);
+    const int saturation = std::clamp<int>(settings.saturation_permille, 0, 1600);
     const int chroma = std::clamp<int>(settings.chromatic_shift, 0, 3);
     const int scanline = std::clamp<int>(settings.scanline_strength, 0, 500);
     const int vignette = std::clamp<int>(settings.vignette_strength, 0, 800);
@@ -523,9 +525,13 @@ bool ArcadePostProcessor::apply(
                 }
             }
 
-            red = apply_gain(red, red_gain, settings.red_offset);
-            green = apply_gain(green, green_gain, settings.green_offset);
-            blue = apply_gain(blue, red_gain, settings.blue_offset);
+            red = apply_gain(red, contrast, settings.red_offset);
+            green = apply_gain(green, contrast, settings.green_offset);
+            blue = apply_gain(blue, contrast, settings.blue_offset);
+            const int gray = (red * 54 + green * 183 + blue * 19) / 256;
+            red = clamp_int(gray + ((red - gray) * saturation) / 1000, 0, 255);
+            green = clamp_int(gray + ((green - gray) * saturation) / 1000, 0, 255);
+            blue = clamp_int(gray + ((blue - gray) * saturation) / 1000, 0, 255);
 
             if (scanline > 0 && (y & 1) != 0) {
                 const int multiplier = 1000 - scanline;

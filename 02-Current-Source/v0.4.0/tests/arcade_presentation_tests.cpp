@@ -144,6 +144,10 @@ void test_quality_zero_disables_particles_but_keeps_camera_semantics()
     const auto frame = director.sample();
     require(frame.particle_count == 0U,
             "lowest quality must skip particle generation");
+    require(director.emit(event(2U, ArcadeEventKind::Ultimate)),
+            "quality-zero ultimate still records the combat cue");
+    require(director.sample().particle_count == 0U,
+            "quality zero must not leak high-tier ultimate particles");
     require(frame.camera.zoom >= 1.0F,
             "lowest quality must preserve core camera feedback");
 }

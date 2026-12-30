@@ -260,6 +260,7 @@ public:
 
         if (screen_ == Screen::Fight && !paused_) {
             series_.advance(std::min(elapsed.count(), 0.25));
+            presentation_ticks_ = series_.combat().debug_snapshot().authoritative_tick;
             (void)arcade_presentation_.advance_to(presentation_ticks_);
             syncArcadeEvents();
             if (series_.phase() == MatchPhase::RoundResult)
@@ -1067,8 +1068,7 @@ private:
                             event.actor == 1 ? two.facing : 1;
             visual.intensity = static_cast<std::uint16_t>(
                 std::clamp(event.damage * 5, 0, 1000));
-            visual.combo_length = static_cast<std::uint8_t>(
-                std::clamp(event.procedure, 0, 10));
+            visual.combo_length = 0U;
             const bool target_event =
                 event.type == CombatEventType::HitConnected ||
                 event.type == CombatEventType::CounterConnected ||
@@ -1081,7 +1081,9 @@ private:
             visual.center_y = 470 - (event.actor == 0 ? two.jump_height :
                                       event.actor == 1 ? one.jump_height : 0);
             bool emit_visual = true;
-            if (event.type == CombatEventType::CellStarted)
+            if (event.message.find("WALL-SPLAT") != std::string::npos)
+                visual.kind = ArcadeEventKind::WallSplat;
+            else if (event.type == CombatEventType::CellStarted)
                 visual.kind = ArcadeEventKind::CellStart;
             else if (event.type == CombatEventType::AttackStarted)
                 visual.kind = ArcadeEventKind::AttackStart;
@@ -1101,9 +1103,7 @@ private:
                     visual.kind = ArcadeEventKind::Signature;
                 else
                     visual.kind = ArcadeEventKind::Combo;
-            } else if (event.message.find("WALL-SPLAT") != std::string::npos)
-                visual.kind = ArcadeEventKind::WallSplat;
-            else if (event.type == CombatEventType::RoundCompleted)
+            } else if (event.type == CombatEventType::RoundCompleted)
                 visual.kind = combat.winner() == 0
                     ? ArcadeEventKind::Victory : ArcadeEventKind::Defeat;
             else

@@ -440,7 +440,7 @@ class Game{
    visual.actor=event.actor;
    visual.facing=event.actor==0?one.facing:event.actor==1?two.facing:1;
    visual.intensity=static_cast<std::uint16_t>(std::clamp(event.damage*5,0,1000));
-   visual.combo_length=static_cast<std::uint8_t>(std::clamp(event.procedure,0,10));
+   visual.combo_length=0U;
    const bool target_event=event.type==CombatEventType::HitConnected||
        event.type==CombatEventType::CounterConnected||
        event.type==CombatEventType::AttackBlocked||
@@ -449,7 +449,9 @@ class Game{
        event.actor==1?(target_event?p1X:p2X):(p1X+p2X)/2;
    visual.center_y=430;
    bool emit_visual=true;
-   if(event.type==CombatEventType::CellStarted) visual.kind=ArcadeEventKind::CellStart;
+   if(event.message.find("WALL-SPLAT")!=std::string::npos)
+    visual.kind=ArcadeEventKind::WallSplat;
+   else if(event.type==CombatEventType::CellStarted) visual.kind=ArcadeEventKind::CellStart;
    else if(event.type==CombatEventType::AttackStarted) visual.kind=ArcadeEventKind::AttackStart;
    else if(event.type==CombatEventType::HitConnected) visual.kind=ArcadeEventKind::Impact;
    else if(event.type==CombatEventType::CounterConnected) visual.kind=ArcadeEventKind::Counter;
@@ -462,9 +464,7 @@ class Game{
     else if(event.message.find("SIGNATURE")!=std::string::npos)
      visual.kind=ArcadeEventKind::Signature;
     else visual.kind=ArcadeEventKind::Combo;
-   }else if(event.message.find("WALL-SPLAT")!=std::string::npos)
-    visual.kind=ArcadeEventKind::WallSplat;
-   else if(event.type==CombatEventType::RoundCompleted)
+   }else if(event.type==CombatEventType::RoundCompleted)
     visual.kind=proceduralCombat.winner()==0?ArcadeEventKind::Victory:ArcadeEventKind::Defeat;
    else emit_visual=false;
    if(emit_visual)(void)arcadePresentation.emit(visual);
@@ -1179,9 +1179,9 @@ class Game{
   const double frameDt=std::clamp(rawDt,0.0,0.25);
   anim+=static_cast<float>(frameDt);
   if(screen==Screen::Fight&&!paused){
-   ++presentationTick;
-   (void)arcadePresentation.advance_to(presentationTick);
    proceduralCombat.advance(frameDt);
+   presentationTick=proceduralCombat.debug_snapshot().authoritative_tick;
+   (void)arcadePresentation.advance_to(presentationTick);
    syncProceduralCombat();
    updateCombatSpritePlayers(frameDt);
   }
