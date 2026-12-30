@@ -166,6 +166,14 @@ export craft stage_omega_signal_seal(vault) {
     yield omega["signal_vault_seal"](vault)
 }
 
+export craft stage_omega_signal_next(vault) {
+    yield omega["signal_dispatch_next"](vault)
+}
+
+export craft stage_omega_signal_finish_dispatch(vault) {
+    yield omega["signal_vault_finish_dispatch"](vault)
+}
+
 export craft stage_omega_make_execution_frame(state_vault, signal_vault) {
     yield omega["make_execution_frame"](state_vault, signal_vault)
 }
