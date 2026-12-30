@@ -772,9 +772,6 @@ private:
         plans_[0].fill(CombatAction::Guard);
         plans_[1].fill(CombatAction::Guard);
         plan_size_ = {0, 0};
-        if (mode_ != PlayMode::Versus) {
-            create_cpu_plan();
-        }
         scene_ = Scene::Plan;
         last_event_ = "PLAN LOCKED ONLY WHEN BOTH SIDES HAVE 8 / 8 ACTIONS.";
         previous_frame_ = Clock::now();
@@ -807,6 +804,9 @@ private:
         const std::size_t index = static_cast<std::size_t>(plan_size_[static_cast<std::size_t>(player)]);
         plans_[static_cast<std::size_t>(player)][index] = action;
         ++plan_size_[static_cast<std::size_t>(player)];
+        if (player == 0 && mode_ != PlayMode::Versus && plan_size_[0] == 8) {
+            create_cpu_plan();
+        }
         if (plan_size_[0] == 8 && plan_size_[1] == 8) start_combat_round();
     }
 
