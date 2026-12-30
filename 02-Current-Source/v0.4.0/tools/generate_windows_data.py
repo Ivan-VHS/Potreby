@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Generate the Windows host's compile-time roster and arena tables.
+"""Generate validated Windows host tables from Potreby's versioned data.
 
-The JSON manifests remain the source of truth. This tool deliberately rejects
-partial or malformed game data instead of silently shipping a truncated roster.
+fighters.v1.json is intentionally the first fourteen-character gameplay
+manifest. The remaining fifteen active identities and their initial tactical
+stats live in fighter_roster_30.json, so both sources are required.
 """
 from __future__ import annotations
 
 import argparse
 import json
 from pathlib import Path
+from typing import Any
 
 
 def cpp_string(value: str) -> str:
@@ -21,21 +23,91 @@ def accent_value(value: str) -> int:
     return int(value[1:], 16)
 
 
-def build_header(fighters_doc: dict, arenas_doc: dict) -> str:
-    fighters = fighters_doc.get("fighters")
+def collect_fighters(fighters_doc: dict[str, Any],
+                     roster_doc: dict[str, Any]) -> list[dict[str, Any]]:
+    source_entries = fighters_doc.get("fighters")
+    originals = roster_doc.get("original_fighters")
+    additions = roster_doc.get("added_fighters")
+
+    if not isinstance(source_entries, list) or len(source_entries) != 14:
+        raise ValueError("fighters.v1.json must contain the 14 original gameplay fighters")
+    if not isinstance(originals, list) or len(originals) != 14:
+        raise ValueError("fighter_roster_30.json must contain 14 original fighters")
+    if not isinstance(additions, list) or len(additions) != 15:
+        raise ValueError("fighter_roster_30.json must contain 15 added fighters")
+    if roster_doc.get("active_named_fighters") != 29:
+        raise ValueError("fighter_roster_30.json must declare exactly 29 active fighters")
+
+    source_by_id = {
+        str(entry.get("id", "")): entry
+        for entry in source_entries
+    }
+    if "" in source_by_id or len(source_by_id) != len(source_entries):
+        raise ValueError("original fighter ids are missing or duplicated")
+
+    original_ids = {str(entry.get("id", "")) for entry in originals}
+    if original_ids != set(source_by_id):
+        raise ValueError("the original roster does not match fighters.v1.json")
+
+    ordered: list[dict[str, Any]] = []
+    for roster_entry in originals:
+        fighter_id = str(roster_entry["id"])
+        source = dict(source_by_id[fighter_id])
+        source["name"] = roster_entry.get("name") or source.get("name")
+        source["display_name_en"] = (
+            roster_entry.get("display_name") or source.get("display_name_en")
+        )
+        ordered.append(source)
+
+    for entry in additions:
+        fighter_id = str(entry.get("id", "")).strip()
+        name = str(entry.get("display_name") or entry.get("name") or "").strip()
+        required_stats = ("hp", "punch", "kick", "speed", "guard")
+        if not fighter_id or not name:
+            raise ValueError("an added fighter is missing its id or display name")
+        if any(key not in entry for key in required_stats):
+            raise ValueError(f"{name}: the added-fighter roster stats are incomplete")
+
+        ordered.append({
+            "id": fighter_id,
+            "name": name,
+            "display_name_en": name,
+            "alias": entry.get("alias", ""),
+            "archetype": entry.get("archetype", "balanced"),
+            # Expansion entries do not yet define identity accent tokens.
+            # Keep the approved black / white / yellow interface palette.
+            "identity_accent": entry.get("identity_accent", "#FFE600"),
+            "native_tactical": {
+                "hp": entry["hp"],
+                "punch": entry["punch"],
+                "kick": entry["kick"],
+                "speed_rating": entry["speed"],
+                "guard": entry["guard"],
+            },
+        })
+
+    ids = [str(entry["id"]) for entry in ordered]
+    names = [
+        str(entry.get("display_name_en") or entry.get("name") or "").strip()
+        for entry in ordered
+    ]
+    if len(set(ids)) != 29 or len(set(names)) != 29 or any(not name for name in names):
+        raise ValueError("the merged 29-fighter roster contains missing or duplicate identities")
+
+    return ordered
+
+
+def build_header(fighters_doc: dict[str, Any],
+                 roster_doc: dict[str, Any],
+                 arenas_doc: dict[str, Any]) -> str:
+    fighters = collect_fighters(fighters_doc, roster_doc)
     arenas = arenas_doc.get("arenas")
-    if not isinstance(fighters, list) or len(fighters) != 29:
-        raise ValueError("fighters.v1.json must contain exactly 29 playable fighters")
     if not isinstance(arenas, list) or len(arenas) != 9:
         raise ValueError("arenas.v1.json must contain exactly 9 arenas")
 
-    names: set[str] = set()
     fighter_rows: list[str] = []
     for entry in fighters:
         name = str(entry.get("display_name_en") or entry.get("name") or "").strip()
-        if not name or name in names:
-            raise ValueError(f"fighter name is missing or duplicated: {name!r}")
-        names.add(name)
         tactical = entry.get("native_tactical")
         if not isinstance(tactical, dict):
             raise ValueError(f"{name}: native_tactical stats are required")
@@ -74,7 +146,7 @@ def build_header(fighters_doc: dict, arenas_doc: dict) -> str:
             ]) + "}"
         )
 
-    return """// Generated from data/fighters.v1.json and data/arenas.v1.json.
+    return """// Generated from the original gameplay data, 29-fighter roster and arena manifests.
 // Do not edit by hand; run tools/generate_windows_data.py.
 #pragma once
 
@@ -116,17 +188,18 @@ inline constexpr std::array<ArenaEntry, 9> kArenas{{
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--fighters", required=True, type=Path)
+    parser.add_argument("--roster", required=True, type=Path)
     parser.add_argument("--arenas", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
 
     fighters_doc = json.loads(args.fighters.read_text(encoding="utf-8"))
+    roster_doc = json.loads(args.roster.read_text(encoding="utf-8"))
     arenas_doc = json.loads(args.arenas.read_text(encoding="utf-8"))
-    result = build_header(fighters_doc, arenas_doc)
+    result = build_header(fighters_doc, roster_doc, arenas_doc)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(result, encoding="utf-8", newline="\n")
-    print(f"Generated {len(fighters_doc['fighters'])} fighters and "
-          f"{len(arenas_doc['arenas'])} arenas: {args.output}")
+    print(f"Generated 29 fighters and 9 arenas: {args.output}")
     return 0
 
 
