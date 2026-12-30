@@ -11,30 +11,14 @@ namespace potreby {
 inline constexpr std::size_t kCombatCellCount = 8;
 inline constexpr int kProceduresPerCell = 15;
 inline constexpr int kCombatTicksPerSecond = 60;
-inline constexpr int kGuardPressureBase = 700;
-inline constexpr int kGuardPressurePerGuard = 3;
-inline constexpr int kGuardBreakDurationTicks = 42;
-
-inline constexpr int guardPressureLimitFor(int guard_strength) noexcept
-{
-    return kGuardPressureBase + guard_strength * kGuardPressurePerGuard;
-}
 
 enum class CombatAction : std::uint8_t { Hand = 0, Foot = 1, Guard = 2 };
-enum class LimbSide : std::uint8_t { Left = 0, Right = 1 };
-inline LimbSide nextLimbSide(bool& next_right) noexcept
-{
-    const LimbSide side = next_right ? LimbSide::Right : LimbSide::Left;
-    next_right = !next_right;
-    return side;
-}
 enum class CombatMotion : std::uint8_t {
-    Idle, Advancing, Running, Retreating, JumpStarting, Jumping, JumpLanding, Dashing,
-    Crouching, Attacking, Guarding, Parrying, Falling, Hitstun, Recovering, Knockout
+    Idle, Advancing, Retreating, Jumping, Attacking, Guarding, Hitstun, Knockout
 };
 enum class CombatEventType : std::uint8_t {
     CellStarted, ProcedureStarted, ComboActivated, AttackStarted,
-    HitConnected, AttackBlocked, CounterConnected, GuardBreak, CellCompleted, RoundCompleted
+    HitConnected, AttackBlocked, CounterConnected, CellCompleted, RoundCompleted
 };
 
 struct FighterCombatDefinition {
@@ -44,10 +28,6 @@ struct FighterCombatDefinition {
     int foot_damage = 82;
     int movement_speed = 7;
     int guard_strength = 100;
-    std::string signature_input;
-    std::string signature_name;
-    int signature_damage = 0;
-    std::string desperation_input;
 };
 
 struct FighterCombatState {
@@ -55,25 +35,12 @@ struct FighterCombatState {
     int health = 1000;
     int x = 0;
     int jump_height = 0;
-    int jump_elapsed_ticks = 0;
-    int jump_total_ticks = 0;
     int facing = 1;
     int stun_ticks = 0;
-    int guard_pressure = 0;
-    int guard_pressure_limit = 1000;
-    int guard_break_ticks = 0;
-    int recovery_ticks = 0;
-    int recovery_elapsed_ticks = 0;
-    int recovery_total_ticks = 0;
     int attack_elapsed_ticks = -1;
-    int attack_total_ticks = 1;
-    CombatAction attack_action = CombatAction::Hand;
-    LimbSide attack_side = LimbSide::Right;
     bool guarding = false;
     bool attacking = false;
     bool hit_applied = false;
-    bool special_attack = false;
-    bool ultimate_attack = false;
     CombatMotion motion = CombatMotion::Idle;
 };
 
@@ -116,7 +83,6 @@ public:
     [[nodiscard]] int current_procedure() const noexcept;
     [[nodiscard]] int current_cell_duration_ticks() const noexcept;
     [[nodiscard]] int current_cell_elapsed_ticks() const noexcept;
-    [[nodiscard]] int hitstop_ticks() const noexcept;
     [[nodiscard]] int current_cell_duration_seconds() const noexcept;
     [[nodiscard]] int completed_cells() const noexcept;
     [[nodiscard]] int procedures_started(std::size_t cell) const noexcept;
@@ -143,21 +109,13 @@ private:
         int tactical_variant = 0;
         int combo_damage_percent = 100;
         int combo_counter_damage = 0;
-        int pending_special_damage = 0;
-        bool pending_special_unblockable = false;
-        bool attack_unblockable = false;
-        std::string pending_special_name;
         CombatAction attack_action = CombatAction::Hand;
-        bool next_hand_right = true;
-        bool next_foot_right = true;
         bool combo_active = false;
     };
     struct ComboInfo {
-        std::string name;
+        const char* name = nullptr;
         int damage_percent = 100;
         int counter_damage = 0;
-        int special_damage = 0;
-        bool unblockable = false;
     };
     struct Rect { int left = 0; int right = 0; int bottom = 0; int top = 0; };
     struct Contact {
@@ -180,7 +138,6 @@ private:
     int current_procedure_ = -1;
     int cell_elapsed_ticks_ = 0;
     int total_ticks_ = 0;
-    int hitstop_ticks_ = 0;
     double fractional_ticks_ = 0.0;
     bool active_ = false;
     bool finished_ = false;
@@ -195,7 +152,7 @@ private:
     [[nodiscard]] static bool overlaps(const Rect& first, const Rect& second) noexcept;
     [[nodiscard]] Rect make_hurtbox(const FighterRuntime& fighter) const noexcept;
     [[nodiscard]] Rect make_hitbox(const FighterRuntime& fighter) const noexcept;
-    [[nodiscard]] ComboInfo combo_for_cell(int player, std::size_t cell) const;
+    [[nodiscard]] ComboInfo combo_for_cell(int player, std::size_t cell) const noexcept;
 
     void emit(CombatEventType type, int actor, int damage, std::string message);
     void begin_cell();

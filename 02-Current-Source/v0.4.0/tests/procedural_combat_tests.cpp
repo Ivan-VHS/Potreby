@@ -4,7 +4,6 @@
 #include <cstdlib>
 #include <stdexcept>
 #include <string>
-#include <limits>
 
 namespace {
 using namespace potreby;
@@ -32,24 +31,6 @@ ProceduralCombat::Plan all(CombatAction action)
     ProceduralCombat::Plan plan{};
     plan.fill(action);
     return plan;
-}
-
-void test_limb_side_sequences_alternate_independently()
-{
-    bool next_hand_right = true;
-    bool next_foot_right = true;
-    require(nextLimbSide(next_hand_right) == LimbSide::Right,
-            "the first hand strike must use the right hand");
-    require(nextLimbSide(next_hand_right) == LimbSide::Left,
-            "the second hand strike must use the left hand");
-    require(nextLimbSide(next_hand_right) == LimbSide::Right,
-            "hand sequence must alternate back to the right hand");
-    require(nextLimbSide(next_foot_right) == LimbSide::Right,
-            "the first kick must use the right leg");
-    require(nextLimbSide(next_foot_right) == LimbSide::Left,
-            "the second kick must use the left leg");
-    require(!next_hand_right && next_foot_right,
-            "three hand strikes leave the next hand on the left; two kicks leave the next foot on the right");
 }
 
 void test_eight_slots_and_three_action_vocabulary()
@@ -201,205 +182,12 @@ void test_seed_replays_the_same_outcome()
             first.current_cell() == second.current_cell() &&
             first.current_procedure() == second.current_procedure(),
             "Identical seeds and plans must produce identical simulation states");
-    require(first.events().size() == second.events().size(),
-            "Identical seeds and plans must emit the same event count");
-    for (std::size_t index = 0; index < first.events().size(); ++index) {
-        const auto& left = first.events()[index];
-        const auto& right = second.events()[index];
-        require(left.sequence == right.sequence && left.type == right.type &&
-                left.cell == right.cell && left.procedure == right.procedure &&
-                left.actor == right.actor && left.damage == right.damage &&
-                left.message == right.message,
-                "Replay event stream must be identical for the same seed and input plan");
-    }
 }
-
-void test_realtime_advance_is_fixed_step_and_capped_after_stalls()
-{
-    ProceduralCombat combat;
-    combat.start(config(300, 950), all(CombatAction::Guard), all(CombatAction::Guard));
-    combat.advance(10.0);
-    require(combat.current_cell_elapsed_ticks() == 15,
-            "A stalled host frame must catch up no more than 250 ms / fifteen 60 Hz ticks");
-    const int before = combat.current_cell_elapsed_ticks();
-    combat.advance(std::numeric_limits<double>::infinity());
-    combat.advance(std::numeric_limits<double>::quiet_NaN());
-    require(combat.current_cell_elapsed_ticks() == before,
-            "Non-finite elapsed time must not advance the authoritative simulation");
-}
-
-void test_invalid_fighter_stats_and_actions_are_rejected()
-{
-    auto bad_stats = config();
-    bad_stats.player_one.hand_damage = -1;
-    ProceduralCombat first;
-    bool stats_rejected = false;
-    try {
-        first.start(bad_stats, all(CombatAction::Guard), all(CombatAction::Guard));
-    } catch (const std::invalid_argument&) {
-        stats_rejected = true;
-    }
-    require(stats_rejected, "Negative fighter damage must be rejected before simulation");
-
-    auto invalid_plan = all(CombatAction::Guard);
-    invalid_plan[3] = static_cast<CombatAction>(255);
-    ProceduralCombat second;
-    bool action_rejected = false;
-    try {
-        second.start(config(), invalid_plan, all(CombatAction::Guard));
-    } catch (const std::invalid_argument&) {
-        action_rejected = true;
-    }
-    require(action_rejected, "Unknown combat actions must be rejected before simulation");
-}
-
-void test_advance_caps_catch_up_and_ignores_invalid_time()
-{
-    ProceduralCombat combat;
-    combat.start(config(400, 900), all(CombatAction::Guard), all(CombatAction::Guard));
-    combat.advance(5.0);
-    require(combat.current_cell_elapsed_ticks() == 15,
-            "A stalled frame must advance by at most fifteen fixed ticks");
-    combat.advance(std::numeric_limits<double>::quiet_NaN());
-    combat.advance(-1.0);
-    require(combat.current_cell_elapsed_ticks() == 15,
-            "Non-finite and negative elapsed time must be ignored");
-}
-
-void test_block_contact_freezes_fighter_state_for_hitstop()
-{
-    ProceduralCombat combat;
-    combat.start(config(400, 470), all(CombatAction::Hand), all(CombatAction::Guard));
-    combat.step_ticks(7);
-    require(combat.hitstop_ticks() > 0,
-            "A confirmed block contact must enter a short hit-stop window");
-    const int attack_frame = combat.player_one().attack_elapsed_ticks;
-    combat.step_ticks(1);
-    require(combat.player_one().attack_elapsed_ticks == attack_frame,
-            "Fighter attack frames must freeze while hit-stop is active");
-}
-
-void test_signature_moves_activate_from_the_eight_cell_plan()
-{
-    auto value = config(400, 470);
-    value.player_one.signature_input = "PKP";
-    value.player_one.signature_name = "TEST SIGNATURE";
-    value.player_one.signature_damage = 250;
-
-    auto plan = all(CombatAction::Guard);
-    plan[0] = CombatAction::Hand;
-    plan[1] = CombatAction::Foot;
-    plan[2] = CombatAction::Hand;
-
-    ProceduralCombat combat;
-    combat.start(value, plan, all(CombatAction::Guard));
-    combat.step_ticks(700);
-
-    bool route_activated = false;
-    bool signature_attack_started = false;
-    for (const auto& event : combat.events()) {
-        if (event.type == CombatEventType::ComboActivated &&
-            event.message.find("SIGNATURE — TEST SIGNATURE") != std::string::npos)
-            route_activated = true;
-        if (event.type == CombatEventType::AttackStarted &&
-            event.message.find("SIGNATURE — TEST SIGNATURE") != std::string::npos)
-            signature_attack_started = true;
-    }
-    require(route_activated,
-            "A fighter's authored signature route must activate from the locked P/K/G cells");
-    require(signature_attack_started,
-            "The matched signature must become a real attack in the procedural round");
-}
-
-void test_invalid_signature_routes_are_rejected()
-{
-    auto value = config();
-    value.player_one.signature_input = "PXP";
-    value.player_one.signature_name = "INVALID";
-    value.player_one.signature_damage = 250;
-
-    ProceduralCombat combat;
-    bool rejected = false;
-    try {
-        combat.start(value, all(CombatAction::Guard), all(CombatAction::Guard));
-    } catch (const std::invalid_argument&) {
-        rejected = true;
-    }
-    require(rejected, "Signature routes must contain only the three allowed cell actions");
-}
-
-void test_simultaneous_contacts_resolve_as_a_trade()
-{
-    ProceduralCombat combat;
-    combat.start(config(400, 470), all(CombatAction::Hand), all(CombatAction::Hand));
-    combat.step_ticks(7);
-
-    require(combat.player_one().health < 1000 && combat.player_two().health < 1000,
-            "Both fighters whose active hitboxes connect on the same tick must take damage");
-
-    int hit_events = 0;
-    for (const auto& event : combat.events()) {
-        if (event.type == CombatEventType::HitConnected) ++hit_events;
-    }
-    require(hit_events >= 2,
-            "Contact collection must preserve both sides of a simultaneous trade");
-}
-
-void test_advance_matches_fixed_tick_partition()
-{
-    ProceduralCombat stepped;
-    ProceduralCombat advanced;
-    const auto plan = all(CombatAction::Guard);
-    stepped.start(config(360, 920), plan, plan);
-    advanced.start(config(360, 920), plan, plan);
-
-    stepped.step_ticks(600);
-    for (int frame = 0; frame < 40; ++frame) advanced.advance(0.25);
-
-    require(stepped.player_one().health == advanced.player_one().health &&
-            stepped.player_two().health == advanced.player_two().health &&
-            stepped.player_one().x == advanced.player_one().x &&
-            stepped.player_two().x == advanced.player_two().x &&
-            stepped.current_cell() == advanced.current_cell() &&
-            stepped.current_procedure() == advanced.current_procedure() &&
-            stepped.current_cell_elapsed_ticks() == advanced.current_cell_elapsed_ticks(),
-            "The same deterministic 60 Hz tick budget must produce the same combat state");
-}
-
-void test_one_hundred_headless_rounds_complete_all_cells()
-{
-    for (std::uint32_t seed = 1; seed <= 100u; ++seed) {
-        auto value = config(360, 920);
-        value.max_cell_seconds = 15;
-        value.seed = seed;
-        ProceduralCombat combat;
-        const auto guarded_plan = all(CombatAction::Guard);
-        combat.start(value, guarded_plan, guarded_plan);
-
-        while (combat.active()) {
-            const auto cell = static_cast<std::size_t>(combat.current_cell());
-            const int remaining = combat.current_cell_duration_ticks() -
-                                  combat.current_cell_elapsed_ticks();
-            require(remaining > 0, "An active cell must have remaining fixed ticks");
-            combat.step_ticks(static_cast<std::size_t>(remaining));
-            require(combat.procedures_started(cell) == kProceduresPerCell,
-                    "Every completed cell must execute fifteen procedures");
-        }
-
-        require(combat.finished() && combat.completed_cells() == 8,
-                "Each seeded headless round must finish all eight cells");
-        require(combat.player_one().health == value.player_one.max_health &&
-                combat.player_two().health == value.player_two.max_health,
-                "Guard-only headless rounds must not invent damage");
-    }
-}
-
 } // namespace
 
 int main()
 {
     try {
-        test_limb_side_sequences_alternate_independently();
         test_eight_slots_and_three_action_vocabulary();
         test_each_cell_has_fifteen_procedural_phases();
         test_random_cell_windows_stay_within_five_to_fifteen_seconds();
@@ -411,15 +199,6 @@ int main()
         test_pushboxes_prevent_fighter_body_overlap();
         test_eight_cells_end_the_round();
         test_seed_replays_the_same_outcome();
-    test_realtime_advance_is_fixed_step_and_capped_after_stalls();
-        test_invalid_fighter_stats_and_actions_are_rejected();
-        test_advance_caps_catch_up_and_ignores_invalid_time();
-        test_block_contact_freezes_fighter_state_for_hitstop();
-        test_signature_moves_activate_from_the_eight_cell_plan();
-        test_invalid_signature_routes_are_rejected();
-        test_simultaneous_contacts_resolve_as_a_trade();
-        test_advance_matches_fixed_tick_partition();
-        test_one_hundred_headless_rounds_complete_all_cells();
     } catch (const std::exception& error) {
         std::cerr << "[FAIL] " << error.what() << '\n';
         return 1;

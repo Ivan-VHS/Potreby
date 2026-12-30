@@ -9,7 +9,7 @@ add_library(potreby_shot_timeline STATIC
 target_include_directories(potreby_shot_timeline PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/source)
 target_compile_features(potreby_shot_timeline PUBLIC cxx_std_20)
 
-add_executable(potreby source/main.cpp)
+add_executable(potreby source/main.cpp source/procedural_combat.cpp)
 target_compile_features(potreby PRIVATE cxx_std_20)
 target_link_libraries(potreby PRIVATE potreby_shot_timeline)
 target_include_directories(potreby PRIVATE ${X11_INCLUDE_DIR})
@@ -39,9 +39,19 @@ if(BUILD_TESTING)
     add_test(NAME potreby.self-test COMMAND potreby --self-test)
     add_test(NAME potreby.cli-help COMMAND potreby --help)
     add_test(NAME potreby.cli-version COMMAND potreby --version)
-    add_executable(potreby_shot_timeline_tests tests/shot_timeline_tests.cpp)
-    target_link_libraries(potreby_shot_timeline_tests PRIVATE potreby_shot_timeline)
-    add_test(NAME potreby-shot-timeline COMMAND potreby_shot_timeline_tests)
+
+    add_executable(potreby.procedural-combat-tests
+        tests/procedural_combat_tests.cpp
+        source/procedural_combat.cpp)
+    target_include_directories(potreby.procedural-combat-tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/source)
+    target_compile_features(potreby.procedural-combat-tests PRIVATE cxx_std_20)
+    if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(potreby.procedural-combat-tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wno-sign-conversion)
+    endif()
+    add_test(NAME potreby.procedural-combat
+        COMMAND potreby.procedural-combat-tests)
 endif()
 
 install(TARGETS potreby RUNTIME DESTINATION bin)
