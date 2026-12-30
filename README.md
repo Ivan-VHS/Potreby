@@ -12,6 +12,8 @@
 
 ## Features
 
+- Optional native NVIDIA + OpenAI AI foundation: NVIDIA NIM-compatible inference, OpenAI Responses API transport, and opt-in Nsight Systems profiling. See [NVIDIA + OpenAI integration](docs/NVIDIA_OPENAI_INTEGRATION.md).
+
 - Native Linux application built with C++20, CMake and X11; no cloud service is required.
 - 29 named fighters in the roster catalog. The 30th roster slot is reserved and is not selectable.
 - 15 added fighter entries have pose-atlas material; the original 14 use the portrait atlas and vector/procedural fallbacks while animation work continues.
