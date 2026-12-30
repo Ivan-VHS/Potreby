@@ -10,8 +10,8 @@ page or a separate rules implementation.
 - Procedural 2D arcade presentation with per-fighter motion profiles and
   deterministic pose sampling.
 - The repository's 29-fighter roster and nine arena definitions, generated
-  directly from the versioned JSON manifests in
-  `02-Current-Source/v0.4.0/data/`.
+  directly from `data/fighters.v1.json`,
+  `assets/fighters/fighter_roster_30.json` and `data/arenas.v1.json`.
 - The shared 60 Hz procedural combat engine: eight planned cells per player,
   three actions per cell (Hand, Foot, Guard), 15 tactical phases per cell,
   hitbox/hurtbox contact, block, hitstun, recovery, pushboxes and combo routes.
