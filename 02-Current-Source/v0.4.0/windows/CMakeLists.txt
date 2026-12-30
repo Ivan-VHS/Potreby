@@ -14,7 +14,7 @@ add_executable(potreby-windows WIN32
 )
 target_include_directories(potreby-windows PRIVATE "${POTREBY_V040_ROOT}/source")
 target_compile_features(potreby-windows PRIVATE cxx_std_20)
-target_compile_definitions(potreby-windows PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX)
+target_compile_definitions(potreby-windows PRIVATE UNICODE _UNICODE)
 target_link_libraries(potreby-windows PRIVATE user32 gdi32)
 set_target_properties(potreby-windows PROPERTIES
     OUTPUT_NAME "Potreby"
