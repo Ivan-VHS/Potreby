@@ -175,6 +175,14 @@ if(POTREBY_ENABLE_NVIDIA_NSIGHT_PROFILE)
 endif()
 
 if(BUILD_TESTING)
+    add_executable(potreby.combat-planner-tests
+        "${POTREBY_TEST_DIR}/combat_planner_tests.cpp"
+        "${POTREBY_SOURCE_DIR}/combat_planner.cpp")
+    target_include_directories(potreby.combat-planner-tests PRIVATE "${POTREBY_SOURCE_DIR}")
+    target_compile_features(potreby.combat-planner-tests PRIVATE cxx_std_20)
+    potreby_enable_warnings(potreby.combat-planner-tests)
+    add_test(NAME potreby.combat-planner COMMAND potreby.combat-planner-tests)
+
     add_executable(potreby.procedural-combat-tests "${POTREBY_TEST_DIR}/procedural_combat_tests.cpp" "${POTREBY_SOURCE_DIR}/procedural_combat.cpp")
     target_include_directories(potreby.procedural-combat-tests PRIVATE "${POTREBY_SOURCE_DIR}")
     target_compile_features(potreby.procedural-combat-tests PRIVATE cxx_std_20)
