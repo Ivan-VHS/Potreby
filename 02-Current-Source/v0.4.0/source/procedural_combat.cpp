@@ -2,6 +2,7 @@
 #include "procedural_combat_authoring.hpp"
 
 #include <algorithm>
+#include <bit>
 #include <cmath>
 #include <numeric>
 #include <stdexcept>
@@ -269,6 +270,10 @@ std::uint64_t ProceduralCombat::state_hash() const noexcept
     add_int(hitstop_ticks_);
     hash_u64(hash, random_state_);
     hash_u64(hash, event_sequence_);
+    hash_u64(hash, std::bit_cast<std::uint64_t>(fractional_ticks_));
+    hash_u64(hash, config_.seed);
+    add_int(config_.player_one_start_x);
+    add_int(config_.player_two_start_x);
     hash_u64(hash, active_ ? 1u : 0u);
     hash_u64(hash, finished_ ? 1u : 0u);
     add_int(winner_);
@@ -285,6 +290,10 @@ std::uint64_t ProceduralCombat::state_hash() const noexcept
         add_int(fighter.definition.foot_damage);
         add_int(fighter.definition.movement_speed);
         add_int(fighter.definition.guard_strength);
+        hash_string(hash, fighter.definition.signature_input);
+        hash_string(hash, fighter.definition.signature_name);
+        add_int(fighter.definition.signature_damage);
+        hash_string(hash, fighter.definition.desperation_input);
         hash_string(hash, state.name);
         add_int(state.health);
         add_int(state.x);
@@ -293,6 +302,12 @@ std::uint64_t ProceduralCombat::state_hash() const noexcept
         add_int(state.jump_total_ticks);
         add_int(state.facing);
         add_int(state.stun_ticks);
+        add_int(state.guard_pressure);
+        add_int(state.guard_pressure_limit);
+        add_int(state.guard_break_ticks);
+        add_int(state.recovery_ticks);
+        add_int(state.recovery_elapsed_ticks);
+        add_int(state.recovery_total_ticks);
         add_int(state.attack_elapsed_ticks);
         add_int(state.attack_total_ticks);
         add_int(static_cast<int>(state.attack_side));
@@ -301,6 +316,9 @@ std::uint64_t ProceduralCombat::state_hash() const noexcept
         hash_u64(hash, state.guarding ? 1u : 0u);
         hash_u64(hash, state.attacking ? 1u : 0u);
         hash_u64(hash, state.hit_applied ? 1u : 0u);
+        hash_u64(hash, state.special_attack ? 1u : 0u);
+        hash_u64(hash, state.ultimate_attack ? 1u : 0u);
+        hash_u64(hash, static_cast<std::uint64_t>(state.attack_action));
         hash_u64(hash, static_cast<std::uint64_t>(state.motion));
         add_int(fighter.cooldown_ticks);
         add_int(fighter.jump_remaining_ticks);
@@ -314,8 +332,20 @@ std::uint64_t ProceduralCombat::state_hash() const noexcept
         add_int(fighter.tactical_variant);
         add_int(fighter.combo_damage_percent);
         add_int(fighter.combo_counter_damage);
+        add_int(fighter.pending_special_damage);
+        hash_u64(hash, fighter.pending_special_unblockable ? 1u : 0u);
+        hash_u64(hash, fighter.attack_unblockable ? 1u : 0u);
+        hash_string(hash, fighter.pending_special_name);
+        hash_string(hash, fighter.active_combo_name);
         hash_u64(hash, static_cast<std::uint64_t>(fighter.attack_action));
         hash_u64(hash, fighter.combo_active ? 1u : 0u);
+        hash_u64(hash, fighter.forced_reversal ? 1u : 0u);
+        hash_u64(hash, fighter.cancel_window_ticks);
+        hash_u64(hash, fighter.previous_hitbox_valid ? 1u : 0u);
+        add_int(fighter.previous_hitbox_left);
+        add_int(fighter.previous_hitbox_right);
+        add_int(fighter.previous_hitbox_bottom);
+        add_int(fighter.previous_hitbox_top);
         hash_u64(hash, fighter.action_override.has_value() ? 1u : 0u);
         if (fighter.action_override.has_value()) {
             hash_u64(hash, static_cast<std::uint64_t>(*fighter.action_override));
@@ -324,6 +354,20 @@ std::uint64_t ProceduralCombat::state_hash() const noexcept
         for (const auto action : plans_[index]) {
             hash_u64(hash, static_cast<std::uint64_t>(action));
         }
+        const auto& detailed = detailed_plans_[index];
+        hash_u64(hash, detailed.plan.locked ? 1u : 0u);
+        for (const CellSlot& slot : detailed.plan.cells) {
+            hash_u64(hash, static_cast<std::uint64_t>(slot.action));
+            hash_u64(hash, slot.randomizer_weight_permille);
+            hash_u64(hash, slot.cancel_window_ticks);
+            hash_u64(hash, slot.forced_reversal ? 1u : 0u);
+        }
+        hash_u64(hash, detailed.bridge.seed);
+        add_int(detailed.bridge.meter_remaining);
+        hash_u64(hash, detailed.bridge.repeated_action_count);
+        hash_u64(hash, detailed.bridge.damage_scaling_permille);
+        hash_u64(hash, detailed.bridge.next_slot);
+        hash_u64(hash, detailed.bridge.random_state);
     }
     for (std::size_t index = 0; index < cell_duration_ticks_.size(); ++index) {
         add_int(cell_duration_ticks_[index]);
