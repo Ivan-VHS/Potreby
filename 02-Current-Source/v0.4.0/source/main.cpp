@@ -380,6 +380,14 @@ class Game{
   ProceduralCombatConfig config{};
   config.player_one={FIGHTERS[p1].name,std::max(1,hp1),FIGHTERS[p1].punch,FIGHTERS[p1].kick,FIGHTERS[p1].speed,FIGHTERS[p1].guard};
   config.player_two={FIGHTERS[p2].name,std::max(1,hp2),FIGHTERS[p2].punch,FIGHTERS[p2].kick,FIGHTERS[p2].speed,FIGHTERS[p2].guard};
+  config.player_one.signature_input=FIGHTERS[p1].signature;
+  config.player_one.signature_name=FIGHTERS[p1].signatureName;
+  config.player_one.signature_damage=FIGHTERS[p1].signatureDamage;
+  config.player_one.desperation_input=FIGHTERS[p1].desperation;
+  config.player_two.signature_input=FIGHTERS[p2].signature;
+  config.player_two.signature_name=FIGHTERS[p2].signatureName;
+  config.player_two.signature_damage=FIGHTERS[p2].signatureDamage;
+  config.player_two.desperation_input=FIGHTERS[p2].desperation;
   config.arena_width=W;config.player_one_start_x=360;config.player_two_start_x=920;
   config.min_cell_seconds=5;config.max_cell_seconds=15;
   config.seed=static_cast<std::uint32_t>(seed)^
@@ -409,6 +417,18 @@ class Game{
    }else if(event.type==CombatEventType::AttackBlocked){
     const int targetX=event.actor==0?p1X:event.actor==1?p2X:(p1X+p2X)/2;
     makeParticles(static_cast<float>(targetX),430.0f,8,1);
+   }else if(event.type==CombatEventType::ComboActivated&&
+            (event.message.find("SIGNATURE")!=std::string::npos||
+             event.message.find("DESPERATION")!=std::string::npos)){
+    shake=std::max(shake,16.0f);
+    hitFlash=std::max(hitFlash,.45f);
+    const int actorX=event.actor==0?p1X:event.actor==1?p2X:(p1X+p2X)/2;
+    makeParticles(static_cast<float>(actorX),420.0f,22,2);
+   }else if(event.type==CombatEventType::GuardBreak){
+    const int targetX=event.actor==0?p1X:event.actor==1?p2X:(p1X+p2X)/2;
+    shake=std::max(shake,18.0f);
+    hitFlash=std::max(hitFlash,.58f);
+    makeParticles(static_cast<float>(targetX),430.0f,22,1);
    }
   }
   if(proceduralCombat.finished()){
@@ -861,6 +881,14 @@ void drawFight(){
   drawPortrait(40,27,p1);drawPortrait(705,27,p2);
   text(116,48,FIGHTERS[p1].name,{255,255,246});text(780,48,FIGHTERS[p2].name,{255,255,246});
   bar(116,58,436,hp1,maxHp(p1),false);bar(780,58,436,hp2,maxHp(p2),true);
+  const int p1GuardWidth=436*std::clamp(one.guard_pressure,0,one.guard_pressure_limit)/
+      std::max(1,one.guard_pressure_limit);
+  const int p2GuardWidth=436*std::clamp(two.guard_pressure,0,two.guard_pressure_limit)/
+      std::max(1,two.guard_pressure_limit);
+  rect(116,76,436,4,{42,42,42});rect(116,76,p1GuardWidth,4,{255,214,0});
+  rect(780,76,436,4,{42,42,42});rect(780+436-p2GuardWidth,76,p2GuardWidth,4,{255,214,0});
+  text(116,94,"GUARD PRESSURE",{255,214,0},9);
+  text(1117,94,"GUARD PRESSURE",{255,214,0},9);
   text(585,55,"CELL",{245,246,248});text(615,80,std::to_string(cell+1)+" / 8",{255,230,0});
   text(560,111,"PROC "+std::to_string(std::max(1,proceduralCombat.current_procedure()+1))+" / 15",{255,255,255});
   const int duration=std::max(1,proceduralCombat.current_cell_duration_ticks());
