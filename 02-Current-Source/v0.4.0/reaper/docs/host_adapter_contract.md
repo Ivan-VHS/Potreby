@@ -3,7 +3,7 @@
 Potreby has two deliberately separate execution surfaces:
 
 1. The shipped native C++20 core owns the authoritative 29-fighter combat state and deterministic 60 Hz procedural round.
-2. The Reaper modules provide policy/reference contracts, state validation, typed event journaling and replay conformance. They do not replace the C++ resolver or run inside the native render loop.
+2. The Reaper modules provide policy/reference contracts, validators for the proposed read-only state projection, typed event journaling and replay conformance. The current C++ host does not yet feed live snapshots/events into these Reaper records. They do not replace the C++ resolver or run inside the native render loop.
 
 The .rpr API retains historical compatibility functions (new_local_match, tick_local, the timed v2 round and the earlier contact round). New integrations should use the Stage Omega contracts for the current native game's eight-cell / three-action record shape, not infer that the older prototype engines are behaviorally identical to the active C++ resolver.
 
@@ -68,4 +68,5 @@ The Reaper runtime currently depends on its documented package/runtime. Its sour
 - no Python or Reaper interpreter is launched by the native game;
 - no per-frame IPC bridge is claimed;
 - no full combat parity is claimed;
+- no live C++-to-Reaper snapshot/event bridge is claimed yet;
 - the Reaper files are executable contract tests, not the shipped simulation backend.
