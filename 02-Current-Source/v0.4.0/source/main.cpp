@@ -1009,15 +1009,12 @@ void drawFight(){
           {245,246,248},10);
   }
   void drawMusicStatus(){
-  const std::string title(musicPlayer.track_title());
-  const std::string playback = !musicPlayer.enabled() ? "MUSIC OFF" :
-      (musicPlayer.playing() ? "PLAYING" : "MUSIC READY");
-  const std::string line = playback + "  /  " +
-      (title.empty() ? "NO TRACK" : title) +
-      "  /  VOL " + std::to_string(musicPlayer.volume());
-  text(36,SH-16,line,{94,88,76},9);
- }
- void render(){switch(screen){case Screen::Title:drawTitle();break;case Screen::Select:drawSelect();break;case Screen::Plan:drawPlan();break;case Screen::Fight:drawFight();break;case Screen::Result:drawResult();break;case Screen::Training:drawTraining();break;case Screen::Gallery:drawGallery();break;case Screen::Atlas:drawAtlasLibrary();break;}drawMusicStatus();XFlush(d);}
+   const bool enabled=musicPlayer.enabled();
+   const bool playing=musicPlayer.playing();
+   const std::string status=!enabled?"MUSIC OFF (F10)":playing?"MUSIC PLAYING (F10)":"MUSIC READY (F10)";
+   text(SW-190,SH-14,status,playing?Color{255,230,0}:Color{170,178,188},9);
+  }
+  void render(){switch(screen){case Screen::Title:drawTitle();break;case Screen::Select:drawSelect();break;case Screen::Plan:drawPlan();break;case Screen::Fight:drawFight();break;case Screen::Result:drawResult();break;case Screen::Training:drawTraining();break;case Screen::Gallery:drawGallery();break;case Screen::Atlas:drawAtlasLibrary();break;}drawMusicStatus();XFlush(d);}
  void selectKey(KeySym k){
   auto step=[&](int&index,int delta){index=(index+delta+(int)FIGHTERS.size())%(int)FIGHTERS.size();};
   if(k==XK_Left||k==XK_a||k==XK_A)step(p1,-1);

@@ -77,9 +77,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          VERSION="$(python tools/release_quality.py version --root .)"
+          VERSION="$(python tools/release_quality.py version)"
           ARCHIVE="build-release/Potreby-$VERSION-Linux-x86_64.tar.gz"
-          python tools/release_quality.py verify-package --archive "$ARCHIVE" --version "$VERSION" --root .
+          python tools/release_quality.py verify-package --archive "$ARCHIVE" --version "$VERSION"
           python tools/verify_release.py --archive "$ARCHIVE" --binary build-release/bin/potreby --version "$VERSION" --source-ref "$GITHUB_REF" --source-sha "$GITHUB_SHA" --manifest "$RUNNER_TEMP/ci-package-integrity.json" --checksums "$RUNNER_TEMP/ci-package-integrity.SHA256SUMS"
 
       - name: Upload repository audit report

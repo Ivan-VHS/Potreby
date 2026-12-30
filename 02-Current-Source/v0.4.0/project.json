@@ -29,7 +29,7 @@
     "reaper_acceptance": "reaper/tests/test_potreby.rpr",
     "reaper_replay_acceptance": "reaper/tests/test_replay.rpr",
     "architecture_update": "docs/status-2026-12-24.md",
-    "audio_source_library": "../../Manifests/audio-source-library.v1.json",
+    "audio_source_library": "data/audio-source-library.v1.json",
     "music_playback": "source/music_player.cpp",
     "music_playback_tests": "tests/music_director_tests.cpp",
     "combat_pose_atlas_source": "assets/fighters/combat_pose_atlas.b64/part-01.txt",
