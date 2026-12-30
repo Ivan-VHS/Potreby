@@ -1,0 +1,86 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Ivan-VHS/Builder-UPT/main/schemas/ivan-vhs-velocity-profile.v1.schema.json",
+  "schema": "ivan-vhs.velocity-profile.v1",
+  "version": 1,
+  "project": {
+    "id": "potreby",
+    "repository": "Ivan-VHS/Potreby",
+    "role": "Native C++20 tactical fighting game with deterministic combat, roster and asset manifests.",
+    "primary_lane": "Game & Interactive Systems"
+  },
+  "style": {
+    "signature": "Ivan-VHS / VHS Signal Architect",
+    "operating_mode": [
+      "high-agency",
+      "builder-first",
+      "low-ceremony",
+      "evidence-led",
+      "reversible-by-default"
+    ],
+    "code": "Human-written, direct, cohesive functions, expressive names, no ornamental abstractions or generated-template sludge.",
+    "visual": "Black/graphite, white and signal-yellow; restrained VHS texture, clean hierarchy and low visual noise.",
+    "interaction": "Keyboard-first, fast feedback, a clear command surface and user-directed control."
+  },
+  "autonomy": {
+    "default_required_approvals_for_routine_changes": 0,
+    "do_not_forge_github_reviews": true,
+    "fast_lane": {
+      "enabled": true,
+      "opt_in_marker": "[VHS-FASTLANE]",
+      "label": "vhs:auto-merge",
+      "merge_method": "squash",
+      "requires_same_repository_branch": true,
+      "requires_all_workflows_success": true,
+      "requires_all_check_runs_success": true,
+      "docs_only": true,
+      "allowed_prefixes": [
+        "docs/"
+      ],
+      "allowed_root_files": [
+        "README.md",
+        "README.ru.md",
+        "README.uk.md",
+        "README.zh-CN.md",
+        "CHANGELOG.md"
+      ],
+      "blocked_prefixes": [
+        ".github/",
+        "src/",
+        "source/",
+        "Potreby/",
+        "tests/",
+        "Art/",
+        "Audio/",
+        "assets/",
+        "Manifests/",
+        "include/",
+        "CMakeLists.txt",
+        "docs/combat/",
+        "docs/gameplay/",
+        "docs/roster/"
+      ],
+      "max_changed_files": 25,
+      "max_changed_lines": 500
+    },
+    "human_review_required_for": [
+      "Preserve exactly eight planned cells per fighter, each selecting Hand, Foot or Guard.",
+      "Preserve the fixed 60 Hz simulation contract and deterministic replay behavior.",
+      "Changes to fighter roster, hitboxes, sprite manifests and release packages need targeted validation."
+    ]
+  },
+  "delivery": {
+    "build_orchestrator": "Builder-UPT",
+    "manifest": "builder-upt.json",
+    "fast_feedback": [
+      "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON",
+      "cmake --build build --parallel",
+      "ctest --test-dir build --output-on-failure"
+    ],
+    "verification_status": "partial-unverified-on-this-run"
+  },
+  "boundaries": [
+    "Preserve exactly eight planned cells per fighter, each selecting Hand, Foot or Guard.",
+    "Preserve the fixed 60 Hz simulation contract and deterministic replay behavior.",
+    "Changes to fighter roster, hitboxes, sprite manifests and release packages need targeted validation."
+  ]
+}
