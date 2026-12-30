@@ -11,6 +11,7 @@
 #include "procedural_combat.hpp"
 #include "windows_data.hpp"
 #include "native_policy.hpp"
+#include "native_game_input.hpp"
 #include "combat_planner.hpp"
 
 #include <algorithm>
@@ -606,15 +607,15 @@ private:
             undoAction(1);
             return;
         }
-        if (key == 'Z') applyAction(0, CombatAction::Hand);
-        else if (key == 'X') applyAction(0, CombatAction::Foot);
-        else if (key == 'C') applyAction(0, CombatAction::Guard);
+        if (key == 'Z') applyAction(0, combatActionForPlannerButton(PlannerButton::Hand));
+        else if (key == 'X') applyAction(0, combatActionForPlannerButton(PlannerButton::Foot));
+        else if (key == 'C') applyAction(0, combatActionForPlannerButton(PlannerButton::Guard));
         else if (mode_ == GameMode::Versus && key == 'N')
-            applyAction(1, CombatAction::Hand);
+            applyAction(1, combatActionForPlannerButton(PlannerButton::Hand));
         else if (mode_ == GameMode::Versus && key == 'M')
-            applyAction(1, CombatAction::Foot);
+            applyAction(1, combatActionForPlannerButton(PlannerButton::Foot));
         else if (mode_ == GameMode::Versus && key == VK_OEM_COMMA)
-            applyAction(1, CombatAction::Guard);
+            applyAction(1, combatActionForPlannerButton(PlannerButton::Guard));
         else if (key == VK_RETURN && readyToFight())
             launchRound();
     }
