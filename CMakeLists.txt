@@ -11,13 +11,20 @@ add_subdirectory(02-Current-Source/v0.4.0)
 
 if(BUILD_TESTING)
     find_package(Python3 COMPONENTS Interpreter REQUIRED)
+    # The generic repository gates are shared. ELF/TGZ release and installer
+    # checks are Linux package contracts; Windows has its own PE/ZIP verification
+    # step in the Windows workflow.
     set(POTREBY_PYTHON_TESTS
-        "release-quality|tests|test_release_quality.py"
-        "release-artifact-verifier|tools|test_verify_release.py"
         "ecosystem-calibration|tools|test_ecosystem_calibration.py"
         "repository-audit|tools|test_repository_audit.py"
-        "installer|tests|test_install_potreby.py"
     )
+    if(NOT WIN32)
+        list(APPEND POTREBY_PYTHON_TESTS
+            "release-quality|tests|test_release_quality.py"
+            "release-artifact-verifier|tools|test_verify_release.py"
+            "installer|tests|test_install_potreby.py"
+        )
+    endif()
     foreach(test_spec IN LISTS POTREBY_PYTHON_TESTS)
         string(REPLACE "|" ";" test_parts "${test_spec}")
         list(GET test_parts 0 test_name)
