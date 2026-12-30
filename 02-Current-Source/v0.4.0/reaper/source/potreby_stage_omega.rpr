@@ -241,7 +241,7 @@ export craft state_vault_commit(vault, next_snapshot) {
     ]
 }
 
-# Typed Signal Vault: [schema, capacity, next_sequence, sealed, events].
+# Typed Signal Vault: [schema, capacity, next_sequence, sealed, dispatch_cursor, events].
 export craft event_valid(event) {
     when kind(event) != "list" or size(event) != 7 { yield false }
     each index in [0, 1, 2, 3, 4, 5, 6] {
@@ -259,22 +259,25 @@ export craft event_valid(event) {
 export craft make_signal_vault(capacity) {
     assert(omega_integer(capacity) and capacity >= 1 and capacity <= 4096,
         "POTREBY_OMEGA_E004: signal capacity must be in 1..4096")
-    yield [POTREBY_OMEGA_SCHEMA, capacity, 1, false, []]
+    yield [POTREBY_OMEGA_SCHEMA, capacity, 1, false, 0, []]
 }
 
 export craft signal_vault_valid(vault) {
-    when kind(vault) != "list" or size(vault) != 5 { yield false }
+    when kind(vault) != "list" or size(vault) != 6 { yield false }
     when vault[0] != POTREBY_OMEGA_SCHEMA { yield false }
     when not omega_integer(vault[1]) or vault[1] < 1 or vault[1] > 4096 {
         yield false
     }
     when not omega_integer(vault[2]) or vault[2] < 1 { yield false }
     when vault[3] != true and vault[3] != false { yield false }
-    when kind(vault[4]) != "list" or size(vault[4]) > vault[1] { yield false }
+    when not omega_integer(vault[4]) or vault[4] < 0 { yield false }
+    when kind(vault[5]) != "list" or size(vault[5]) > vault[1] { yield false }
+    when vault[4] > size(vault[5]) { yield false }
+    when not vault[3] and vault[4] != 0 { yield false }
     vary previous_sequence := 0
     vary previous_tick := 0
     vary first_event := true
-    each event in vault[4] {
+    each event in vault[5] {
         when not event_valid(event) { yield false }
         when event[0] >= vault[2] { yield false }
         when first_event {
@@ -292,53 +295,55 @@ export craft signal_vault_valid(vault) {
 
 export craft signal_vault_append(vault, event) {
     when not signal_vault_valid(vault) { yield [false, vault] }
-    when vault[3] { yield [false, vault] }
+    when vault[3] or vault[4] != 0 { yield [false, vault] }
     when not event_valid(event) { yield [false, vault] }
     when event[0] != vault[2] { yield [false, vault] }
-    when size(vault[4]) > 0 and event[1] < vault[4][size(vault[4]) - 1][1] {
+    when size(vault[5]) > 0 and event[1] < vault[5][size(vault[5]) - 1][1] {
         yield [false, vault]
     }
 
     vary next_events := []
-    when size(vault[4]) < vault[1] {
-        each existing in vault[4] {
+    when size(vault[5]) < vault[1] {
+        each existing in vault[5] {
             change next_events := push(next_events, existing)
         }
     } otherwise {
         vary index := 1
-        loop while index < size(vault[4]) {
-            change next_events := push(next_events, vault[4][index])
+        loop while index < size(vault[5]) {
+            change next_events := push(next_events, vault[5][index])
             change index := index + 1
         }
     }
     change next_events := push(next_events, event)
     yield [
         true,
-        [vault[0], vault[1], vault[2] + 1, false, next_events]
+        [vault[0], vault[1], vault[2] + 1, false, 0, next_events]
     ]
 }
 
 export craft signal_vault_seal(vault) {
     assert(signal_vault_valid(vault), "POTREBY_OMEGA_E005: invalid Signal Vault")
     assert(not vault[3], "POTREBY_OMEGA_E006: Signal Vault is already sealed")
-    yield [vault[0], vault[1], vault[2], true, vault[4]]
+    yield [vault[0], vault[1], vault[2], true, 0, vault[5]]
 }
 
-export craft signal_dispatch_next(vault, cursor) {
+export craft signal_dispatch_next(vault) {
     assert(signal_vault_valid(vault) and vault[3],
         "POTREBY_OMEGA_E007: dispatch requires a sealed Signal Vault")
-    assert(omega_integer(cursor) and cursor >= 0,
-        "POTREBY_OMEGA_E008: dispatch cursor must be non-negative")
-    when cursor >= size(vault[4]) { yield [false, [], cursor] }
-    yield [true, vault[4][cursor], cursor + 1]
+    when vault[4] >= size(vault[5]) { yield [false, [], vault] }
+    yield [
+        true,
+        vault[5][vault[4]],
+        [vault[0], vault[1], vault[2], true, vault[4] + 1, vault[5]]
+    ]
 }
 
-export craft signal_vault_finish_dispatch(vault, cursor) {
+export craft signal_vault_finish_dispatch(vault) {
     assert(signal_vault_valid(vault) and vault[3],
         "POTREBY_OMEGA_E009: dispatch requires a sealed Signal Vault")
-    assert(omega_integer(cursor) and cursor == size(vault[4]),
+    assert(vault[4] == size(vault[5]),
         "POTREBY_OMEGA_E010: every signal must be dispatched exactly once")
-    yield [vault[0], vault[1], vault[2], false, []]
+    yield [vault[0], vault[1], vault[2], false, 0, []]
 }
 
 # Execution Frame: [schema, tick, revision, state_checksum,
@@ -352,7 +357,7 @@ export craft make_execution_frame(state_vault, signal_vault) {
         state_vault[2],
         state_vault[3],
         signal_vault[2] - 1,
-        size(signal_vault[4]),
+        size(signal_vault[5]),
         signal_vault[3]
     ]
 }
