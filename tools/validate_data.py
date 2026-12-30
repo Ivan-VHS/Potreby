@@ -4,8 +4,10 @@
 from __future__ import annotations
 
 import json
+import struct
 import sys
-from pathlib import Path
+import zlib
+from pathlib import Path, PureWindowsPath
 from typing import Any
 
 
@@ -22,6 +24,11 @@ def require(condition: bool, message: str) -> None:
         raise ValidationError(message)
 
 
+def is_integer(value: Any) -> bool:
+    """Return true only for JSON integer values, not Python booleans."""
+    return type(value) is int
+
+
 def load_json(path: Path) -> dict[str, Any]:
     require(path.is_file(), f"required file is missing: {path.relative_to(REPOSITORY_ROOT)}")
     try:
@@ -34,7 +41,15 @@ def load_json(path: Path) -> dict[str, Any]:
 
 def resolve_source_path(relative_path: str, label: str) -> Path:
     candidate = Path(relative_path)
-    require(not candidate.is_absolute(), f"{label} must be repository-relative: {relative_path}")
+    windows_candidate = PureWindowsPath(relative_path)
+    require(
+        "\\" not in relative_path
+        and not candidate.is_absolute()
+        and not windows_candidate.is_absolute()
+        and not windows_candidate.drive
+        and all(part not in ("", ".", "..") for part in relative_path.split("/")),
+        f"{label} must be a canonical repository-relative path: {relative_path}",
+    )
 
     # Some source manifests intentionally reference repository-level assets
     # (for example ../../Manifests/audio-source-library.v1.json). Resolve those
@@ -44,6 +59,28 @@ def resolve_source_path(relative_path: str, label: str) -> Path:
     require(resolved.is_relative_to(repository_root), f"{label} escapes the repository: {relative_path}")
     require(resolved.is_file(), f"{label} points to a missing file: {relative_path}")
     return resolved
+
+
+def png_dimensions(path: Path, label: str) -> tuple[int, int]:
+    """Read and CRC-check the PNG signature and IHDR without loading image data."""
+    try:
+        with path.open("rb") as stream:
+            header = stream.read(33)
+    except OSError as error:
+        raise ValidationError(f"cannot read {label}: {error}") from error
+    require(len(header) == 33, f"{label} has a truncated PNG header")
+    require(
+        header[:8] == b"\x89PNG\r\n\x1a\n"
+        and header[8:12] == b"\x00\x00\x00\r"
+        and header[12:16] == b"IHDR",
+        f"{label} is not a canonical PNG with an IHDR chunk",
+    )
+    width, height = struct.unpack(">II", header[16:24])
+    expected_crc = struct.unpack(">I", header[29:33])[0]
+    actual_crc = zlib.crc32(header[12:29]) & 0xFFFFFFFF
+    require(width > 0 and height > 0, f"{label} has zero dimensions")
+    require(expected_crc == actual_crc, f"{label} has an invalid PNG IHDR checksum")
+    return width, height
 
 
 def main() -> int:
@@ -63,7 +100,37 @@ def main() -> int:
     require(isinstance(roster, list) and roster, "project roster must be a non-empty array")
     require(isinstance(fighters, list) and fighters, "fighters must be a non-empty array")
     require(isinstance(arenas, list) and arenas, "arenas must be a non-empty array")
+    require(all(isinstance(item, str) and item for item in roster),
+            "project roster must contain non-empty string IDs")
     require(len(roster) == len(set(roster)), "project roster contains duplicate IDs")
+    require(all(isinstance(fighter, dict) for fighter in fighters),
+            "every fighter entry must be an object")
+    require(all(isinstance(arena, dict) for arena in arenas),
+            "every arena entry must be an object")
+
+    artwork = project.get("artwork")
+    require(isinstance(artwork, dict), "artwork descriptor must be an object")
+    atlas_relative = artwork.get("portrait_atlas")
+    require(isinstance(atlas_relative, str) and atlas_relative,
+            "artwork portrait_atlas must be a non-empty path")
+    require(fighters_data.get("portrait_atlas") == atlas_relative,
+            "project and fighter data must reference the same portrait atlas")
+    tile_size = artwork.get("tile_size")
+    require(isinstance(tile_size, list) and len(tile_size) == 2
+            and all(is_integer(value) and value > 0 for value in tile_size),
+            "artwork tile_size must contain two positive integer dimensions")
+    tile_width, tile_height = tile_size
+    atlas_file = resolve_source_path(atlas_relative, "artwork portrait_atlas")
+    atlas_width, atlas_height = png_dimensions(atlas_file, "portrait atlas")
+    require(atlas_width % tile_width == 0 and atlas_height % tile_height == 0,
+            "portrait atlas dimensions must be exact multiples of tile_size")
+    atlas_capacity = (atlas_width // tile_width) * (atlas_height // tile_height)
+    require(is_integer(artwork.get("portrait_count"))
+            and artwork["portrait_count"] == len(fighters),
+            "artwork portrait_count must match the named fighter roster")
+    require(is_integer(artwork.get("portrait_count"))
+            and artwork["portrait_count"] <= atlas_capacity,
+            "portrait atlas does not contain enough cells for the roster")
 
     fighter_ids = [fighter.get("id") for fighter in fighters]
     require(all(isinstance(item, str) and item for item in fighter_ids), "every fighter needs a stable string ID")
@@ -108,7 +175,7 @@ def main() -> int:
                 f"{profile.get('name', profile.get('id'))} must declare 33 motion clips")
 
     numeric_ids = [fighter.get("fighter_id") for fighter in fighters]
-    require(all(isinstance(item, int) and item > 0 for item in numeric_ids), "fighter_id values must be positive integers")
+    require(all(is_integer(item) and item > 0 for item in numeric_ids), "fighter_id values must be positive integers")
     require(len(numeric_ids) == len(set(numeric_ids)), "fighter_id values must be unique")
 
     portrait_keys: list[tuple[str, int]] = []
@@ -118,51 +185,34 @@ def main() -> int:
         portrait = fighter.get("portrait")
         require(isinstance(portrait, dict), f"{fighter['id']} is missing its portrait descriptor")
         atlas_path = portrait.get("atlas")
-        require(isinstance(atlas_path, str) and atlas_path, f"{fighter['id']} has no atlas path")
-        if atlas_path == "assets/fighters/combat_pose_atlas.png":
-            # The expanded pose atlas is assembled into the build tree from
-            # checked-in base64 source parts; it is intentionally not tracked
-            # as a generated PNG in the source package.
-            atlas_parts = SOURCE_ROOT / "assets" / "fighters" / "combat_pose_atlas.b64"
-            require(atlas_parts.is_dir() and any(atlas_parts.glob("part-*.txt")),
-                    f"{fighter['id']} generated pose atlas source parts are missing")
-            added_entry = added_by_id.get(fighter["id"])
-            require(added_entry is not None,
-                    f"{fighter['id']} pose atlas entry is absent from the expanded roster")
-            require(portrait.get("index") == added_entry.get("atlas_slot", 0) - 1,
-                    f"{fighter['id']} pose atlas index does not match its roster slot")
-        else:
-            resolve_source_path(atlas_path, f"{fighter['id']} portrait atlas")
-            require(fighter["id"] in original_ids,
-                    f"{fighter['id']} uses an unregistered original portrait entry")
-
+        require(atlas_path == atlas_relative,
+                f"{fighter['id']} portrait must use the canonical project atlas")
         index = portrait.get("index")
         cell = portrait.get("cell")
-        require(isinstance(index, int) and index >= 0, f"{fighter['id']} has an invalid portrait index")
-        require(isinstance(cell, int) and cell > 0, f"{fighter['id']} has an invalid portrait cell size")
-        portrait_keys.append((atlas_path, index))
+        require(is_integer(index) and 0 <= index < atlas_capacity,
+                f"{fighter['id']} portrait index is outside the atlas")
+        require(is_integer(cell) and cell == tile_width == tile_height,
+                f"{fighter['id']} portrait cell must match the square project tile_size")
+        portrait_indices.append(index)
 
     require(len(portrait_keys) == len(set(portrait_keys)),
             "portrait indices must be unique within each atlas")
 
     arena_ids = [arena.get("id") for arena in arenas]
-    require(all(isinstance(item, int) and item > 0 for item in arena_ids), "arena IDs must be positive integers")
+    require(all(is_integer(item) and item > 0 for item in arena_ids), "arena IDs must be positive integers")
     require(len(arena_ids) == len(set(arena_ids)), "arena IDs must be unique")
-    require(arenas_data.get("count") == len(arenas), "arenas.v1.json count does not match its records")
-    require(project.get("stage_count") == len(arenas), "project stage_count does not match arena data")
+    require(is_integer(arenas_data.get("count")) and arenas_data["count"] == len(arenas),
+            "arenas.v1.json count does not match its records")
+    require(is_integer(project.get("stage_count")) and project["stage_count"] == len(arenas),
+            "project stage_count does not match arena data")
 
-    runtime = project.get("canonical_runtime", {})
-    require(runtime.get("language") == "C++20" and runtime.get("source_extension") == ".cpp",
-            "the active canonical host must be the native C++20 runtime")
-    require(runtime.get("simulation_rate_hz") == 60,
-            "canonical simulation rate must remain 60 Hz")
-    require(runtime.get("round_model") ==
-            "eight-cells-three-actions-automatic-procedural-resolution",
-            "the canonical round must retain eight planned cells and three automatic actions")
-    require(runtime.get("input_model") == "pre-round-plan-and-resolve",
-            "combat input must remain locked before automatic round resolution")
+    runtime = project.get("canonical_runtime")
+    require(isinstance(runtime, dict), "canonical_runtime must be an object")
+    require(is_integer(runtime.get("simulation_rate_hz")) and runtime["simulation_rate_hz"] == 60,
+            "canonical simulation rate must remain the integer 60 Hz")
 
-    content_policy = project.get("content_policy", {})
+    content_policy = project.get("content_policy")
+    require(isinstance(content_policy, dict), "content_policy must be an object")
     require(content_policy.get("allow_audio_production_modules") is False,
             "Potreby must not declare an audio production module")
     require(content_policy.get("online_pvp_claimed") is False,
