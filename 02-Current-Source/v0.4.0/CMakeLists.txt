@@ -3,7 +3,7 @@ include(GNUInstallDirs)
 
 find_package(Python3 COMPONENTS Interpreter REQUIRED)
 
-add_executable(potreby source/main.cpp source/procedural_combat.cpp
+add_executable(potreby source/main.cpp source/procedural_combat.cpp source/facade.cpp
     source/fighter_animation.cpp source/fighter_motion.cpp
     source/fighter_sprite_atlas_x11.cpp)
 target_compile_features(potreby PRIVATE cxx_std_20)
@@ -67,6 +67,15 @@ if(BUILD_TESTING)
     add_test(NAME potreby.self-test COMMAND potreby --self-test)
     add_test(NAME potreby.cli-help COMMAND potreby --help)
     add_test(NAME potreby.cli-version COMMAND potreby --version)
+
+    add_executable(potreby.combat-facade-tests
+        tests/facade_tests.cpp
+        source/facade.cpp
+        source/procedural_combat.cpp)
+    target_include_directories(potreby.combat-facade-tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/source)
+    target_compile_features(potreby.combat-facade-tests PRIVATE cxx_std_20)
+    add_test(NAME potreby.combat-facade COMMAND potreby.combat-facade-tests)
 
     add_executable(potreby.procedural-combat-tests
         tests/procedural_combat_tests.cpp
