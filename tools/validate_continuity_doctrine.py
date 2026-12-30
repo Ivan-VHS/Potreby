@@ -79,7 +79,7 @@ def validate_ledger(
                 errors.append(f"{label}.{field}: expected a non-empty string")
 
         status = control.get("status")
-        if status not in VALID_STATUSES:
+        if not isinstance(status, str) or status not in VALID_STATUSES:
             errors.append(f"{label}.status: unsupported status {status!r}")
 
         command = control.get("verification_command")
@@ -99,7 +99,7 @@ def validate_ledger(
             if not isinstance(meaning, str) or not meaning.strip():
                 errors.append(f"{evidence_label}.meaning: expected a non-empty explanation")
 
-        if status in {"partial", "implemented"}:
+        if isinstance(status, str) and status in {"partial", "implemented"}:
             if not isinstance(command, str) or "UNASSIGNED" in command.upper():
                 errors.append(f"{label}: promoted status requires an assigned verification command")
             if not evidence:
