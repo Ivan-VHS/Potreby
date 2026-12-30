@@ -46,14 +46,6 @@ bool validFrame(const SpriteFrame& frame, unsigned int atlas_width,
     return right <= atlas_width && bottom <= atlas_height;
 }
 
-void releasePage(Display* display,
-                 FighterSpriteAtlasX11::AtlasPage& page) noexcept
-{
-    if (display && page.alpha_mask != 0) XFreePixmap(display, page.alpha_mask);
-    if (page.image) XDestroyImage(page.image);
-    page = {};
-}
-
 } // namespace
 
 std::size_t FighterSpriteAtlasX11::ScaledKeyHash::operator()(
@@ -238,7 +230,11 @@ void FighterSpriteAtlasX11::reset() noexcept
                 XFreePixmap(display_, entry.second.alpha_mask);
             if (entry.second.image) XDestroyImage(entry.second.image);
         }
-        for (auto& page : pages_) releasePage(display_, page);
+        for (auto& page : pages_) {
+            if (page.alpha_mask != 0) XFreePixmap(display_, page.alpha_mask);
+            if (page.image) XDestroyImage(page.image);
+            page = {};
+        }
     } else {
         for (auto& entry : scaled_frames_) {
             if (entry.second.image) XDestroyImage(entry.second.image);
