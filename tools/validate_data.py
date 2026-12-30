@@ -34,12 +34,14 @@ def load_json(path: Path) -> dict[str, Any]:
 
 def resolve_source_path(relative_path: str, label: str) -> Path:
     candidate = Path(relative_path)
-    require(not candidate.is_absolute(), f"{label} must be repository-relative: {relative_path}")
-    require(".." not in candidate.parts, f"{label} must not escape the source package: {relative_path}")
+    require(not candidate.is_absolute(), f"{label} must be a relative path: {relative_path}")
 
+    # Some source manifests intentionally reference repository-level assets
+    # (for example ../../Manifests/audio-source-library.v1.json). Resolve those
+    # references, but never allow them to escape the repository checkout.
     resolved = (SOURCE_ROOT / candidate).resolve()
-    source_root = SOURCE_ROOT.resolve()
-    require(resolved.is_relative_to(source_root), f"{label} escapes the source package: {relative_path}")
+    repository_root = REPOSITORY_ROOT.resolve()
+    require(resolved.is_relative_to(repository_root), f"{label} escapes the repository: {relative_path}")
     require(resolved.is_file(), f"{label} points to a missing file: {relative_path}")
     return resolved
 
