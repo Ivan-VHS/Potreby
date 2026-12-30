@@ -32,7 +32,7 @@ The module exports `potreby_presentation_profile_v1` and returns a static `Potre
 - accent and impact RGB values;
 - a bounded screen-shake recommendation (maximum 12 pixels).
 
-Unknown ABI versions, flags, malformed IDs, oversized descriptors or invalid shake values are rejected. The host copies the profile values and does not retain pointers into the DLL.
+Unknown ABI versions, flags, malformed IDs and undersized descriptors are rejected. The host copies the profile values and does not retain pointers into the DLL.
 
 ## Simulation boundary
 
