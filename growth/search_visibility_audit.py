@@ -19,7 +19,7 @@ def markdown_links(text: str):
     for match in LINK_RE.finditer(text):
         label = match.group(1).strip()
         destination = match.group(2).strip().split()[0].strip("<>")
-        yield label, destination, match.start()
+        yield label, destination, match.start(), match.group(0).startswith("!")
 
 
 def audit(path: Path, root: Path) -> list[str]:
@@ -44,7 +44,7 @@ def audit(path: Path, root: Path) -> list[str]:
         line = text.count("\n", 0, match.start()) + 1
         issues.append(f"{label}:{line}: raw HTML is not allowed in native-first documentation")
 
-    for link_label, destination, offset in markdown_links(text):
+    for link_label, destination, offset, is_image in markdown_links(text):
         line = text.count("\n", 0, offset) + 1
         if destination.startswith(("#", "https://", "http://", "mailto:", "tel:")):
             continue
@@ -61,7 +61,7 @@ def audit(path: Path, root: Path) -> list[str]:
             continue
         if not target.exists():
             issues.append(f"{label}:{line}: linked repository resource does not exist: {destination}")
-        if destination.startswith("!") and not link_label:
+        if is_image and not link_label:
             issues.append(f"{label}:{line}: image reference is missing descriptive alt text")
 
     return issues
