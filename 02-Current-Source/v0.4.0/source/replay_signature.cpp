@@ -5,6 +5,7 @@
 #include <limits>
 #include <string_view>
 #include <vector>
+#include <utility>
 
 #ifndef POTREBY_HAS_LIBSODIUM
 #define POTREBY_HAS_LIBSODIUM 0
