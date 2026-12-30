@@ -9,6 +9,8 @@
   "project_root": "projects/potreby",
   "source_of_truth": {
     "fighter_roster": "assets/fighters/fighter_roster_30.json",
+    "expanded_roster_manifest": "assets/fighters/fighter_roster_30.json",
+    "fighter_motion_library": "assets/fighters/production-motion-library.v1.json",
     "arenas": "data/arenas.v1.json",
     "native_combat_runtime": "source/procedural_combat.cpp",
     "native_entrypoint": "source/main.cpp",
@@ -30,6 +32,7 @@
     "audio_source_library": "data/audio-source-library.v1.json",
     "music_playback": "source/music_player.cpp",
     "music_playback_tests": "tests/music_director_tests.cpp",
+    "combat_pose_atlas_source": "assets/fighters/combat_pose_atlas.b64/part-01.txt",
     "original_fighter_combat_stats": "data/fighters.v1.json",
     "windows_host": "source/windows_main.cpp",
     "windows_roster_generator": "tools/generate_windows_data.py",

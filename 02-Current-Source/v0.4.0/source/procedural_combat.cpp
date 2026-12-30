@@ -672,6 +672,21 @@ void ProceduralCombat::update_fighter(int index)
     if (fighter.cooldown_ticks > 0) --fighter.cooldown_ticks;
     if (state.stun_ticks > 0) {
         --state.stun_ticks;
+        state.guarding = state.guarding && action == CombatAction::Guard;
+        if (state.guarding) {
+            if (state.motion != CombatMotion::Parrying)
+                state.motion = CombatMotion::Guarding;
+        } else {
+            state.motion = state.stun_ticks > kHitStun / 2
+                ? CombatMotion::Falling : CombatMotion::Hitstun;
+        }
+        update_jump(fighter);
+        return;
+    }
+
+    if (fighter.cooldown_ticks > 0) --fighter.cooldown_ticks;
+    if (state.stun_ticks > 0) {
+        --state.stun_ticks;
         state.guarding = state.motion == CombatMotion::Guarding && action == CombatAction::Guard;
         state.motion = state.guarding ? CombatMotion::Guarding : CombatMotion::Hitstun;
         update_jump(fighter);
@@ -707,14 +722,18 @@ void ProceduralCombat::update_fighter(int index)
     const int direction = sign(opponent.state.x - state.x);
     state.guarding = action == CombatAction::Guard;
     const int gap = distance(state, opponent.state);
+    // Treat the full startup window as a readable threat. Waiting until the
+    // active window lets a Guard cell retreat before its first real block.
     const bool opponent_threatening = opponent.state.attacking &&
-        opponent.state.attack_elapsed_ticks >= opponent.attack_startup_ticks - 2;
+        opponent.state.attack_elapsed_ticks >= 0;
 
     if (action == CombatAction::Guard) {
-        if (opponent_threatening && gap < 170 &&
-            fighter.tactical_variant == 0 && fighter.jump_remaining_ticks == 0) {
-            start_jump(fighter, -direction, true);
-            move_away(fighter, direction, 1);
+        // A committed Guard cell must hold its defensive posture when an attack
+        // is already threatening. Evasive movement is reserved for neutral space;
+        // otherwise a fighter could bypass guard pressure by auto-dodging every
+        // incoming strike instead of actually blocking it.
+        if (opponent_threatening && gap < 170) {
+            state.motion = CombatMotion::Guarding;
         } else if (gap > 270) {
             if (gap > 390 && fighter.tactical_variant == 1 &&
                 fighter.jump_remaining_ticks == 0) start_jump(fighter, direction, false);
@@ -726,13 +745,11 @@ void ProceduralCombat::update_fighter(int index)
             move_toward(fighter, direction, dash ? 3 : (run ? 2 : 0));
             if (dash) state.motion = CombatMotion::Dashing;
             else if (run) state.motion = CombatMotion::Running;
-                } else if (gap < 64) {
-            // Hold the guard line inside attack range; give ground only at point-blank spacing.
-            if (fighter.tactical_variant == 4) {
-                state.motion = CombatMotion::Crouching;
-                return;
-            }
-            move_away(fighter, direction);
+        } else if (gap < 142 && fighter.tactical_variant == 4) {
+            // A low guard is a presentation variation, not an automatic retreat.
+            // Pushbox resolution already keeps fighter bodies from overlapping.
+            state.motion = CombatMotion::Crouching;
+            return;
         }
         state.motion = state.jump_height > 0 ? CombatMotion::Jumping : CombatMotion::Guarding;
         return;
@@ -922,7 +939,7 @@ void ProceduralCombat::apply_contact(const Contact& contact)
             defender.state.guard_pressure = std::max(
                 0, defender.state.guard_pressure - defender.state.guard_pressure_limit / 5);
         } else {
-            const int pressure = 140 + attacker.attack_damage / 2;
+            const int pressure = 90 + attacker.attack_damage / 4;
             defender.state.guard_pressure = std::min(
                 defender.state.guard_pressure_limit,
                 defender.state.guard_pressure + pressure);

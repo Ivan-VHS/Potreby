@@ -269,13 +269,12 @@ AnimationClip clipForCombatMotion(CombatMotion motion, CombatAction action,
     case CombatMotion::Jumping: return AnimationClip::JumpFlight;
     case CombatMotion::JumpLanding: return AnimationClip::JumpLand;
     case CombatMotion::Dashing: return AnimationClip::Dash;
-    // The legacy atlas contract has no separate crouch/parry/get-up strips yet.
-    // The native procedural motion rig still renders those states distinctly.
     case CombatMotion::Crouching: return AnimationClip::Guard;
     case CombatMotion::Attacking:
         return action == CombatAction::Foot ? AnimationClip::KickFoot : AnimationClip::PunchHand;
     case CombatMotion::Guarding:
-    case CombatMotion::Parrying: return AnimationClip::Guard;
+    case CombatMotion::Parrying:
+        return AnimationClip::Guard;
     case CombatMotion::Falling: return AnimationClip::Fall;
     case CombatMotion::Hitstun: return AnimationClip::HitReact;
     case CombatMotion::Recovering: return AnimationClip::Reaction;
