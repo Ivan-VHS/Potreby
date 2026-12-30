@@ -121,7 +121,6 @@ private:
     ArcadePresentationFrame frame_{};
     std::uint32_t random_state_ = 0x50545242u;
     std::uint64_t last_event_sequence_ = 0;
-    std::uint64_t last_sample_tick_ = 0;
     std::array<float, 2> previous_x_{};
     std::array<float, 2> previous_y_{};
     std::array<bool, 2> has_previous_sample_{};

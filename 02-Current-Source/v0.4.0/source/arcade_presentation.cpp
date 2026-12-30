@@ -21,14 +21,6 @@ std::uint16_t safe_lifetime(std::uint16_t value) noexcept
     return std::max<std::uint16_t>(1U, value);
 }
 
-bool is_impact_event(CombatEventType type) noexcept
-{
-    return type == CombatEventType::HitConnected ||
-           type == CombatEventType::CounterConnected ||
-           type == CombatEventType::AttackBlocked ||
-           type == CombatEventType::GuardBreak;
-}
-
 } // namespace
 
 float ArcadeParticle::opacity() const noexcept
@@ -53,7 +45,6 @@ void ArcadePresentation::reset(std::uint32_t seed) noexcept
     frame_ = {};
     random_state_ = seed == 0 ? 0x50545242u : seed;
     last_event_sequence_ = 0;
-    last_sample_tick_ = 0;
     previous_x_.fill(0.0F);
     previous_y_.fill(0.0F);
     has_previous_sample_.fill(false);
@@ -450,7 +441,6 @@ void ArcadePresentation::fixed_step(const CombatDebugSnapshot& snapshot) noexcep
         previous_y_[player] = y;
         has_previous_sample_[player] = true;
     }
-    last_sample_tick_ = snapshot.authoritative_tick;
 }
 
 void ArcadePresentation::refresh_counts() noexcept

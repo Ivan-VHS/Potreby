@@ -1201,7 +1201,8 @@ private:
             const Color accent = image.player == 0U ? kYellow : kCyan;
             const Color tint(alpha, accent.GetR(), accent.GetG(), accent.GetB());
             const REAL x = image.x;
-            const REAL y = image.y;
+            constexpr REAL kWindowsPresentationFloorOffset = 57.0F;
+            const REAL y = image.y + kWindowsPresentationFloorOffset;
             const REAL direction = image.facing >= 0 ? 1.0F : -1.0F;
             Pen body(tint, 6.0F);
             body.SetStartCap(LineCapRound);
@@ -1236,8 +1237,10 @@ private:
             const Color base = palette[ring.palette % palette.size()];
             Pen pen(Color(alpha, base.GetR(), base.GetG(), base.GetB()),
                     std::clamp(ring.thickness, 1.0F, 7.0F));
+            constexpr REAL kWindowsPresentationFloorOffset = 57.0F;
+            const REAL center_y = ring.y + kWindowsPresentationFloorOffset;
             graphics.DrawEllipse(&pen, ring.x - ring.radius,
-                ring.y - ring.radius, ring.radius * 2.0F, ring.radius * 2.0F);
+                center_y - ring.radius, ring.radius * 2.0F, ring.radius * 2.0F);
         }
 
         for (const auto& particle : frame.particles) {
@@ -1249,8 +1252,11 @@ private:
                     std::clamp(particle.radius, 1.0F, 4.0F));
             pen.SetStartCap(LineCapRound);
             pen.SetEndCap(LineCapRound);
+            constexpr REAL kWindowsPresentationFloorOffset = 57.0F;
+            const REAL particle_y = particle.y + kWindowsPresentationFloorOffset;
             graphics.DrawLine(&pen, particle.x - particle.velocity_x * 2.4F,
-                particle.y - particle.velocity_y * 2.4F, particle.x, particle.y);
+                particle_y - particle.velocity_y * 2.4F,
+                particle.x, particle_y);
         }
 
         if (frame.impact_flash > 0.025F) {
