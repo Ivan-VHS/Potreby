@@ -352,6 +352,14 @@ if(BUILD_TESTING)
 
     add_test(NAME potreby.self-test COMMAND ${POTREBY_APP_TARGET} --self-test)
 
+    add_executable(potreby.native-game-input-tests
+        "${POTREBY_TEST_DIR}/native_game_input_tests.cpp")
+    target_include_directories(potreby.native-game-input-tests PRIVATE
+        "${POTREBY_SOURCE_DIR}")
+    target_compile_features(potreby.native-game-input-tests PRIVATE cxx_std_20)
+    potreby_enable_warnings(potreby.native-game-input-tests)
+    add_test(NAME potreby.native-game-input COMMAND potreby.native-game-input-tests)
+
     add_executable(potreby.native-policy-tests
         "${POTREBY_TEST_DIR}/native_policy_tests.cpp")
     target_link_libraries(potreby.native-policy-tests PRIVATE potreby-native-policy)
