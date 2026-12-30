@@ -1,110 +1,103 @@
-# Potreby
+# Potreby: Native C++20 Fighting Game for Linux
 
-<p align="center"><strong>NATIVE C++20 / LINUX X11 / FIGHTING GAME</strong></p>
-<p align="center">[English (US)](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)</p>
-<p align="center"><sub>SOVEREIGN EDITION 2027 · NATIVE FIGHTING GAME</sub></p>
+> An open-source 2D fighting game prototype for Linux x86_64 and X11, with a 29-fighter roster catalog and deterministic round-based combat.
 
-## 1. 🜏 ONTOLOGICAL CONTRACT
+**English** · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
-Potreby is a native tactical fighting-game prototype whose roster, combat data, sprite assets, and animation contracts are treated as versioned production records rather than decorative content.
+![Potreby demo preview — Illidia vs Blob](POTREBY_Impact_03_Illidia_vs_Blob.gif)
 
-## 2. ⚔️ SOVEREIGNTY DECLARATION
+## Features
 
-The active target is Linux x86_64 with C++20 and X11. The repository root builds one native `potreby` application from `02-Current-Source/v0.4.0`; its combat, animation, asset and presentation modules are parts of that application, not separately shipped products. Build and gameplay depend on the local compiler, X11 environment, and packaged assets. No cloud service is required for the native game path; this does not imply cross-platform or hardware independence.
+- Native Linux application built with C++20, CMake and X11; no cloud service is required.
+- 29 named fighters in the roster catalog. The 30th roster slot is reserved and is not selectable.
+- 15 added fighter entries have pose-atlas material; the original 14 use the portrait atlas and vector/procedural fallbacks while animation work continues.
+- Round planning uses eight action slots per fighter: Hand, Foot and Guard.
+- Combat simulation follows a fixed 60 Hz timing contract.
+- Fighter data, arena definitions and sprite/resource manifests are versioned with the source.
 
-## 3. 🩸 BLOOD PACT SPEC
+## Project status
 
-- Keep stable fighter IDs across roster, combat data, and asset manifests.
-- Validate every referenced sprite and resource path.
-- Treat 60 Hz as the simulation timing contract, not a universal display-FPS guarantee.
-- Distinguish authored animation from placeholder/fallback art.
-- Preserve asset licensing and creator attribution.
+**Prototype.** The repository records 29 named fighters, but that does not mean every fighter has a finished frame-by-frame animation set. Pose-atlas coverage and the original portrait/vector fallback path are both represented in the current content. Animation completion, combat tuning and broader gameplay validation remain in progress.
 
-## 4. 🔮 STAGE Ω ROADMAP
+The game currently targets Linux x86_64 with X11. Windows and macOS builds are not claimed. Online PvP, rollback networking and spectator mode are not represented as released features.
 
-Current: 29 named fighters, native archive/library, combat data and sprite manifests. The 15-cell pose atlas corresponds to the 15 added fighters; the original 14 use portrait-atlas and vector fallbacks. Next: complete animation coverage, combat validation and packaged-content checks. Ω: a coherent deterministic combat runtime with verified motion and asset provenance per fighter.
+## Requirements
 
-## 5. ⚙️ BOOTSTRAP CHAIN
+- Linux x86_64 with an X11 desktop session.
+- A C++20 compiler and CMake 3.20 or newer.
+- X11 and libpng development packages.
+- Python 3 for asset assembly and project-data validation.
+- FFplay from FFmpeg is optional and is used for local soundtrack playback when available.
 
-The active product source is `02-Current-Source/v0.4.0`. It compiles into one native application executable, `build/bin/potreby`; combat, motion, sprite-atlas and soundtrack code are linked as internal application modules, not separate products. The repository's historical prototypes and integration folders remain isolated compatibility, data and evidence sources.
+On Debian or Ubuntu, the build dependencies can be installed with:
 
-Use the root launcher as the single configure/build/run entry point:
+~~~bash
+sudo apt update
+sudo apt install build-essential cmake libx11-dev libpng-dev python3
+~~~
 
-~~~sh
+Package names may differ on other Linux distributions.
+
+## Quick start
+
+~~~bash
+git clone https://github.com/Ivan-VHS/Potreby.git
+cd Potreby
 bash run-potreby.sh
 ~~~
 
-For explicit engineering verification, configure the same application source and run its test suite:
+The launcher configures the CMake build, compiles the native game and starts the resulting application. The game requires an available X11 display.
 
-~~~sh
+## Build and test
+
+Configure and build the project:
+
+~~~bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build build --config Release --parallel
-ctest --test-dir build --build-config Release --output-on-failure --no-tests=error
-python tools/validate_data.py
+cmake --build build --parallel
 ~~~
 
-## 6. 🛡️ THREAT MODEL MATRIX
+Run the registered native tests and validate the versioned project data:
 
-| Threat surface | Control / response | Limit |
-|---|---|---|
-| Asset/path injection or traversal | Validate manifest paths, resource IDs, and packaged layout. | Validator coverage applies to the checked schema and paths. |
-| Roster / asset drift | Keep fighter IDs and manifests synchronized; validate referenced files. | Roster entry alone does not prove finished animation. |
-| Simulation timing overclaim | Test deterministic update logic against the 60 Hz contract. | Display refresh and actual FPS remain host-dependent. |
-| Third-party art rights | Preserve source provenance, license and attribution. | A file present in the repo is not proof of redistribution rights. |
-
-## 7. 📐 CONFORMANCE VECTORS
-
-Run the active-source CMake build, CTest, and `tools/validate_data.py`. Review actual in-game asset resolution. No blanket animation-completeness or gameplay-balance pass rate is claimed.
-
-~~~sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build build --config Release --parallel
-ctest --test-dir build --build-config Release --output-on-failure --no-tests=error
-python tools/validate_data.py
+~~~bash
+ctest --test-dir build --output-on-failure --no-tests=error
+python3 tools/validate_data.py
 ~~~
 
-These commands define the verification route; they are not a universal pass-rate promise. Check CI for the exact commit.
+These commands describe the repository's verification route; check the CI run for the exact commit when evaluating a release.
 
-## 8. 🗣️ ERROR DIALECT
+## Controls
 
-Preserve fighter identifier, asset path, validation rule and native diagnostic output. Do not convert asset-missing, schema-invalid, load-failed and runtime combat states into one generic error.
+See the [Potreby 0.4.0 controls guide](02-Current-Source/v0.4.0/docs/controls.md) for menu navigation, fighter and arena selection, the eight-slot round plan, and in-match controls.
 
-Preserve fighter ID, source asset path, validation rule, and native diagnostic output. Do not invent a numeric combat-error registry.
+## Project layout
 
-## 9. 🧬 ABI / TYPE ALGEBRA
+| Path | Purpose |
+|---|---|
+| 02-Current-Source/v0.4.0/ | Active native game source, fighter data, assets and product documentation |
+| docs/ | Repository-level architecture and project documentation |
+| tests/ | Native and project-level tests |
+| tools/ | Data, asset and release utilities |
+| run-potreby.sh | Configure, build and launch the Linux application |
 
-The current source distinguishes fighter identity, combat data, sprite/pose manifests, motion-clip contracts and fallback art. The 60 Hz value is a simulation contract, not an ABI guarantee for display timing or hardware.
+## FAQ
 
-## 10. ⏳ TEMPORAL ANCHOR
+### Does Potreby run on Windows or macOS?
 
-- Anchor date: **2026-12-28**
-- Baseline commit: `b1ac57e97c40bd3679cf7871015afa784223fcaf18985512049b273a85f89485`
-- Git tree object: `a1f631d6925b70f221bbefada0bf108c2425b2df7bc5f41e4e7ac4a9cfdb49ac`
+The current supported target described by this repository is Linux x86_64 with X11. Windows and macOS support are not claimed.
 
-Commit and Git tree IDs identify the exact baseline snapshot; they are native Git object IDs, not a fabricated SHA-3 digest.
+### Is the game finished?
 
-## 11. 🎭 AESTHETIC ARCHETYPE
+No. Potreby is a prototype. Fighter presentation, animation coverage, combat tuning and gameplay validation are still being developed.
 
-Dark Architect / Arena Terminal: black stage, sharp white typography, restrained signal-red accents, high-contrast fighter silhouettes and a grid-based archive. Art direction must not hide missing motion coverage.
+### Are all 29 fighters fully animated?
 
-## 12. 🔄 ECOSYSTEM SYMBIOSIS
+No. The roster catalog contains 29 named entries. Fifteen added fighters have pose-atlas material; the original fourteen use portrait-atlas and vector/procedural fallbacks. A roster entry is not a claim that its complete animation set is finished.
 
-Potreby can consume reviewed assets from the wider media workflow, but it remains a native game target. DIND production plans and Reaper asset audits do not replace game-runtime validation.
+## Contributing
 
-## 13. 🪦 ANTI-PATTERNS GRAVEYARD
+See [CONTRIBUTING.md](CONTRIBUTING.md). For security-related reports, follow [SECURITY.md](SECURITY.md).
 
-No placeholder promoted to finished animation. No 60 Hz promise for every display. No unsupported porting claim outside Linux/X11. No bundled art without rights. No roster count presented as a quality score.
+## License
 
-## 14. 📜 LICENSE AS COVENANT
-
-Apache License 2.0. Preserve LICENSE, NOTICE and creator attribution. Character art, fonts, music, sound and other third-party assets may carry separate licenses; verify rights before redistribution.
-
-## 15. ✍️ AUTHORIAL SIGNATURE
-
-Repository owner / maintainer handle: `Ivan-VHS`. No personal GPG fingerprint is asserted; verify signed commits through GitHub metadata.
-
-**Maintainer seal:** Ivan-VHS · Potreby · Sovereign Edition 2027
-
----
-
-<p align="center"><sub>Frame by frame. Asset by asset. No placeholder promoted to finished work.</sub></p>
+Potreby is distributed under the [Apache License 2.0](LICENSE). Character art, fonts, music, sound and other third-party assets may have separate rights or license terms; verify them before redistribution.
