@@ -23,6 +23,7 @@
 | **Stable fighter roster** | Identity data | 29 named fighters with fixed slot order and a reserved slot. | [02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md](02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md) |
 | **Native motion runtime** | Animation | Deterministic runtime-generated skeletal/vector frame tracks. | [02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md](02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md) |
 | **Character and motion atlas** | Assets | Separate raster references, motion profiles and clip contracts. | [02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md](02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md) |
+| **Procedural effects runtime** | Presentation | Fixed-tick PCG32 particles, camera impulses, secondary motion and seeded surface weathering. | [02-Current-Source/v0.4.0/docs/PROCEDURAL_EFFECTS.md](02-Current-Source/v0.4.0/docs/PROCEDURAL_EFFECTS.md) |
 | **Data and release validation** | Quality | Versioned data, sprite manifests and release-quality checks. | [README.md](README.md) |
 
 ## Source of truth
@@ -31,6 +32,7 @@
 |---|---|---|---|
 | **Product overview** | overview | Active product location, build steps and feature boundaries. | [README.md](README.md) |
 | **Motion and sprite integration** | contract | Roster binding, runtime motion model and authored-raster acceptance gate. | [02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md](02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md) |
+| **Procedural effects contract** | contract | Deterministic particles, presentation impulses, secondary motion and spatial weathering. | [02-Current-Source/v0.4.0/docs/PROCEDURAL_EFFECTS.md](02-Current-Source/v0.4.0/docs/PROCEDURAL_EFFECTS.md) |
 | **Fighter roster manifest** | data | Stable fighter identity and slot data. | [02-Current-Source/v0.4.0/assets/fighters/fighter_roster_30.json](02-Current-Source/v0.4.0/assets/fighters/fighter_roster_30.json) |
 | **Data validator** | tool | Repository data validation entry point. | [tools/validate_data.py](tools/validate_data.py) |
 
@@ -73,6 +75,14 @@ The 33 per-fighter tracks are runtime-generated skeletal/vector pose tracks, not
 ### One active product path
 
 The README identifies 02-Current-Source/v0.4.0 as the active product; historical prototypes remain separate.
+
+### Presentation effects do not change combat
+
+Effects consume combat events and fighter state only. They cannot change the locked eight-cell plans, hit resolution or round outcomes.
+
+### Native renderer boundary
+
+The active effects integration uses the repository's C++20 native presentation path. No unimplemented Vulkan or GPU-compute backend is claimed.
 
 ## Ecosystem links
 
