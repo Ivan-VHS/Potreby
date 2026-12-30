@@ -150,12 +150,28 @@ export craft stage_omega_make_state_vault(snapshot, config) {
     yield omega["make_state_vault"](snapshot, config)
 }
 
+export craft stage_omega_state_vault_valid(vault) {
+    yield omega["state_vault_valid"](vault)
+}
+
+export craft stage_omega_state_vault_read(vault) {
+    yield omega["state_vault_read"](vault)
+}
+
 export craft stage_omega_state_vault_commit(vault, snapshot) {
     yield omega["state_vault_commit"](vault, snapshot)
 }
 
 export craft stage_omega_make_signal_vault(capacity) {
     yield omega["make_signal_vault"](capacity)
+}
+
+export craft stage_omega_signal_vault_valid(vault) {
+    yield omega["signal_vault_valid"](vault)
+}
+
+export craft stage_omega_event_valid(event) {
+    yield omega["event_valid"](event)
 }
 
 export craft stage_omega_signal_append(vault, event) {
@@ -176,6 +192,10 @@ export craft stage_omega_signal_finish_dispatch(vault) {
 
 export craft stage_omega_make_execution_frame(state_vault, signal_vault) {
     yield omega["make_execution_frame"](state_vault, signal_vault)
+}
+
+export craft stage_omega_execution_frame_valid(frame) {
+    yield omega["execution_frame_valid"](frame)
 }
 
 export craft stage_omega_make_execution_clock() {
