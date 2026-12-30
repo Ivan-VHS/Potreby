@@ -1,0 +1,63 @@
+name: Windows Native Arcade
+
+on:
+  push:
+    branches:
+      - main
+      - feature/windows-native-arcade-host-20261230
+    paths:
+      - "02-Current-Source/v0.4.0/windows/**"
+      - "02-Current-Source/v0.4.0/source/procedural_combat.*"
+      - "02-Current-Source/v0.4.0/source/fighter_motion.*"
+      - "02-Current-Source/v0.4.0/tests/procedural_combat_tests.cpp"
+      - "02-Current-Source/v0.4.0/tests/fighter_motion_tests.cpp"
+      - ".github/workflows/windows-native.yml"
+  pull_request:
+    paths:
+      - "02-Current-Source/v0.4.0/windows/**"
+      - "02-Current-Source/v0.4.0/source/procedural_combat.*"
+      - "02-Current-Source/v0.4.0/source/fighter_motion.*"
+      - "02-Current-Source/v0.4.0/tests/procedural_combat_tests.cpp"
+      - "02-Current-Source/v0.4.0/tests/fighter_motion_tests.cpp"
+      - ".github/workflows/windows-native.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows-x64:
+    name: Build and test Windows x64
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref }}
+
+      - name: Configure
+        run: cmake -S 02-Current-Source/v0.4.0/windows -B build/windows -A x64 -DBUILD_TESTING=ON
+
+      - name: Build
+        run: cmake --build build/windows --config Release --parallel
+
+      - name: Test
+        run: ctest --test-dir build/windows -C Release --output-on-failure
+
+      - name: Package portable Windows build
+        shell: pwsh
+        run: |
+          cmake --install build/windows --config Release --prefix build/package
+          if (!(Test-Path "build/package/Potreby.exe")) {
+            throw "Expected portable executable was not installed."
+          }
+          Compress-Archive -Path "build/package/*" -DestinationPath "build/Potreby-Windows-x64.zip" -Force
+
+      - name: Upload Windows package
+        uses: actions/upload-artifact@v4
+        with:
+          name: Potreby-Windows-x64
+          path: build/Potreby-Windows-x64.zip
+          if-no-files-found: error
+          retention-days: 30
