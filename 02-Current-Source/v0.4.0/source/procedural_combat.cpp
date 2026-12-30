@@ -402,6 +402,15 @@ CombatDebugSnapshot ProceduralCombat::debug_snapshot() const
         };
         view.hitbox = {hit.left, hit.right, hit.bottom, hit.top};
         view.hurtbox = {hurt.left, hurt.right, hurt.bottom, hurt.top};
+        const std::array<BodyRegion, 3> hurtbox_regions{
+            BodyRegion::Head, BodyRegion::Torso, BodyRegion::Legs
+        };
+        for (std::size_t region = 0; region < hurtbox_regions.size(); ++region) {
+            const Rect box = make_hurtbox(fighter, hurtbox_regions[region]);
+            view.hurtboxes[region] = {
+                box.left, box.right, box.bottom, box.top
+            };
+        }
         view.pushbox = {push.left, push.right, push.bottom, push.top};
         view.hitbox_active = has_attack &&
             state.attack_elapsed_ticks >= fighter.attack_startup_ticks &&
