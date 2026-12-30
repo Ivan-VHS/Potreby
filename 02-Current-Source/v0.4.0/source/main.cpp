@@ -24,6 +24,7 @@
 #include <sys/types.h>
 #include <unistd.h>
 #include "presentation_theme.hpp"
+#include "arcade_presentation.hpp"
 #include "procedural_combat.hpp"
 #include "combat_planner.hpp"
 #include "fighter_animation.hpp"
@@ -118,6 +119,7 @@ class Game{
  LensProfile activeLensProfile=make_lens_profile(LensProfileKind::Helios);
  ImpactOpticsCue lastOpticsCue{};
  ProceduralCombat proceduralCombat;
+ ArcadePresentation arcadePresentation;
  std::uint64_t lastCombatEventSequence=0;
  int lastPlanner=1;
  std::vector<Move> moves1,moves2; std::vector<Particle> particles; std::vector<std::string> log;
@@ -406,6 +408,7 @@ class Game{
       (static_cast<std::uint32_t>(p1+1)*0x9e3779b9u)^
       (static_cast<std::uint32_t>(p2+1)*0x85ebca6bu)^
       static_cast<std::uint32_t>(round);
+  arcadePresentation.reset(config.seed);
   plannedRoundOne=CombatPlanDirector::from_actions(
       combatPlanOne,config.seed^0x50314c4eu,maxHp(p1));
   if(player2Local)plannedRoundTwo=CombatPlanDirector::from_actions(
@@ -429,38 +432,8 @@ class Game{
    if(event.sequence<=lastCombatEventSequence)continue;
    lastCombatEventSequence=event.sequence;
    addLog(event.message);
-   if(event.type==CombatEventType::HitConnected||event.type==CombatEventType::CounterConnected){
-    const auto severity=static_cast<std::uint16_t>(std::clamp(event.damage*5,0,1000));
-    lastOpticsCue=make_impact_optics_cue(activeLensProfile,severity,event.damage>=150);
-    shake=std::max(shake,(event.damage>=150||lastOpticsCue.enable_bokeh)?20.0f:12.0f);
-    hitFlash=std::max(hitFlash,lastOpticsCue.enable_bokeh?.86f:.72f);
-    if(lastOpticsCue.enable_bokeh)slowMoUntil=Clock::now()+std::chrono::milliseconds(70);
-    const int targetX=event.actor==0?p2X:event.actor==1?p1X:(p1X+p2X)/2;
-    makeParticles(static_cast<float>(targetX),430.0f,16,0);
-   }else if(event.type==CombatEventType::ComboActivated&&
-            (event.message.find("SIGNATURE")!=std::string::npos||
-             event.message.find("DESPERATION")!=std::string::npos)){
-    shake=std::max(shake,16.0f);
-    hitFlash=std::max(hitFlash,.45f);
-    const int actorX=event.actor==0?p1X:event.actor==1?p2X:(p1X+p2X)/2;
-    makeParticles(static_cast<float>(actorX),420.0f,22,2);
-   }else if(event.type==CombatEventType::AttackBlocked){
-    const int targetX=event.actor==0?p1X:event.actor==1?p2X:(p1X+p2X)/2;
-    makeParticles(static_cast<float>(targetX),430.0f,8,1);
-   }else if(event.type==CombatEventType::ComboActivated&&
-            (event.message.find("SIGNATURE")!=std::string::npos||
-             event.message.find("DESPERATION")!=std::string::npos)){
-    const int actorX=event.actor==0?p1X:event.actor==1?p2X:(p1X+p2X)/2;
-    shake=std::max(shake,16.0f);
-    hitFlash=std::max(hitFlash,.45f);
-    makeParticles(static_cast<float>(actorX),420.0f,22,2);
-   }else if(event.type==CombatEventType::GuardBreak){
-    const int targetX=event.actor==0?p1X:event.actor==1?p2X:(p1X+p2X)/2;
-    shake=std::max(shake,18.0f);
-    hitFlash=std::max(hitFlash,.58f);
-    makeParticles(static_cast<float>(targetX),430.0f,22,1);
-   }
   }
+  arcadePresentation.synchronize(proceduralCombat.debug_snapshot(), proceduralCombat.events());
   if(proceduralCombat.finished()){
    if(proceduralCombat.draw()){
     if(hp1<=0&&hp2<=0){hp1=maxHp(p1);hp2=maxHp(p2);}
@@ -956,25 +929,90 @@ class Game{
   drawProceduralFighter(x,baseline,fighterIndex,faceRight,proceduralPose,fallbackScale);
  }
 
+ void drawArcadeAfterimages(const ArcadePresentationFrame& frame){
+  const float zoom=std::clamp(frame.camera_zoom,0.97f,1.065f);
+  const auto cameraX=[&](float x){return static_cast<int>(std::lround(640.0f+(x-640.0f)*zoom+frame.camera_offset_x));};
+  const auto cameraY=[&](float y){return static_cast<int>(std::lround(505.0f+(y-505.0f)*zoom+frame.camera_offset_y));};
+  for(const auto& image:frame.afterimages){
+   if(!image.active||image.alpha<0.04f)continue;
+   const int brightness=std::clamp(static_cast<int>(image.alpha*150.0f),18,105);
+   const Color tint=image.palette==0?Color{brightness,brightness*3/4,brightness/5}:Color{brightness/2,brightness*3/4,brightness};
+   const int x=cameraX(image.x),y=cameraY(image.y);
+   const int direction=image.facing>=0?1:-1;
+   circle(x,y-84,10,tint,false);
+   line(x,y-71,x,y-34,tint,5);
+   line(x,y-60,x-direction*13,y-42,tint,4);
+   line(x,y-60,x+direction*15,y-44,tint,4);
+   line(x,y-34,x-direction*9,y-3,tint,5);
+   line(x,y-34,x+direction*10,y-3,tint,5);
+  }
+ }
+ void drawArcadePostFx(const ArcadePresentationFrame& frame){
+  const float zoom=std::clamp(frame.camera_zoom,0.97f,1.065f);
+  const auto cameraX=[&](float x){return static_cast<int>(std::lround(640.0f+(x-640.0f)*zoom+frame.camera_offset_x));};
+  const auto cameraY=[&](float y){return static_cast<int>(std::lround(505.0f+(y-505.0f)*zoom+frame.camera_offset_y));};
+  const auto palette=[](std::uint8_t value,float opacity){
+   const int a=std::clamp(static_cast<int>(opacity*235.0f),20,235);
+   switch(value%5U){
+    case 0:return Color{a,a*220/255,a*70/255};
+    case 1:return Color{a*210/255,a*245/255,a};
+    case 2:return Color{a,a,a};
+    case 3:return Color{a,a*90/255,a*55/255};
+    default:return Color{a*180/255,a*130/255,a};
+   }
+  };
+  for(const auto& ring:frame.rings){
+   if(!ring.active)continue;
+   const int x=cameraX(ring.x),y=cameraY(ring.y);
+   const int radius=std::max(2,static_cast<int>(ring.radius*zoom));
+   const Color tint=palette(ring.palette,ring.opacity());
+   circle(x,y,radius,tint,false);
+   if(ring.thickness>3.0f)circle(x,y,std::max(1,radius-4),palette(ring.palette,ring.opacity()*.42f),false);
+  }
+  for(const auto& particle:frame.particles){
+   if(!particle.active)continue;
+   const int x=cameraX(particle.x),y=cameraY(particle.y);
+   const int tailX=cameraX(particle.x-particle.velocity_x*2.4f);
+   const int tailY=cameraY(particle.y-particle.velocity_y*2.4f);
+   const Color tint=palette(particle.palette,particle.opacity());
+   line(tailX,tailY,x,y,tint,std::clamp(static_cast<int>(std::lround(particle.radius)),1,4));
+   if(particle.style==ArcadeParticleStyle::Shard)line(x-2,y-2,x+2,y+2,tint,1);
+  }
+  if(frame.impact_flash>0.025f){
+   const int edge=std::clamp(static_cast<int>(frame.impact_flash*175.0f),8,58);
+   rect(3,3,W-6,H-6,{edge,edge,edge*3/4},false);
+  }
+  if(frame.chromatic_offset>0.08f){
+   const int offset=std::clamp(static_cast<int>(frame.chromatic_offset),1,5);
+   line(0,202,offset,560,{90,18,24},1);
+   line(W-offset,202,W,560,{18,65,92},1);
+  }
+  if(frame.vignette>0.08f){
+   rect(0,0,W,5,{11,12,17});
+   rect(0,H-5,W,5,{11,12,17});
+   rect(0,0,5,H,{11,12,17});
+   rect(W-5,0,5,H,{11,12,17});
+  }
+  if(frame.scanline_strength>0.0f){
+   for(int y=204;y<578;y+=8)line(0,y,W,y,{15,17,21},1);
+  }
+ }
  void drawFight(){
   drawArenaBackground();
-  if(shake>0){shake*=.84f;if(shake<.6f)shake=0;}
+  const auto& effects=arcadePresentation.frame();
+  const float zoom=std::clamp(effects.camera_zoom,0.97f,1.065f);
+  const auto cameraX=[&](float x){return static_cast<int>(std::lround(640.0f+(x-640.0f)*zoom+effects.camera_offset_x));};
+  const auto cameraY=[&](float y){return static_cast<int>(std::lround(505.0f+(y-505.0f)*zoom+effects.camera_offset_y));};
   const auto& one=proceduralCombat.player_one();
   const auto& two=proceduralCombat.player_two();
   const int renderCell=std::clamp(proceduralCombat.current_cell(),0,7);
   const auto renderCellIndex=static_cast<std::size_t>(renderCell);
   const std::uint8_t comboOne=one.motion==CombatMotion::Attacking?plannedComboLength(combatPlanOne,renderCell):std::uint8_t{0};
   const std::uint8_t comboTwo=two.motion==CombatMotion::Attacking?plannedComboLength(combatPlanTwo,renderCell):std::uint8_t{0};
-  drawCombatFighter(one.x+(int)(shake*((cell%2)?1:-1)),505-one.jump_height,p1,one.facing>0,one,combatPlanOne[renderCellIndex],comboOne,combatSpritePlayerOne,proceduralPosePlayerOne.pose(),2.15f);
-  drawCombatFighter(two.x+(int)(shake*((cell%2)?-1:1)),505-two.jump_height,p2,two.facing>0,two,combatPlanTwo[renderCellIndex],comboTwo,combatSpritePlayerTwo,proceduralPosePlayerTwo.pose(),2.15f);
-  if(hitFlash>0){rect(0,0,W,H,{255,246,224},false);hitFlash*=.78f;}
-  float particleScale=Clock::now()<slowMoUntil?0.15f:1.0f;
-  for(auto &particle:particles){
-   particle.x+=particle.vx*particleScale;particle.y+=particle.vy*particleScale;
-   particle.vy+=.18f*particleScale;particle.life-=.025f*particleScale;
-   circle((int)particle.x,(int)particle.y,2,particle.kind==0?Color{255,234,180}:Color{235,83,47});
-  }
-  particles.erase(std::remove_if(particles.begin(),particles.end(),[](auto&p){return p.life<=0;}),particles.end());
+  drawArcadeAfterimages(effects);
+  drawCombatFighter(cameraX(static_cast<float>(one.x)),cameraY(static_cast<float>(505-one.jump_height)),p1,one.facing>0,one,combatPlanOne[renderCellIndex],comboOne,combatSpritePlayerOne,proceduralPosePlayerOne.pose(),2.15f);
+  drawCombatFighter(cameraX(static_cast<float>(two.x)),cameraY(static_cast<float>(505-two.jump_height)),p2,two.facing>0,two,combatPlanTwo[renderCellIndex],comboTwo,combatSpritePlayerTwo,proceduralPosePlayerTwo.pose(),2.15f);
+  drawArcadePostFx(effects);
   rect(30,22,550,62,{20,22,28});rect(700,22,550,62,{20,22,28});
   drawPortrait(40,27,p1);drawPortrait(705,27,p2);
   text(116,48,FIGHTERS[p1].name,{255,255,246});text(780,48,FIGHTERS[p2].name,{255,255,246});

@@ -86,3 +86,14 @@ Run the existing sanitizer and visual/layout workflows as part of CI. Inspect a 
 ## 6. Release decision
 
 Potreby should continue as one game, one eight-cell planning system and one procedural round simulation. The next release gate is not adding conventional fighter controls; it is making the existing strategy deeper, the simulation more expressive, the character identities more real, the combat information clearer, and the content pipeline honest about what is reference art versus finished production material.
+
+
+## 9. Arcade presentation runtime — 2026-12-30
+
+A platform-neutral `ArcadePresentation` module now consumes read-only combat snapshots and sequence-numbered events. It owns fixed-size particle, impact-ring and afterimage arrays; uses an independent round-seeded random stream; and advances only with authoritative simulation ticks. The native Linux/X11 and Windows/GDI+ hosts draw the same logical effect frame using their own primitives.
+
+The initial event language distinguishes clean hits, counters, blocked attacks, guard breaks, signature/desperation activation and round completion. Camera impulse, zoom, flash, chromatic offset, vignette, scanlines and afterimages are bounded presentation data. Reduced-motion disables camera motion and trails and caps flashes. The runtime catch-up limit prevents an unbounded presentation loop after a suspended window.
+
+A headless CTest target validates deterministic event replay, event de-duplication, tick partitioning, fixed-capacity limits, expiry and accessibility behaviour. The production qualification must still include real Linux and Windows builds and the full repository validators; do not mark the game release-ready based only on these presentation tests.
+
+The runtime does not close the sprite-art gap. The existing 29-fighter sprite production gate remains authoritative: authored clip families, both facings, limb-specific strikes, frame metadata and visual review are still required. A procedural afterimage is a compositing effect, not an animation frame.

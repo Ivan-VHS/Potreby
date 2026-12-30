@@ -17,6 +17,19 @@ After the plans are locked, the entire round is resolved by the deterministic pr
 
 Character-specific signature moves and low-health desperation routes are also read from the same locked eight-cell sequence. A fighter can trigger a signature by completing its authored 3–5-cell P/K/G route; a five-cell desperation route becomes available below 35% health. These are resolved inside the simulation and require no extra buttons, direct-movement controls or alternate input mode. Signature and desperation events also switch to the dedicated special / ultimate motion clips and use the existing impact feedback layers.
 
+## Arcade presentation
+
+The native hosts share a platform-neutral `ArcadePresentation` runtime. It consumes combat snapshots and the ordered event stream without changing simulation state. Effect lifetimes advance at the authoritative 60 Hz tick, not from paint frequency. The event path is deduplicated by sequence ID, uses its own round-seeded random stream, and has fixed capacities for particles, rings and motion echoes.
+
+- Economy / Standard / Cinematic effect budgets.
+- Hit, counter, block, guard-break, signature and round-complete response profiles.
+- Seeded camera impulse and restrained zoom.
+- Afterimages, impact rings, particle tails, flash, chromatic offset, vignette and scanlines.
+- Reduced-motion and reduced-flash controls.
+- Headless test target: `potreby.arcade-presentation`.
+
+The implementation is native 2D compositing. It does not claim a GPU shader backend or complete authored sprite coverage. See [the presentation production contract](docs/ARCADE_PRESENTATION_PIPELINE_2026-12-30.md) and [the sprite atlas gate](docs/SPRITE_ATLAS_PRODUCTION.md).
+
 ## Roster and arenas
 
 This source contains 29 named fighters: the original fourteen (Ivan, Mora, Kurt, Vita, R-01, Blop, Shadow, Skech, Vera, Leia, Marta, Nika, Boris and Max) plus fifteen atlas fighters (SAMBO, UTKA, KLOZ, ILLIDIA, HELDDUCK, BLOB, REAPER, NUN, SAINTSI, FRAGILE, LUCI, KLIPOT, TOOLNG, REAPERCRIPPLE and OPLAGUE). Roster capacity is 30; slot 30 is reserved and not selectable. Nine arenas remain. Added fighter stats are first-pass tuning defaults.

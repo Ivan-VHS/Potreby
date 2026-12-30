@@ -17,13 +17,22 @@
 - 15 added fighter entries have pose-atlas material; the original 14 use the portrait atlas and vector/procedural fallbacks while animation work continues.
 - Before each round, both sides commit to exactly eight ordered cells, each set to Hand, Foot or Guard.
 - Once plans are locked, the full round resolves automatically in a deterministic 60 Hz simulation. No manual movement or attacks are accepted during resolution.
+- A shared C++20 arcade-presentation runtime consumes combat events at the authoritative tick rate and provides bounded impact particles, shock rings, motion echoes, camera impulses and native 2D post-FX.
 - Fighter data, arena definitions and sprite/resource manifests are versioned with the source.
 
 ## Project status
 
-**Prototype.** The repository records 29 named fighters, but that does not mean every fighter has a finished frame-by-frame animation set. Pose-atlas coverage and the original portrait/vector fallback path are both represented in the current content. Animation completion, combat tuning and broader gameplay validation remain in progress.
+**Prototype.** The shared arcade-presentation runtime is now integrated in the native Linux and Windows host paths, but that does not mean every fighter has a finished frame-by-frame animation set. Pose-atlas coverage and the original portrait/vector fallback path are both represented in the current content. Animation completion, combat tuning and broader gameplay validation remain in progress.
 
 The game currently targets Linux x86_64 with X11. Windows and macOS builds are not claimed. Online PvP, rollback networking and spectator mode are not represented as released features.
+
+## Arcade presentation runtime
+
+The presentation subsystem is deliberately downstream from combat. It reads the combat event stream and a read-only debug snapshot, uses a separate seeded random stream, advances only on authoritative 60 Hz simulation ticks, and never writes back to health, movement or hit resolution. Fixed budgets cap effects at 128 particles, 12 impact rings and 12 afterimages. Economy/Standard/Cinematic quality tiers and reduced-motion/flash controls are part of the runtime contract.
+
+Implementation and acceptance details: [Arcade presentation pipeline](02-Current-Source/v0.4.0/docs/ARCADE_PRESENTATION_PIPELINE_2026-12-30.md) · [Russian production plan](02-Current-Source/v0.4.0/docs/PRODUCTION_ARCADE_2D_ROADMAP.ru.md).
+
+This is a native compositing layer, not a GPU shader claim. Procedural echoes and post-FX do not replace authored per-fighter animation sheets.
 
 ## Requirements
 

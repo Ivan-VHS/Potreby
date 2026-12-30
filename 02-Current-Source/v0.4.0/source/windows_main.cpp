@@ -6,6 +6,7 @@
 #include <gdiplus.h>
 #include <shellapi.h>
 
+#include "arcade_presentation.hpp"
 #include "fighter_motion.hpp"
 #include "match_series.hpp"
 #include "procedural_combat.hpp"
@@ -259,6 +260,8 @@ public:
 
         if (screen_ == Screen::Fight && !paused_) {
             series_.advance(std::min(elapsed.count(), 0.25));
+            arcade_presentation_.synchronize(series_.combat().debug_snapshot(),
+                                             series_.combat().events());
             if (series_.phase() == MatchPhase::RoundResult)
                 screen_ = Screen::RoundResult;
             else if (series_.phase() == MatchPhase::MatchResult)
@@ -415,6 +418,7 @@ private:
     std::array<int, 2> selected_{{0, 19}};
     std::size_t arena_index_ = 0;
     MatchSeries series_{};
+    ArcadePresentation arcade_presentation_{};
     std::array<ProceduralCombat::Plan, kPlayerCount> plans_{};
     std::array<std::array<bool, kCombatCellCount>, kPlayerCount> filled_{};
     std::array<int, kPlayerCount> filled_count_{{0, 0}};
@@ -535,6 +539,7 @@ private:
         config.max_cell_seconds = 15;
         config.seed = match_seed_++;
         series_.begin(config);
+        arcade_presentation_.reset(config.seed);
         prepareDraft();
     }
 
@@ -678,6 +683,9 @@ private:
         if (!readyToFight() || series_.phase() != MatchPhase::Planning) return;
         try {
             series_.start_round(plans_[0], plans_[1]);
+            const std::uint32_t round_seed = match_seed_ ^
+                (static_cast<std::uint32_t>(series_.current_round()) * 0x9E3779B9u);
+            arcade_presentation_.reset(round_seed);
             screen_ = Screen::Fight;
             paused_ = false;
         } catch (...) {
@@ -1183,9 +1191,108 @@ private:
                  12.0F, accent, true, StringAlignmentCenter);
     }
 
+    void drawArcadeAfterimages(Graphics& graphics,
+                                const ArcadePresentationFrame& frame) const
+    {
+        for (const auto& image : frame.afterimages) {
+            if (!image.active || image.alpha < 0.035F) continue;
+            const BYTE alpha = static_cast<BYTE>(std::clamp(
+                image.alpha * 135.0F, 0.0F, 135.0F));
+            const Color accent = image.player == 0U ? kYellow : kCyan;
+            const Color tint(alpha, accent.GetR(), accent.GetG(), accent.GetB());
+            const REAL x = image.x;
+            const REAL y = image.y;
+            const REAL direction = image.facing >= 0 ? 1.0F : -1.0F;
+            Pen body(tint, 6.0F);
+            body.SetStartCap(LineCapRound);
+            body.SetEndCap(LineCapRound);
+            Pen limbs(tint, 4.0F);
+            limbs.SetStartCap(LineCapRound);
+            limbs.SetEndCap(LineCapRound);
+            SolidBrush head(tint);
+            graphics.FillEllipse(&head, x - 8.0F, y - 88.0F, 16.0F, 16.0F);
+            graphics.DrawLine(&body, x, y - 70.0F, x, y - 34.0F);
+            graphics.DrawLine(&limbs, x, y - 60.0F,
+                              x - direction * 15.0F, y - 43.0F);
+            graphics.DrawLine(&limbs, x, y - 60.0F,
+                              x + direction * 17.0F, y - 42.0F);
+            graphics.DrawLine(&limbs, x, y - 34.0F,
+                              x - 10.0F, y - 3.0F);
+            graphics.DrawLine(&limbs, x, y - 34.0F,
+                              x + 11.0F, y - 3.0F);
+        }
+    }
+
+    void drawArcadePostFx(Graphics& graphics,
+                          const ArcadePresentationFrame& frame) const
+    {
+        const std::array<Color, 5> palette{{
+            kYellow, kCyan, kText, kRed, kViolet
+        }};
+        for (const auto& ring : frame.rings) {
+            if (!ring.active) continue;
+            const BYTE alpha = static_cast<BYTE>(std::clamp(
+                ring.opacity() * 220.0F, 0.0F, 220.0F));
+            const Color base = palette[ring.palette % palette.size()];
+            Pen pen(Color(alpha, base.GetR(), base.GetG(), base.GetB()),
+                    std::clamp(ring.thickness, 1.0F, 7.0F));
+            graphics.DrawEllipse(&pen, ring.x - ring.radius,
+                ring.y - ring.radius, ring.radius * 2.0F, ring.radius * 2.0F);
+        }
+
+        for (const auto& particle : frame.particles) {
+            if (!particle.active) continue;
+            const BYTE alpha = static_cast<BYTE>(std::clamp(
+                particle.opacity() * 235.0F, 0.0F, 235.0F));
+            const Color base = palette[particle.palette % palette.size()];
+            Pen pen(Color(alpha, base.GetR(), base.GetG(), base.GetB()),
+                    std::clamp(particle.radius, 1.0F, 4.0F));
+            pen.SetStartCap(LineCapRound);
+            pen.SetEndCap(LineCapRound);
+            graphics.DrawLine(&pen, particle.x - particle.velocity_x * 2.4F,
+                particle.y - particle.velocity_y * 2.4F, particle.x, particle.y);
+        }
+
+        if (frame.impact_flash > 0.025F) {
+            const BYTE alpha = static_cast<BYTE>(std::clamp(
+                frame.impact_flash * 65.0F, 0.0F, 65.0F));
+            SolidBrush flash(Color(alpha, 255, 245, 210));
+            graphics.FillRectangle(&flash, 0.0F, 0.0F,
+                                   static_cast<REAL>(kCanvasWidth),
+                                   static_cast<REAL>(kCanvasHeight));
+        }
+        if (frame.chromatic_offset > 0.08F) {
+            const REAL offset = std::clamp(frame.chromatic_offset, 1.0F, 5.0F);
+            Pen echo(Color(48, 255, 60, 80), 1.0F);
+            graphics.DrawLine(&echo, offset, 150.0F, offset, 570.0F);
+            Pen cool(Color(48, 80, 190, 255), 1.0F);
+            graphics.DrawLine(&cool, 1280.0F - offset, 150.0F,
+                              1280.0F - offset, 570.0F);
+        }
+        if (frame.vignette > 0.08F) {
+            const BYTE alpha = static_cast<BYTE>(std::clamp(
+                frame.vignette * 46.0F, 0.0F, 46.0F));
+            Pen edge(Color(alpha, 0, 0, 0), 7.0F);
+            graphics.DrawRectangle(&edge, 3.0F, 3.0F, 1274.0F, 714.0F);
+        }
+        if (frame.scanline_strength > 0.0F) {
+            Pen scanline(Color(15, 85, 105, 125), 1.0F);
+            for (REAL y = 160.0F; y < 590.0F; y += 8.0F)
+                graphics.DrawLine(&scanline, 0.0F, y, 1280.0F, y);
+        }
+    }
+
     void drawFight(Graphics& graphics)
     {
+        const auto& effects = arcade_presentation_.frame();
+        const GraphicsState world_state = graphics.Save();
+        Matrix camera(
+            effects.camera_zoom, 0.0F, 0.0F, effects.camera_zoom,
+            (1.0F - effects.camera_zoom) * 640.0F + effects.camera_offset_x,
+            (1.0F - effects.camera_zoom) * 562.0F + effects.camera_offset_y);
+        graphics.MultiplyTransform(&camera);
         drawArena(graphics, 562.0F);
+        drawArcadeAfterimages(graphics, effects);
         const auto& p1 = series_.combat().player_one();
         const auto& p2 = series_.combat().player_two();
         const auto& f1 = kFighters[static_cast<std::size_t>(selected_[0])];
@@ -1234,6 +1341,8 @@ private:
         const REAL floor_y = 562.0F;
         drawFighter(graphics, 0, floor_y);
         drawFighter(graphics, 1, floor_y);
+        drawArcadePostFx(graphics, effects);
+        graphics.Restore(world_state);
 
         const int cell = std::clamp(series_.combat().current_cell(), 0, 7);
         const int duration = std::max(1, series_.combat().current_cell_duration_ticks());

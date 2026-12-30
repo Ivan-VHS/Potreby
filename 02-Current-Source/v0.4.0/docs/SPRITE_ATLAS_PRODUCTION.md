@@ -40,3 +40,8 @@ Use \`--require-full\` for the release gate. It must fail until all 29 fighters 
 ## Intended in-game uses
 
 Character select and Gallery idle loops; frame-driven live combat; Atlas Library playback; Training frame-data and hitbox/contact overlays; combo/replay inspection; and character-specific taunts and victory poses.
+
+
+## Presentation runtime relationship
+
+The shared arcade-presentation layer is downstream from combat and upstream from the native renderer. It can draw deterministic hit sparks, afterimages, camera impulses and post-FX, but none of those records count as authored fighter frames or satisfy clip coverage. The `--require-full` production gate remains mandatory for the final sprite release. Keep gameplay simulation, visual effects and authored character assets as three separate quality gates.
