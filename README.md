@@ -1,6 +1,6 @@
-# Potreby: Native 2D Arcade Fighting Game
+# Potreby: Native C++20 Fighting Game for Linux
 
-> A C++20 2D arcade fighting game with native Windows (Win32/GDI+) and Linux (X11) hosts, a 29-fighter roster and deterministic round-based combat.
+> An open-source 2D fighting game prototype for Linux x86_64 and X11, with a 29-fighter roster catalog and deterministic round-based combat.
 
 **English** · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
@@ -8,70 +8,73 @@
 
 ## Features
 
-- Native Windows desktop host (Win32/GDI+) and native Linux desktop host (X11), both built from C++20 game code.
-- Windows Best-of-3 series: every round begins with a fresh eight-cell plan; first to two round wins takes the match.
+- Native Linux application built with C++20, CMake and X11; no cloud service is required.
 - 29 named fighters in the roster catalog. The 30th roster slot is reserved and is not selectable.
 - 15 added fighter entries have pose-atlas material; the original 14 use the portrait atlas and vector/procedural fallbacks while animation work continues.
-- Round planning uses eight action slots per fighter: Hand, Foot and Guard.
-- Combat simulation follows a fixed 60 Hz timing contract.
+- Before each round, both sides commit to exactly eight ordered cells, each set to Hand, Foot or Guard.
+- Once plans are locked, the full round resolves automatically in a deterministic 60 Hz simulation. No manual movement or attacks are accepted during resolution.
 - Fighter data, arena definitions and sprite/resource manifests are versioned with the source.
 
 ## Project status
 
-**Unified native build.** Windows 10/11 x64 and Linux/X11 are selected by the same repository-root CMake project. The Win32/GDI+ host shares the active C++20 combat engine, fighter-motion rig, versioned roster and arena manifests; platform-specific code stays inside its host adapter. The Windows CI builds the complete root project, runs native and repository tests, validates the executable and creates a portable ZIP.
+**Prototype.** The repository records 29 named fighters, but that does not mean every fighter has a finished frame-by-frame animation set. Pose-atlas coverage and the original portrait/vector fallback path are both represented in the current content. Animation completion, combat tuning and broader gameplay validation remain in progress.
 
-The Windows renderer uses deterministic procedural skeletal poses; the repository's pose atlases are reference artwork, not complete artist-authored frame-by-frame action sheets. Online PvP, rollback networking and spectator mode are not included. macOS is not a supported target.
+The game currently targets Linux x86_64 with X11. Windows and macOS builds are not claimed. Online PvP, rollback networking and spectator mode are not represented as released features.
 
 ## Requirements
 
-**Windows:** Windows 10/11 x64, Visual Studio 2022 with Desktop development with C++, CMake 3.20+ and Python 3.10+.
+- Linux x86_64 with an X11 desktop session.
+- A C++20 compiler and CMake 3.20 or newer.
+- X11 and libpng development packages.
+- Python 3 for asset assembly and project-data validation.
+- FFplay from FFmpeg is optional and is used for local soundtrack playback when available.
 
-**Linux:** Linux x86_64 with X11, a C++20 compiler, CMake 3.20+, X11/libpng development packages and Python 3. FFplay is optional for the Linux soundtrack player.
-
-On Debian or Ubuntu, Linux dependencies can be installed with:
+On Debian or Ubuntu, the build dependencies can be installed with:
 
 ~~~bash
 sudo apt update
 sudo apt install build-essential cmake libx11-dev libpng-dev python3
 ~~~
 
-## Quick start
+Package names may differ on other Linux distributions.
 
-Clone the repository:
+## Quick start
 
 ~~~bash
 git clone https://github.com/Ivan-VHS/Potreby.git
 cd Potreby
+bash run-potreby.sh
 ~~~
 
-On Linux, run `bash run-potreby.sh` from an X11 desktop session.
-
-On Windows, open Developer PowerShell for Visual Studio 2022 and run:
-
-~~~powershell
-cmake -S . -B build/windows -A x64 -DBUILD_TESTING=ON
-cmake --build build/windows --config Release --parallel
-ctest --test-dir build/windows -C Release --output-on-failure
-.\\build\\windows\\bin\\Release\\Potreby.exe
-cpack --config build/windows/CPackConfig.cmake -C Release -B build/windows
-~~~
-
-See the [integrated Windows build guide](02-Current-Source/v0.4.0/docs/windows-build.md) for controls, assets, tests and portable ZIP packaging.
+The launcher configures the CMake build, compiles the native game and starts the resulting application. The game requires an available X11 display.
 
 ## Build and test
 
-Both native hosts use the root CMake entry point: `cmake -S . -B build`. CMake selects Win32/GDI+ on Windows and X11 on Linux while keeping combat, fighter-motion, roster and arena data shared. Run CTest on the selected platform; the Windows workflow additionally assembles and uploads the portable ZIP.
+Configure and build the project:
+
+~~~bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build --parallel
+~~~
+
+Run the registered native tests and validate the versioned project data:
+
+~~~bash
+ctest --test-dir build --output-on-failure --no-tests=error
+python3 tools/validate_data.py
+~~~
+
+These commands run the repository's local verification suite. GitHub Actions workflows are currently absent; no remote CI pass is implied.
 
 ## Controls
 
-See the [Potreby controls guide](02-Current-Source/v0.4.0/docs/controls.md) and the [Windows build guide](02-Current-Source/v0.4.0/docs/windows-build.md) for menu navigation, fighter and arena selection, the eight-slot round plan, and in-match controls.
+See the [Potreby 0.4.0 controls guide](02-Current-Source/v0.4.0/docs/controls.md) for menu navigation, fighter and arena selection, and the eight-slot round plan. After both plans are locked, combat resolves automatically; only pause/resume remains available.
 
 ## Project layout
 
 | Path | Purpose |
 |---|---|
-| 02-Current-Source/v0.4.0/ | Active native game source, Win32/X11 hosts, fighter data, shared assets and product documentation |
-| 02-Current-Source/v0.4.0/docs/windows-build.md | Integrated Windows build, controls and packaging guide |
+| 02-Current-Source/v0.4.0/ | Active native game source, fighter data, assets and product documentation |
 | docs/ | Repository-level architecture and project documentation |
 | tests/ | Native and project-level tests |
 | tools/ | Data, asset and release utilities |
@@ -81,11 +84,11 @@ See the [Potreby controls guide](02-Current-Source/v0.4.0/docs/controls.md) and 
 
 ### Does Potreby run on Windows or macOS?
 
-Yes. Windows 10/11 x64 uses the native Win32/GDI+ host and Linux x86_64 uses the native X11 host; both are built from the repository root. macOS is not currently supported.
+The current supported target described by this repository is Linux x86_64 with X11. Windows and macOS support are not claimed.
 
 ### Is the game finished?
 
-The Windows native host, eight-cell planning loop and deterministic round engine are implemented. Fighter animation coverage, balance tuning and broader playtesting remain ongoing; the pose atlas is not a complete library of hand-authored attack frames.
+No. Potreby is a prototype. Fighter presentation, animation coverage, combat tuning and gameplay validation are still being developed.
 
 ### Are all 29 fighters fully animated?
 
