@@ -76,9 +76,6 @@ struct FighterCombatState {
     bool ultimate_attack = false;
     CombatMotion motion = CombatMotion::Idle;
     CombatAction attack_action = CombatAction::Hand;
-    int attack_startup_ticks = 0;
-    int attack_active_ticks = 0;
-    int attack_recovery_ticks = 0;
 };
 
 struct CombatEvent {
