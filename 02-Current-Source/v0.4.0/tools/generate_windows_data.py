@@ -52,12 +52,12 @@ def collect_fighters(fighters_doc: dict[str, Any],
     if "" in source_by_name or len(source_by_name) != len(source_entries):
         raise ValueError("fighter display names are missing or duplicated")
 
-    roster_original_names = {
-        str(entry.get("display_name") or entry.get("name") or "").strip().casefold()
+    roster_original_ids = {
+        str(entry.get("id", "")).strip()
         for entry in originals
     }
-    if len(roster_original_names) != 14 or not roster_original_names.issubset(source_by_name):
-        raise ValueError("the 14 original roster identities must exist in fighters.v1.json")
+    if len(roster_original_ids) != 14 or not roster_original_ids.issubset(source_by_id):
+        raise ValueError("the 14 original roster IDs must exist in fighters.v1.json")
 
     source_by_id = {
         str(entry.get("id", "")).strip(): entry for entry in source_entries
@@ -98,7 +98,16 @@ def collect_fighters(fighters_doc: dict[str, Any],
             portrait_index = int(portrait.get("index", -1))
             if portrait_index != expected_index:
                 raise ValueError(f"{name}: expanded fighter atlas index does not match fighter_roster_30.json")
-            source["display_name_en"] = name
+            roster_stats = (entry["hp"], entry["punch"], entry["kick"], entry["speed"], entry["guard"])
+            source_stats = (
+                tactical["hp"], tactical["punch"], tactical["kick"],
+                tactical["speed_rating"], tactical["guard"]
+            )
+            if tuple(map(int, source_stats)) != tuple(map(int, roster_stats)):
+                raise ValueError(f"{name}: tactical stats differ between the stable-ID manifests")
+            source["display_name_en"] = str(
+                source.get("display_name_en") or source.get("name") or name
+            )
             source["portrait_index"] = portrait_index
             source["expanded_portrait"] = True
             ordered.append(source)
