@@ -1,0 +1,42 @@
+name: macOS portable core qualification
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "02-Current-Source/v0.4.0/source/**"
+      - "02-Current-Source/v0.4.0/tests/**"
+      - "tests/portable-core/**"
+      - ".github/workflows/macos-portable-core.yml"
+  pull_request:
+    paths:
+      - "02-Current-Source/v0.4.0/source/**"
+      - "02-Current-Source/v0.4.0/tests/**"
+      - "tests/portable-core/**"
+      - ".github/workflows/macos-portable-core.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: potreby-portable-core-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  portable-core:
+    name: Portable C++20 core / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022, macos-15]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure portable core only
+        run: cmake -S tests/portable-core -B build/portable-core -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+      - name: Build simulation, motion, animation and match contracts
+        run: cmake --build build/portable-core --config Release --parallel 2
+      - name: Run portable core conformance tests
+        run: ctest --test-dir build/portable-core -C Release --output-on-failure --no-tests=error
