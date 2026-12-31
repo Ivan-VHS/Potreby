@@ -7,7 +7,6 @@
 #include <algorithm>
 #include <array>
 #include <cstdlib>
-#include <limits>
 #include <stdexcept>
 #include <utility>
 
@@ -184,12 +183,14 @@ void CombatSimulation::apply_contact(FighterRuntime& attacker, FighterRuntime& d
     } else {
 #ifdef POTREBY_USE_ZIG_SATURATING_ABI
         std::int32_t reduced_health = 0;
-        if (ivhs_potreby_saturating_add_i32(
-                defender.health, -basic_attack_.damage, &reduced_health
-            ) != 0u) {
-            reduced_health = std::numeric_limits<std::int32_t>::min();
+        const std::uint8_t arithmetic_status = ivhs_potreby_saturating_add_i32(
+            defender.health, -basic_attack_.damage, &reduced_health
+        );
+        if (arithmetic_status == 1u) {
+            defender.health = 0;
+        } else {
+            defender.health = std::max(0, reduced_health);
         }
-        defender.health = std::max(0, reduced_health);
 #else
         defender.health = std::max(0, defender.health - basic_attack_.damage);
 #endif
