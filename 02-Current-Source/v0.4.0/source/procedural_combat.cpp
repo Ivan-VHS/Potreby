@@ -95,8 +95,9 @@ void ProceduralCombat::start(const ProceduralCombatConfig& config,
     config_ = config;
     plans_[0] = player_one_plan;
     plans_[1] = player_two_plan;
-    detailed_plans_[0] = player_one_round;
-    detailed_plans_[1] = player_two_round;
+    detailed_plans_[0] = CombatPlanDirector::from_actions(player_one_plan, config.seed);
+    detailed_plans_[1] = CombatPlanDirector::from_actions(
+        player_two_plan, config.seed ^ 0x9E3779B9u);
     telemetry_ = {};
     random_state_ = config.seed == 0 ? 0x50545242u : config.seed;
     event_sequence_ = 0;
@@ -558,7 +559,8 @@ void ProceduralCombat::begin_cell()
     }
     cell_elapsed_ticks_ = 0;
     current_procedure_ = -1;
-    for (auto& fighter : fighters_) {
+    for (std::size_t player = 0; player < fighters_.size(); ++player) {
+        auto& fighter = fighters_[player];
         fighter.action_override.reset();
         fighter.combo_active = false;
         fighter.combo_damage_percent = 100;
