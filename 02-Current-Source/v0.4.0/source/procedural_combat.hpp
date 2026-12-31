@@ -14,7 +14,6 @@
 namespace potreby {
 
 inline constexpr int kProceduresPerCell = 15;
-inline constexpr int kCombatTicksPerSecond = 60;
 inline constexpr int kGuardPressureBase = 700;
 inline constexpr int kGuardPressurePerGuard = 3;
 inline constexpr int kGuardBreakDurationTicks = 42;
@@ -23,7 +22,6 @@ inline constexpr int guardPressureLimitFor(int guard_strength) noexcept
     return kGuardPressureBase + guard_strength * kGuardPressurePerGuard;
 }
 
-enum class CombatAction : std::uint8_t { Hand = 0, Foot = 1, Guard = 2 };
 enum class LimbSide : std::uint8_t { Left = 0, Right = 1 };
 inline LimbSide nextLimbSide(bool& next_right) noexcept
 {
