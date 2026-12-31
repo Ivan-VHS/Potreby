@@ -37,6 +37,6 @@ jobs:
       - name: Configure the C++ combat host with Zig enabled
         run: cmake -S Potreby -B build-zig -DPOTREBY_ENABLE_ZIG_NATIVE_ABI=ON -DPOTREBY_BUILD_DEMO=OFF
       - name: Build Potreby combat and Zig ABI tests
-        run: cmake --build build-zig --target potreby_zig_abi_tests --parallel 2
+        run: cmake --build build-zig --target potreby_tests potreby_zig_abi_tests --parallel 2
       - name: Run combat and Zig integration tests
         run: ctest --test-dir build-zig -R "potreby_(combat|zig_combat_abi)" --output-on-failure
