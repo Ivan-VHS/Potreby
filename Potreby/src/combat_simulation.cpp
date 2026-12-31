@@ -1,5 +1,9 @@
 #include "potreby/combat_simulation.hpp"
 
+#ifdef POTREBY_USE_ZIG_SATURATING_ABI
+#include "ivhs_potreby_zig.h"
+#endif
+
 #include <algorithm>
 #include <array>
 #include <cstdlib>
@@ -177,7 +181,17 @@ void CombatSimulation::apply_contact(FighterRuntime& attacker, FighterRuntime& d
         defender.state = FighterState::Blockstun;
         defender.state_frame = 0;
     } else {
+#ifdef POTREBY_USE_ZIG_SATURATING_ABI
+        std::int32_t reduced_health = 0;
+        if (ivhs_potreby_saturating_add_i32(
+                defender.health, -basic_attack_.damage, &reduced_health
+            ) != 0u) {
+            reduced_health = std::numeric_limits<std::int32_t>::min();
+        }
+        defender.health = std::max(0, reduced_health);
+#else
         defender.health = std::max(0, defender.health - basic_attack_.damage);
+#endif
         defender.state = defender.health == 0 ? FighterState::KnockedOut : FighterState::Hitstun;
         defender.state_frame = 0;
     }
