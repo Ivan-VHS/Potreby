@@ -1,0 +1,60 @@
+name: Native reproducible build matrix
+
+on:
+  pull_request:
+    paths:
+      - "CMakeLists.txt"
+      - "CMakePresets.json"
+      - "02-Current-Source/v0.4.0/**"
+      - "tools/reproducible_build.py"
+      - "docs/NATIVE_RUNTIME_INTEGRATION_V1.md"
+      - ".github/workflows/native-reproducible-build.yml"
+  push:
+    branches: [main]
+    paths:
+      - "CMakeLists.txt"
+      - "CMakePresets.json"
+      - "02-Current-Source/v0.4.0/**"
+      - "tools/reproducible_build.py"
+      - ".github/workflows/native-reproducible-build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    name: ${{ matrix.os }} / ${{ matrix.preset }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            preset: linux-release
+          - os: windows-latest
+            preset: windows-release
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Install Linux native dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libx11-dev libpng-dev libsodium-dev xvfb
+      - name: Configure, build, test and audit (Linux with libsodium)
+        if: runner.os == 'Linux'
+        run: python tools/reproducible_build.py --preset linux-release --enable-crypto --enable-authored-animations
+      - name: Configure, build, test and audit (Windows)
+        if: runner.os == 'Windows'
+        run: python tools/reproducible_build.py --preset windows-release --enable-authored-animations
+      - name: Upload build evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: potreby-${{ matrix.preset }}-build-evidence
+          path: build/reproducible/${{ matrix.preset }}/
+          if-no-files-found: warn

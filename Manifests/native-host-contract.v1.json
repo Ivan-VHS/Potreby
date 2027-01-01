@@ -1,0 +1,53 @@
+{
+  "schema": "potreby.native-host-contract.v1",
+  "version": "1.0.0",
+  "active_host_paths": {
+    "linux": {
+      "source": "02-Current-Source/v0.4.0/source/main.cpp",
+      "backend": "X11",
+      "status": "active"
+    },
+    "windows": {
+      "source": "02-Current-Source/v0.4.0/source/windows_main.cpp",
+      "backend": "Win32+GDI+",
+      "status": "active"
+    },
+    "sdl3": {
+      "source": "02-Current-Source/v0.4.0/tools/sdl3_host_probe.cpp",
+      "backend": "SDL3",
+      "status": "qualification_probe_only"
+    }
+  },
+  "shared_domain": {
+    "language": "C++20",
+    "combat_source": "02-Current-Source/v0.4.0/source/procedural_combat.cpp",
+    "simulation_hz": 60,
+    "plan_slots": 8,
+    "actions": [
+      "Hand",
+      "Foot",
+      "Guard"
+    ]
+  },
+  "target_boundary": [
+    "window_lifecycle",
+    "input_events",
+    "keyboard",
+    "pointer",
+    "gamepad",
+    "display_metrics",
+    "presentation_surface",
+    "diagnostics"
+  ],
+  "migration_gates": [
+    "menu_parity",
+    "planner_parity",
+    "replay_determinism",
+    "sprite_orientation",
+    "high_dpi",
+    "gamepad_hotplug",
+    "windows_build",
+    "linux_build"
+  ],
+  "policy": "SDL3 must not become an additional active runtime backend until parity gates pass."
+}

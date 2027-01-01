@@ -28,6 +28,11 @@
 #include "combat_planner.hpp"
 #include "fighter_animation.hpp"
 #include "fighter_sprite_atlas_x11.hpp"
+#include "native_policy.hpp"
+#include "native_game_input.hpp"
+#ifdef POTREBY_ENABLE_AUTHORED_ANIMATIONS
+#include "animation_content_registry.hpp"
+#endif
 
 #ifndef POTREBY_VERSION
 #define POTREBY_VERSION "0.4.0"
@@ -118,6 +123,7 @@ class Game{
  LensProfile activeLensProfile=make_lens_profile(LensProfileKind::Helios);
  ImpactOpticsCue lastOpticsCue{};
  ProceduralCombat proceduralCombat;
+ ai::NativePolicyWorker nativePolicy{};
  std::uint64_t lastCombatEventSequence=0;
  int lastPlanner=1;
  std::vector<Move> moves1,moves2; std::vector<Particle> particles; std::vector<std::string> log;
@@ -197,8 +203,27 @@ class Game{
   if(!std::filesystem::exists(path))path=std::filesystem::path(POTREBY_INSTALL_ASSET_DIR)/"combat_pose_atlas.png";
 #endif
   if(!std::filesystem::exists(path))path="/usr/share/potreby/assets/fighters/combat_pose_atlas.png";
+  std::vector<std::filesystem::path> atlasPages{path};
+#ifdef POTREBY_ENABLE_AUTHORED_ANIMATIONS
+  std::filesystem::path pageListPath{POTREBY_AUTHORED_ANIMATION_PAGE_LIST};
+  if(!std::filesystem::is_regular_file(pageListPath)){
+#ifdef POTREBY_INSTALL_ASSET_DIR
+   pageListPath=std::filesystem::path(POTREBY_INSTALL_ASSET_DIR)/
+       "authored-atlases"/"atlas-pages.txt";
+#else
+   pageListPath=path.parent_path()/"authored-atlases"/"atlas-pages.txt";
+#endif
+  }
+  std::ifstream pageList(pageListPath);
+  std::string pageName;
+  while(std::getline(pageList,pageName)){
+   if(!pageName.empty()&&pageName.back()=='\r')pageName.pop_back();
+   if(!pageName.empty()&&pageName.front()!='#')
+    atlasPages.push_back(pageListPath.parent_path()/pageName);
+  }
+#endif
   std::string error;
-  if(!combatSpriteAtlas.load(d,DefaultScreen(d),path,&error))
+  if(!combatSpriteAtlas.loadPages(d,DefaultScreen(d),atlasPages,&error))
    std::cerr<<"POTREBY sprite atlas: "<<error<<"\n";
  }
  void drawPortrait(int x,int y,int fighter){
@@ -376,7 +401,15 @@ class Game{
       static_cast<std::uint32_t>(round*31+arena);
   for(std::size_t i=0;i<kCombatCellCount;++i)
    context.observed_opponent_plan[i]=decodeCombatAction(seq1[i]);
-  const auto plan=CombatPlanner::make_smart_plan(context);
+  const auto fallbackPlan=CombatPlanner::make_smart_plan(context);
+  ai::NativePolicyObservation policyObservation{};
+  policyObservation.distance_units=context.distance_units;
+  policyObservation.own_health_permille=context.own_health_permille;
+  policyObservation.opponent_health_permille=context.opponent_health_permille;
+  policyObservation.difficulty=context.difficulty;
+  policyObservation.observed_opponent_plan=context.observed_opponent_plan;
+  const auto policyPrediction=nativePolicy.predict(policyObservation);
+  const auto& plan=policyPrediction.succeeded()?policyPrediction.plan:fallbackPlan;
   seq2.fill(0);
   for(std::size_t i=0;i<plan.size();++i)
    seq2[i]=ProceduralCombat::action_code(plan[i]);
@@ -953,6 +986,40 @@ class Game{
    const float frameClock=std::max(0.0F,anim)*12.0F*rate;
    frameIndex=static_cast<std::size_t>(frameClock)%count;
   }
+  if(animation.productionReady()){
+   const SpriteFrame* currentFrame=animation.currentFrame();
+   if(currentFrame){
+    const auto orient=[faceRight](const SpriteFrame& source,bool& flip){
+     SpriteFrame frame=source;
+     flip=false;
+     if(!faceRight){
+      if(frame.left_x>=0&&frame.left_y>=0){frame.x=frame.left_x;frame.y=frame.left_y;}
+      else flip=true;
+     }
+     return frame;
+    };
+    bool currentFlip=false;
+    const SpriteFrame current=orient(*currentFrame,currentFlip);
+    const int spriteWidth=std::max(1,static_cast<int>(std::lround(current.width*fallbackScale)));
+    const int spriteHeight=std::max(1,static_cast<int>(std::lround(current.height*fallbackScale)));
+    bool drawn=false;
+    const SpriteFrame* previousFrame=animation.previousFrame();
+    if(animation.transitioning()&&previousFrame){
+     bool previousFlip=false;
+     const SpriteFrame previous=orient(*previousFrame,previousFlip);
+     if(previousFlip==currentFlip){
+      drawn=combatSpriteAtlas.drawBlended(
+          w,gc,previous,current,x,baseline,spriteWidth,spriteHeight,
+          animation.transitionProgress(),currentFlip);
+     }
+    }
+    if(!drawn){
+     drawn=combatSpriteAtlas.drawScaled(
+         w,gc,current,x,baseline,spriteWidth,spriteHeight,currentFlip);
+    }
+    if(drawn)return;
+   }
+  }
   drawProceduralFighter(x,baseline,fighterIndex,faceRight,proceduralPose,fallbackScale);
  }
 
@@ -1061,11 +1128,11 @@ class Game{
   else if(k==XK_Tab)nightPreset=!nightPreset;
   else if(k==XK_Return){if(mode!=Mode::Versus&&p2==p1)p2=(p1+1)%(int)FIGHTERS.size();player2Local=mode==Mode::Versus;initFight();}
  }
- void addInput(int who,char c){
+ void addInput(int who,PlannerButton button){
   auto& n=who==1?n1:n2;auto& sequence=who==1?seq1:seq2;
   if(n>=8)return;
-  if(c!='P'&&c!='K'&&c!='G')return;
-  sequence[static_cast<std::size_t>(n++)]=c;lastPlanner=who;
+  sequence[static_cast<std::size_t>(n++)]=combatActionCodeForPlannerButton(button);
+  lastPlanner=who;
  }
  void planKey(KeySym k){
   if(k==XK_Escape){screen=Screen::Select;return;}
@@ -1076,12 +1143,12 @@ class Game{
    return;
   }
   if(k==XK_Return){if(n1==8&&(!player2Local||n2==8))startResolution();return;}
-  if(k==XK_z||k==XK_Z)addInput(1,'P');
-  else if(k==XK_x||k==XK_X)addInput(1,'K');
-  else if(k==XK_c||k==XK_C)addInput(1,'G');
-  else if(player2Local&&(k==XK_n||k==XK_N))addInput(2,'P');
-  else if(player2Local&&(k==XK_m||k==XK_M))addInput(2,'K');
-  else if(player2Local&&(k==XK_comma||k==XK_less))addInput(2,'G');
+  if(k==XK_z||k==XK_Z)addInput(1,PlannerButton::Hand);
+  else if(k==XK_x||k==XK_X)addInput(1,PlannerButton::Foot);
+  else if(k==XK_c||k==XK_C)addInput(1,PlannerButton::Guard);
+  else if(player2Local&&(k==XK_n||k==XK_N))addInput(2,PlannerButton::Hand);
+  else if(player2Local&&(k==XK_m||k==XK_M))addInput(2,PlannerButton::Foot);
+  else if(player2Local&&(k==XK_comma||k==XK_less))addInput(2,PlannerButton::Guard);
  }
  void handle(KeySym k){switch(screen){case Screen::Title:if(k==XK_1||k==XK_Return){mode=Mode::Arcade;storyStage=0;arena=0;p2=(p1+1)%(int)FIGHTERS.size();screen=Screen::Select;}else if(k==XK_2){mode=Mode::Versus;storyStage=0;screen=Screen::Select;}else if(k==XK_3)screen=Screen::Training;else if(k==XK_4)screen=Screen::Gallery;else if(k==XK_Escape)running=false;break;case Screen::Select:selectKey(k);break;case Screen::Plan:planKey(k);break;case Screen::Fight:
   // The eight-cell plans are locked before the round. Combat is fully
@@ -1112,8 +1179,10 @@ class Game{
    for(std::size_t i=0;i<addedNames.size();++i)
     if(std::string(FIGHTERS[kOriginalFighterCount+i].name)!=addedNames[i])return 28;
    if(combatAnimationCatalog.fighterCount()!=FIGHTERS.size())return 29;
+#ifndef POTREBY_ENABLE_AUTHORED_ANIMATIONS
    for(std::size_t i=0;i<kOriginalFighterCount;++i)
     if(combatAnimationCatalog.hasClip(i,AnimationClip::ReadyPose))return 30;
+#endif
    for(std::size_t i=kOriginalFighterCount;i<FIGHTERS.size();++i)
     if(!combatAnimationCatalog.hasClip(i,AnimationClip::ReadyPose))return 31;
    for(std::size_t i=0;i<FIGHTERS.size();++i){
@@ -1214,7 +1283,11 @@ class Game{
    if(activeOne.procedures_started(7)!=kProceduresPerCell)return 27;
    return 0;
   }
-  explicit Game(bool self=false){if(!self)loadProfile();if(!self){d=XOpenDisplay(nullptr);if(!d)throw std::runtime_error("Cannot open X display. Run from a graphical Linux desktop.");int sn=DefaultScreen(d);w=XCreateSimpleWindow(d,RootWindow(d,sn),30,30,SW,SH,2,BlackPixel(d,sn),WhitePixel(d,sn));
+  explicit Game(bool self=false){
+#ifdef POTREBY_ENABLE_AUTHORED_ANIMATIONS
+   register_potreby_authored_animation_content(combatAnimationCatalog);
+#endif
+   if(!self)loadProfile();if(!self){d=XOpenDisplay(nullptr);if(!d)throw std::runtime_error("Cannot open X display. Run from a graphical Linux desktop.");int sn=DefaultScreen(d);w=XCreateSimpleWindow(d,RootWindow(d,sn),30,30,SW,SH,2,BlackPixel(d,sn),WhitePixel(d,sn));
   // The current UI is authored on a fixed 16:9 canvas; prevent destructive non-16:9 resizing.
   XSizeHints windowHints{};
   windowHints.flags=PMinSize|PMaxSize;

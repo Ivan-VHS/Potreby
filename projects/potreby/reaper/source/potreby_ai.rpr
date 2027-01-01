@@ -3,6 +3,7 @@
 
 import "potreby_data.rpr" as data
 import "potreby_engine.rpr" as engine
+import "potreby_native_policy.rpr" as native_policy
 
 export craft choose_cpu_input(cpu, human, difficulty) {
     make distance := engine["distance_between"](cpu, human)
@@ -123,3 +124,12 @@ export craft step_vs_cpu_adaptive(world, human_input, difficulty, profile) {
     yield [next_world, observed_profile]
 }
 
+
+
+# Bridge for a native C++/ONNX candidate plan. The round resolver remains
+# authoritative; malformed or unavailable native output keeps the fallback.
+export craft choose_cpu_round_plan(native_ready, native_plan, fallback_plan) {
+    yield native_policy["select_native_round_plan"](
+        native_ready, native_plan, fallback_plan
+    )
+}

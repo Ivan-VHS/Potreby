@@ -10,6 +10,13 @@
 #include "match_series.hpp"
 #include "procedural_combat.hpp"
 #include "windows_data.hpp"
+#include "native_policy.hpp"
+#include "native_game_input.hpp"
+#include "combat_planner.hpp"
+#ifdef POTREBY_ENABLE_AUTHORED_ANIMATIONS
+#include "fighter_animation.hpp"
+#include "animation_content_registry.hpp"
+#endif
 
 #include <algorithm>
 #include <array>
@@ -17,7 +24,9 @@
 #include <cmath>
 #include <cstdint>
 #include <filesystem>
+#include <fstream>
 #include <memory>
+#include <limits>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -247,6 +256,10 @@ public:
     {
         window = hwnd;
         loadFighterAtlases();
+#ifdef POTREBY_ENABLE_AUTHORED_ANIMATIONS
+        register_potreby_authored_animation_content(authored_animation_catalog_);
+        loadAuthoredAnimationPages();
+#endif
         last_frame_ = std::chrono::steady_clock::now();
     }
 
@@ -407,14 +420,34 @@ public:
         }
     }
 
+    void releaseGraphicsResources() noexcept
+    {
+#ifdef POTREBY_ENABLE_AUTHORED_ANIMATIONS
+        for (auto& page : authored_animation_pages_) page.reset();
+        authored_animation_pages_.clear();
+        authored_animation_page_paths_.clear();
+#endif
+        original_portrait_atlas_.reset();
+        expanded_pose_atlas_.reset();
+    }
+
 private:
     Screen screen_ = Screen::Title;
     GameMode mode_ = GameMode::Arcade;
     std::unique_ptr<Image> original_portrait_atlas_;
     std::unique_ptr<Image> expanded_pose_atlas_;
+#ifdef POTREBY_ENABLE_AUTHORED_ANIMATIONS
+    AnimationCatalog authored_animation_catalog_{kFighters.size()};
+    std::array<AnimationPlayer, kPlayerCount> authored_animation_players_{};
+    std::array<int, kPlayerCount> bound_animation_fighters_{{-1, -1}};
+    std::array<std::uint64_t, kPlayerCount> animation_simulation_ticks_{{0, 0}};
+    std::vector<std::filesystem::path> authored_animation_page_paths_{};
+    std::vector<std::unique_ptr<Image>> authored_animation_pages_{};
+#endif
     std::array<int, 2> selected_{{0, 19}};
     std::size_t arena_index_ = 0;
     MatchSeries series_{};
+    ai::NativePolicyWorker native_policy_{};
     std::array<ProceduralCombat::Plan, kPlayerCount> plans_{};
     std::array<std::array<bool, kCombatCellCount>, kPlayerCount> filled_{};
     std::array<int, kPlayerCount> filled_count_{{0, 0}};
@@ -429,6 +462,173 @@ private:
     {
         if (window) InvalidateRect(window, nullptr, FALSE);
     }
+
+#ifdef POTREBY_ENABLE_AUTHORED_ANIMATIONS
+    void loadAuthoredAnimationPages()
+    {
+        std::filesystem::path page_list_path{
+            POTREBY_AUTHORED_ANIMATION_PAGE_LIST};
+        if (!std::filesystem::is_regular_file(page_list_path)) {
+            std::array<wchar_t, 32768> executable{};
+            const DWORD length = GetModuleFileNameW(
+                nullptr, executable.data(),
+                static_cast<DWORD>(executable.size()));
+            if (length == 0 || length >= executable.size()) return;
+            const std::filesystem::path directory(
+                std::wstring(executable.data(), static_cast<std::size_t>(length)));
+            page_list_path = directory.parent_path() / L"assets" / L"fighters" /
+                L"authored-atlases" / L"atlas-pages.txt";
+        }
+
+        std::ifstream page_list(page_list_path);
+        if (!page_list) return;
+
+        authored_animation_page_paths_.clear();
+        authored_animation_page_paths_.emplace_back();
+        std::string page_name;
+        while (std::getline(page_list, page_name)) {
+            if (!page_name.empty() && page_name.back() == '\r')
+                page_name.pop_back();
+            if (page_name.empty() || page_name.front() == '#') continue;
+            authored_animation_page_paths_.push_back(
+                page_list_path.parent_path() / std::filesystem::u8path(page_name));
+        }
+        authored_animation_pages_.clear();
+        authored_animation_pages_.resize(authored_animation_page_paths_.size());
+    }
+
+    [[nodiscard]] Image* authoredAnimationPage(std::uint16_t page)
+    {
+        if (page == 0) return expanded_pose_atlas_.get();
+        const std::size_t index = static_cast<std::size_t>(page);
+        if (index >= authored_animation_page_paths_.size() ||
+            index >= authored_animation_pages_.size()) return nullptr;
+
+        auto& image = authored_animation_pages_[index];
+        if (!image) {
+            image = std::make_unique<Image>(
+                authored_animation_page_paths_[index].c_str());
+            if (image->GetLastStatus() != Ok) {
+                image.reset();
+                return nullptr;
+            }
+        }
+        return image.get();
+    }
+
+    [[nodiscard]] bool drawAuthoredAnimationFrame(
+        Graphics& graphics, const SpriteFrame& source_frame,
+        REAL center_x, REAL floor_y, REAL scale,
+        bool face_right, float opacity)
+    {
+        SpriteFrame frame = source_frame;
+        if (!face_right) {
+            if (frame.left_x < 0 || frame.left_y < 0) return false;
+            frame.x = frame.left_x;
+            frame.y = frame.left_y;
+        }
+        if (frame.x < 0 || frame.y < 0 || frame.width <= 0 || frame.height <= 0)
+            return false;
+
+        Image* atlas = authoredAnimationPage(frame.atlas_page);
+        if (!atlas || atlas->GetLastStatus() != Ok) return false;
+        const auto source_right = static_cast<unsigned long long>(frame.x) +
+                                  static_cast<unsigned long long>(frame.width);
+        const auto source_bottom = static_cast<unsigned long long>(frame.y) +
+                                   static_cast<unsigned long long>(frame.height);
+        if (source_right > atlas->GetWidth() || source_bottom > atlas->GetHeight())
+            return false;
+
+        const REAL width = static_cast<REAL>(frame.width) * scale;
+        const REAL height = static_cast<REAL>(frame.height) * scale;
+        const RectF destination(center_x - width * 0.5F,
+                                floor_y - height, width, height);
+        if (opacity >= 0.999F) {
+            return graphics.DrawImage(
+                atlas, destination, static_cast<REAL>(frame.x),
+                static_cast<REAL>(frame.y), static_cast<REAL>(frame.width),
+                static_cast<REAL>(frame.height), UnitPixel) == Ok;
+        }
+
+        ColorMatrix color_matrix{};
+        color_matrix.m[0][0] = 1.0F;
+        color_matrix.m[1][1] = 1.0F;
+        color_matrix.m[2][2] = 1.0F;
+        color_matrix.m[3][3] = std::clamp(opacity, 0.0F, 1.0F);
+        color_matrix.m[4][4] = 1.0F;
+        ImageAttributes attributes;
+        if (attributes.SetColorMatrix(&color_matrix) != Ok) return false;
+        return graphics.DrawImage(
+            atlas, &destination, static_cast<REAL>(frame.x),
+            static_cast<REAL>(frame.y), static_cast<REAL>(frame.width),
+            static_cast<REAL>(frame.height), UnitPixel, &attributes) == Ok;
+    }
+
+    [[nodiscard]] bool drawAuthoredFighter(
+        Graphics& graphics, int player, std::size_t fighter_index,
+        const FighterCombatState& state, CombatAction action,
+        REAL floor_y, REAL scale, const Color& accent)
+    {
+        auto& animation = authored_animation_players_[
+            static_cast<std::size_t>(player)];
+        const int fighter_id = static_cast<int>(fighter_index);
+        if (bound_animation_fighters_[static_cast<std::size_t>(player)] != fighter_id) {
+            animation.bind(authored_animation_catalog_, fighter_index);
+            bound_animation_fighters_[static_cast<std::size_t>(player)] = fighter_id;
+            animation_simulation_ticks_[static_cast<std::size_t>(player)] = 0;
+        }
+
+        const AnimationClip requested = clipForCombatMotion(
+            state.motion, action, 0, state.special_attack, state.ultimate_attack);
+        (void)animation.play(requested);
+
+        const std::uint64_t simulation_tick =
+            series_.combat().debug_snapshot().authoritative_tick;
+        auto& previous_tick =
+            animation_simulation_ticks_[static_cast<std::size_t>(player)];
+        if (simulation_tick < previous_tick) {
+            // A new round/match may restart the local combat tick counter.
+            previous_tick = simulation_tick;
+        } else if (simulation_tick > previous_tick) {
+            const std::uint64_t elapsed = simulation_tick - previous_tick;
+            animation.advance(static_cast<std::uint32_t>(
+                std::min<std::uint64_t>(elapsed,
+                    std::numeric_limits<std::uint32_t>::max())));
+            previous_tick = simulation_tick;
+        }
+
+        if (!animation.productionReady()) return false;
+        const SpriteFrame* current = animation.currentFrame();
+        if (!current) return false;
+
+        SolidBrush shadow(Color(115, 0, 0, 0));
+        const REAL center_x = static_cast<REAL>(state.x);
+        const REAL sprite_baseline =
+            floor_y - static_cast<REAL>(state.jump_height);
+        graphics.FillEllipse(&shadow, center_x - 49.0F,
+                             floor_y - 10.0F, 98.0F, 17.0F);
+
+        const SpriteFrame* previous = animation.previousFrame();
+        if (animation.transitioning() && previous) {
+            const float progress = animation.transitionProgress();
+            (void)drawAuthoredAnimationFrame(
+                graphics, *previous, center_x, sprite_baseline, scale,
+                state.facing > 0, 1.0F - progress);
+            if (!drawAuthoredAnimationFrame(
+                    graphics, *current, center_x, sprite_baseline, scale,
+                    state.facing > 0, progress)) return false;
+        } else if (!drawAuthoredAnimationFrame(
+                       graphics, *current, center_x, sprite_baseline, scale,
+                       state.facing > 0, 1.0F)) {
+            return false;
+        }
+
+        drawText(graphics, widen(kFighters[fighter_index].name),
+                 center_x - 80.0F, floor_y + 9.0F, 160.0F, 22.0F,
+                 12.0F, accent, true, StringAlignmentCenter);
+        return true;
+    }
+#endif
 
     void loadFighterAtlases()
     {
@@ -550,34 +750,39 @@ private:
         paused_ = false;
 
         if (mode_ != GameMode::Versus) {
-            plans_[1] = makeCpuPlan();
+            plans_[1].fill(CombatAction::Guard);
             filled_[1].fill(true);
             filled_count_[1] = static_cast<int>(kCombatCellCount);
         }
         screen_ = Screen::Planner;
     }
 
-    ProceduralCombat::Plan makeCpuPlan() const
+    ProceduralCombat::Plan makeCpuPlan()
     {
-        ProceduralCombat::Plan result{};
-        std::uint32_t random = match_seed_ ^
+        CombatPlanningContext context{};
+        context.distance_units = 520;
+        context.own_health_permille = 1000;
+        context.opponent_health_permille = 1000;
+        context.difficulty = 1;
+        context.seed = match_seed_ ^
             (static_cast<std::uint32_t>(series_.current_round()) * 0x9E3779B9u) ^
-            (static_cast<std::uint32_t>(selected_[1]) * 0x85EBCA6Bu);
-        for (std::size_t slot = 0; slot < kCombatCellCount; ++slot) {
-            const auto human = plans_[0][slot];
-            const std::uint32_t choice = nextRandom(random) % 100u;
-            if (human == CombatAction::Hand)
-                result[slot] = choice < 48u ? CombatAction::Guard :
-                               choice < 82u ? CombatAction::Hand : CombatAction::Foot;
-            else if (human == CombatAction::Foot)
-                result[slot] = choice < 42u ? CombatAction::Guard :
-                               choice < 75u ? CombatAction::Foot : CombatAction::Hand;
-            else
-                result[slot] = choice < 58u ? CombatAction::Foot :
-                               choice < 82u ? CombatAction::Hand : CombatAction::Guard;
-        }
-        // The CPU does not reveal its plan before the round starts.
-        return result;
+            (static_cast<std::uint32_t>(selected_[0] + 1) * 0x85EBCA6Bu) ^
+            static_cast<std::uint32_t>(selected_[1] + 1);
+        context.observed_opponent_plan = plans_[0];
+
+        // Both desktop hosts use the same seeded C++ fallback. The ONNX
+        // worker may replace this plan only after validating every output.
+        const auto fallback = CombatPlanner::make_smart_plan(context);
+
+        ai::NativePolicyObservation observation{};
+        observation.distance_units = context.distance_units;
+        observation.own_health_permille = context.own_health_permille;
+        observation.opponent_health_permille = context.opponent_health_permille;
+        observation.difficulty = context.difficulty;
+        observation.observed_opponent_plan = context.observed_opponent_plan;
+
+        const auto prediction = native_policy_.predict(observation);
+        return prediction.succeeded() ? prediction.plan : fallback;
     }
 
     void handlePlannerKey(WPARAM key)
@@ -598,15 +803,15 @@ private:
             undoAction(1);
             return;
         }
-        if (key == 'Z') applyAction(0, CombatAction::Hand);
-        else if (key == 'X') applyAction(0, CombatAction::Foot);
-        else if (key == 'C') applyAction(0, CombatAction::Guard);
+        if (key == 'Z') applyAction(0, combatActionForPlannerButton(PlannerButton::Hand));
+        else if (key == 'X') applyAction(0, combatActionForPlannerButton(PlannerButton::Foot));
+        else if (key == 'C') applyAction(0, combatActionForPlannerButton(PlannerButton::Guard));
         else if (mode_ == GameMode::Versus && key == 'N')
-            applyAction(1, CombatAction::Hand);
+            applyAction(1, combatActionForPlannerButton(PlannerButton::Hand));
         else if (mode_ == GameMode::Versus && key == 'M')
-            applyAction(1, CombatAction::Foot);
+            applyAction(1, combatActionForPlannerButton(PlannerButton::Foot));
         else if (mode_ == GameMode::Versus && key == VK_OEM_COMMA)
-            applyAction(1, CombatAction::Guard);
+            applyAction(1, combatActionForPlannerButton(PlannerButton::Guard));
         else if (key == VK_RETURN && readyToFight())
             launchRound();
     }
@@ -1049,6 +1254,16 @@ private:
         const std::size_t fighter_index = static_cast<std::size_t>(selected_[player]);
         const auto& fighter = kFighters[fighter_index];
         const Color accent = rgb(fighter.accent);
+        const REAL scale = 1.18F + motionProfileForFighter(fighter_index).weight * 0.05F;
+#ifdef POTREBY_ENABLE_AUTHORED_ANIMATIONS
+        if (drawAuthoredFighter(
+                graphics, player, fighter_index, state, plans_[
+                    static_cast<std::size_t>(player)][static_cast<std::size_t>(
+                        std::clamp(series_.combat().current_cell(), 0, 7))],
+                floor_y, scale, accent)) {
+            return;
+        }
+#endif
         const std::size_t cell = static_cast<std::size_t>(
             std::clamp(series_.combat().current_cell(), 0, 7));
         const CombatAction action = plans_[static_cast<std::size_t>(player)][cell];
@@ -1064,7 +1279,6 @@ private:
 
         const REAL center_x = static_cast<REAL>(state.x);
         const REAL ground_y = floor_y - static_cast<REAL>(state.jump_height);
-        const REAL scale = 1.18F + motionProfileForFighter(fighter_index).weight * 0.05F;
         const REAL origin_x = center_x + pose.body_lean * 1.2F;
         const REAL origin_y = ground_y - 66.0F + pose.body_bob * scale;
 
@@ -1474,6 +1688,7 @@ int runWindow(HINSTANCE instance, int show_command)
         TranslateMessage(&message);
         DispatchMessageW(&message);
     }
+    app.releaseGraphicsResources();
     GdiplusShutdown(gdiplus_token);
     return static_cast<int>(message.wParam);
 }

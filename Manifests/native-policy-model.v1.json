@@ -1,0 +1,79 @@
+{
+  "schema": "potreby.native-policy-model.v1",
+  "version": "1.0.0",
+  "runtime": "ONNX Runtime C++ API",
+  "status": "model_artifact_not_shipped",
+  "input": {
+    "name": "observations",
+    "dtype": "float32",
+    "shape": [
+      1,
+      28
+    ],
+    "features": [
+      {
+        "index": 0,
+        "name": "distance_norm",
+        "normalization": "distance_units / 1280, clamped to [0,1]"
+      },
+      {
+        "index": 1,
+        "name": "self_health_norm",
+        "normalization": "own_health_permille / 1000, clamped to [0,1]"
+      },
+      {
+        "index": 2,
+        "name": "opponent_health_norm",
+        "normalization": "opponent_health_permille / 1000, clamped to [0,1]"
+      },
+      {
+        "index": 3,
+        "name": "difficulty_norm",
+        "normalization": "difficulty / 2, clamped to [0,1]"
+      }
+    ],
+    "plan_features": {
+      "start_index": 4,
+      "slots": 8,
+      "actions": [
+        "Hand",
+        "Foot",
+        "Guard"
+      ],
+      "encoding": "three-way one-hot per slot; slot-major"
+    }
+  },
+  "output": {
+    "name": "action_logits",
+    "dtype": "float32",
+    "shape": [
+      1,
+      8,
+      3
+    ],
+    "decode": "argmax across the three action logits independently for each slot",
+    "action_index": {
+      "0": "Hand",
+      "1": "Foot",
+      "2": "Guard"
+    },
+    "tie_break": "lowest action index",
+    "validation": "exactly 24 finite float32 values"
+  },
+  "determinism": {
+    "simulation_owner": "C++20 combat engine",
+    "inference_may_mutate_simulation": false,
+    "run_on_worker_thread": true,
+    "cpu_baseline": true,
+    "random_or_stateful_model_ops": "forbidden for a deterministic policy export",
+    "fallback": "CombatPlanner::make_smart_plan"
+  },
+  "build_options": {
+    "cmake": "POTREBY_ENABLE_ONNX_POLICY",
+    "model_path_environment": "POTREBY_ONNX_POLICY_MODEL",
+    "timeout_environment": "POTREBY_ONNX_POLICY_TIMEOUT_MS",
+    "deadline_ms_default": 12,
+    "deadline_ms_min": 1,
+    "deadline_ms_max": 250
+  }
+}

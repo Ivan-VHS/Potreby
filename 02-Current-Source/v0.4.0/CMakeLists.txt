@@ -138,6 +138,196 @@ else()
     include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/ImageForge.cmake")
 endif()
 
+# One optional ONNX worker is shared by the Linux and Windows game hosts.
+# The native game remains fully playable when no model or ONNX Runtime is present.
+add_library(potreby-native-policy STATIC
+    "${POTREBY_SOURCE_DIR}/native_policy.cpp"
+)
+find_package(Threads REQUIRED)
+target_compile_features(potreby-native-policy PUBLIC cxx_std_20)
+target_include_directories(potreby-native-policy PUBLIC "${POTREBY_SOURCE_DIR}")
+target_link_libraries(potreby-native-policy PUBLIC Threads::Threads)
+potreby_enable_warnings(potreby-native-policy)
+
+if(POTREBY_ENABLE_ONNX_POLICY)
+    find_path(POTREBY_ONNXRUNTIME_INCLUDE_DIR
+        NAMES onnxruntime_cxx_api.h
+        HINTS "${POTREBY_ONNXRUNTIME_ROOT}/include"
+              "${POTREBY_ONNXRUNTIME_ROOT}/include/onnxruntime/core/session"
+        REQUIRED
+    )
+    find_library(POTREBY_ONNXRUNTIME_LIBRARY
+        NAMES onnxruntime
+        HINTS "${POTREBY_ONNXRUNTIME_ROOT}/lib"
+              "${POTREBY_ONNXRUNTIME_ROOT}/lib64"
+        REQUIRED
+    )
+    target_include_directories(potreby-native-policy PRIVATE
+        "${POTREBY_ONNXRUNTIME_INCLUDE_DIR}")
+    target_compile_definitions(potreby-native-policy PRIVATE
+        POTREBY_HAS_ONNXRUNTIME=1)
+    target_link_libraries(potreby-native-policy PUBLIC
+        "${POTREBY_ONNXRUNTIME_LIBRARY}")
+
+    # Keep the optional inference runtime discoverable after launching the
+    # executable from a build tree or an installed portable package.
+    if(WIN32)
+        find_file(POTREBY_ONNXRUNTIME_RUNTIME_LIBRARY
+            NAMES onnxruntime.dll
+            HINTS "${POTREBY_ONNXRUNTIME_ROOT}/bin"
+                  "${POTREBY_ONNXRUNTIME_ROOT}/lib"
+            REQUIRED
+        )
+        add_custom_command(TARGET ${POTREBY_APP_TARGET} POST_BUILD
+            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+                "${POTREBY_ONNXRUNTIME_RUNTIME_LIBRARY}"
+                "$<TARGET_FILE_DIR:${POTREBY_APP_TARGET}>"
+            VERBATIM
+        )
+        install(FILES "${POTREBY_ONNXRUNTIME_RUNTIME_LIBRARY}" DESTINATION .)
+    elseif(POTREBY_ONNXRUNTIME_LIBRARY MATCHES "\\.(so|dylib)(\\..*)?$")
+        get_filename_component(POTREBY_ONNXRUNTIME_LIBRARY_DIR
+            "${POTREBY_ONNXRUNTIME_LIBRARY}" DIRECTORY)
+        if(APPLE)
+            set_property(TARGET ${POTREBY_APP_TARGET} APPEND PROPERTY
+                BUILD_RPATH "${POTREBY_ONNXRUNTIME_LIBRARY_DIR}")
+            set_property(TARGET ${POTREBY_APP_TARGET} APPEND PROPERTY
+                INSTALL_RPATH "@loader_path")
+        else()
+            add_custom_command(TARGET ${POTREBY_APP_TARGET} POST_BUILD
+                COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+                    "${POTREBY_ONNXRUNTIME_LIBRARY}"
+                    "$<TARGET_FILE_DIR:${POTREBY_APP_TARGET}>"
+                VERBATIM
+            )
+            set_property(TARGET ${POTREBY_APP_TARGET} APPEND PROPERTY
+                INSTALL_RPATH "$ORIGIN")
+            install(FILES "${POTREBY_ONNXRUNTIME_LIBRARY}" DESTINATION .)
+        endif()
+    endif()
+else()
+    target_compile_definitions(potreby-native-policy PRIVATE
+        POTREBY_HAS_ONNXRUNTIME=0)
+endif()
+
+target_link_libraries(${POTREBY_APP_TARGET} PRIVATE potreby-native-policy)
+
+# Cryptographic signing is optional and fail-closed when libsodium is absent.
+add_library(potreby-replay-signature STATIC
+    "${POTREBY_SOURCE_DIR}/replay_signature.cpp"
+)
+target_compile_features(potreby-replay-signature PUBLIC cxx_std_20)
+target_include_directories(potreby-replay-signature PUBLIC "${POTREBY_SOURCE_DIR}")
+potreby_enable_warnings(potreby-replay-signature)
+
+if(POTREBY_ENABLE_REPLAY_SIGNATURES)
+    find_path(POTREBY_LIBSODIUM_INCLUDE_DIR
+        NAMES sodium.h
+        HINTS "${POTREBY_LIBSODIUM_ROOT}/include"
+        REQUIRED
+    )
+    find_library(POTREBY_LIBSODIUM_LIBRARY
+        NAMES sodium libsodium
+        HINTS "${POTREBY_LIBSODIUM_ROOT}/lib"
+              "${POTREBY_LIBSODIUM_ROOT}/lib64"
+        REQUIRED
+    )
+    target_include_directories(potreby-replay-signature PRIVATE
+        "${POTREBY_LIBSODIUM_INCLUDE_DIR}")
+    target_compile_definitions(potreby-replay-signature PRIVATE
+        POTREBY_HAS_LIBSODIUM=1)
+    target_link_libraries(potreby-replay-signature PUBLIC
+        "${POTREBY_LIBSODIUM_LIBRARY}")
+else()
+    target_compile_definitions(potreby-replay-signature PRIVATE
+        POTREBY_HAS_LIBSODIUM=0)
+endif()
+
+target_link_libraries(${POTREBY_APP_TARGET} PRIVATE potreby-replay-signature)
+
+if(POTREBY_ENABLE_AUTHORED_ANIMATIONS)
+    if(WIN32)
+        # The native GDI+ host uses the same generated AnimationCatalog and
+        # SpriteFrame contract as X11, with its own platform image adapter.
+        target_sources(Potreby PRIVATE "${POTREBY_SOURCE_DIR}/fighter_animation.cpp")
+    endif()
+
+    set(POTREBY_AUTHORED_ANIMATION_SOURCE_ROOT
+        "${POTREBY_ASSET_DIR}/animation-source"
+        CACHE PATH "Root of licensed fighter/clip/right|left PNG sequences")
+    set(POTREBY_AUTHORED_ANIMATION_ATLAS_DIR
+        "${CMAKE_CURRENT_BINARY_DIR}/authored-animation-atlases")
+    set(POTREBY_AUTHORED_ANIMATION_GENERATED_DIR
+        "${CMAKE_CURRENT_BINARY_DIR}/generated")
+    set(POTREBY_AUTHORED_ANIMATION_CPP
+        "${POTREBY_AUTHORED_ANIMATION_GENERATED_DIR}/authored_animation_content.cpp")
+    set(POTREBY_AUTHORED_ANIMATION_PAGE_LIST
+        "${POTREBY_AUTHORED_ANIMATION_ATLAS_DIR}/atlas-pages.txt")
+    set(POTREBY_AUTHORED_ANIMATION_MANIFEST
+        "${POTREBY_AUTHORED_ANIMATION_ATLAS_DIR}/sprite-forge-build.v1.json")
+
+    file(GLOB_RECURSE POTREBY_AUTHORED_ANIMATION_INPUTS CONFIGURE_DEPENDS
+        "${POTREBY_AUTHORED_ANIMATION_SOURCE_ROOT}/*.png"
+        "${POTREBY_AUTHORED_ANIMATION_SOURCE_ROOT}/clip.json")
+
+    add_custom_command(
+        OUTPUT
+            "${POTREBY_AUTHORED_ANIMATION_CPP}"
+            "${POTREBY_AUTHORED_ANIMATION_PAGE_LIST}"
+            "${POTREBY_AUTHORED_ANIMATION_MANIFEST}"
+        COMMAND "${CMAKE_COMMAND}" -E make_directory
+            "${POTREBY_AUTHORED_ANIMATION_ATLAS_DIR}"
+            "${POTREBY_AUTHORED_ANIMATION_GENERATED_DIR}"
+        COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/sprite_forge.py"
+            --source-root "${POTREBY_AUTHORED_ANIMATION_SOURCE_ROOT}"
+            --roster "${POTREBY_ASSET_DIR}/fighter_roster_30.json"
+            --contract "${POTREBY_ASSET_DIR}/fighter_animation_manifest.json"
+            --output-dir "${POTREBY_AUTHORED_ANIMATION_ATLAS_DIR}"
+            --generated-cpp "${POTREBY_AUTHORED_ANIMATION_CPP}"
+            --page-list "${POTREBY_AUTHORED_ANIMATION_PAGE_LIST}"
+        DEPENDS
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/sprite_forge.py"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/build_directional_fighter_atlases.py"
+            "${POTREBY_ASSET_DIR}/fighter_roster_30.json"
+            "${POTREBY_ASSET_DIR}/fighter_animation_manifest.json"
+            ${POTREBY_AUTHORED_ANIMATION_INPUTS}
+        VERBATIM
+        COMMENT "Forge authored sprite atlases and AnimationPlayer catalog bindings"
+    )
+    add_custom_target(potreby-authored-animation-assets DEPENDS
+        "${POTREBY_AUTHORED_ANIMATION_CPP}"
+        "${POTREBY_AUTHORED_ANIMATION_PAGE_LIST}"
+        "${POTREBY_AUTHORED_ANIMATION_MANIFEST}")
+    add_dependencies(${POTREBY_APP_TARGET} potreby-authored-animation-assets)
+    target_sources(${POTREBY_APP_TARGET} PRIVATE
+        "${POTREBY_AUTHORED_ANIMATION_CPP}")
+    target_compile_definitions(${POTREBY_APP_TARGET} PRIVATE
+        POTREBY_ENABLE_AUTHORED_ANIMATIONS=1
+        POTREBY_AUTHORED_ANIMATION_PAGE_LIST="${POTREBY_AUTHORED_ANIMATION_PAGE_LIST}")
+    install(DIRECTORY "${POTREBY_AUTHORED_ANIMATION_ATLAS_DIR}/"
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/potreby/assets/fighters/authored-atlases")
+    if(WIN32)
+        add_custom_command(TARGET Potreby POST_BUILD
+            COMMAND "${CMAKE_COMMAND}" -E make_directory
+                "$<TARGET_FILE_DIR:Potreby>/assets/fighters/authored-atlases"
+            COMMAND "${CMAKE_COMMAND}" -E copy_directory
+                "${POTREBY_AUTHORED_ANIMATION_ATLAS_DIR}"
+                "$<TARGET_FILE_DIR:Potreby>/assets/fighters/authored-atlases"
+            VERBATIM
+            COMMENT "Copy authored animation atlas pages beside the Windows executable"
+        )
+    endif()
+endif()
+
+if(POTREBY_BUILD_SDL3_HOST_PROBE)
+    find_package(SDL3 CONFIG REQUIRED)
+    add_executable(potreby-sdl3-host-probe
+        "${CMAKE_CURRENT_SOURCE_DIR}/tools/sdl3_host_probe.cpp")
+    target_compile_features(potreby-sdl3-host-probe PRIVATE cxx_std_20)
+    target_link_libraries(potreby-sdl3-host-probe PRIVATE SDL3::SDL3)
+    potreby_enable_warnings(potreby-sdl3-host-probe)
+endif()
 
 if(POTREBY_ENABLE_AI_ASSISTANT)
     find_package(CURL REQUIRED)
@@ -210,6 +400,9 @@ if(BUILD_TESTING)
     potreby_enable_warnings(potreby.match-series-tests)
     add_test(NAME potreby.match-series COMMAND potreby.match-series-tests)
 
+    add_test(NAME potreby.sprite-forge
+        COMMAND "${Python3_EXECUTABLE}" "${POTREBY_TEST_DIR}/test_sprite_forge.py")
+
     add_executable(potreby.fighter-animation-tests "${POTREBY_TEST_DIR}/fighter_animation_tests.cpp" "${POTREBY_SOURCE_DIR}/fighter_animation.cpp")
     target_include_directories(potreby.fighter-animation-tests PRIVATE "${POTREBY_SOURCE_DIR}")
     target_compile_features(potreby.fighter-animation-tests PRIVATE cxx_std_20)
@@ -223,6 +416,35 @@ if(BUILD_TESTING)
     add_test(NAME potreby.fighter-motion COMMAND potreby.fighter-motion-tests)
 
     add_test(NAME potreby.self-test COMMAND ${POTREBY_APP_TARGET} --self-test)
+
+    add_executable(potreby.native-game-input-tests
+        "${POTREBY_TEST_DIR}/native_game_input_tests.cpp")
+    target_include_directories(potreby.native-game-input-tests PRIVATE
+        "${POTREBY_SOURCE_DIR}")
+    target_compile_features(potreby.native-game-input-tests PRIVATE cxx_std_20)
+    potreby_enable_warnings(potreby.native-game-input-tests)
+    add_test(NAME potreby.native-game-input COMMAND potreby.native-game-input-tests)
+
+    add_executable(potreby.native-policy-tests
+        "${POTREBY_TEST_DIR}/native_policy_tests.cpp")
+    target_link_libraries(potreby.native-policy-tests PRIVATE potreby-native-policy)
+    target_compile_features(potreby.native-policy-tests PRIVATE cxx_std_20)
+    potreby_enable_warnings(potreby.native-policy-tests)
+    add_test(NAME potreby.native-policy COMMAND potreby.native-policy-tests)
+
+    add_executable(potreby.replay-signature-tests
+        "${POTREBY_TEST_DIR}/replay_signature_tests.cpp")
+    target_link_libraries(potreby.replay-signature-tests PRIVATE potreby-replay-signature)
+    target_compile_features(potreby.replay-signature-tests PRIVATE cxx_std_20)
+    if(POTREBY_ENABLE_REPLAY_SIGNATURES)
+        target_compile_definitions(potreby.replay-signature-tests PRIVATE
+            POTREBY_HAS_LIBSODIUM=1)
+    else()
+        target_compile_definitions(potreby.replay-signature-tests PRIVATE
+            POTREBY_HAS_LIBSODIUM=0)
+    endif()
+    potreby_enable_warnings(potreby.replay-signature-tests)
+    add_test(NAME potreby.replay-signature COMMAND potreby.replay-signature-tests)
 
     if(WIN32)
         # Keep the Windows GUI's MessageBox-based help/version paths out of headless CI.
