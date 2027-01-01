@@ -66,6 +66,15 @@ public:
         return slot < kCombatCellCount && assigned_[slot];
     }
 
+    [[nodiscard]] bool unassign(std::size_t slot) noexcept
+    {
+        if (locked_ || slot >= kCombatCellCount || !assigned_[slot]) return false;
+        assigned_[slot] = false;
+        actions_[slot] = CombatAction::Guard;
+        cursor_ = slot;
+        return true;
+    }
+
     [[nodiscard]] bool complete() const noexcept
     {
         return std::all_of(assigned_.begin(), assigned_.end(),

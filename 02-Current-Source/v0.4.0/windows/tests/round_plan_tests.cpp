@@ -96,6 +96,22 @@ void test_cpu_plan_load_validates_and_locks_atomically()
             "invalid CPU plan must not partially mutate builder state");
 }
 
+void test_unassign_reopens_one_cell_without_resetting_the_round()
+{
+    RoundPlan plan;
+    require(plan.assign(0, CombatAction::Hand), "first action is assigned");
+    require(plan.assign(1, CombatAction::Foot), "second action is assigned");
+    require(plan.assign(2, CombatAction::Guard), "third action is assigned");
+    require(plan.unassign(1), "one editable cell can be cleared");
+    require(!plan.assigned(1), "cleared cell becomes unassigned");
+    require(plan.action(1) == CombatAction::Guard, "cleared cell returns to neutral guard");
+    require(plan.filledCount() == 2, "clearing one cell decrements the filled count");
+    require(plan.cursor() == 1, "cursor returns to the cleared cell");
+    require(!plan.unassign(1), "an already empty cell cannot be cleared twice");
+    require(!plan.unassign(kCombatCellCount), "out-of-range cell cannot be cleared");
+    require(plan.assigned(0) && plan.assigned(2), "other planned actions are preserved");
+}
+
 void test_reset_returns_to_an_empty_editable_plan()
 {
     RoundPlan plan;
@@ -118,6 +134,7 @@ int main()
         test_only_three_defined_actions_are_accepted();
         test_lock_makes_plan_immutable_until_reset();
         test_cpu_plan_load_validates_and_locks_atomically();
+        test_unassign_reopens_one_cell_without_resetting_the_round();
         test_reset_returns_to_an_empty_editable_plan();
         std::cout << "Potreby round-plan tests passed\n";
         return 0;
