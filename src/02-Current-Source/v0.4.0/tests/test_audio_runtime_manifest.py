@@ -41,6 +41,18 @@ class AudioManifestTests(unittest.TestCase):
         with self.assertRaises(MODULE.ManifestError):
             MODULE.validate(bad)
 
+    def test_rejects_incomplete_alignment_timings(self):
+        bad = json.loads(json.dumps(self.manifest))
+        bad["announcer"]["ru"]["timings"].pop()
+        with self.assertRaises(MODULE.ManifestError):
+            MODULE.validate(bad)
+
+    def test_rejects_out_of_order_alignment_timings(self):
+        bad = json.loads(json.dumps(self.manifest))
+        bad["announcer"]["en"]["timings"][0]["key"] = "fight"
+        with self.assertRaises(MODULE.ManifestError):
+            MODULE.validate(bad)
+
 
 if __name__ == "__main__":
     unittest.main()
