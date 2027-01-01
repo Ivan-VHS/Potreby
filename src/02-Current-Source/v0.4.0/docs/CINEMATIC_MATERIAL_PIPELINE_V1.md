@@ -25,6 +25,8 @@ The CPU 2D host does not sample actual normal/roughness/metallic/height texture 
 - Emissive energy is kept in linear scene values; a thresholded bright-pass value is exposed for the host's bloom compositor.
 - Exponential depth fog blends toward an arena atmosphere color.
 
+Procedurally drawn fighter fallback bodies also use the Skin, Fabric and PaintedMetal profiles. Authored fighter atlases continue to render with their original pixel palette and nearest-neighbour treatment; the material pass does not recolor source atlas pixels.
+
 The current X11 and GDI+ hosts remain CPU 2D renderers. True volumetric ray marching, HDR render targets, temporal reprojection, ray-traced reflections, cascaded 3D shadow maps, virtual texturing, GPU particles and ray-tracing features require a separately qualified GPU backend. The shared surface/material API is intended to carry settings to such a backend later; it does not pretend those features are active today.
 
 ## Quality tiers
