@@ -77,6 +77,7 @@ if(WIN32)
         "${POTREBY_SOURCE_DIR}/combat_systems.cpp"
         "${POTREBY_SOURCE_DIR}/fighter_motion.cpp"
         "${POTREBY_SOURCE_DIR}/procedural_effects.cpp"
+        "${POTREBY_SOURCE_DIR}/cinematic_materials.cpp"
         "${POTREBY_SOURCE_DIR}/match_series.cpp"
         "${POTREBY_GENERATED_DATA}"
     )
@@ -120,6 +121,7 @@ else()
         "${POTREBY_SOURCE_DIR}/fighter_animation.cpp"
         "${POTREBY_SOURCE_DIR}/fighter_motion.cpp"
         "${POTREBY_SOURCE_DIR}/procedural_effects.cpp"
+        "${POTREBY_SOURCE_DIR}/cinematic_materials.cpp"
         "${POTREBY_SOURCE_DIR}/fighter_sprite_atlas_x11.cpp"
     )
     set_target_properties(potreby PROPERTIES
@@ -381,6 +383,14 @@ endif()
 
 # Combat owner sources are shared by the application and deterministic native tests.
 if(BUILD_TESTING)
+    add_executable(potreby.cinematic-materials-tests
+        "${POTREBY_TEST_DIR}/cinematic_materials_tests.cpp"
+        "${POTREBY_SOURCE_DIR}/cinematic_materials.cpp")
+    target_include_directories(potreby.cinematic-materials-tests PRIVATE "${POTREBY_SOURCE_DIR}")
+    target_compile_features(potreby.cinematic-materials-tests PRIVATE cxx_std_20)
+    potreby_enable_warnings(potreby.cinematic-materials-tests)
+    add_test(NAME potreby.cinematic-materials COMMAND potreby.cinematic-materials-tests)
+
     add_executable(potreby.combat-director-tests
         "${POTREBY_TEST_DIR}/combat_director_tests.cpp"
         "${POTREBY_SOURCE_DIR}/combat_director.cpp")
