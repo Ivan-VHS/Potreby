@@ -31,7 +31,12 @@
     "architecture_update": "docs/status-2026-12-24.md",
     "combat_pose_atlas_source": "assets/fighters/combat_pose_atlas.b64/part-01.txt",
     "round_plan_schema": "schemas/round-plan.v1.schema.json",
-    "historical_audio_provenance": "data/audio-source-library.v1.json"
+    "historical_audio_provenance": "data/audio-source-library.v1.json",
+    "audio_runtime": "source/audio_runtime.cpp",
+    "audio_runtime_api": "source/audio_runtime.hpp",
+    "audio_runtime_manifest": "data/audio-runtime.v1.json",
+    "audio_preparation_tool": "tools/prepare_potreby_audio.py",
+    "audio_manifest_validator": "tools/validate_audio_manifest.py"
   },
   "roster": [
     "ivan",
@@ -99,7 +104,7 @@
     "online_pvp_claimed": false,
     "final_sprite_assets_claimed": false,
     "runtime_audio_claimed": false,
-    "allow_audio_playback": false
+    "allow_audio_playback": true
   },
   "artwork": {
     "portrait_atlas": "assets/fighters/fighters_atlas.png",
@@ -162,5 +167,23 @@
       "local_llm": "optional-non-authoritative-development-tooling",
       "plan_schema": "schemas/round-plan.v1.schema.json"
     }
+  },
+  "audio_runtime": {
+    "status": "code-integrated-binary-assets-pending-materialization",
+    "backend": "FFplay via POTREBY_FFPLAY",
+    "asset_root": "assets/audio",
+    "manifest": "data/audio-runtime.v1.json",
+    "sample_rate_hz": 48000,
+    "encoding": "PCM_S16LE",
+    "offline": true,
+    "deterministic_simulation_impact": false,
+    "controls": {
+      "music": "F10",
+      "sfx": "F11",
+      "voice": "F12"
+    },
+    "audio_language_environment": "POTREBY_AUDIO_LANG",
+    "source_import_tool": "tools/prepare_potreby_audio.py",
+    "note": "Audio code and cue routing are integrated in both native hosts. Suno WAV exports have been unlocked, but their payloads are not yet materialized into assets/audio; do not claim audio is shipped until validation passes."
   }
 }
