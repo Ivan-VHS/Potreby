@@ -100,7 +100,7 @@ struct BalanceReport {
     bool needs_review = false;
 };
 
-class CombatTelemetry {
+class CombatBalanceTelemetry {
 public:
     void record_choice(CombatAction action) noexcept;
     void record_hit(CombatAction action, std::uint32_t damage) noexcept;
