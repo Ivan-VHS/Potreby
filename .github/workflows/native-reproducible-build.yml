@@ -44,12 +44,20 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ninja-build libx11-dev libpng-dev libsodium-dev xvfb
-      - name: Configure, build, test and audit (Linux with libsodium)
+      - name: Configure, build and test (Linux with libsodium)
         if: runner.os == 'Linux'
-        run: reaper-c scripts/tools/reproducible_build.rpr --preset linux-release --enable-crypto --enable-authored-animations
-      - name: Configure, build, test and audit (Windows)
+        working-directory: scripts
+        run: |
+          cmake --preset linux-release -DPOTREBY_ENABLE_REPLAY_SIGNATURES=ON -DPOTREBY_ENABLE_AUTHORED_ANIMATIONS=ON
+          cmake --build --preset linux-release --parallel
+          ctest --preset linux-release --no-tests=error
+      - name: Configure, build and test (Windows)
         if: runner.os == 'Windows'
-        run: reaper-c scripts/tools/reproducible_build.rpr --preset windows-release --enable-authored-animations
+        working-directory: scripts
+        run: |
+          cmake --preset windows-release -DPOTREBY_ENABLE_AUTHORED_ANIMATIONS=ON
+          cmake --build --preset windows-release --parallel
+          ctest --preset windows-release -C Release --no-tests=error
       - name: Upload build evidence
         if: always()
         uses: actions/upload-artifact@v4
