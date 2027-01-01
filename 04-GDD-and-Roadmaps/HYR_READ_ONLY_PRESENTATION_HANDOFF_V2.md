@@ -51,3 +51,10 @@ Potreby alone confirms hitbox/hurtbox/pushbox interactions and applies damage, s
 ## Implementation note
 
 Potreby's existing HYR integration map and DAK adapter are upstream reference points. This v2 document sharpens the read-only handoff contract; it is not evidence that all fields above are already implemented.
+
+
+## Version pin and compatibility guard
+
+The existing DAK/Potreby integration note records a vendored HYR snapshot tied to Reaper commit dbb58c87842de138f8ffad817e0806491649899b. The HopeYouRise consolidation imports the current standalone C17 source family from Reaper commit f1dd48377460c7ea7e2ebce82288191e0d8aec23. These are different source revisions.
+
+Do not refresh Potreby's vendor directory by copying the newer source snapshot directly. First compare public headers, structure sizes, serialization, fixed-step semantics and host adapter expectations; then compile the Potreby adapter and run its deterministic combat/replay regression suite. Until that evidence exists, the current vendored Potreby version remains pinned and authoritative.
