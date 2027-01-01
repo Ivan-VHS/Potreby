@@ -1,0 +1,36 @@
+name: Potreby DAK session consumer (C17)
+on:
+  push:
+    paths:
+      - "src/03-DAK-Integration/native/**"
+      - "src/03-DAK-Integration/dak-session.v1.schema.json"
+      - "src/03-DAK-Integration/dak.potreby-application.v1.schema.json"
+      - ".github/workflows/dak-session-contract.yml"
+  pull_request:
+    paths:
+      - "src/03-DAK-Integration/native/**"
+      - "src/03-DAK-Integration/dak-session.v1.schema.json"
+      - "src/03-DAK-Integration/dak.potreby-application.v1.schema.json"
+      - ".github/workflows/dak-session-contract.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-c17:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure standalone consumer
+        run: cmake -S src/03-DAK-Integration/native -B build/dak-session -DBUILD_TESTING=ON
+      - name: Build C17 consumer and tests
+        run: cmake --build build/dak-session --parallel 2
+      - name: Run lease, replay, quota and lifecycle tests
+        run: ctest --test-dir build/dak-session --output-on-failure
+  schema:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate mirrored contract schema
+        run: |
+          jq -e '.properties.schema.const == "dak.game-session-lease.v1" and .properties.abiMajor.const == 1 and .properties.tickRateHz.const == 60' src/03-DAK-Integration/dak-session.v1.schema.json
+          jq -e '.game_session_contract == "dak.game-session-lease.v1" and .maturity.session_consumer_guard == "source-integrated"' src/03-DAK-Integration/manifest.v1.json
