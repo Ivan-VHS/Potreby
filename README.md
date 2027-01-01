@@ -1,8 +1,7 @@
 <!-- Potreby README · English · top-tier repository identity v1 -->
 <div align="center">
 <img src="docs/readme-preview/overview.svg" alt="Potreby vector overview artwork" width="100%" />
-<img src="POTREBY_Impact_03_Illidia_vs_Blob.gif" alt="Potreby tactical combat preview" width="49%" />
-<img src="design-system/native-views-2027/potreby-application-atlas.svg" alt="Potreby fighter and gameplay feature atlas" width="49%" />
+<img src="docs/design-system/native-views-2027/potreby-application-atlas.svg" alt="Potreby fighter and gameplay feature atlas" width="49%" />
 
 # Potreby — Native Linux Tactical Fighting Game
 
@@ -75,17 +74,17 @@ Potreby owns game-specific roster, arenas, combat configuration, presentation an
 
 ## Documentation
 
-- [Controls guide](02-Current-Source/v0.4.0/docs/controls.md)
-- [Active implementation status](02-Current-Source/v0.4.0/docs/status.md)
+- [Controls guide](src/02-Current-Source/v0.4.0/docs/controls.md)
+- [Active implementation status](src/02-Current-Source/v0.4.0/docs/status.md)
 - [Production readiness checklist](docs/PRODUCTION_READINESS_2027-01-01.md)
-- [Project Atlas](PROJECT_ATLAS.md)
+- [Project Atlas](docs/PROJECT_ATLAS.md)
 - [Documentation](docs/)
-- [Contributing](CONTRIBUTING.md)
+- [Contributing](docs/CONTRIBUTING_2.md)
 - [License](LICENSE)
 
 ## Contribution and license
 
-Contributions should respect the documented game/engine boundary and the implementation status. See [CONTRIBUTING.md](CONTRIBUTING.md) and [LICENSE](LICENSE).
+Contributions should respect the documented game/engine boundary and the implementation status. See [CONTRIBUTING.md](docs/CONTRIBUTING_2.md) and [LICENSE](LICENSE).
 
 ---
 
