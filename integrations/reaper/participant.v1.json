@@ -1,0 +1,53 @@
+{
+  "schema": "ivan-vhs.reaper-participant.v1",
+  "version": 1,
+  "repository": "Ivan-VHS/Potreby",
+  "repository_id": "potreby",
+  "coordinator": "Ivan-VHS/Reaper",
+  "coordinator_entrypoint": "reaper/portfolio_gateway.rpr",
+  "portfolio_registry": "ecosystem/portfolio.v1.json",
+  "protocol": "ivan-vhs.reaper-peer.v1",
+  "adapter_entrypoint": "integrations/reaper/adapter.rpr",
+  "conformance_entrypoint": "integrations/reaper/tests/adapter_conformance.rpr",
+  "role": "Tactical fighting game, roster, combat rules, balance and match state",
+  "domain_authority": "This repository remains the authoritative owner of its domain implementation and data.",
+  "state": "contract-only",
+  "discovery_mode": "metadata-only",
+  "execution_enabled": false,
+  "default_effects": "deny",
+  "capabilities": [
+    {
+      "operation": "game.content.validate",
+      "summary": "Validate fighter, arena, roster and asset manifests.",
+      "provider": "cpp20-game",
+      "required_effects": [
+        "filesystem.read"
+      ]
+    },
+    {
+      "operation": "game.combat.simulate",
+      "summary": "Run deterministic combat simulation through the native game runtime.",
+      "provider": "cpp20-game",
+      "required_effects": [
+        "game.simulate"
+      ]
+    },
+    {
+      "operation": "game.replay.validate",
+      "summary": "Validate replay admission, event ordering and checkpoint consistency.",
+      "provider": "cpp20-game",
+      "required_effects": [
+        "filesystem.read"
+      ]
+    },
+    {
+      "operation": "game.balance.analyze",
+      "summary": "Analyze combat outcomes and balance evidence.",
+      "provider": "cpp20-game",
+      "required_effects": [
+        "game.simulate",
+        "artifact.write"
+      ]
+    }
+  ]
+}
