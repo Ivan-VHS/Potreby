@@ -343,7 +343,8 @@ struct AudioDirector::Impl {
             std::error_code error;
             if (!path.empty() && std::filesystem::is_regular_file(path, error) && !error) {
                 if (!music.start(player, path, master_volume, true)) {
-                    current_music.clear();
+                    // Keep the requested path while backing off; otherwise a
+                    // missing FFplay executable would be retried every host tick.
                     music_retry_frames = 300;
                 } else {
                     music_retry_frames = 0;
