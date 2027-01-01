@@ -339,6 +339,143 @@
         "new_challenger",
         "match_point",
         "game_over"
+      ],
+      "timings": [
+        {
+          "key": "welcome",
+          "start_s": 0.102,
+          "end_s": 2.177
+        },
+        {
+          "key": "choose_fighter",
+          "start_s": 3.279,
+          "end_s": 4.489
+        },
+        {
+          "key": "choose_arena",
+          "start_s": 5.279,
+          "end_s": 6.568
+        },
+        {
+          "key": "prepare_plan",
+          "start_s": 7.151,
+          "end_s": 8.881
+        },
+        {
+          "key": "plans_locked",
+          "start_s": 9.739,
+          "end_s": 10.645
+        },
+        {
+          "key": "ready",
+          "start_s": 11.311,
+          "end_s": 11.711
+        },
+        {
+          "key": "round_one",
+          "start_s": 12.833,
+          "end_s": 13.573
+        },
+        {
+          "key": "round_two",
+          "start_s": 14.437,
+          "end_s": 15.208
+        },
+        {
+          "key": "final_round",
+          "start_s": 16.061,
+          "end_s": 16.968
+        },
+        {
+          "key": "fight",
+          "start_s": 17.666,
+          "end_s": 18.174
+        },
+        {
+          "key": "hand",
+          "start_s": 18.789,
+          "end_s": 19.285
+        },
+        {
+          "key": "foot",
+          "start_s": 19.587,
+          "end_s": 20.013
+        },
+        {
+          "key": "guard",
+          "start_s": 20.583,
+          "end_s": 21.079
+        },
+        {
+          "key": "counter",
+          "start_s": 21.738,
+          "end_s": 22.298
+        },
+        {
+          "key": "clean_hit",
+          "start_s": 22.834,
+          "end_s": 23.49
+        },
+        {
+          "key": "perfect_guard",
+          "start_s": 24.226,
+          "end_s": 25.06
+        },
+        {
+          "key": "combo",
+          "start_s": 26.048,
+          "end_s": 26.485
+        },
+        {
+          "key": "signature_move",
+          "start_s": 27.234,
+          "end_s": 28.262
+        },
+        {
+          "key": "desperation",
+          "start_s": 29.009,
+          "end_s": 29.917
+        },
+        {
+          "key": "knockout",
+          "start_s": 30.599,
+          "end_s": 31.181
+        },
+        {
+          "key": "winner",
+          "start_s": 32.009,
+          "end_s": 32.489
+        },
+        {
+          "key": "victory",
+          "start_s": 33.046,
+          "end_s": 33.683
+        },
+        {
+          "key": "defeat",
+          "start_s": 34.684,
+          "end_s": 35.215
+        },
+        {
+          "key": "draw",
+          "start_s": 36.467,
+          "end_s": 36.912
+        },
+        {
+          "key": "new_challenger",
+          "start_s": 37.747,
+          "end_s": 38.86
+        },
+        {
+          "key": "match_point",
+          "start_s": 39.702,
+          "end_s": 40.521
+        },
+        {
+          "key": "game_over",
+          "start_s": 41.641,
+          "end_s": 42.366
+        }
       ]
     },
     "ru": {
@@ -372,6 +509,143 @@
         "new_challenger",
         "match_point",
         "game_over"
+      ],
+      "timings": [
+        {
+          "key": "welcome",
+          "start_s": 0.302,
+          "end_s": 2.144
+        },
+        {
+          "key": "choose_fighter",
+          "start_s": 4.624,
+          "end_s": 5.658
+        },
+        {
+          "key": "choose_arena",
+          "start_s": 7.827,
+          "end_s": 8.964
+        },
+        {
+          "key": "prepare_plan",
+          "start_s": 10.892,
+          "end_s": 12.882
+        },
+        {
+          "key": "plans_locked",
+          "start_s": 14.533,
+          "end_s": 15.972
+        },
+        {
+          "key": "ready",
+          "start_s": 17.46,
+          "end_s": 18.095
+        },
+        {
+          "key": "round_one",
+          "start_s": 19.604,
+          "end_s": 20.491
+        },
+        {
+          "key": "round_two",
+          "start_s": 21.774,
+          "end_s": 22.604
+        },
+        {
+          "key": "final_round",
+          "start_s": 24.068,
+          "end_s": 24.917
+        },
+        {
+          "key": "fight",
+          "start_s": 26.539,
+          "end_s": 27.019
+        },
+        {
+          "key": "hand",
+          "start_s": 28.407,
+          "end_s": 28.83
+        },
+        {
+          "key": "foot",
+          "start_s": 29.485,
+          "end_s": 30.041
+        },
+        {
+          "key": "guard",
+          "start_s": 31.323,
+          "end_s": 32.296
+        },
+        {
+          "key": "counter",
+          "start_s": 33.793,
+          "end_s": 34.903
+        },
+        {
+          "key": "clean_hit",
+          "start_s": 36.048,
+          "end_s": 37.455
+        },
+        {
+          "key": "perfect_guard",
+          "start_s": 38.951,
+          "end_s": 40.136
+        },
+        {
+          "key": "combo",
+          "start_s": 41.281,
+          "end_s": 41.865
+        },
+        {
+          "key": "signature_move",
+          "start_s": 43.294,
+          "end_s": 44.601
+        },
+        {
+          "key": "desperation",
+          "start_s": 45.835,
+          "end_s": 47.089
+        },
+        {
+          "key": "knockout",
+          "start_s": 48.263,
+          "end_s": 49.051
+        },
+        {
+          "key": "winner",
+          "start_s": 49.999,
+          "end_s": 50.804
+        },
+        {
+          "key": "victory",
+          "start_s": 52.709,
+          "end_s": 53.262
+        },
+        {
+          "key": "defeat",
+          "start_s": 54.435,
+          "end_s": 55.236
+        },
+        {
+          "key": "draw",
+          "start_s": 57.486,
+          "end_s": 58.084
+        },
+        {
+          "key": "new_challenger",
+          "start_s": 59.862,
+          "end_s": 61.042
+        },
+        {
+          "key": "match_point",
+          "start_s": 62.919,
+          "end_s": 63.823
+        },
+        {
+          "key": "game_over",
+          "start_s": 66.398,
+          "end_s": 67.53
+        }
       ]
     }
   },
