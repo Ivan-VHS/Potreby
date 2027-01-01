@@ -702,7 +702,7 @@ private:
                 static_cast<REAL>(cell_size), static_cast<REAL>(cell_size),
                 UnitPixel);
         } else {
-            const Color accent = rgb(fighter.accent);
+            const Color authored_accent = rgb(fighter.accent);
             fillRound(graphics, destination, 7.0F,
                 Color(230, accent.GetR(), accent.GetG(), accent.GetB()));
             const std::wstring fallback = widen(fighter.name);
@@ -1433,7 +1433,7 @@ private:
                 graphics, player, fighter_index, state, plans_[
                     static_cast<std::size_t>(player)][static_cast<std::size_t>(
                         std::clamp(series_.combat().current_cell(), 0, 7))],
-                floor_y, scale, accent)) {
+                floor_y, scale, authored_accent)) {
             return;
         }
 #endif
@@ -1489,8 +1489,37 @@ private:
                 thickness * 0.7F, thickness * 0.7F);
         };
 
-        const Color cloth = darken(accent, 0.24F);
+        const auto shade_character = [&](Gdiplus::Color source,
+                                          cinematic::SurfacePreset preset) {
+            cinematic::SurfaceInput sample;
+            sample.world_position = {center_x, floor_y};
+            sample.normal = {0.18F, -0.98F};
+            sample.view_direction = {0.0F, -1.0F};
+            sample.depth = 0.8F;
+            sample.elevation = 0.35F;
+            sample.seed = 0x46494748U ^ static_cast<std::uint32_t>(
+                fighter_index * 131U + static_cast<std::size_t>(player));
+            const potreby::Color base{source.GetR(), source.GetG(), source.GetB()};
+            const auto shaded = cinematic::shade_surface(base, preset, sample,
+                cinematic::LightingEnvironment{
+                    potreby::Color{205, 205, 211}, potreby::Color{255, 242, 218},
+                    {0.0F, -1.0F}, 0.14F, potreby::Color{24, 30, 42},
+                    0.0F, 0.0F, 0.96F, 0.78F, 0.0F
+                }, {}, cinematic::QualityPreset::Standard).display_color;
+            return Gdiplus::Color(source.GetA(),
+                static_cast<BYTE>(std::clamp(shaded.r, 0, 255)),
+                static_cast<BYTE>(std::clamp(shaded.g, 0, 255)),
+                static_cast<BYTE>(std::clamp(shaded.b, 0, 255)));
+        };
+        const Color accent = shade_character(authored_accent,
+            cinematic::SurfacePreset::PaintedMetal);
+        const Color cloth = shade_character(darken(accent, 0.24F),
+            cinematic::SurfacePreset::Fabric);
         const Color limb_color = darken(accent, 0.38F);
+        const Color neck_color = shade_character(Color(255, 204, 164, 127),
+            cinematic::SurfacePreset::Skin);
+        const Color skin_color = shade_character(Color(255, 221, 181, 144),
+            cinematic::SurfacePreset::Skin);
         drawLimb(hip_left, point(pose.left_knee), point(pose.left_foot),
                  15.0F, Color(255, 29, 35, 47), cloth);
         drawLimb(hip_right, point(pose.right_knee), point(pose.right_foot),
@@ -1525,11 +1554,11 @@ private:
         graphics.DrawLine(&chest, origin_x - 16.0F * scale, origin_y - 36.0F * scale,
                           origin_x + 12.0F * scale, origin_y - 7.0F * scale);
 
-        SolidBrush neck(Color(255, 204, 164, 127));
+        SolidBrush neck(neck_color);
         graphics.FillRectangle(&neck, origin_x - 8.0F * scale,
                                origin_y - 62.0F * scale,
                                16.0F * scale, 16.0F * scale);
-        SolidBrush skin(Color(255, 221, 181, 144));
+        SolidBrush skin(skin_color);
         graphics.FillEllipse(&skin, origin_x - 17.0F * scale,
                              origin_y - 104.0F * scale,
                              34.0F * scale, 39.0F * scale);
