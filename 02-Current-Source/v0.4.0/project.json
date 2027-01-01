@@ -3,7 +3,7 @@
   "version": "0.4.0",
   "id": "potreby",
   "name": "Potreby",
-  "product": "DAK",
+  "product": "Duck",
   "category": "Games",
   "kind": "2d-fighting-game",
   "project_root": "projects/potreby",
@@ -30,8 +30,6 @@
     "reaper_replay_acceptance": "reaper/tests/test_replay.rpr",
     "architecture_update": "docs/status-2026-12-24.md",
     "audio_source_library": "data/audio-source-library.v1.json",
-    "music_playback": "source/music_player.cpp",
-    "music_playback_tests": "tests/music_director_tests.cpp",
     "combat_pose_atlas_source": "assets/fighters/combat_pose_atlas.b64/part-01.txt"
   },
   "roster": [
@@ -94,8 +92,8 @@
     "allow_audio_production_modules": false,
     "online_pvp_claimed": false,
     "final_sprite_assets_claimed": false,
-    "runtime_audio_claimed": true,
-    "allow_audio_playback": true
+    "runtime_audio_claimed": false,
+    "allow_audio_playback": false
   },
   "artwork": {
     "portrait_atlas": "assets/fighters/fighters_atlas.png",
@@ -132,28 +130,30 @@
     "helios",
     "industar"
   ],
-  "runtime_music": {
-    "backend": "FFplay child process",
-    "asset_root": "Audio/MP3",
-    "source_manifest": "Manifests/audio-source-library.v1.json",
-    "toggle_key": "F10",
-    "default_volume_percent": 72,
-    "playback": "single track; loops by clean restart at end-of-file; old player is stopped before a new theme starts",
-    "theme_routing": {
-      "title_training_gallery": "SAMBO — Arcade Fighting Anthem",
-      "factory_yard": "Boss Stage Protocol",
-      "night_bridge_tower_rooftop": "Slavic Raijin",
-      "arcade_hall_neon_dock": "SAMBO — Arcade Fighting Anthem",
-      "harbor_crane": "Boss Stage Protocol 2",
-      "underground_ring_16_bit_rooftop": "Terminal Knockout",
-      "metro_depot_final_arcade_stage": "Terminal Knockout 2"
-    }
-  },
   "reaper_prototype": {
     "status": "separate-reference-prototype-not-active-native-host",
     "language": "Reaper",
     "source_extension": ".rpr",
     "roster_scope": 14,
     "note": "Preserved as a separate deterministic prototype; the active native game resolves rounds in the C++20 combat runtime."
+  },
+  "production_engine": {
+    "name": "Godot",
+    "version": "4.8",
+    "status": "approved-migration-target-not-yet-integrated",
+    "current_host_remains": "C++20",
+    "native_core": {
+      "language": "C++20",
+      "integration": "GDExtension",
+      "combat_authority": "source/procedural_combat.cpp",
+      "tick_rate_hz": 60
+    },
+    "agent_layer": {
+      "behavior_authoring": "LimboAI",
+      "version_line": "1.9.x",
+      "planning_boundary": "pre-round-plan-only",
+      "plan_contract": "eight-cells-hand-foot-guard",
+      "local_llm": "optional-offline-tooling-only"
+    }
   }
 }
