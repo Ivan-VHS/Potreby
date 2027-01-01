@@ -27,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        src/include:
+        include:
           - os: ubuntu-latest
             preset: linux-release
           - os: windows-latest
