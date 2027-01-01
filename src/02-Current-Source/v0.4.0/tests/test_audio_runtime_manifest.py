@@ -35,6 +35,19 @@ class AudioManifestTests(unittest.TestCase):
         with self.assertRaises(MODULE.ManifestError):
             MODULE.validate(bad)
 
+    def test_rejects_invalid_fighter_timing(self):
+        bad = json.loads(json.dumps(self.manifest))
+        bad["fighter_voices"][0]["timing"] = {"start_s": 3.0, "end_s": 2.0}
+        with self.assertRaises(MODULE.ManifestError):
+            MODULE.validate(bad)
+
+    def test_manual_review_flags_require_reasons(self):
+        bad = json.loads(json.dumps(self.manifest))
+        bad["fighter_voices"][0]["manual_review_required"] = True
+        bad["fighter_voices"][0].pop("review_reason", None)
+        with self.assertRaises(MODULE.ManifestError):
+            MODULE.validate(bad)
+
     def test_rejects_missing_announcer_phrase(self):
         bad = json.loads(json.dumps(self.manifest))
         bad["announcer"]["en"]["callouts"].pop()
