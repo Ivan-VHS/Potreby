@@ -1237,20 +1237,18 @@ class Game{
   center(690,"ESC: BACK TO MAIN MENU",{245,246,248});
  }
  void syncMusicToScreen(){
-  MusicScreen musicScreen=MusicScreen::Title;
-  switch(screen){
-   case Screen::Title:musicScreen=MusicScreen::Title;break;
-   case Screen::Select:musicScreen=MusicScreen::Select;break;
-   case Screen::Plan:musicScreen=MusicScreen::Plan;break;
-   case Screen::Fight:musicScreen=MusicScreen::Fight;break;
-   case Screen::Result:musicScreen=MusicScreen::Result;break;
-   case Screen::Training:musicScreen=MusicScreen::Training;break;
-   case Screen::Gallery:musicScreen=MusicScreen::Gallery;break;
+  // Soundtrack belongs exclusively to an active match. Menus, fighter
+  // selection, planning, results and the gallery remain silent.
+  if(screen!=Screen::Fight){
+   if(musicPlayer.playing()||!musicPlayer.requested_filename().empty()){
+    musicPlayer.stop();
+   }
+   return;
   }
   const MusicMode musicMode=mode==Mode::Versus?MusicMode::Versus:
       mode==Mode::Training?MusicMode::Training:MusicMode::Arcade;
-  musicPlayer.set_track(choose_music_track(musicScreen,musicMode,arena,storyStage));
-  musicPlayer.set_paused(screen==Screen::Fight&&paused);
+  musicPlayer.set_track(choose_music_track(MusicScreen::Fight,musicMode,arena,storyStage));
+  musicPlayer.set_paused(paused);
   musicPlayer.update();
  }
  void drawMusicStatus(){
@@ -1259,7 +1257,7 @@ class Game{
       musicPlayer.paused()?"MUSIC PAUSED":"MUSIC ON / F10";
   text(W-178,22,status,{255,230,0},10);
  }
- void render(){switch(screen){case Screen::Title:drawTitle();break;case Screen::Select:drawSelect();break;case Screen::Plan:drawPlan();break;case Screen::Fight:drawFight();break;case Screen::Result:drawResult();break;case Screen::Training:drawTraining();break;case Screen::Gallery:drawGallery();break;}drawMusicStatus();XFlush(d);}
+ void render(){switch(screen){case Screen::Title:drawTitle();break;case Screen::Select:drawSelect();break;case Screen::Plan:drawPlan();break;case Screen::Fight:drawFight();drawMusicStatus();break;case Screen::Result:drawResult();break;case Screen::Training:drawTraining();break;case Screen::Gallery:drawGallery();break;}XFlush(d);}
  void selectKey(KeySym k){
   auto step=[&](int&index,int delta){index=(index+delta+(int)FIGHTERS.size())%(int)FIGHTERS.size();};
   if(k==XK_Left||k==XK_a||k==XK_A)step(p1,-1);
@@ -1476,7 +1474,6 @@ class Game{
   windowHints.max_width=SW;windowHints.max_height=SH;
   XSetWMNormalHints(d,w,&windowHints);
   XStoreName(d,w,"Potreby — 29 fighters / 30 slots");XSelectInput(d,w,ExposureMask|KeyPressMask|StructureNotifyMask);wmDelete=XInternAtom(d,"WM_DELETE_WINDOW",False);XSetWMProtocols(d,w,&wmDelete,1);gc=XCreateGC(d,w,0,nullptr);titleFont=XLoadQueryFont(d,"12x24");if(!titleFont)titleFont=XLoadQueryFont(d,"10x20");font=XLoadQueryFont(d,"9x15bold");if(!font)font=XLoadQueryFont(d,"fixed");if(!titleFont)titleFont=font;loadPortraitAtlas();loadCombatSpriteAtlas();
-  musicPlayer.set_track(choose_music_track(MusicScreen::Title,MusicMode::Arcade,0,0));
   const char* musicSetting=std::getenv("POTREBY_MUSIC");
   const bool musicStartsEnabled=musicSetting==nullptr||std::string_view(musicSetting)!="0";
   musicPlayer.set_enabled(musicStartsEnabled);
