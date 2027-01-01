@@ -10,6 +10,19 @@ set(POTREBY_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/source")
 set(POTREBY_TEST_DIR "${CMAKE_CURRENT_SOURCE_DIR}/tests")
 set(POTREBY_ASSET_DIR "${CMAKE_CURRENT_SOURCE_DIR}/assets/fighters")
 
+# The active v0.4.0 source can also be configured directly from the repository root.
+# Keep warning policy local so every active target has one consistent baseline.
+if(NOT COMMAND potreby_enable_warnings)
+    function(potreby_enable_warnings target_name)
+        if(MSVC)
+            target_compile_options(${target_name} PRIVATE /W4 /permissive-)
+        elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+            target_compile_options(${target_name} PRIVATE
+                -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+        endif()
+    endfunction()
+endif()
+
 function(potreby_add_native_test target_name test_name)
     cmake_parse_arguments(TEST "NO_WARNINGS" "" "DEPENDS;INCLUDE_DIRS;LINK_LIBRARIES;ARGS" ${ARGN})
     add_executable(${target_name} ${TEST_UNPARSED_ARGUMENTS})
