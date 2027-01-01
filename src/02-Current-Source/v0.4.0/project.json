@@ -183,6 +183,12 @@
       "windows_native": "not-included-in-v1",
       "macos": "not-included-in-v1"
     },
-    "install_note": "Extract the local import pack at the repository root before configuring the Linux CMake build."
+    "install_note": "Extract the local import pack at the repository root before configuring the Linux CMake build.",
+    "playback_scope": "active-Fight-screen-only",
+    "menu_screens_silent": true,
+    "result_and_gallery_silent": true,
+    "training_theme": "sambo_arcade_fighting_anthem-during-active-training-match-only",
+    "stop_on_match_exit": true,
+    "route_by": "active-arena-and-arcade-campaign-stage"
   }
 }
