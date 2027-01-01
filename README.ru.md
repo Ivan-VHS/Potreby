@@ -1,6 +1,6 @@
 <div align="center">
-<p align="center"><img src="POTREBY_Impact_03_Illidia_vs_Blob.gif" alt="Potreby tactical combat preview" width="100%" /></p>
-<p align="center"><img src="POTREBY_8K_Impact_ContactSheet.jpg" alt="Potreby combat visual contact sheet" width="49%" /> <img src="atlases/roster-01-15.png" alt="Potreby fighter roster atlas" width="49%" /></p>
+<p align="center"><img src="docs/readme-preview/overview.svg" alt="Векторный обзор игрового проекта Potreby" width="100%" /></p>
+<p align="center"><img src="POTREBY_Impact_03_Illidia_vs_Blob.gif" alt="Предпросмотр тактического боя Potreby" width="49%" /> <img src="design-system/native-views-2027/potreby-application-atlas.svg" alt="Атлас бойцов и игровых возможностей Potreby" width="49%" /></p>
 
 # Potreby — тактический файтинг для Linux
 
