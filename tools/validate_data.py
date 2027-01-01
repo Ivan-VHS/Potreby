@@ -84,6 +84,46 @@ def main() -> int:
 
     require(project.get("schema") == "potreby.project.v1", "unexpected project schema")
     require(project.get("product") == "Duck", "the target OS product name must be Duck")
+    round_plan_schema = load_json(SOURCE_ROOT / "schemas" / "round-plan.v1.schema.json")
+    require(round_plan_schema.get("$id", "").endswith("/round-plan.v1.schema.json") and
+            round_plan_schema.get("title") == "Potreby deterministic round plan",
+            "round-plan schema identity is missing or inconsistent")
+    round_plan_properties = round_plan_schema.get("properties", {})
+    action_schema = round_plan_properties.get("actions", {})
+    action_items = action_schema.get("items", {})
+    require(round_plan_schema.get("additionalProperties") is False and
+            action_schema.get("minItems") == 8 and action_schema.get("maxItems") == 8 and
+            set(action_items.get("enum", [])) == {"Hand", "Foot", "Guard"},
+            "agent round plans must contain exactly eight Hand/Foot/Guard cells")
+    valid_round_plan = {
+        "schema": "potreby.round-plan.v1",
+        "fighter_id": "ivan",
+        "planner_id": "deterministic-cpu.v1",
+        "seed": 1347702354,
+        "actions": ["Guard", "Hand", "Foot", "Guard", "Hand", "Foot", "Guard", "Hand"],
+    }
+    def accepts_round_plan(value: Any) -> bool:
+        if not isinstance(value, dict) or set(value) != set(round_plan_schema.get("required", [])):
+            return False
+        seed = value.get("seed")
+        actions = value.get("actions")
+        fighter_id = value.get("fighter_id")
+        planner_id = value.get("planner_id")
+        return (
+            value.get("schema") == "potreby.round-plan.v1"
+            and isinstance(fighter_id, str) and bool(fighter_id)
+            and isinstance(planner_id, str) and 0 < len(planner_id) <= 96
+            and is_integer(seed) and 0 <= seed <= 4294967295
+            and isinstance(actions, list) and len(actions) == 8
+            and all(action in {"Hand", "Foot", "Guard"} for action in actions)
+        )
+    require(accepts_round_plan(valid_round_plan), "canonical eight-cell round-plan fixture must be accepted")
+    invalid_round_plan = dict(valid_round_plan, actions=valid_round_plan["actions"][:-1])
+    require(not accepts_round_plan(invalid_round_plan), "round-plan validator must reject seven-cell plans")
+    invalid_round_plan = dict(valid_round_plan, actions=valid_round_plan["actions"] + ["Punch"])
+    require(not accepts_round_plan(invalid_round_plan), "round-plan validator must reject unknown combat actions")
+    invalid_round_plan = dict(valid_round_plan, seed=True)
+    require(not accepts_round_plan(invalid_round_plan), "round-plan validator must reject boolean seeds")
     production_engine = project.get("production_engine")
     require(isinstance(production_engine, dict), "production_engine target descriptor is missing")
     require(production_engine.get("name") == "Godot" and production_engine.get("version") == "4.8",
@@ -254,6 +294,8 @@ def main() -> int:
     source_of_truth = project.get("source_of_truth")
     require(isinstance(source_of_truth, dict) and source_of_truth,
             "project source_of_truth map is missing")
+    require(source_of_truth.get("round_plan_schema") == "schemas/round-plan.v1.schema.json",
+            "project source map must bind the authoritative round-plan schema")
     for label, relative_path in source_of_truth.items():
         require(isinstance(relative_path, str) and relative_path,
                 f"source_of_truth entry {label} must be a non-empty path")
