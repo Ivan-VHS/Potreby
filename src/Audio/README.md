@@ -1,25 +1,45 @@
-# Potreby music assets
+# Potreby soundtrack v1
 
-The selected six original MP3 files in `Audio/MP3/` are the active v0.4.0 game soundtrack. Their byte identity, source paths, durations and SHA-256 values are recorded in `Manifests/audio-source-library.v1.json`. Use the exact manifest names and keep every MP3 byte-for-byte.
+The native Linux/X11 host owns soundtrack selection and presentation. Audio
+production, mastering, DSP and asset-generation remain owned by VentuSample.
+HopeYouRise remains audio-agnostic; DAK provides the platform audio environment
+without moving game music into the kernel or global system sound pack.
 
-## In-game theme assignment
+## Runtime assignment
 
-| Game context | Track |
+| Context | Canonical file |
 |---|---|
-| Main menu, Training screen, Gallery | SAMBO — Arcade Fighting Anthem |
-| Factory Yard | Boss Stage Protocol |
-| Night Bridge, Tower Rooftop | Slavic Raijin |
-| Arcade Hall, Neon Dock | SAMBO — Arcade Fighting Anthem |
-| Harbor Crane | Boss Stage Protocol 2 |
-| Underground Ring, 16-Bit Rooftop | Terminal Knockout |
-| Metro Depot / final Arcade stage | Terminal Knockout 2 |
+| Title, Training, Gallery | `sambo_arcade_fighting_anthem.mp3` |
+| Factory Yard | `boss_stage_protocol.mp3` |
+| Night Bridge, Tower Rooftop | `slavic_raijin.mp3` |
+| Arcade Hall, Neon Dock | `sambo_arcade_fighting_anthem.mp3` |
+| Harbor Crane | `boss_stage_protocol_2.mp3` |
+| Underground Ring, 16-Bit Rooftop | `terminal_knockout.mp3` |
+| Metro Depot — final Arcade node only | `terminal_knockout_2.mp3` |
 
-The native C++20/X11 host selects one theme from the current screen/mode/arena, keeps it through planning, combat and results, pauses it with the match, and starts the next theme only after stopping the previous player. Tracks loop at end-of-file. Press `F10` to toggle music.
+The same arena theme is retained across fighter selection, planning, combat and
+the result screen. The ninth campaign node is the only context that selects
+Terminal Knockout 2; Versus mode does not activate the campaign-finale theme.
 
-## Runtime
+## Install the six local source tracks
 
-Music playback uses the system `ffplay` executable from FFmpeg. If it is not installed or the audio file is missing, the game remains playable and reports the playback issue to stderr. Set `POTREBY_MUSIC_DIR` to override the music directory or `POTREBY_FFPLAY` to override the player executable.
+1. Extract `Potreby-Soundtrack-Import-Pack.zip` at the repository root.
+2. Keep the `Audio/MP3/` folder and all six normalized MP3 filenames intact.
+3. Re-run CMake configuration and build the native v0.4.0 host.
+4. Install FFmpeg/ffplay if playback is unavailable.
+5. Press `F10` in-game to toggle music. Set `POTREBY_MUSIC=0` to start muted.
 
-The six user-selected tracks are installed by local `cmake --install` builds by default. Official CI release packaging keeps user-supplied MP3 payloads excluded until their redistribution rights have been independently cleared. Potreby contains playback integration only; audio production and DSP remain owned by VentuSample.
+`POTREBY_MUSIC_DIR` overrides the asset directory;
+`POTREBY_FFPLAY` overrides the ffplay executable path. Missing files or an
+unavailable player degrade to silence. Music never feeds the combat resolver,
+60 Hz simulation clock, match result, state digest or replay checksum.
 
-The second upload of `Terminal Knockout 2 (Remastered)` was byte-identical to the first and is represented once.
+## Source integrity and redistribution
+
+The import manifest records the original byte size and SHA-256 of each MP3.
+The supplied second `Terminal Knockout 2` upload was byte-identical and is
+represented once. Import does not transcode, normalize or rewrite MP3 bytes.
+
+The source files are user-supplied and redistribution rights are not
+independently established. They are therefore local-import assets and must
+remain excluded from public source/release archives until rights are cleared.
