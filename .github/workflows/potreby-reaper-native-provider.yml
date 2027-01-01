@@ -1,0 +1,33 @@
+name: Potreby Reaper Native Provider
+
+on:
+  pull_request:
+    paths:
+      - "src/combat-runtime/**"
+      - ".github/workflows/potreby-reaper-native-provider.yml"
+  push:
+    branches: [main]
+    paths:
+      - "src/combat-runtime/**"
+      - ".github/workflows/potreby-reaper-native-provider.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  provider:
+    name: C++20 combat ABI
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S src/combat-runtime -B build/combat-provider -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+      - name: Build
+        run: cmake --build build/combat-provider --config Release --parallel 2
+      - name: Test
+        run: ctest --test-dir build/combat-provider --build-config Release --output-on-failure
