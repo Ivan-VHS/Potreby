@@ -83,6 +83,24 @@ def main() -> int:
     motion_data = load_json(SOURCE_ROOT / "assets" / "fighters" / "production-motion-library.v1.json")
 
     require(project.get("schema") == "potreby.project.v1", "unexpected project schema")
+    require(project.get("product") == "Duck", "the target OS product name must be Duck")
+    production_engine = project.get("production_engine")
+    require(isinstance(production_engine, dict), "production_engine target descriptor is missing")
+    require(production_engine.get("name") == "Godot" and production_engine.get("version") == "4.8",
+            "the approved production editor/runtime target must remain Godot 4.8")
+    require(production_engine.get("status") == "approved-migration-target-not-yet-integrated",
+            "Godot must not be claimed as the active host before the GDExtension migration passes")
+    native_core = production_engine.get("native_core", {})
+    require(native_core.get("integration") == "GDExtension" and
+            native_core.get("combat_authority") == "source/procedural_combat.cpp" and
+            native_core.get("tick_rate_hz") == 60,
+            "Godot must preserve the existing C++20 deterministic combat core as the 60 Hz authority")
+    agent_layer = production_engine.get("agent_layer", {})
+    require(agent_layer.get("behavior_authoring") == "LimboAI" and
+            agent_layer.get("version_line") == "1.9.x" and
+            agent_layer.get("planning_boundary") == "pre-round-plan-only" and
+            agent_layer.get("plan_contract") == "eight-cells-hand-foot-guard",
+            "the agent layer must emit validated eight-cell plans before deterministic combat begins")
     require(fighters_data.get("schema") == "potreby.fighters.v1", "unexpected fighter schema")
     require(arenas_data.get("schema") == "potreby.arenas.v1", "unexpected arena schema")
 
@@ -227,6 +245,9 @@ def main() -> int:
     require(isinstance(content_policy, dict), "content_policy must be an object")
     require(content_policy.get("allow_audio_production_modules") is False,
             "Potreby must not declare an audio production module")
+    require(content_policy.get("allow_audio_playback") is False and
+            content_policy.get("runtime_audio_claimed") is False,
+            "Potreby must not compile, package or claim an audio runtime module")
     require(content_policy.get("online_pvp_claimed") is False,
             "online PvP must not be claimed by this source snapshot")
 
