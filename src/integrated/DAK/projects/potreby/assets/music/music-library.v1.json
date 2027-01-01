@@ -8,13 +8,16 @@
   ],
   "scope": "game-only",
   "playback_policy": {
-    "default_state": "enabled-unless-muted",
+    "default_state": "enabled-during-active-gameplay-only",
     "music_enabled_by_default": true,
     "toggle": "F10",
     "loop": "restart-at-end-of-file",
     "audio_affects_combat": false,
     "decode_or_output_failure": "fail-silent-without-blocking-game-loop",
-    "startup_mute_environment": "POTREBY_MUSIC=0"
+    "startup_mute_environment": "POTREBY_MUSIC=0",
+    "active_screen": "Fight",
+    "menu_screens_silent": true,
+    "stop_when_gameplay_ends": true
   },
   "legacy_tracks": [
     {
@@ -72,7 +75,8 @@
         "channels": 2,
         "bit_rate_bps": 197252,
         "sha256": "6c987ce3e58fdecb1c215846963ac2132a89368f8f30d880c47d057b15715b09",
-        "redistribution_policy": "local-user-import-only-until-rights-cleared"
+        "redistribution_policy": "local-user-import-only-until-rights-cleared",
+        "gameplay_context": "Factory Yard matches"
       },
       {
         "id": "boss_stage_protocol_2",
@@ -84,7 +88,8 @@
         "channels": 2,
         "bit_rate_bps": 198023,
         "sha256": "1d43a444e4f6071b9ebb16e3b16bfb8b2f0c681752d72c45070e66f9c6f92d6a",
-        "redistribution_policy": "local-user-import-only-until-rights-cleared"
+        "redistribution_policy": "local-user-import-only-until-rights-cleared",
+        "gameplay_context": "Harbor Crane matches"
       },
       {
         "id": "terminal_knockout",
@@ -96,7 +101,8 @@
         "channels": 2,
         "bit_rate_bps": 196294,
         "sha256": "6c7796b3234e6a6024aad3964e4f19d1e47cf39aff35e8d4af088a513b26ffc5",
-        "redistribution_policy": "local-user-import-only-until-rights-cleared"
+        "redistribution_policy": "local-user-import-only-until-rights-cleared",
+        "gameplay_context": "Underground Ring and 16-Bit Rooftop matches"
       },
       {
         "id": "terminal_knockout_2",
@@ -108,7 +114,8 @@
         "channels": 2,
         "bit_rate_bps": 196963,
         "sha256": "bf9749422360e854e4493010c3257beff2fbedeb7321bc6eabc4876be02aac67",
-        "redistribution_policy": "local-user-import-only-until-rights-cleared"
+        "redistribution_policy": "local-user-import-only-until-rights-cleared",
+        "gameplay_context": "Metro Depot — final Arcade match only"
       },
       {
         "id": "sambo_arcade_fighting_anthem",
@@ -120,7 +127,8 @@
         "channels": 2,
         "bit_rate_bps": 192184,
         "sha256": "5947575129b1d742581f7eab7477f13d64a0f0328b4d90a06c539adb14747bfe",
-        "redistribution_policy": "local-user-import-only-until-rights-cleared"
+        "redistribution_policy": "local-user-import-only-until-rights-cleared",
+        "gameplay_context": "Training matches, Arcade Hall and Neon Dock matches; also fallback arena theme in other non-final fights"
       },
       {
         "id": "slavic_raijin",
@@ -132,7 +140,8 @@
         "channels": 2,
         "bit_rate_bps": 194947,
         "sha256": "01475a6d92d29df83d7a81518cdc8fd92f81ed3ebad0d80f8060dfb2a50dacdf",
-        "redistribution_policy": "local-user-import-only-until-rights-cleared"
+        "redistribution_policy": "local-user-import-only-until-rights-cleared",
+        "gameplay_context": "Night Bridge and Tower Rooftop matches"
       }
     ],
     "duplicate_uploads": [
