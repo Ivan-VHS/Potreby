@@ -71,7 +71,16 @@ def main() -> int:
         return 2
 
     violations = []
-    for raw_path in paths:
+    active_paths = [raw_path for raw_path in paths
+                    if raw_path.startswith(ACTIVE_PRODUCT_PREFIX)]
+    if not active_paths:
+        print(
+            f"Native surface gate: active product tree not found: {ACTIVE_PRODUCT_PREFIX}",
+            file=sys.stderr,
+        )
+        return 2
+
+    for raw_path in active_paths:
         path = PurePosixPath(raw_path)
         if is_forbidden_browser_file(raw_path):
             violations.append(f"browser product surface: {raw_path}")

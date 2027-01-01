@@ -565,7 +565,8 @@ void ProceduralCombat::begin_cell()
     }
     cell_elapsed_ticks_ = 0;
     current_procedure_ = -1;
-    for (auto& fighter : fighters_) {
+    for (std::size_t player = 0; player < fighters_.size(); ++player) {
+        auto& fighter = fighters_[player];
         fighter.action_override.reset();
         fighter.combo_active = false;
         fighter.combo_damage_percent = 100;

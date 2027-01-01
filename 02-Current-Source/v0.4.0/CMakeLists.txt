@@ -180,6 +180,7 @@ if(POTREBY_ENABLE_NVIDIA_NSIGHT_PROFILE)
     )
 endif()
 
+# Combat owner sources are shared by the application and deterministic native tests.
 if(BUILD_TESTING)
     add_executable(potreby.combat-director-tests
         "${POTREBY_TEST_DIR}/combat_director_tests.cpp"
@@ -240,18 +241,8 @@ if(BUILD_TESTING)
         add_test(NAME potreby.cli-help COMMAND ${POTREBY_APP_TARGET} --help)
         add_test(NAME potreby.cli-version COMMAND ${POTREBY_APP_TARGET} --version)
 
-        add_executable(potreby.fake-ffplay "${POTREBY_TEST_DIR}/fake_ffplay.cpp")
-        add_executable(potreby.music-director-tests "${POTREBY_TEST_DIR}/music_director_tests.cpp" "${POTREBY_SOURCE_DIR}/music_player.cpp")
-        target_include_directories(potreby.music-director-tests PRIVATE "${POTREBY_SOURCE_DIR}")
-        target_compile_features(potreby.music-director-tests PRIVATE cxx_std_20)
-        add_test(NAME potreby.music-director COMMAND potreby.music-director-tests)
-
-        add_executable(potreby.music-player-tests "${POTREBY_TEST_DIR}/music_player_process_tests.cpp" "${POTREBY_SOURCE_DIR}/music_player.cpp")
-        target_include_directories(potreby.music-player-tests PRIVATE "${POTREBY_SOURCE_DIR}")
-        target_compile_features(potreby.music-player-tests PRIVATE cxx_std_20)
-        add_dependencies(potreby.music-player-tests potreby.fake-ffplay)
-        add_test(NAME potreby.music-player COMMAND potreby.music-player-tests $<TARGET_FILE:potreby.fake-ffplay>)
-        set_tests_properties(potreby.music-player PROPERTIES TIMEOUT 10)
+        # The historical ffplay process tests were removed with the retired audio test harness.
+        # Keep platform-independent combat and presentation checks as the active acceptance suite.
 
         add_executable(potreby.presentation-theme-tests "${POTREBY_TEST_DIR}/test_presentation_theme.cpp")
         target_include_directories(potreby.presentation-theme-tests PRIVATE "${POTREBY_SOURCE_DIR}")
