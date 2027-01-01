@@ -58,7 +58,7 @@ Default game capabilities are `clock.read`, `input.read`, and `surface.present`;
 To run the C17 consumer guard tests from the DAK repository root:
 
 ```sh
-cmake -S src/projects/potreby -B build/potreby -DBUILD_TESTING=ON
+cmake -S src/projects/potreby/session-contract -B build/potreby -DBUILD_TESTING=ON
 cmake --build build/potreby --target dak_potreby_session_tests --parallel
 ctest --test-dir build/potreby --output-on-failure -R dak-potreby-dak-session
 ```
