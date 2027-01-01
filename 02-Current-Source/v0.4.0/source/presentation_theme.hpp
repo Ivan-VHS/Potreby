@@ -26,6 +26,13 @@ inline constexpr Color signalRed{220, 38, 38};
 inline constexpr Color signalBlue{107, 70, 193};
 inline constexpr int spacingUnit = 8;
 inline constexpr int minimumControlTarget = 48;
+inline constexpr int focusOutlineWidth = 3;
+inline constexpr Color focusOutline{255, 230, 0};
+
+constexpr int motionDuration(int normalDurationMs, bool reducedMotion) noexcept
+{
+    return reducedMotion ? 0 : (normalDurationMs < 0 ? 0 : normalDurationMs);
+}
 inline constexpr int panelShadowOffset = 3;
 inline constexpr int panelCornerInset = 14;
 inline constexpr Color panelSurfaceFloating{48, 48, 48};
