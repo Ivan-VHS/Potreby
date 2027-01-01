@@ -35,6 +35,7 @@
   ],
   "verification": [
     "Validate contracts/hyr/potreby-engine.v1.json",
-    "Run existing Potreby native AI and combat regression suites before enabling a live bridge"
+    "Run existing Potreby native AI and combat regression suites before enabling a live bridge",
+    "For a HopeYouRise runtime upgrade, pin the exact engine commit and attach CMake/CTest plus Zig 0.17.1 build-and-test receipts from that same source SHA; a descriptor alone is not a runtime qualification."
   ]
 }
