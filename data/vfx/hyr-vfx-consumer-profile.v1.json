@@ -1,0 +1,43 @@
+{
+  "schema": "potreby.hyr-vfx-consumer-profile",
+  "version": 1,
+  "consumer": "Potreby",
+  "engine_contract": "hope-you-rise.vfx-preset/v1",
+  "authority": {
+    "combat_simulation": "Potreby deterministic 60 Hz combat core",
+    "visual_presentation": "Potreby or an explicitly attached HopeYouRise presentation adapter",
+    "vfx_authoritative_for_gameplay": false
+  },
+  "event_cues": [
+    {
+      "event": "round.plan_locked",
+      "preset_id": "round-confirm",
+      "trigger": "only after both plans are accepted",
+      "gameplay_state_change": false
+    },
+    {
+      "event": "fighter.guard",
+      "preset_id": "guard-pulse",
+      "trigger": "guard event receipt from the authoritative combat result",
+      "gameplay_state_change": false
+    },
+    {
+      "event": "fighter.impact",
+      "preset_id": "impact-flash",
+      "trigger": "impact receipt after deterministic collision/hit resolution",
+      "gameplay_state_change": false
+    },
+    {
+      "event": "round.result",
+      "preset_id": "round-result",
+      "trigger": "completed round result",
+      "gameplay_state_change": false
+    }
+  ],
+  "integration_rules": {
+    "derive_cues_from_committed_event_receipts": true,
+    "never_feed_vfx_results_back_into_combat": true,
+    "disable_effects_without_changing_round_hash": true,
+    "host_owns_asset_and_preset_resolution": true
+  }
+}
