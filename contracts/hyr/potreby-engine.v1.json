@@ -108,7 +108,23 @@
   },
   "source_of_truth": {
     "potreby_runtime": "Ivan-VHS/DAK/projects/potreby",
-    "hyr_engine": "Ivan-VHS/Reaper/hyr",
-    "dak_host_integration": "Ivan-VHS/DAK/docs/HYR_DAK_INTEGRATION_V1.md"
+    "hyr_engine": "Ivan-VHS/HopeYouRise/engine/hyr",
+    "dak_host_integration": "Ivan-VHS/DAK/docs/HYR_DAK_INTEGRATION_V1.md",
+    "hyr_current_potreby_integration_snapshot": "Ivan-VHS/Reaper/hyr"
+  },
+  "canonical_engine": {
+    "name": "HopeYouRise",
+    "repository": "Ivan-VHS/HopeYouRise",
+    "source_path": "engine/hyr",
+    "native_language": "C17",
+    "runtime_version": "0.6.0",
+    "source_pin": "e41908cfa1c328205af39f2aa0d9500071f46b90557aa6ab9f4119ae5ce149f6",
+    "role": "canonical upstream engine runtime",
+    "upgrade_acceptance": [
+      "Pin the exact upstream HopeYouRise commit.",
+      "Require CMake/CTest and Zig 0.17.1 build-and-test evidence from that same SHA.",
+      "Pass the public-header minimal consumer smoke test before accepting an upstream runtime upgrade."
+    ],
+    "migration_boundary": "The currently pinned Reaper/hyr integration snapshot remains the active Potreby integration input until public animation/render API and CMake reconciliation is complete; do not silently switch the live bridge."
   }
 }
