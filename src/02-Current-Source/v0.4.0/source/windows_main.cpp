@@ -1432,7 +1432,7 @@ private:
                                         : series_.combat().player_two();
         const std::size_t fighter_index = static_cast<std::size_t>(selected_[player]);
         const auto& fighter = kFighters[fighter_index];
-        const Color accent = rgb(fighter.accent);
+        const Color authored_accent = rgb(fighter.accent);
         const REAL scale = 1.18F + motionProfileForFighter(fighter_index).weight * 0.05F;
 #ifdef POTREBY_ENABLE_AUTHORED_ANIMATIONS
         if (drawAuthoredFighter(
@@ -1521,7 +1521,6 @@ private:
             cinematic::SurfacePreset::PaintedMetal);
         const Color cloth = shade_character(darken(accent, 0.24F),
             cinematic::SurfacePreset::Fabric);
-        const Color limb_color = darken(accent, 0.38F);
         const Color neck_color = shade_character(Color(255, 204, 164, 127),
             cinematic::SurfacePreset::Skin);
         const Color skin_color = shade_character(Color(255, 221, 181, 144),
