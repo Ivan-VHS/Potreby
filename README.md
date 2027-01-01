@@ -1,106 +1,93 @@
-# Potreby: Native C++20 Fighting Game for Linux
+# Potreby — Native C++20 Tactical Fighting Game
 
-> **Shared style canon:** [Ivan-VHS / Infernal Systems](IVAN_VHS_STYLE_MANIFESTO.md) · [AI context](SYSTEM_CONTEXT.prompt)
+> **Status: pre-production prototype.** The repository contains a working native game foundation, not a finished production release.
 
-
-> **Project Atlas:** [Native Markdown architecture map](PROJECT_ATLAS.md)
-
-
-**A native tactical fighting-game prototype with a 29-fighter roster.**
-[English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Українська](README.uk.md)
-
-**English** · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
+[English](README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md)
 
 ![Potreby demo preview — Illidia vs Blob](POTREBY_Impact_03_Illidia_vs_Blob.gif)
 
-## Features
+## Game identity
 
-- Optional native local-only AI assistant through the DAK Offline AI host; no hosted provider, API key, remote fallback or network endpoint is supported. CPU inference is the baseline; optional local NVIDIA profiling remains available through Nsight Systems. See [Potreby Local Offline AI Integration](docs/NVIDIA_OPENAI_INTEGRATION.md).
+Potreby is an original tactical 2D fighting game. Its core mechanic is deliberately different from a conventional real-time fighter: before a round, each player locks exactly eight ordered cells. Each cell contains one action — **Hand**, **Foot** or **Guard**. Once both plans are locked, the round resolves automatically in a deterministic 60 Hz simulation.
 
-- Native Linux application built with C++20, CMake and X11; no cloud service is required.
-- 29 named fighters in the roster catalog. The 30th roster slot is reserved and is not selectable.
-- 15 added fighter entries have pose-atlas material; the original 14 use the portrait atlas and vector/procedural fallbacks while animation work continues.
-- Before each round, both sides commit to exactly eight ordered cells, each set to Hand, Foot or Guard.
-- Once plans are locked, the full round resolves automatically in a deterministic 60 Hz simulation. No manual movement or attacks are accepted during resolution.
-- Fighter data, arena definitions and sprite/resource manifests are versioned with the source.
+## Current foundation
 
-## Project status
+- Native C++20 combat core shared by Linux/X11 and Windows/Win32-GDI+ hosts.
+- 29 named fighters, nine arenas and one reserved roster slot.
+- Eight-cell planning with Hand/Foot/Guard actions, automatic procedural combat, hitbox/hurtbox contacts, guard pressure, counters, combos and seeded CPU planning.
+- 33 named procedural motion clip definitions per fighter. These are not a claim that complete hand-authored animation sequences exist.
+- Versioned roster, arena, motion and asset manifests.
+- Offline native play does not require a hosted AI service. A separate optional provider assistant is disabled by default and is not part of authoritative combat.
 
-**Prototype.** The repository records 29 named fighters, but that does not mean every fighter has a finished frame-by-frame animation set. Pose-atlas coverage and the original portrait/vector fallback path are both represented in the current content. Animation completion, combat tuning and broader gameplay validation remain in progress.
+## Production engine decision
 
-The game currently targets Linux x86_64 with X11. Windows and macOS builds are not claimed. Online PvP, rollback networking and spectator mode are not represented as released features.
+The accepted production target is **Godot 4.8 stable + C++20 GDExtension + LimboAI 1.9.x**. Godot is intended to own the scene editor, rendering, UI, animation authoring, asset import and export pipeline. The existing C++20 combat core remains the sole authority for game rules and deterministic 60 Hz ticks.
 
-## Requirements
+LimboAI is intended to author CPU plans before a round is locked. Every agent output must satisfy the versioned eight-cell Hand/Foot/Guard contract; invalid output or timeouts use the deterministic C++ planner. Neither LimboAI nor an LLM may mutate an active fight.
 
-- Linux x86_64 with an X11 desktop session.
-- A C++20 compiler and CMake 3.20 or newer.
-- X11 and libpng development packages.
-- Python 3 for asset assembly and project-data validation.
-- FFplay from FFmpeg is optional and is used for local soundtrack playback when available.
+**This migration is approved but not yet integrated.** The current release source still uses the native C++ hosts. See [ADR-0001](docs/decisions/ADR-0001-godot-4-8-production-host.md) for the architecture and migration sequence.
 
-On Debian or Ubuntu, the build dependencies can be installed with:
+## Visual and production status
 
-~~~bash
-sudo apt update
-sudo apt install build-essential cmake libx11-dev libpng-dev python3
-~~~
+The original fourteen fighters use portrait material and procedural presentation. Fifteen expansion fighters have reference poses, not complete action-labelled sprite sequences. The motion library is a procedural fallback system; it does not substitute for final authored art.
 
-Package names may differ on other Linux distributions.
+Full fighter animation coverage, final layered arena artwork and VFX, visual regression, complete save/campaign persistence, controller/accessibility qualification, Godot integration, and release asset-license review remain open. No online PvP or rollback netcode is claimed.
 
-## Quick start
+See the [production readiness checklist](docs/PRODUCTION_READINESS_2027-01-01.md) for evidence-based release gates and [active implementation status](02-Current-Source/v0.4.0/docs/status.md) for details.
 
-~~~bash
-git clone https://github.com/Ivan-VHS/Potreby.git
-cd Potreby
-bash run-potreby.sh
-~~~
+## Build the native host
 
-The launcher configures the CMake build, compiles the native game and starts the resulting application. The game requires an available X11 display.
+### Linux
 
-## Build and test
+Requirements: Linux x86_64 with X11, a C++20 compiler, CMake 3.20+, Python 3, X11 development headers and libpng.
 
-Configure and build the project:
-
-~~~bash
+~~~sh
+sudo apt-get update
+sudo apt-get install -y build-essential cmake libx11-dev libpng-dev python3
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build build --parallel
+cmake --build build --config Release --parallel
+ctest --test-dir build --build-config Release --output-on-failure --no-tests=error
+python tools/validate_data.py
 ~~~
 
-Run the registered native tests and validate the versioned project data:
+Run the built game with:
 
-~~~bash
-ctest --test-dir build --output-on-failure --no-tests=error
-python3 tools/validate_data.py
+~~~sh
+./build/bin/potreby
 ~~~
 
-These commands run the repository's local verification suite. GitHub Actions workflows are currently absent; no remote CI pass is implied.
+The interactive Linux window requires an X11 display. The CLI and self-tests can run headlessly.
 
-## Controls
+### Windows
 
-See the [Potreby 0.4.0 controls guide](02-Current-Source/v0.4.0/docs/controls.md) for menu navigation, fighter and arena selection, and the eight-slot round plan. After both plans are locked, combat resolves automatically; only pause/resume remains available.
+Use Visual Studio 2022 C++ tools, CMake 3.20+ and Python 3. Build and test the native Win32/GDI+ host from the repository root:
+
+~~~powershell
+cmake -S . -B build-win -A x64 -DBUILD_TESTING=ON
+cmake --build build-win --config Release --parallel
+ctest --test-dir build-win -C Release --output-on-failure --no-tests=error
+.\build-win\bin\potreby.exe
+~~~
+
+See [Windows build and runtime notes](02-Current-Source/v0.4.0/docs/WINDOWS_BUILD.md).
+
+## CI and releases
+
+GitHub Actions workflows are maintained under .github/workflows for Linux quality, the build/test matrix, Windows and sanitizer checks. A workflow definition is not evidence of a pass: qualify the exact commit SHA and verify all required jobs before cutting a release.
+
+The repository source license does not automatically grant redistribution rights for every character illustration, font or other third-party asset. The asset provenance and license audit is a release gate.
 
 ## Project layout
 
 | Path | Purpose |
 |---|---|
-| 02-Current-Source/v0.4.0/ | Active native game source, fighter data, assets and product documentation |
-| docs/ | Repository-level architecture and project documentation |
-| tests/ | Native and project-level tests |
-| tools/ | Data, asset and release utilities |
-| run-potreby.sh | Configure, build and launch the Linux application |
+| 02-Current-Source/v0.4.0/ | Active native game source, data, assets and product docs |
+| docs/decisions/ | Accepted engineering decisions |
+| docs/PRODUCTION_READINESS_2027-01-01.md | Production gates and definition of done |
+| tools/ | Data, asset, repository and release validation |
+| .github/workflows/ | CI and platform build workflows |
 
-## FAQ
+## Contributing
 
-Run `python tools/repository_atlas.py` to create `ATLAS.md`, a GitHub-renderable repository map. Run `python tools/repository_atlas.py --check` to validate discovered architecture JSON files.
+Read [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md) and the [engineering style manifesto](IVAN_VHS_STYLE_MANIFESTO.md) before changing the active product. Keep the eight-cell combat contract, source-of-truth manifests and release evidence in sync.
 
-The **Repository Atlas** GitHub Actions workflow publishes the Markdown map as a downloadable artifact on pushes to `main`; it can also be started manually from Actions.
-
-### Is the game finished?
-
-No. Potreby is a prototype. Fighter presentation, animation coverage, combat tuning and gameplay validation are still being developed.
-
-### Are all 29 fighters fully animated?
-
-No. The roster catalog contains 29 named entries. Fifteen added fighters have pose-atlas material; the original fourteen use portrait-atlas and vector/procedural fallbacks. A roster entry is not a claim that its complete animation set is finished.
-
-See the [Potreby SEO, Google visibility, SERM, SMM, CRM and ROI playbook](docs/GROWTH_VISIBILITY_PLAYBOOK_2026.md), the [offline Markdown visibility audit](growth/search_visibility_audit.py) and the [Google Sheets workbook](growth/google_sheets_dashboard.gs). The playbook preserves the canonical eight-slot Hand / Foot / Guard round mechanic.
