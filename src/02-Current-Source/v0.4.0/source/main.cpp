@@ -1255,7 +1255,8 @@ class Game{
  }
  void drawMusicStatus(){
   const char* status=!musicPlayer.enabled()?"MUSIC OFF / F10":
-      musicPlayer.failed()?"MUSIC UNAVAILABLE":"MUSIC ON / F10";
+      musicPlayer.failed()?"MUSIC UNAVAILABLE":
+      musicPlayer.paused()?"MUSIC PAUSED":"MUSIC ON / F10";
   text(W-178,22,status,{255,230,0},10);
  }
  void render(){switch(screen){case Screen::Title:drawTitle();break;case Screen::Select:drawSelect();break;case Screen::Plan:drawPlan();break;case Screen::Fight:drawFight();break;case Screen::Result:drawResult();break;case Screen::Training:drawTraining();break;case Screen::Gallery:drawGallery();break;}drawMusicStatus();XFlush(d);}
