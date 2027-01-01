@@ -222,7 +222,7 @@ def prepare(args: argparse.Namespace) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--repo-root", type=Path, default=Path(__file__).resolve().parents[3])
+    parser.add_argument("--repo-root", type=Path, default=Path(__file__).resolve().parents[4])
     parser.add_argument("--source-dir", type=Path, required=True,
                         help="directory with <Suno clip id>.wav files")
     parser.add_argument("--output-dir", type=Path, default=None,
