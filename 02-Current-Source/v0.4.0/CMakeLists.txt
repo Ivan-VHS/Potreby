@@ -484,4 +484,16 @@ if(BUILD_TESTING)
 
     add_test(NAME potreby.fighter-motion-manifest COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/validate_motion_library.py" --manifest "${POTREBY_ASSET_DIR}/production-motion-library.v1.json" --roster "${POTREBY_ASSET_DIR}/fighter_roster_30.json")
     add_test(NAME potreby.tactical-plan-ui COMMAND "${Python3_EXECUTABLE}" "${POTREBY_TEST_DIR}/test_tactical_plan_ui.py")
+
+    # Reaper is an optional contract/conformance runtime, not a native game dependency.
+    # When installed, CTest exercises the Stage Omega source and public API facade.
+    find_program(POTREBY_REAPER_EXECUTABLE NAMES reaper)
+    if(POTREBY_REAPER_EXECUTABLE)
+        add_test(NAME potreby.reaper-stage-omega
+            COMMAND "${POTREBY_REAPER_EXECUTABLE}"
+                "${CMAKE_CURRENT_SOURCE_DIR}/reaper/tests/test_stage_omega.rpr")
+        add_test(NAME potreby.reaper-public-api
+            COMMAND "${POTREBY_REAPER_EXECUTABLE}"
+                "${CMAKE_CURRENT_SOURCE_DIR}/reaper/tests/test_public_api.rpr")
+    endif()
 endif()
