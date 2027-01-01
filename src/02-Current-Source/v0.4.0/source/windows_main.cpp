@@ -319,6 +319,9 @@ public:
                 switch (event.type) {
                 case CombatEventType::HitConnected:
                     audio_.play_combat_event("impact");
+                    if (event.actor == 0 || event.actor == 1)
+                        audio_.play_fighter_bark(audioFighterId(
+                            selected_[static_cast<std::size_t>(event.actor)]));
                     break;
                 case CombatEventType::AttackBlocked:
                     audio_.play_combat_event("guard");
@@ -351,6 +354,7 @@ public:
     {
         if (key == VK_F10) { audio_.toggle_music(); return; }
         if (key == VK_F11) { audio_.toggle_sfx(); return; }
+        if (key == VK_F12) { audio_.toggle_voice(); return; }
         if (key == VK_RETURN) audio_.play_ui_confirm();
         else if (key == VK_LEFT || key == VK_RIGHT || key == VK_UP || key == VK_DOWN)
             audio_.play_ui_move();
