@@ -9,6 +9,7 @@ set(POTREBY_RUNTIME_DIR "${CMAKE_BINARY_DIR}/bin")
 set(POTREBY_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/source")
 set(POTREBY_TEST_DIR "${CMAKE_CURRENT_SOURCE_DIR}/tests")
 set(POTREBY_ASSET_DIR "${CMAKE_CURRENT_SOURCE_DIR}/assets/fighters")
+set(POTREBY_VOICE_ASSET_DIR "${CMAKE_CURRENT_SOURCE_DIR}/assets/audio/voices")
 
 function(potreby_add_native_test target_name test_name)
     cmake_parse_arguments(TEST "NO_WARNINGS" "" "DEPENDS;INCLUDE_DIRS;LINK_LIBRARIES;ARGS" ${ARGN})
@@ -70,6 +71,7 @@ if(WIN32)
 
     add_executable(Potreby WIN32
         "${POTREBY_SOURCE_DIR}/windows_main.cpp"
+        "${POTREBY_SOURCE_DIR}/voice_audio.cpp"
         "${POTREBY_SOURCE_DIR}/arcade_presentation.cpp"
         "${POTREBY_SOURCE_DIR}/procedural_combat.cpp"
         "${POTREBY_SOURCE_DIR}/procedural_combat_authoring.cpp"
@@ -112,6 +114,7 @@ else()
 
     add_executable(potreby
         "${POTREBY_SOURCE_DIR}/main.cpp"
+        "${POTREBY_SOURCE_DIR}/voice_audio.cpp"
         "${POTREBY_SOURCE_DIR}/arcade_presentation.cpp"
         "${POTREBY_SOURCE_DIR}/procedural_combat.cpp"
         "${POTREBY_SOURCE_DIR}/procedural_combat_authoring.cpp"
@@ -340,6 +343,20 @@ if(POTREBY_ENABLE_AUTHORED_ANIMATIONS)
     endif()
 endif()
 
+# Optional user-provided voice assets are copied beside the executable and installed
+# as data. The runtime remains playable when the pack or ffplay is unavailable.
+if(EXISTS "${POTREBY_VOICE_ASSET_DIR}/lines")
+    add_custom_command(TARGET ${POTREBY_APP_TARGET} POST_BUILD
+        COMMAND "${CMAKE_COMMAND}" -E copy_directory
+            "${POTREBY_VOICE_ASSET_DIR}"
+            "$<TARGET_FILE_DIR:${POTREBY_APP_TARGET}>/assets/audio/voices"
+        VERBATIM
+        COMMENT "Copy optional Potreby voice bank beside the game executable"
+    )
+    install(DIRECTORY "${POTREBY_VOICE_ASSET_DIR}/"
+        DESTINATION assets/audio/voices)
+endif()
+
 if(POTREBY_BUILD_SDL3_HOST_PROBE)
     find_package(SDL3 CONFIG REQUIRED)
     add_executable(potreby-sdl3-host-probe
@@ -434,6 +451,14 @@ if(BUILD_TESTING)
     target_compile_features(potreby.arcade-fx-tests PRIVATE cxx_std_20)
     potreby_enable_warnings(potreby.arcade-fx-tests)
     add_test(NAME potreby.arcade-fx COMMAND potreby.arcade-fx-tests)
+
+    add_executable(potreby.voice-audio-tests
+        "${POTREBY_TEST_DIR}/voice_audio_tests.cpp"
+        "${POTREBY_SOURCE_DIR}/voice_audio.cpp")
+    target_include_directories(potreby.voice-audio-tests PRIVATE "${POTREBY_SOURCE_DIR}")
+    target_compile_features(potreby.voice-audio-tests PRIVATE cxx_std_20)
+    potreby_enable_warnings(potreby.voice-audio-tests)
+    add_test(NAME potreby.voice-audio COMMAND potreby.voice-audio-tests)
 
     add_executable(potreby.fighter-motion-tests "${POTREBY_TEST_DIR}/fighter_motion_tests.cpp" "${POTREBY_SOURCE_DIR}/fighter_motion.cpp")
     target_include_directories(potreby.fighter-motion-tests PRIVATE "${POTREBY_SOURCE_DIR}")
