@@ -25,7 +25,7 @@ Terminal Knockout 2; Versus mode does not activate the campaign-finale theme.
 ## Install the six local source tracks
 
 1. Extract `Potreby-Soundtrack-Import-Pack.zip` at the repository root.
-2. Keep the `Audio/MP3/` folder and all six normalized MP3 filenames intact.
+2. Keep `Audio/MP3/manifest.json` and all six normalized MP3 files together.
 3. Re-run CMake configuration and build the native v0.4.0 host.
 4. Install FFmpeg/ffplay if playback is unavailable.
 5. Press `F10` in-game to toggle music. Set `POTREBY_MUSIC=0` to start muted.
