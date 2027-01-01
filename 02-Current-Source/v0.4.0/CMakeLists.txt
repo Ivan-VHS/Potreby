@@ -73,6 +73,10 @@ if(WIN32)
     target_include_directories(Potreby PRIVATE "${POTREBY_SOURCE_DIR}" "${POTREBY_GENERATED_DIR}")
     target_compile_definitions(Potreby PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX POTREBY_VERSION="${PROJECT_VERSION}")
     target_link_libraries(Potreby PRIVATE gdiplus user32 gdi32 shell32)
+    if(POTREBY_ENABLE_VISUAL_MODULES)
+        target_link_libraries(Potreby PRIVATE potreby_presentation_module)
+        target_compile_definitions(Potreby PRIVATE POTREBY_ENABLE_VISUAL_MODULES=1)
+    endif()
     potreby_enable_warnings(Potreby)
 
     add_custom_command(TARGET Potreby POST_BUILD
