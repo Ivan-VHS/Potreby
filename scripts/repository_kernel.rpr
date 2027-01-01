@@ -116,6 +116,39 @@ export craft validate_repository_kernel() {
     yield tensor_ok and relation_count > 0 and size(axioms) == 4 and size(duties) >= 3
 }
 
+
+
+# Reaper Repository Kernel Provider v1.
+# This extends the repository's own kernel contract; it does not replace its native runtime.
+export craft reaper_provider_contract_v1() {
+    yield {
+        "schema": "reaper.repository-provider.v1",
+        "repository": "Ivan-VHS/Potreby",
+        "repository_id": "potreby",
+        "contract_version": 1,
+        "provider_abi": "ReaperRepositoryProviderV1",
+        "authoritative_runtime": "Potreby C++20 deterministic tactical fighting-game runtime and native presentation hosts",
+        "native_authority_boundary": "Potreby owns the eight-cell round-planning and deterministic combat rules, fighter/arena catalogues, hitbox resolution and assets. Reaper may author scenarios and request execution but cannot redefine game rules.",
+        "capabilities": ["eight-cell-round-plans","hand-foot-guard-actions","deterministic-round-resolution","fighter-and-arena-catalogue","hitbox-hurtbox-pushbox","guard-hitstop-stun-clash-trade","asset-integrity","replay-evidence"],
+        "operations": [["game.match.initialize",["state.write"],16384],["game.round.plan",["simulation"],16384],["game.round.resolve",["simulation"],32768],["game.roster.read",["state.read"],16384],["game.assets.validate",["state.read"],32768],["game.replay.capture",["state.write"],32768],["game.replay.export",["state.read","publish"],32768],["game.render.frame",["media.render"],32768]],
+        "provider_state": "contract_only",
+        "runtime_registration": "not_registered",
+        "dispatch_entrypoint": "reaper_repository_call_v1",
+        "requires_explicit_effect_grant": true,
+        "imported_source_auto_execution": false
+    }
+}
+
+export craft reaper_provider_contract_valid_v1() {
+    make contract := reaper_provider_contract_v1()
+    yield contract["schema"] == "reaper.repository-provider.v1"
+        and contract["repository"] == "Ivan-VHS/Potreby"
+        and contract["repository_id"] == "potreby"
+        and contract["contract_version"] == 1
+        and size(contract["operations"]) == 8
+        and contract["provider_state"] == "contract_only"
+}
+
 export craft repository_kernel() {
     yield {
         "schema": "ivhs.repository.kernel.v1",
@@ -129,6 +162,8 @@ export craft repository_kernel() {
             "required_evidence_relations": tensor_required_evidence_count(),
             "kernel_valid": validate_repository_kernel()
         },
-        "execution_boundary": "source-contract-only; repository runtime integration requires its own adapter and tests"
+        "execution_boundary": "native provider registration is required; callback execution stays with the repository owner",
+        "reaper_provider": reaper_provider_contract_v1(),
+        "reaper_provider_valid": reaper_provider_contract_valid_v1()
     }
 }
