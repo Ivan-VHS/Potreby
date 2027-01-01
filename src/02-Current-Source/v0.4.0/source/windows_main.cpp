@@ -1274,8 +1274,10 @@ private:
 
         fillGradient(graphics, RectF(0.0F, 0.0F, 1280.0F, floor_y), first, second);
         if (theme == L"industrial" || theme == L"underground" || theme == L"metro") {
-            Pen shaft(Color(22, lighting.key_color.r, lighting.key_color.g,
-                            lighting.key_color.b), 7.0F);
+            Pen shaft(Gdiplus::Color(22,
+                static_cast<BYTE>(std::clamp(lighting.key_color.r, 0, 255)),
+                static_cast<BYTE>(std::clamp(lighting.key_color.g, 0, 255)),
+                static_cast<BYTE>(std::clamp(lighting.key_color.b, 0, 255))), 7.0F);
             for (int ray = 0; ray < 7; ++ray) {
                 const REAL source_x = 125.0F + static_cast<REAL>(ray) * 172.0F;
                 graphics.DrawLine(&shaft, source_x, 0.0F,
