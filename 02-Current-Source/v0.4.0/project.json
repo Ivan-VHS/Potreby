@@ -30,7 +30,8 @@
     "reaper_replay_acceptance": "reaper/tests/test_replay.rpr",
     "architecture_update": "docs/status-2026-12-24.md",
     "audio_source_library": "data/audio-source-library.v1.json",
-    "combat_pose_atlas_source": "assets/fighters/combat_pose_atlas.b64/part-01.txt"
+    "combat_pose_atlas_source": "assets/fighters/combat_pose_atlas.b64/part-01.txt",
+    "round_plan_schema": "schemas/round-plan.v1.schema.json"
   },
   "roster": [
     "ivan",
@@ -153,7 +154,8 @@
       "version_line": "1.9.x",
       "planning_boundary": "pre-round-plan-only",
       "plan_contract": "eight-cells-hand-foot-guard",
-      "local_llm": "optional-offline-tooling-only"
+      "local_llm": "optional-offline-tooling-only",
+      "plan_schema": "schemas/round-plan.v1.schema.json"
     }
   }
 }
