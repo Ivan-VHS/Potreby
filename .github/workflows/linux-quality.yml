@@ -96,7 +96,7 @@ jobs:
       - name: Run audio runtime, preparation and manifest tests
         run: |
           ctest --test-dir build/active-audio-debug \
-            -R '^potreby\\.(audio-runtime|audio-preparation-unit|audio-manifest) \
+            -R 'audio-runtime|audio-preparation-unit|audio-manifest' \
             --output-on-failure --no-tests=error
 
       - name: Validate arcade audio inventory and phrase timing contract
