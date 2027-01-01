@@ -524,6 +524,7 @@ private:
                      (character >= '0' && character <= '9'))
                 result.push_back(static_cast<char>(character));
         }
+        if (result == "leia") result = "leya";
         return result;
     }
 
