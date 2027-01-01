@@ -1,0 +1,40 @@
+name: Repository Completeness
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: repository-completeness-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Validate repository profile, paths and documentation links
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Fetch exact SHA-256 source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init --quiet --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "+${GITHUB_REF}:refs/remotes/origin/ci-source"
+          git checkout --quiet --detach refs/remotes/origin/ci-source
+          test "$(git rev-parse --show-object-format)" = "sha256"
+          test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+      - name: Compile the profile verifier
+        run: python -m py_compile tools/verify_repository_completeness.py
+      - name: Verify declared repository completeness profile
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python tools/verify_repository_completeness.py

@@ -1,0 +1,43 @@
+name: Continuity Doctrine Ledger
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: continuity-doctrine-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: Validate the 100-control evidence ledger
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Fetch the exact SHA-256 source revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init --quiet --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "+${GITHUB_REF}:refs/remotes/origin/ci-source"
+          git checkout --quiet --detach refs/remotes/origin/ci-source
+          test "$(git rev-parse --show-object-format)" = "sha256"
+          test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+      - name: Compile the validator and regression tests
+        run: python -m py_compile tools/validate_continuity_doctrine.py tests/test_continuity_doctrine.py
+      - name: Test positive and negative ledger behavior
+        run: python -m unittest discover -s tests -p "test_continuity_doctrine.py" -v
+      - name: Audit the repository ledger
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python tools/validate_continuity_doctrine.py
