@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SOURCE_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-BUILD_DIR="${POTREBY_BUILD_DIR:-${SOURCE_DIR}/build}"
+REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+BUILD_DIR="${POTREBY_BUILD_DIR:-${REPO_ROOT}/build}"
 BUILD_TYPE="${CMAKE_BUILD_TYPE:-Release}"
 BUILD_TESTING_VALUE="${BUILD_TESTING:-ON}"
 
 if [[ "${BUILD_DIR}" != /* ]]; then
-    BUILD_DIR="${SOURCE_DIR}/${BUILD_DIR}"
+    BUILD_DIR="${REPO_ROOT}/${BUILD_DIR}"
 fi
 
-cmake -S "${SOURCE_DIR}" -B "${BUILD_DIR}" \
+cmake -S "${REPO_ROOT}" -B "${BUILD_DIR}" \
     -DCMAKE_BUILD_TYPE="${BUILD_TYPE}" \
     -DBUILD_TESTING="${BUILD_TESTING_VALUE}"
 
