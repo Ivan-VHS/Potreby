@@ -171,7 +171,7 @@
       "sample_rate_hz": 48000,
       "bit_rate": 195878,
       "duration_seconds": 197.232,
-      "suggested_review": "Music reference supplied by user; do not embed in the game without provenance/rights review and a selected soundtrack assignment.",
+      "suggested_review": "Approved for local Potreby runtime by explicit theme assignment. Keep source MP3 excluded from redistributed public releases until provenance and redistribution rights are reviewed.",
       "gameplay_context": "Factory Yard",
       "redistribution_policy": "local-user-import-only-until-rights-cleared"
     },
@@ -186,7 +186,7 @@
       "sample_rate_hz": 48000,
       "bit_rate": 196581,
       "duration_seconds": 181.632,
-      "suggested_review": "Music reference supplied by user; do not embed in the game without provenance/rights review and a selected soundtrack assignment.",
+      "suggested_review": "Approved for local Potreby runtime by explicit theme assignment. Keep source MP3 excluded from redistributed public releases until provenance and redistribution rights are reviewed.",
       "gameplay_context": "Harbor Crane",
       "redistribution_policy": "local-user-import-only-until-rights-cleared"
     },
@@ -201,7 +201,7 @@
       "sample_rate_hz": 48000,
       "bit_rate": 190589,
       "duration_seconds": 156.84,
-      "suggested_review": "Music reference supplied by user; do not embed in the game without provenance/rights review and a selected soundtrack assignment.",
+      "suggested_review": "Approved for local Potreby runtime by explicit theme assignment. Keep source MP3 excluded from redistributed public releases until provenance and redistribution rights are reviewed.",
       "gameplay_context": "Main menu, Arcade Hall, Neon Dock, Training and Gallery",
       "redistribution_policy": "local-user-import-only-until-rights-cleared"
     },
@@ -216,7 +216,7 @@
       "sample_rate_hz": 48000,
       "bit_rate": 193516,
       "duration_seconds": 190.44,
-      "suggested_review": "Music reference supplied by user; do not embed in the game without provenance/rights review and a selected soundtrack assignment.",
+      "suggested_review": "Approved for local Potreby runtime by explicit theme assignment. Keep source MP3 excluded from redistributed public releases until provenance and redistribution rights are reviewed.",
       "gameplay_context": "Night Bridge and Tower Rooftop",
       "redistribution_policy": "local-user-import-only-until-rights-cleared"
     },
@@ -231,7 +231,7 @@
       "sample_rate_hz": 48000,
       "bit_rate": 194802,
       "duration_seconds": 173.232,
-      "suggested_review": "Music reference supplied by user; do not embed in the game without provenance/rights review and a selected soundtrack assignment.",
+      "suggested_review": "Approved for local Potreby runtime by explicit theme assignment. Keep source MP3 excluded from redistributed public releases until provenance and redistribution rights are reviewed.",
       "gameplay_context": "Underground Ring and 16-Bit Rooftop",
       "redistribution_policy": "local-user-import-only-until-rights-cleared"
     },
@@ -246,7 +246,7 @@
       "sample_rate_hz": 48000,
       "bit_rate": 195433,
       "duration_seconds": 177.48,
-      "suggested_review": "Music reference supplied by user; do not embed in the game without provenance/rights review and a selected soundtrack assignment.",
+      "suggested_review": "Approved for local Potreby runtime by explicit theme assignment. Keep source MP3 excluded from redistributed public releases until provenance and redistribution rights are reviewed.",
       "gameplay_context": "Metro Depot and final Arcade stage",
       "redistribution_policy": "local-user-import-only-until-rights-cleared"
     }
