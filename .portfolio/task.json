@@ -1,14 +1,19 @@
 {
   "schema_version": 1,
-  "task_id": "2027-01-01-all-repositories-zero-na-rollout",
+  "task_id": "2027-01-01-release-hardening",
   "repository": "Ivan-VHS/Potreby",
-  "contribution": "Translate each portfolio task into a gameplay/content contract, native C++20 system integration, acceptance scenario, deterministic regression fixture or build/test improvement grounded in the game's actual architecture.",
+  "contribution": "Repair Potreby's Windows and Linux native build graph: give combat-plan balance telemetry its own type, restore combat runtime declarations and planned-round initialization, link the canonical combat implementation sources into application and test targets, remove stale audio process test targets, and scope native-only checks to the active product tree.",
   "deliverables": [
-    "ALL_REPOSITORIES_EXECUTION_STANDARD.md",
-    "SYSTEM_CONTEXT.prompt",
-    ".portfolio/task.json",
-    ".github/workflows/portfolio-task.yml"
+    "02-Current-Source/v0.4.0/CMakeLists.txt",
+    "02-Current-Source/v0.4.0/source/combat_director.hpp",
+    "02-Current-Source/v0.4.0/source/combat_director.cpp",
+    "02-Current-Source/v0.4.0/source/procedural_combat.hpp",
+    "02-Current-Source/v0.4.0/source/procedural_combat.cpp",
+    "02-Current-Source/v0.4.0/tools/generate_windows_data.py",
+    "02-Current-Source/v0.4.0/tests/combat_director_tests.cpp",
+    "tools/native_surface_gate.py",
+    ".portfolio/history/2027-01-01-hyr-engine-consolidation.json"
   ],
-  "evidence": "GitHub Contents API write/read verification; the local GitHub Action validates the task record, role-fit contribution and referenced deliverable paths on every pull request and push.",
+  "evidence": "The exact MSVC failures were traced to duplicate CombatTelemetry and CombatAction definitions, duplicate tick and attack-timing fields, missing combat-owner source files, undefined plan variables, and a non-indexed fighter loop. The branch now carries the source fixes and native CI is queued at head 214928bebfcf; passing Windows/Linux results are not claimed yet.",
   "status": "implemented"
 }
