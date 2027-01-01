@@ -14,7 +14,6 @@
 namespace potreby {
 
 inline constexpr int kProceduresPerCell = 15;
-inline constexpr int kCombatTicksPerSecond = 60;
 inline constexpr int kGuardPressureBase = 700;
 inline constexpr int kGuardPressurePerGuard = 3;
 inline constexpr int kGuardBreakDurationTicks = 42;
@@ -23,7 +22,6 @@ inline constexpr int guardPressureLimitFor(int guard_strength) noexcept
     return kGuardPressureBase + guard_strength * kGuardPressurePerGuard;
 }
 
-enum class CombatAction : std::uint8_t { Hand = 0, Foot = 1, Guard = 2 };
 enum class LimbSide : std::uint8_t { Left = 0, Right = 1 };
 inline LimbSide nextLimbSide(bool& next_right) noexcept
 {
@@ -76,9 +74,6 @@ struct FighterCombatState {
     bool ultimate_attack = false;
     CombatMotion motion = CombatMotion::Idle;
     CombatAction attack_action = CombatAction::Hand;
-    int attack_startup_ticks = 0;
-    int attack_active_ticks = 0;
-    int attack_recovery_ticks = 0;
 };
 
 struct CombatEvent {
@@ -189,6 +184,10 @@ public:
     [[nodiscard]] const FighterCombatState& player_two() const noexcept;
     [[nodiscard]] const std::vector<CombatEvent>& events() const noexcept;
     [[nodiscard]] const CombatEvent* latest_event() const noexcept;
+    [[nodiscard]] CombatTelemetrySnapshot telemetry() const noexcept;
+    [[nodiscard]] std::uint64_t replay_digest() const noexcept;
+    [[nodiscard]] std::uint64_t journaled_frames() const noexcept;
+    [[nodiscard]] std::uint64_t state_hash() const noexcept;
     // Read-only projection for Training/inspection UI; never advances simulation.
     [[nodiscard]] CombatDebugSnapshot debug_snapshot() const;
     [[nodiscard]] static const char* action_name(CombatAction action) noexcept;
@@ -248,7 +247,6 @@ private:
     std::array<int, kCombatCellCount> procedure_counts_{};
     std::vector<CombatEvent> events_;
     std::array<CombatInputBuffer, 2> input_buffers_{};
-    CombatTelemetry telemetry_{};
     CombatFrameJournal frame_journal_{};
     std::uint32_t random_state_ = 0x50545242u;
     std::uint64_t event_sequence_ = 0;
@@ -285,6 +283,7 @@ private:
     void move_away(FighterRuntime& fighter, int direction, int extra_speed = 0) noexcept;
     void start_jump(FighterRuntime& fighter, int direction, bool retreat) noexcept;
     void start_attack(FighterRuntime& fighter, CombatAction action);
+    [[nodiscard]] bool try_cancel_recovery(int fighter_index, CombatAction next_action);
     void resolve_contacts();
     void apply_contact(const Contact& contact);
     void finish_round();
