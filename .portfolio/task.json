@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "task_id": "2027-01-01-hyr-engine-consolidation",
+  "task_id": "2027-01-01-hyr-zig-native-profile",
   "repository": "Ivan-VHS/Potreby",
-  "contribution": "Sharpen the existing Potreby-to-HYR consumer boundary with an immutable post-tick snapshot envelope, stale-generation handling, read-only presentation and replay-preservation acceptance tests.",
+  "contribution": "Define the C++20 game-consumer boundary for HYR's C ABI and future Zig-backed helpers, preserving game-state authority and deterministic replay.",
   "deliverables": [
-    "04-GDD-and-Roadmaps/HYR_READ_ONLY_PRESENTATION_HANDOFF_V2.md"
+    "docs/engineering/HYR_ZIG_GAME_CONSUMER_BINDING_V1.md"
   ],
-  "evidence": "GitHub artifact commit ff581289ef72f9084f6203515286ec3c5d0bb3ebc7685454b56b83acd123e175 created 04-GDD-and-Roadmaps/HYR_READ_ONLY_PRESENTATION_HANDOFF_V2.md on the repository default branch; task manifest is updated separately. Local task CI and the global portfolio gate have not yet been observed.",
+  "evidence": "GitHub commit a921c87e358e798dfe301e9cf62cb4e259bc9a694cd5c56bdcf283fd7886c702 adds docs/engineering/HYR_ZIG_GAME_CONSUMER_BINDING_V1.md on the repository default branch. The local portfolio contribution is recorded; cross-repository Zig CI and final package verification remain pending.",
   "status": "implemented"
 }
