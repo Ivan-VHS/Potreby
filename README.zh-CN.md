@@ -4,6 +4,9 @@
 
 [English (US)](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · **简体中文**
 
+<p align="center"><img src="POTREBY_Impact_03_Illidia_vs_Blob.gif" alt="Potreby tactical fighting game visual preview" width="100%"></p>
+<p align="center"><sub>Gameplay preview from the current prototype; not a claim that every fighter animation is complete.</sub></p>
+
 Potreby 是一款面向 Linux 的原生游戏原型，核心玩法强调战术规划，而非实时按键输入。每个回合开始前，双方先准备有序计划；双方锁定计划后，系统通过确定性的 60 Hz 模拟自动结算交锋。
 
 ## 游戏机制与内容
