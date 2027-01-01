@@ -10,6 +10,7 @@
 #include "fighter_motion.hpp"
 #include "match_series.hpp"
 #include "procedural_combat.hpp"
+#include "procedural_effects.hpp"
 #include "windows_data.hpp"
 #include "native_policy.hpp"
 #include "native_game_input.hpp"
@@ -462,6 +463,9 @@ private:
     std::uint32_t match_seed_ = 0x20261230u;
     std::uint64_t presentation_ticks_ = 0;
     std::chrono::steady_clock::time_point last_frame_{};
+    ProceduralEffects effects_{};
+    std::array<SecondaryMotionChain, kPlayerCount> secondary_motion_{};
+    std::uint64_t last_fx_event_sequence_ = 0U;
 
     void invalidate()
     {
@@ -1236,6 +1240,33 @@ private:
             graphics.DrawLine(&perspective, 640.0F, floor_y,
                 static_cast<REAL>(i) * 120.0F, 720.0F);
         }
+        // Deterministic surface wear is sampled in world space, not regenerated per frame.
+        for (int mark = 0; mark < 34; ++mark) {
+            const REAL mark_x = static_cast<REAL>((mark * 173 +
+                static_cast<int>(arena_index_) * 41) % kCanvasWidth);
+            const REAL mark_y = floor_y + 8.0F +
+                static_cast<REAL>((mark * 29 + static_cast<int>(arena_index_) * 13) % 145);
+            const auto wear = sample_surface_weathering(
+                {mark_x, mark_y},
+                0x504F5452U ^ static_cast<std::uint32_t>(
+                    static_cast<int>(arena_index_) * 131 + mark));
+            if (wear.rust > 0.38F) {
+                Pen rust(Color(static_cast<BYTE>(65.0F + wear.rust * 85.0F),
+                    static_cast<BYTE>(94.0F + wear.rust * 72.0F),
+                    static_cast<BYTE>(42.0F + wear.rust * 26.0F), 20), 1.4F);
+                graphics.DrawLine(&rust, mark_x, mark_y,
+                    mark_x + 8.0F + wear.rust * 13.0F, mark_y - 2.0F);
+            }
+            if (wear.scratches > 0.34F) {
+                Pen scratch(Color(85, 112, 105, 91), 1.0F);
+                graphics.DrawLine(&scratch, mark_x + 2.0F, mark_y + 2.0F,
+                                  mark_x + 11.0F, mark_y - 3.0F);
+            }
+            if (wear.dust > 0.56F) {
+                SolidBrush dust(Color(65, 132, 126, 111));
+                graphics.FillEllipse(&dust, mark_x + 3.0F, mark_y + 4.0F, 2.0F, 1.5F);
+            }
+        }
         drawText(graphics, widen(arena.name), 470.0F, 92.0F, 340.0F, 35.0F,
                  14.0F, Color(190, 208, 219, 229), true, StringAlignmentCenter);
     }
@@ -1536,6 +1567,8 @@ private:
                  StringAlignmentCenter);
 
         const REAL floor_y = 562.0F;
+        drawSecondaryTrail(graphics, 0U);
+        drawSecondaryTrail(graphics, 1U);
         drawFighter(graphics, 0, floor_y);
         drawFighter(graphics, 1, floor_y);
         if (show_combat_debug_) drawCombatInspector(graphics, floor_y);

@@ -64,6 +64,7 @@ if(WIN32)
         "${POTREBY_SOURCE_DIR}/combat_director.cpp"
         "${POTREBY_SOURCE_DIR}/combat_systems.cpp"
         "${POTREBY_SOURCE_DIR}/fighter_motion.cpp"
+        "${POTREBY_SOURCE_DIR}/procedural_effects.cpp"
         "${POTREBY_SOURCE_DIR}/match_series.cpp"
         "${POTREBY_GENERATED_DATA}"
     )
@@ -106,6 +107,7 @@ else()
         "${POTREBY_SOURCE_DIR}/combat_systems.cpp"
         "${POTREBY_SOURCE_DIR}/fighter_animation.cpp"
         "${POTREBY_SOURCE_DIR}/fighter_motion.cpp"
+        "${POTREBY_SOURCE_DIR}/procedural_effects.cpp"
         "${POTREBY_SOURCE_DIR}/fighter_sprite_atlas_x11.cpp"
     )
     set_target_properties(potreby PROPERTIES
