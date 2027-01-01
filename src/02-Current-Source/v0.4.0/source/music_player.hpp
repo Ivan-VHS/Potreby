@@ -1,5 +1,6 @@
 #pragma once
 
+#include <chrono>
 #include <filesystem>
 #include <string>
 #include <string_view>
@@ -72,6 +73,8 @@ private:
     bool enabled_ = false;
     bool paused_ = false;
     bool failed_ = false;
+    std::chrono::steady_clock::time_point process_started_at_{};
+    std::chrono::steady_clock::time_point retry_after_{};
 };
 
 } // namespace potreby
