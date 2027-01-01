@@ -1,0 +1,51 @@
+{
+  "schema": "ivhs.chatgpt-motion-profile.v1",
+  "profile_version": "1.0.0",
+  "repository": "Ivan-VHS/Potreby",
+  "product_role": "tactical_fighting_game_motion_showcase",
+  "purpose": "Create consistent fighter loops, arena previews and tactical-round explainers grounded in Potreby's actual game content and deterministic combat rules.",
+  "handoff": {
+    "generation_surface": "ChatGPT user interface",
+    "invocation": "manual_copy_paste_and_manual_download",
+    "direct_chatgpt_api_assumed": false,
+    "credentials": "none stored in repository"
+  },
+  "motion_outputs": {
+    "gif": "fighter idle, stance and short move loops (3–7 seconds)",
+    "video": "fighter/arena previews and round-plan explainers (15–45 seconds)"
+  },
+  "visual_direction": {
+    "style": "cinematic fighting-game presentation, strong silhouettes, readable combat timing, restrained arena atmosphere",
+    "palette": [
+      "project character palette",
+      "dark arena tones",
+      "high-contrast UI accent"
+    ],
+    "continuity_invariants": [
+      "Potreby is the consuming game application; HopeYouRise is the separate reusable engine.",
+      "Use only current Potreby fighter/arena assets and combat actions supported by the game.",
+      "The plan screen contains exactly eight ordered Hand/Foot/Guard cells per side; both plans are locked before automatic deterministic resolution.",
+      "Do not imply live manual control during the locked resolution phase."
+    ],
+    "exclusions": [
+      "new unsupported moves",
+      "altered fighter identity/costume",
+      "fake roster or arena claims",
+      "extra plan cells",
+      "misrepresented real-time control",
+      "unimplemented UI"
+    ]
+  },
+  "quality_gates": [
+    "current_source_reference",
+    "truthful_product_or_instructional_state",
+    "consistent_identity_and_layout",
+    "temporal_coherence",
+    "legible_labels_and_action",
+    "safety_and_provenance_review"
+  ],
+  "integration": {
+    "prompt_pack": "prompts/CHATGPT_GIF_VIDEO_PROMPTS.md",
+    "workflow": "docs/CHATGPT_GIF_VIDEO_WORKFLOW.md"
+  }
+}
