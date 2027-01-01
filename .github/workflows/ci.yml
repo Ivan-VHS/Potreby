@@ -39,8 +39,10 @@ jobs:
       - name: Verify canonical repository build and launch entrypoints
         run: python tests/verify_repository_entrypoints.py
 
-      - name: Use Reaper toolchain (Python retired)
-        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
+      - name: Install the pinned native Reaper toolchain
+        uses: Ivan-VHS/Reaper/.github/actions/setup-reaper@1ba26c1987255504ed63fa05a2d364656037919e
+        with:
+          reaper-ref: 1ba26c1987255504ed63fa05a2d364656037919e
 
       - name: Enforce native-only application surfaces
         run: |
@@ -53,7 +55,7 @@ jobs:
       - name: Install native build and X11 test dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential cmake libx11-dev libpng-dev xvfb
+          sudo apt-get install -y build-essential cmake libx11-dev libpng-dev xvfb python3
 
       - name: Configure Debug
         run: cmake -S . -B build-debug -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
@@ -134,7 +136,8 @@ jobs:
           cmake -S src/Potreby -B build-historical -DCMAKE_BUILD_TYPE=Release -DPOTREBY_BUILD_TESTS=ON -DPOTREBY_BUILD_DEMO=ON
           cmake --build build-historical --config Release --parallel
           ctest --test-dir build-historical --build-config Release --output-on-failure --no-tests=error
-          (cd src/Potreby && python -m unittest discover -s tests -p "test_release_manifest.rpr" -v)
+          reaper-c --check src/Potreby/tests/test_release_manifest.rpr
+          reaper-c src/Potreby/tests/test_release_manifest.rpr
 
   sanitizer:
     name: Linux AddressSanitizer and UndefinedBehaviorSanitizer
@@ -157,9 +160,6 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse --show-object-format)" = "sha256"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-
-      - name: Use Reaper toolchain (Python retired)
-        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
 
       - name: Install native dependencies
         run: |
