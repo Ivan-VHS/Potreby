@@ -416,13 +416,13 @@ ImpactOpticsCue make_impact_optics_cue(const LensProfile& profile,
     return cue;
 }
 
-void CombatTelemetry::record_choice(CombatAction action) noexcept
+void CombatBalanceTelemetry::record_choice(CombatAction action) noexcept
 {
     if (!CombatPlanDirector::valid_action(action)) return;
     ++action_counts_[action_index(action)];
 }
 
-void CombatTelemetry::record_hit(CombatAction action, std::uint32_t damage) noexcept
+void CombatBalanceTelemetry::record_hit(CombatAction action, std::uint32_t damage) noexcept
 {
     if (!CombatPlanDirector::valid_action(action)) return;
     ++hit_count_;
@@ -430,14 +430,14 @@ void CombatTelemetry::record_hit(CombatAction action, std::uint32_t damage) noex
     total_damage_ += damage;
 }
 
-void CombatTelemetry::record_block() noexcept { ++block_count_; }
+void CombatBalanceTelemetry::record_block() noexcept { ++block_count_; }
 
-void CombatTelemetry::record_whiff(CombatAction action) noexcept
+void CombatBalanceTelemetry::record_whiff(CombatAction action) noexcept
 {
     if (CombatPlanDirector::valid_action(action)) ++whiff_count_;
 }
 
-BalanceReport CombatTelemetry::report(std::uint16_t dominant_share_threshold_permille) const noexcept
+BalanceReport CombatBalanceTelemetry::report(std::uint16_t dominant_share_threshold_permille) const noexcept
 {
     BalanceReport result{};
     result.hit_count = hit_count_;
