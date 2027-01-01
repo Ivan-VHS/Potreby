@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/Potreby/blob/main/docs/DAK_ANTHEM_GAME_HOST_EVENTS_V1.schema.json",
+  "title": "DAK Anthem Game Host Event v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "event_id",
+    "event_type",
+    "timestamp_ns",
+    "source",
+    "payload"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "event_type": {
+      "enum": [
+        "touch",
+        "pointer",
+        "key",
+        "gamepad",
+        "viewport",
+        "posture",
+        "lifecycle",
+        "audio_route"
+      ]
+    },
+    "timestamp_ns": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "source": {
+      "enum": [
+        "touchscreen",
+        "stylus",
+        "keyboard",
+        "pointer",
+        "game_controller",
+        "display",
+        "system",
+        "audio"
+      ]
+    },
+    "payload": {
+      "type": "object"
+    },
+    "cancelled": {
+      "type": "boolean"
+    },
+    "permission_scope": {
+      "type": "string"
+    }
+  }
+}
