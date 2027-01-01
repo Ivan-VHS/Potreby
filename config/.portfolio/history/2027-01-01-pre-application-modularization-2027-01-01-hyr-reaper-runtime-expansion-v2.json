@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "task_id": "2027-01-01-hyr-reaper-runtime-expansion-v2",
+  "repository": "Ivan-VHS/Potreby",
+  "contribution": "Define the C++20 fighting-game consumer boundary for HYR runtime v2, keeping Potreby's roster, match rules, balance and hit policy authoritative while using Reaper proposals as validated read-only policy inputs.",
+  "deliverables": [
+    "docs/engineering/HYR_RUNTIME_V2_GAME_CONSUMER.md"
+  ],
+  "evidence": "GitHub commit 8b00cb615e7824f9f7b81558883d2239f90abb870e54cc300858643b2a40a352 adds the consumer boundary. A compiled game-side integration is not claimed.",
+  "status": "implemented"
+}
