@@ -52,18 +52,12 @@ def collect_fighters(fighters_doc: dict[str, Any],
     if "" in source_by_name or len(source_by_name) != len(source_entries):
         raise ValueError("fighter display names are missing or duplicated")
 
-    roster_original_names = {
-        str(entry.get("display_name") or entry.get("name") or "").strip().casefold()
+    roster_original_ids = {
+        str(entry.get("id", "")).strip()
         for entry in originals
     }
-    if len(roster_original_names) != 14 or not roster_original_names.issubset(source_by_name):
-        raise ValueError("the 14 original roster identities must exist in fighters.v1.json")
-
-    source_by_id = {
-        str(entry.get("id", "")).strip(): entry for entry in source_entries
-    }
-    if "" in source_by_id or len(source_by_id) != len(source_entries):
-        raise ValueError("canonical fighter ids are missing or duplicated")
+    if len(roster_original_ids) != 14 or not roster_original_ids.issubset(source_by_id):
+        raise ValueError("the 14 original roster IDs must exist in fighters.v1.json")
 
     ordered: list[dict[str, Any]] = []
     for roster_entry in originals:
