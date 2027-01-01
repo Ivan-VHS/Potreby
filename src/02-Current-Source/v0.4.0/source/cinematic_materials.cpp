@@ -186,7 +186,7 @@ QualitySettings quality_settings(QualityPreset preset) noexcept
     case QualityPreset::High:
         return {true, true, true, true, false, 12U};
     case QualityPreset::Cinematic:
-        return {true, true, true, true, true, 32U};
+        return {true, true, true, true, false, 32U};
     }
     return {};
 }
