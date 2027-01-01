@@ -7,6 +7,7 @@
 #include <shellapi.h>
 
 #include "arcade_presentation.hpp"
+#include "cinematic_materials.hpp"
 #include "fighter_motion.hpp"
 #include "match_series.hpp"
 #include "procedural_combat.hpp"
@@ -1232,7 +1233,55 @@ private:
             second = Color(255, 10, 15, 18);
         }
 
+        // Use the same bounded material evaluator as the Linux/X11 renderer.
+        cinematic::LightingEnvironment lighting;
+        lighting.ambient = theme == L"industrial" || theme == L"underground"
+            ? potreby::Color{38, 42, 50} : potreby::Color{72, 82, 96};
+        lighting.key_color = theme == L"industrial"
+            ? potreby::Color{255, 188, 104} : potreby::Color{138, 184, 218};
+        lighting.key_intensity = 0.62F;
+        lighting.fog_color = potreby::Color{28, 34, 46};
+        lighting.fog_density = 0.0012F;
+        lighting.weather_wetness = theme == L"harbor" || theme == L"metro" ? 0.42F : 0.12F;
+        const auto shade_stage = [&](Gdiplus::Color source,
+                                     cinematic::SurfacePreset preset,
+                                     float depth, float elevation) {
+            cinematic::SurfaceInput sample;
+            sample.world_position = {static_cast<float>(arena_index_) * 127.0F + depth * 31.0F,
+                                     elevation * 911.0F};
+            sample.depth = depth;
+            sample.elevation = elevation;
+            sample.seed = 0x504F5452U ^ static_cast<std::uint32_t>(arena_index_);
+            const potreby::Color base{source.GetR(), source.GetG(), source.GetB()};
+            const auto shaded = cinematic::shade_surface(base, preset, sample,
+                lighting, {}, cinematic::QualityPreset::High).display_color;
+            return Gdiplus::Color(source.GetA(),
+                static_cast<BYTE>(std::clamp(shaded.r, 0, 255)),
+                static_cast<BYTE>(std::clamp(shaded.g, 0, 255)),
+                static_cast<BYTE>(std::clamp(shaded.b, 0, 255)));
+        };
+        first = shade_stage(first, cinematic::SurfacePreset::Concrete, 0.6F, 0.62F);
+        second = shade_stage(second, cinematic::SurfacePreset::Concrete, 4.0F, 0.88F);
+        const bool wet_stage = theme == L"harbor" || theme == L"metro" || theme == L"industrial";
+        const Gdiplus::Color floor_first = shade_stage(
+            Gdiplus::Color(255, 28, 34, 42),
+            wet_stage ? cinematic::SurfacePreset::WetAsphalt : cinematic::SurfacePreset::Asphalt,
+            9.0F, -0.12F);
+        const Gdiplus::Color floor_second = shade_stage(
+            Gdiplus::Color(255, 5, 8, 13),
+            wet_stage ? cinematic::SurfacePreset::WetAsphalt : cinematic::SurfacePreset::Asphalt,
+            15.0F, -0.18F);
+
         fillGradient(graphics, RectF(0.0F, 0.0F, 1280.0F, floor_y), first, second);
+        if (theme == L"industrial" || theme == L"underground" || theme == L"metro") {
+            Pen shaft(Color(22, lighting.key_color.r, lighting.key_color.g,
+                            lighting.key_color.b), 7.0F);
+            for (int ray = 0; ray < 7; ++ray) {
+                const REAL source_x = 125.0F + static_cast<REAL>(ray) * 172.0F;
+                graphics.DrawLine(&shaft, source_x, 0.0F,
+                    source_x + (source_x - 640.0F) * 0.22F, floor_y);
+            }
+        }
         for (int i = 0; i < 14; ++i) {
             const REAL x = static_cast<REAL>((i * 107) % 1280);
             const REAL height = 85.0F + static_cast<REAL>((i * 47) % 180);
@@ -1251,7 +1300,7 @@ private:
         Pen horizon(Color(115, 113, 155, 177), 1.4F);
         graphics.DrawLine(&horizon, 0.0F, floor_y - 2.0F, 1280.0F, floor_y - 2.0F);
         fillGradient(graphics, RectF(0.0F, floor_y, 1280.0F, 160.0F),
-            Color(255, 28, 34, 42), Color(255, 5, 8, 13));
+            floor_first, floor_second);
         for (int i = 0; i < 17; ++i) {
             Pen floorLine(Color(22, 169, 193, 207), 1.0F);
             const REAL y = floor_y + 12.0F + static_cast<REAL>(i) * 9.0F;
