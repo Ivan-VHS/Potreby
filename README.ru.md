@@ -1,17 +1,10 @@
 <!-- Potreby README · Русский · top-tier repository identity v1 -->
+<!-- Potreby / editorial README identity 2027 -->
 <div align="center">
-<img src="docs/readme-preview/overview.svg" alt="Potreby vector overview artwork" width="100%" />
-<img src="docs/design-system/native-views-2027/potreby-application-atlas.svg" alt="Potreby fighter and gameplay feature atlas" width="49%" />
-
-# Potreby — нативный тактический файтинг для Linux
-
-**Спланируйте обмен ударами. Зафиксируйте восемь действий. Просмотрите детерминированный ход боя.**
-
-[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
-
-<img src="https://img.shields.io/badge/Core-C%2B%2B20-171717?style=for-the-badge" alt="C++20 core" />
-<img src="https://img.shields.io/badge/Simulation-60%20Hz-d4af37?style=for-the-badge" alt="60 Hz deterministic simulation" />
-<img src="https://img.shields.io/badge/Planning-8%20steps-171717?style=for-the-badge" alt="Eight-step planning" />
+<img src="docs/brand/readme-cover-2027.svg" alt="Potreby editorial identity cover" width="100%" />
+<h1>Potreby — нативный тактический файтинг для Linux</h1>
+<p><strong>Спланируйте обмен ударами. Зафиксируйте восемь действий. Просмотрите детерминированный ход боя.</strong></p>
+<p><a href="README.md">English</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh-CN.md">简体中文</a></p>
 </div>
 
 ## Обзор
@@ -89,3 +82,11 @@ Contributions should respect the documented game/engine boundary and the impleme
 ---
 
 <sub>Maintained by [Ivan-VHS](https://github.com/Ivan-VHS). The project is a tactical fighting-game prototype; current maturity is documented explicitly.</sub>
+
+## Визуальная айдентика и доказательства
+
+Обложка — редакционный элемент айдентики, а не скриншот игрового процесса. Атласы бойцов, схемы боя и концепты объясняют дизайн, но не подтверждают работу сборки. Настоящий кадр игры должен указывать версию, коммит, среду Linux, путь рендеринга и seed сценария. Он должен показывать восьмишаговое планирование и детерминированное разрешение именно так, как они реализованы, без дорисовки гипотетических функций.
+
+---
+
+> 谋定而后动，动则有序。
