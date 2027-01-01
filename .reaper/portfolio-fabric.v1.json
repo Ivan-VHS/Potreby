@@ -1,0 +1,45 @@
+{
+  "schema": "ivan-vhs.reaper-portfolio-peer.v1",
+  "version": "1.0.0",
+  "repository": {
+    "id": "potreby",
+    "full_name": "Ivan-VHS/Potreby"
+  },
+  "reaper": {
+    "repository": "Ivan-VHS/Reaper",
+    "fabric_schema": "ivan-vhs.reaper-portfolio-fabric.v1",
+    "registry_revision": "81f9a3b8688e337fe5cdfa9fec817692ab048cd4"
+  },
+  "role": "Native Linux tactical fighting-game application with game-specific roster, arenas, combat configuration and presentation.",
+  "authority": "Potreby owns game content, roster, balance and application behavior; HopeYouRise remains a separate reusable engine.",
+  "exports": [
+    "potreby.game-content-manifest.v1",
+    "potreby.audio-generation-request.v1"
+  ],
+  "imports": [
+    "reaper.project-context.v1",
+    "hyr.engine-capability.v1",
+    "ventusample.offline-pack.v1"
+  ],
+  "routes": [
+    "hub-context-potreby",
+    "hub-export-potreby-audio-generation-request",
+    "hub-export-potreby-game-content-manifest",
+    "peer-hope-you-rise-potreby-engine-capability",
+    "peer-potreby-hope-you-rise-game-content-manifest",
+    "peer-potreby-ventusample-audio-generation-request",
+    "peer-ventusample-potreby-offline-pack"
+  ],
+  "guardrails": [
+    "Potreby is a consuming game application, not the HopeYouRise engine.",
+    "Game balance and authored content remain in Potreby.",
+    "Audio arrives as offline assets; no duplicate audio runtime or DSP is introduced."
+  ],
+  "verification": {
+    "files": [
+      "README.md"
+    ],
+    "validator": "scripts/validate_portfolio_fabric.py",
+    "mode": "contract-only"
+  }
+}
