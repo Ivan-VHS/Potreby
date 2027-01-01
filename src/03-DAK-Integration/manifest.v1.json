@@ -27,7 +27,7 @@
     "renderer": "not-implemented",
     "audio_service": "intent-only",
     "online_services": "not-implemented",
-    "session_consumer_guard": "host-tested"
+    "session_consumer_guard": "source-integrated"
   },
   "originality": {
     "characters": "original-roster-v1",
