@@ -1,0 +1,95 @@
+{
+  "schema": "potreby.crown-four-visual-profile.v1",
+  "game_id": "crown-four",
+  "title": "CROWN//FOUR · 8-bit arcade visual profile",
+  "integration_boundary": "separate-mini-game",
+  "canonical_fighter_roster_mutation": false,
+  "engine_owner": "Ivan-VHS/DAK",
+  "style": {
+    "rendering": "strict-pixel-art",
+    "native_resolution": {
+      "width": 320,
+      "height": 200
+    },
+    "integer_scale_only": true,
+    "interpolation": "nearest-neighbor",
+    "antialiasing": false,
+    "gradients": false,
+    "texture_noise": false,
+    "palette": {
+      "ink": "#08090D",
+      "red": "#A62534",
+      "deep_red": "#511621",
+      "ivory": "#F2E8CC",
+      "gold": "#FFD400",
+      "teal": "#1F706F",
+      "indigo": "#26243F",
+      "amber": "#F0AE2B"
+    }
+  },
+  "characters": {
+    "player": {
+      "id": "kairo",
+      "display_name": "Kairo",
+      "fictional": true,
+      "role": "player-side puzzle challenger",
+      "design": {
+        "silhouette": "compact arcade sprite with short asymmetrical indigo hair",
+        "hair": "short indigo crop with one amber pixel fringe",
+        "face": "simple neutral pixel features; no realistic portrait",
+        "eyewear": "angular opaque pixel visor",
+        "clothing": "teal and charcoal short jacket with small gold geometric clasp",
+        "accessories": [],
+        "identifying_marks": []
+      },
+      "privacy": {
+        "source_photographs_used": false,
+        "personal_likeness_targeted": false,
+        "tattoo_or_jewelry_reference": false,
+        "personal_names_embedded": false,
+        "source_metadata_embedded": false
+      }
+    },
+    "opponent": {
+      "id": "madara",
+      "display_name": "Madara",
+      "source": "fictional anime character reference",
+      "presentation": "recognizable red-armored anime rival rendered as an original compact arcade sprite"
+    }
+  },
+  "sprite_requirements": {
+    "character_canvas": {
+      "width": 32,
+      "height": 48
+    },
+    "required_poses": [
+      "idle",
+      "thinking",
+      "defeat",
+      "victory"
+    ],
+    "transparency": "alpha",
+    "palette_limit": 16,
+    "animation_fps": 8
+  },
+  "board": {
+    "width": 5,
+    "height": 5,
+    "tile_pixels": 16,
+    "pieces": [
+      "king",
+      "tower"
+    ],
+    "piece_cell_pixels": 16,
+    "coordinate_labels": true,
+    "move_highlight": "gold-outline",
+    "check_highlight": "amber-flash"
+  },
+  "export": {
+    "atlas_format": "png",
+    "metadata_format": "json",
+    "audio_format": "runtime-procedural-pcm",
+    "exif_policy": "strip-all",
+    "remote_asset_loading": false
+  }
+}

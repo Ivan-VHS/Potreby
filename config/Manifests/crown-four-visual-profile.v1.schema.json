@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "potreby.crown-four-visual-profile.v1.schema",
+  "title": "Potreby CROWN FOUR visual profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "game_id",
+    "integration_boundary",
+    "canonical_fighter_roster_mutation",
+    "style",
+    "characters",
+    "sprite_requirements",
+    "board",
+    "export"
+  ],
+  "properties": {
+    "schema": {
+      "const": "potreby.crown-four-visual-profile.v1"
+    },
+    "game_id": {
+      "const": "crown-four"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "integration_boundary": {
+      "const": "separate-mini-game"
+    },
+    "canonical_fighter_roster_mutation": {
+      "const": false
+    },
+    "engine_owner": {
+      "type": "string"
+    },
+    "style": {
+      "type": "object"
+    },
+    "characters": {
+      "type": "object"
+    },
+    "sprite_requirements": {
+      "type": "object"
+    },
+    "board": {
+      "type": "object"
+    },
+    "export": {
+      "type": "object"
+    }
+  }
+}
