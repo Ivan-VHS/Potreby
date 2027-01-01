@@ -8,8 +8,10 @@ an existing generated asset without an explicit --overwrite switch.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
+import os
 import shutil
 import struct
 import subprocess
@@ -17,7 +19,6 @@ import sys
 import tempfile
 import wave
 from pathlib import Path
-from typing import Iterable
 
 SAMPLE_RATE = 48_000
 FRAME_MS = 10
@@ -51,31 +52,48 @@ def require_source(source_dir: Path, clip_id: str) -> Path:
     return path
 
 
-def rms_dbfs(raw: bytes) -> float:
-    if not raw:
+def rms_dbfs(raw: bytes, sample_width: int, channels: int) -> float:
+    """Compute channel-agnostic RMS for uncompressed PCM without an FFmpeg dependency."""
+    if not raw or sample_width not in (1, 2, 3, 4) or channels < 1:
         return -120.0
-    count = len(raw) // 2
-    if count == 0:
+    if sample_width == 1:
+        samples = [value - 128 for value in raw]
+        scale = 128.0
+    elif sample_width == 2:
+        count = len(raw) // 2
+        samples = struct.unpack("<" + "h" * count, raw[:count * 2])
+        scale = 32768.0
+    elif sample_width == 3:
+        samples = []
+        for offset in range(0, len(raw) - 2, 3):
+            value = raw[offset] | (raw[offset + 1] << 8) | (raw[offset + 2] << 16)
+            if value & 0x800000:
+                value -= 1 << 24
+            samples.append(value)
+        scale = 8388608.0
+    else:
+        count = len(raw) // 4
+        samples = struct.unpack("<" + "i" * count, raw[:count * 4])
+        scale = 2147483648.0
+    if not samples:
         return -120.0
-    samples = struct.unpack("<" + "h" * count, raw[:count * 2])
-    mean_square = sum(sample * sample for sample in samples) / count
+    mean_square = sum(sample * sample for sample in samples) / len(samples)
     if mean_square <= 0:
         return -120.0
-    return 20.0 * math.log10(math.sqrt(mean_square) / 32768.0)
+    return 20.0 * math.log10(math.sqrt(mean_square) / scale)
 
 
 def speech_segments(path: Path) -> list[tuple[float, float]]:
-    """Detect spoken/non-silent regions after a temporary mono conversion."""
-    with tempfile.TemporaryDirectory(prefix="potreby-audio-") as temp:
-        mono = Path(temp) / "mono.wav"
-        run([
-            "ffmpeg", "-y", "-v", "error", "-i", str(path),
-            "-ac", "1", "-ar", str(SAMPLE_RATE), "-c:a", "pcm_s16le", str(mono)
-        ])
-        with wave.open(str(mono), "rb") as wav:
-            if wav.getsampwidth() != 2 or wav.getnchannels() != 1:
-                raise AudioPrepError(f"unable to prepare mono PCM for silence detection: {path}")
+    """Detect separated audio regions directly from PCM WAV frames."""
+    try:
+        with wave.open(str(path), "rb") as wav:
+            if wav.getcomptype() != "NONE":
+                raise AudioPrepError(f"compressed WAV is not supported for silence detection: {path}")
             rate = wav.getframerate()
+            sample_width = wav.getsampwidth()
+            channels = wav.getnchannels()
+            if rate <= 0 or sample_width not in (1, 2, 3, 4) or channels < 1:
+                raise AudioPrepError(f"unsupported WAV PCM format for silence detection: {path}")
             frames_per_window = max(1, rate * FRAME_MS // 1000)
             total_frames = wav.getnframes()
             windows: list[bool] = []
@@ -83,9 +101,11 @@ def speech_segments(path: Path) -> list[tuple[float, float]]:
                 data = wav.readframes(frames_per_window)
                 if not data:
                     break
-                windows.append(rms_dbfs(data) > SILENCE_DBFS)
+                windows.append(rms_dbfs(data, sample_width, channels) > SILENCE_DBFS)
+    except wave.Error as exc:
+        raise AudioPrepError(f"invalid or unsupported WAV source {path}: {exc}") from exc
 
-        active = [i for i, is_voice in enumerate(windows) if is_voice]
+    active = [i for i, is_voice in enumerate(windows) if is_voice]
         if not active:
             return []
         groups: list[tuple[int, int]] = []
@@ -107,6 +127,35 @@ def speech_segments(path: Path) -> list[tuple[float, float]]:
             if end - begin >= 0.12:
                 result.append((begin, end))
         return result
+
+
+def split_timed(source: Path, target_dir: Path,
+               timings: list[dict], expected_names: list[str],
+               lufs: int = -18) -> list[Path]:
+    """Split a scripted announcer pack using Suno word-alignment phrase bounds."""
+    if len(timings) != len(expected_names):
+        raise AudioPrepError(
+            f"{source.name}: alignment contains {len(timings)} phrase bounds; "
+            f"{len(expected_names)} are required"
+        )
+    outputs = []
+    target_dir.mkdir(parents=True, exist_ok=True)
+    for item, expected in zip(timings, expected_names):
+        key = item.get("key")
+        try:
+            begin = float(item["start_s"])
+            end = float(item["end_s"])
+        except (KeyError, TypeError, ValueError) as exc:
+            raise AudioPrepError(f"{source.name}: invalid aligned timing for {expected}") from exc
+        if key != expected or not math.isfinite(begin) or not math.isfinite(end) or begin < 0 or end <= begin:
+            raise AudioPrepError(f"{source.name}: invalid or out-of-order phrase timing for {expected}")
+        # Keep a little leading/trailing room so plosives and final consonants survive trimming.
+        padded_begin = max(0.0, begin - 0.06)
+        padded_end = end + 0.18
+        target = target_dir / f"{expected}.wav"
+        render(source, target, padded_begin, padded_end, channels=1, lufs=lufs)
+        outputs.append(target)
+    return outputs
 
 
 def render(source: Path, target: Path, start: float | None = None,
@@ -184,7 +233,11 @@ def prepare(args: argparse.Namespace) -> dict:
     announcer_root = output_dir / "announcer"
     for language, item in manifest["announcer"].items():
         source = require_source(source_dir, item["suno_id"])
-        split_named(source, announcer_root / language, item["callouts"], lufs=-18)
+        if item.get("timings"):
+            split_timed(source, announcer_root / language,
+                        item["timings"], item["callouts"], lufs=-18)
+        else:
+            split_named(source, announcer_root / language, item["callouts"], lufs=-18)
         written.extend(
             str((announcer_root / language / f"{name}.wav").relative_to(output_dir))
             for name in item["callouts"]
