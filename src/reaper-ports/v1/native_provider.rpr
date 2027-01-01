@@ -1,0 +1,38 @@
+# Reaper native provider for Potreby's authoritative C++20 combat runtime.
+# Build: cmake -S src/combat-runtime -B build/potreby-provider -DBUILD_TESTING=ON
+# Load only an explicit trusted library path; native FFI is opt-in.
+
+export craft provider_open(library_path) {
+    make library := ffi_open(library_path)
+    make abi_check := ffi_bind(library, "potreby_reaper_provider_abi_compatible_v1", "u32", "u32")
+    make move_valid := ffi_bind(library, "potreby_reaper_move_valid_v1", "i32", "u32")
+    make tick_rate := ffi_bind(library, "potreby_reaper_tick_rate_v1", "u32", "")
+    make state_hash := ffi_bind(library, "potreby_reaper_state_hash_after_v1", "u64", "u32,u32,u32")
+    when abi_check(1) != 1 {
+        ffi_close(library)
+        yield ["ERR", "POTREBY-REAPER-ABI-0001", "Potreby provider ABI v1 is unavailable"]
+    }
+    yield ["OK", library, move_valid, tick_rate, state_hash]
+}
+
+export craft provider_call(provider, operation, arguments) {
+    when kind(arguments) != "list" { yield ["ERR", "POTREBY-REAPER-ABI-0002", "arguments must be a list"] }
+    when operation == "combat.move_valid" {
+        when size(arguments) != 1 { yield ["ERR", "POTREBY-REAPER-ABI-0003", "combat.move_valid expects 1 argument"] }
+        yield ["OK", provider[2](arguments[0])]
+    }
+    when operation == "combat.tick_rate" {
+        when size(arguments) != 0 { yield ["ERR", "POTREBY-REAPER-ABI-0004", "combat.tick_rate expects no arguments"] }
+        yield ["OK", provider[3]()]
+    }
+    when operation == "combat.state_hash_after" {
+        when size(arguments) != 3 { yield ["ERR", "POTREBY-REAPER-ABI-0005", "combat.state_hash_after expects 3 arguments"] }
+        yield ["OK", provider[4](arguments[0], arguments[1], arguments[2])]
+    }
+    yield ["ERR", "POTREBY-REAPER-ABI-0006", "unknown Potreby provider operation"]
+}
+
+export craft provider_close(provider) {
+    ffi_close(provider[1])
+    yield ["OK"]
+}
