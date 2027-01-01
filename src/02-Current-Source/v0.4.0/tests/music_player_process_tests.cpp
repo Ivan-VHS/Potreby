@@ -93,7 +93,7 @@ int main(int argc, char** argv)
     std::filesystem::remove_all(temp_root);
     std::filesystem::create_directories(temp_root);
 
-    const auto track = choose_music_track(MusicScreen::Title, MusicMode::Arcade, 0, 0);
+    const auto track = choose_music_track(MusicScreen::Fight, MusicMode::Arcade, 0, 0);
     const auto audio_path = temp_root / std::string(track.filename);
     {
         std::ofstream audio(audio_path, std::ios::binary);
