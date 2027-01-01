@@ -5,6 +5,9 @@ on:
     tags: ["v*"]
   pull_request:
     paths:
+      - "CMakeLists.txt"
+      - "run-potreby.sh"
+      - "scripts/run-potreby.sh"
       - "scripts/CMakeLists.txt"
       - "src/02-Current-Source/v0.4.0/**"
       - "README.md"
@@ -48,9 +51,9 @@ jobs:
         if: github.ref_type == 'tag'
         shell: pwsh
         run: |
-          $cmake = Get-Content scripts/CMakeLists.txt -Raw
+          $cmake = Get-Content CMakeLists.txt -Raw
           if ($cmake -notmatch 'project\(Potreby\s+VERSION\s+([0-9]+\.[0-9]+\.[0-9]+)') {
-            throw "Could not read the canonical src/Potreby version from CMakeLists.txt."
+            throw "Could not read the canonical Potreby version from the repository-root CMakeLists.txt."
           }
           $version = $Matches[1]
           if ($env:GITHUB_REF_NAME -ne "v$version") {
@@ -69,9 +72,6 @@ jobs:
 
       - name: Smoke-test Windows executable
         run: .\build\windows\bin\Release\Potreby.exe --self-test
-
-      - name: Validate authoritative roster and data manifests
-        run: reaper-c scripts/tools/validate_data.rpr
 
       - name: Assemble portable Windows ZIP
         run: cpack --config build/windows/CPackConfig.cmake -C Release -B build/windows
@@ -121,10 +121,39 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
+  validate-game-data:
+    name: Validate authoritative game data with Reaper
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Fetch the exact candidate source revision
+        shell: bash
+        env:
+          SOURCE_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          git init --quiet --object-format=sha256 .
+          git remote add origin "https://github.com/${SOURCE_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "${EXPECTED_SHA}"
+          git checkout --quiet --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "${EXPECTED_SHA}"
+
+      - name: Install the pinned native Reaper compiler
+        uses: Ivan-VHS/Reaper/.github/actions/setup-reaper@1ba26c1987255504ed63fa05a2d364656037919e
+        with:
+          reaper-ref: 1ba26c1987255504ed63fa05a2d364656037919e
+
+      - name: Validate fighter, arena and asset contracts
+        run: |
+          reaper-c --check scripts/tools/validate_data.rpr
+          reaper-c scripts/tools/validate_data.rpr
+          reaper-c --check scripts/tools/validate_assets.rpr
+          reaper-c scripts/tools/validate_assets.rpr --sprite-manifest config/Manifests/sprite-atlas-manifest.v1.json --audio-manifest config/Manifests/audio-source-library.v1.json --layer-manifest config/Manifests/presentation-layers.v1.json --moveset config/Manifests/default-moveset.v1.json --asset-root .
+
   publish-release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: build-windows
-    uses: Ivan-VHS/Reaper/.github/workflows/reusable-release-bundle.yml@scripts/release/reusable-bundle-v1
+    needs: [build-windows, validate-game-data]    uses: Ivan-VHS/Reaper/.github/workflows/reusable-release-bundle.yml@scripts/release/reusable-bundle-v1
     with:
       artifact_pattern: "Potreby-0.5.0-Windows-x86_64"
       release_title: "src/Potreby 0.5.0"
