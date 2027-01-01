@@ -1243,6 +1243,12 @@ private:
         lighting.fog_color = potreby::Color{28, 34, 46};
         lighting.fog_density = 0.0012F;
         lighting.weather_wetness = theme == L"harbor" || theme == L"metro" ? 0.42F : 0.12F;
+        const std::array<cinematic::PointLight2D, 2> local_lights{{
+            {{270.0F, static_cast<float>(floor_y) - 132.0F},
+             {255, 190, 112}, 2.4F, 240.0F},
+            {{930.0F, static_cast<float>(floor_y) - 108.0F},
+             {74, 178, 222}, 1.8F, 190.0F}
+        }};
         const auto shade_stage = [&](Gdiplus::Color source,
                                      cinematic::SurfacePreset preset,
                                      float depth, float elevation) {
@@ -1254,7 +1260,7 @@ private:
             sample.seed = 0x504F5452U ^ static_cast<std::uint32_t>(arena_index_);
             const potreby::Color base{source.GetR(), source.GetG(), source.GetB()};
             const auto shaded = cinematic::shade_surface(base, preset, sample,
-                lighting, {}, cinematic::QualityPreset::High).display_color;
+                lighting, local_lights, cinematic::QualityPreset::High).display_color;
             return Gdiplus::Color(source.GetA(),
                 static_cast<BYTE>(std::clamp(shaded.r, 0, 255)),
                 static_cast<BYTE>(std::clamp(shaded.g, 0, 255)),
