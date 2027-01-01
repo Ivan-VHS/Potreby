@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "project": "Potreby",
+  "role": "Game-animation and combat-state visualization pipeline for the Potreby fighting game",
+  "asset_domains": [
+    "Eight-step Hand/Foot/Guard round planning and deterministic resolution",
+    "Fighter pose atlases, sprite animation, arena staging and combat UI",
+    "Hitbox, hurtbox, pushbox, guard, hitstop, stun, clash and trade state explanations"
+  ],
+  "visual_identity": "bold fighting-game presentation; strong silhouettes; readable combat telegraphs and clean sprite framing",
+  "continuity_locks": [
+    "Preserve the exact eight-cell planning structure and Hand/Foot/Guard action names.",
+    "Keep fighter identity, pose silhouette, arena geometry and timing consistent between frames.",
+    "Depict fictional game combat only; do not turn game assets into real-world fighting instructions."
+  ],
+  "quality_gates": [
+    "Sprite sheets use uniform frame cells and consistent character scale.",
+    "Animation timing matches the stated deterministic simulation rate.",
+    "Game concepts, in-engine captures and illustrative mockups are labelled separately."
+  ],
+  "generation": {
+    "gif": {
+      "default_duration_seconds": 4,
+      "max_duration_seconds": 8,
+      "default_fps": 12,
+      "default_aspect_ratio": "1:1",
+      "aspect_ratios": [
+        "1:1",
+        "4:5",
+        "9:16",
+        "16:9"
+      ]
+    },
+    "video": {
+      "default_duration_seconds": 30,
+      "max_duration_seconds": 180,
+      "default_fps": 24,
+      "default_aspect_ratio": "16:9",
+      "aspect_ratios": [
+        "16:9",
+        "9:16",
+        "1:1",
+        "4:5",
+        "21:9"
+      ]
+    }
+  },
+  "limits": {
+    "max_frames": 2400,
+    "max_dimension": 4096,
+    "max_output_bytes": 1073741824
+  }
+}
