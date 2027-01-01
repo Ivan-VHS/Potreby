@@ -39,6 +39,18 @@ class AudioPreparationTests(unittest.TestCase):
             with self.assertRaises(MODULE.AudioPrepError):
                 MODULE.require_source(source, "missing-id")
 
+    def test_alignment_timing_validation_rejects_wrong_phrase_order(self):
+        with tempfile.TemporaryDirectory() as temp:
+            source = Path(temp) / "dummy.wav"
+            target = Path(temp) / "out"
+            source.write_bytes(b"placeholder")
+            with self.assertRaises(MODULE.AudioPrepError):
+                MODULE.split_timed(
+                    source, target,
+                    [{"key": "fight", "start_s": 0.1, "end_s": 0.5}],
+                    ["welcome"]
+                )
+
 
 if __name__ == "__main__":
     unittest.main()
