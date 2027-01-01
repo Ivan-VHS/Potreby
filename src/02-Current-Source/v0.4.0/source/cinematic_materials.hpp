@@ -74,6 +74,8 @@ struct SurfaceInput {
     std::uint32_t seed = 0U;
 };
 
+// Display output is tone-mapped sRGB. bloom is a scalar bright-pass
+// contribution for a host compositor; it is not a rendered HDR bloom buffer.
 struct SurfaceOutput {
     Color display_color{0, 0, 0};
     float wetness = 0.0F;
