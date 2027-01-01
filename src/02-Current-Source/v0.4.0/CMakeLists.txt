@@ -430,6 +430,11 @@ if(BUILD_TESTING)
     potreby_enable_warnings(potreby.match-series-tests)
     add_test(NAME potreby.match-series COMMAND potreby.match-series-tests)
 
+    add_test(NAME potreby.material-library
+        COMMAND "${Python3_EXECUTABLE}" "${POTREBY_TEST_DIR}/test_material_library.py"
+            --manifest "${CMAKE_CURRENT_SOURCE_DIR}/assets/materials/material-library.v1.json"
+            --schema "${CMAKE_CURRENT_SOURCE_DIR}/schemas/material-library.v1.schema.json")
+
     add_test(NAME potreby.sprite-forge
         COMMAND "${Python3_EXECUTABLE}" "${POTREBY_TEST_DIR}/test_sprite_forge.py")
 
