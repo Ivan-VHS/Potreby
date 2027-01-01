@@ -1247,7 +1247,8 @@ class Game{
    case Screen::Training:musicScreen=MusicScreen::Training;break;
    case Screen::Gallery:musicScreen=MusicScreen::Gallery;break;
   }
-  const MusicMode musicMode=mode==Mode::Versus?MusicMode::Versus:MusicMode::Arcade;
+  const MusicMode musicMode=mode==Mode::Versus?MusicMode::Versus:
+      mode==Mode::Training?MusicMode::Training:MusicMode::Arcade;
   musicPlayer.set_track(choose_music_track(musicScreen,musicMode,arena,storyStage));
   musicPlayer.set_paused(screen==Screen::Fight&&paused);
   musicPlayer.update();
