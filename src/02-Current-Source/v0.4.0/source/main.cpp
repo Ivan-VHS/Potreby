@@ -531,7 +531,6 @@ class Game{
    switch(event.type){
     case CombatEventType::HitConnected:
      audioDirector.play_combat_event("impact");
-     if(event.actor==0||event.actor==1)audioDirector.play_fighter_bark(audioFighterId(event.actor==0?p1:p2));
      break;
     case CombatEventType::AttackBlocked:
      audioDirector.play_combat_event("guard");
@@ -542,6 +541,7 @@ class Game{
      break;
     case CombatEventType::ComboActivated:
      playAnnouncer("combo");
+     if(event.actor==0||event.actor==1)audioDirector.play_fighter_bark(audioFighterId(event.actor==0?p1:p2));
      break;
     default: break;
    }
