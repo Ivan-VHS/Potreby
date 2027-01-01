@@ -17,6 +17,7 @@ This is one of the five standard entry areas for **Potreby**: `docs/`, `src/`, `
 ## Navigation
 
 - Start with the [repository overview](../README.md).
+- See the [root architecture](../ARCHITECTURE.md) for the single combat-simulation owner and the eight-cell game flow.
 - Follow existing module-level READMEs and contracts for component-specific guidance.
 - Keep this index current when the area gains a new major component.
 
