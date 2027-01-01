@@ -85,7 +85,7 @@ def main() -> int:
         if is_forbidden_browser_file(raw_path):
             violations.append(f"browser product surface: {raw_path}")
         if path.name.lower() in FORBIDDEN_PACKAGE_FILES:
-            violations.append(f"JavaScript package manifest: {raw_path}")
+            violations.append(f"JavaScript package manifest in active Potreby source: {raw_path}")
 
     if violations:
         print("Native-only surface gate failed:")

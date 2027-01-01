@@ -14,7 +14,7 @@ Preserve the public game contracts: the 29-fighter roster, the eight-cell combat
 - Keep game rules and simulation deterministic; wall-clock time is for presentation scheduling only.
 - Treat asset loading as fallible. A missing optional atlas frame must use the documented portrait/vector fallback rather than leave stale or undefined rendering.
 - Keep file-system operations error-code aware and use explicit, unambiguous helper names. Avoid helper names that collide with std::filesystem through argument-dependent lookup.
-- Keep soundtrack playback as a game presentation feature. Do not introduce a general-purpose DAW, audio-engine or plugin subsystem into this repository.
+- Do not add audio playback, DSP, audio-production or general audio-engine modules to Potreby. Historical audio manifests may be retained only as provenance/audit inputs; they are not shipped runtime dependencies.
 - Keep package validation and release-manifest identity checks intact. Never weaken checks to make a release green.
 
 ## Required validation

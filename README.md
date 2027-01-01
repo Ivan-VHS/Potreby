@@ -17,13 +17,18 @@ Potreby is a native Linux game prototype built around deliberate tactical choice
 - **Fighter and arena data:** versioned definitions and resource manifests are stored with the source.
 - **Mixed visual coverage:** 15 added fighters have pose-atlas material; the original 14 use portrait-atlas and vector/procedural fallbacks while animation work continues.
 
-## Project status
+- Native C++20 combat core shared by Linux/X11 and Windows/Win32-GDI+ hosts.
+- 29 named fighters, nine arenas and one reserved roster slot.
+- Eight-cell planning with Hand/Foot/Guard actions, automatic procedural combat, hitbox/hurtbox contacts, guard pressure, counters, combos and seeded CPU planning.
+- 33 named procedural motion clip definitions per fighter. These are not a claim that complete hand-authored animation sequences exist.
+- Versioned roster, arena, motion and asset manifests.
+- Offline native play does not require a hosted AI service. A separate optional provider assistant is disabled by default and is not part of authoritative combat.
 
 Potreby is a prototype. A roster entry does not mean that the fighter has a complete frame-by-frame animation set. Animation coverage, combat tuning, presentation, and broader gameplay validation remain in progress.
 
 The current target is **Linux x86_64 with X11**. Windows and macOS builds are not claimed. Online PvP, rollback networking, and spectator mode are not released features.
 
-## Requirements
+LimboAI is intended to author CPU plans before a round is locked. Every agent output must satisfy the versioned eight-cell Hand/Foot/Guard contract; invalid output or timeouts use the deterministic C++ planner. Neither LimboAI nor an LLM may mutate an active fight.
 
 - Linux x86_64 with an X11 desktop session.
 - C++20 compiler and CMake 3.20 or newer.
@@ -37,7 +42,7 @@ sudo apt update
 sudo apt install build-essential cmake libx11-dev libpng-dev python3
 ```
 
-## Quick start
+See the [production readiness checklist](docs/PRODUCTION_READINESS_2027-01-01.md) for evidence-based release gates and [active implementation status](02-Current-Source/v0.4.0/docs/status.md) for details.
 
 ```bash
 git clone https://github.com/Ivan-VHS/Potreby.git

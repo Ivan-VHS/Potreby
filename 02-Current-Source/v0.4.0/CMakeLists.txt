@@ -2,9 +2,8 @@ cmake_minimum_required(VERSION 3.20)
 include(GNUInstallDirs)
 
 find_package(Python3 COMPONENTS Interpreter REQUIRED)
-option(POTREBY_ENABLE_AI_ASSISTANT "Build the optional native client for the local DAK Offline AI host" OFF)
+option(POTREBY_ENABLE_AI_ASSISTANT "Build the optional native client for the local Duck Offline AI host" OFF)
 option(POTREBY_ENABLE_NVIDIA_NSIGHT_PROFILE "Enable the optional NVIDIA Nsight Systems profile target" OFF)
-option(POTREBY_INSTALL_USER_MUSIC "Install the selected user-supplied Potreby soundtrack for local installs" ON)
 
 set(POTREBY_RUNTIME_DIR "${CMAKE_BINARY_DIR}/bin")
 set(POTREBY_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/source")
@@ -91,7 +90,6 @@ if(WIN32)
 else()
     find_package(X11 REQUIRED)
     find_package(PNG REQUIRED)
-    find_program(POTREBY_FFPLAY_EXECUTABLE NAMES ffplay)
     set(POTREBY_APP_TARGET potreby)
 
     add_executable(potreby
@@ -103,7 +101,6 @@ else()
         "${POTREBY_SOURCE_DIR}/fighter_animation.cpp"
         "${POTREBY_SOURCE_DIR}/fighter_motion.cpp"
         "${POTREBY_SOURCE_DIR}/fighter_sprite_atlas_x11.cpp"
-        "${POTREBY_SOURCE_DIR}/music_player.cpp"
     )
     set_target_properties(potreby PROPERTIES
         RUNTIME_OUTPUT_DIRECTORY "${POTREBY_RUNTIME_DIR}")
@@ -131,21 +128,13 @@ else()
         POTREBY_ASSET_DIR="${POTREBY_ASSET_DIR}"
         POTREBY_COMBAT_SPRITE_ATLAS_DEFAULT="${POTREBY_LINUX_COMBAT_ATLAS}"
         POTREBY_INSTALL_ASSET_DIR="${CMAKE_INSTALL_FULL_DATADIR}/potreby/assets/fighters"
-        POTREBY_AUDIO_ASSET_DIR="${CMAKE_SOURCE_DIR}/Audio/MP3"
-        POTREBY_INSTALL_AUDIO_DIR="${CMAKE_INSTALL_FULL_DATADIR}/potreby/audio"
     )
-    if(POTREBY_FFPLAY_EXECUTABLE)
-        target_compile_definitions(potreby PRIVATE POTREBY_FFPLAY_DEFAULT="${POTREBY_FFPLAY_EXECUTABLE}")
-    endif()
     potreby_enable_warnings(potreby)
 
     install(TARGETS potreby RUNTIME DESTINATION bin)
     install(FILES "${POTREBY_LINUX_COMBAT_ATLAS}" DESTINATION "${CMAKE_INSTALL_DATADIR}/potreby/assets/fighters")
     install(FILES "${CMAKE_SOURCE_DIR}/README.md" "${CMAKE_SOURCE_DIR}/LICENSE" DESTINATION "${CMAKE_INSTALL_DATADIR}/doc/potreby")
 
-    if(POTREBY_INSTALL_USER_MUSIC AND EXISTS "${CMAKE_SOURCE_DIR}/Audio/MP3")
-        install(DIRECTORY "${CMAKE_SOURCE_DIR}/Audio/MP3/" DESTINATION "${CMAKE_INSTALL_DATADIR}/potreby/audio" FILES_MATCHING PATTERN "*.mp3")
-    endif()
     include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/ImageForge.cmake")
 endif()
 
