@@ -171,8 +171,8 @@
       "sample_rate_hz": 48000,
       "bit_rate": 195878,
       "duration_seconds": 197.232,
-      "suggested_review": "Approved for local Potreby runtime by explicit theme assignment. Keep source MP3 excluded from redistributed public releases until provenance and redistribution rights are reviewed.",
-      "gameplay_context": "Factory Yard",
+      "suggested_review": "Approved for local in-game fight playback by arena/theme assignment. Menu screens remain silent. Keep source MP3 excluded from redistributed public releases until provenance and redistribution rights are reviewed.",
+      "gameplay_context": "Factory Yard match",
       "redistribution_policy": "local-user-import-only-until-rights-cleared"
     },
     {
@@ -186,8 +186,8 @@
       "sample_rate_hz": 48000,
       "bit_rate": 196581,
       "duration_seconds": 181.632,
-      "suggested_review": "Approved for local Potreby runtime by explicit theme assignment. Keep source MP3 excluded from redistributed public releases until provenance and redistribution rights are reviewed.",
-      "gameplay_context": "Harbor Crane",
+      "suggested_review": "Approved for local in-game fight playback by arena/theme assignment. Menu screens remain silent. Keep source MP3 excluded from redistributed public releases until provenance and redistribution rights are reviewed.",
+      "gameplay_context": "Harbor Crane match",
       "redistribution_policy": "local-user-import-only-until-rights-cleared"
     },
     {
@@ -201,8 +201,8 @@
       "sample_rate_hz": 48000,
       "bit_rate": 190589,
       "duration_seconds": 156.84,
-      "suggested_review": "Approved for local Potreby runtime by explicit theme assignment. Keep source MP3 excluded from redistributed public releases until provenance and redistribution rights are reviewed.",
-      "gameplay_context": "Main menu, Arcade Hall, Neon Dock, Training and Gallery",
+      "suggested_review": "Approved for local in-game fight playback by arena/theme assignment. Menu screens remain silent. Keep source MP3 excluded from redistributed public releases until provenance and redistribution rights are reviewed.",
+      "gameplay_context": "Training matches, Arcade Hall, Neon Dock and non-final fallback fights",
       "redistribution_policy": "local-user-import-only-until-rights-cleared"
     },
     {
@@ -216,8 +216,8 @@
       "sample_rate_hz": 48000,
       "bit_rate": 193516,
       "duration_seconds": 190.44,
-      "suggested_review": "Approved for local Potreby runtime by explicit theme assignment. Keep source MP3 excluded from redistributed public releases until provenance and redistribution rights are reviewed.",
-      "gameplay_context": "Night Bridge and Tower Rooftop",
+      "suggested_review": "Approved for local in-game fight playback by arena/theme assignment. Menu screens remain silent. Keep source MP3 excluded from redistributed public releases until provenance and redistribution rights are reviewed.",
+      "gameplay_context": "Night Bridge and Tower Rooftop matches",
       "redistribution_policy": "local-user-import-only-until-rights-cleared"
     },
     {
@@ -231,8 +231,8 @@
       "sample_rate_hz": 48000,
       "bit_rate": 194802,
       "duration_seconds": 173.232,
-      "suggested_review": "Approved for local Potreby runtime by explicit theme assignment. Keep source MP3 excluded from redistributed public releases until provenance and redistribution rights are reviewed.",
-      "gameplay_context": "Underground Ring and 16-Bit Rooftop",
+      "suggested_review": "Approved for local in-game fight playback by arena/theme assignment. Menu screens remain silent. Keep source MP3 excluded from redistributed public releases until provenance and redistribution rights are reviewed.",
+      "gameplay_context": "Underground Ring and 16-Bit Rooftop matches",
       "redistribution_policy": "local-user-import-only-until-rights-cleared"
     },
     {
@@ -246,8 +246,8 @@
       "sample_rate_hz": 48000,
       "bit_rate": 195433,
       "duration_seconds": 177.48,
-      "suggested_review": "Approved for local Potreby runtime by explicit theme assignment. Keep source MP3 excluded from redistributed public releases until provenance and redistribution rights are reviewed.",
-      "gameplay_context": "Metro Depot and final Arcade stage",
+      "suggested_review": "Approved for local in-game fight playback by arena/theme assignment. Menu screens remain silent. Keep source MP3 excluded from redistributed public releases until provenance and redistribution rights are reviewed.",
+      "gameplay_context": "Metro Depot — final Arcade match only",
       "redistribution_policy": "local-user-import-only-until-rights-cleared"
     }
   ],
@@ -260,6 +260,10 @@
     "toggle": "F10",
     "failure_mode": "fail-silent",
     "combat_and_replay_effect": false,
-    "six_unique_tracks": true
+    "six_unique_tracks": true,
+    "playback_scope": "active-Fight-screen-only",
+    "menu_music": false,
+    "stop_on_match_exit": true,
+    "training_gameplay_theme": "sambo_arcade_fighting_anthem"
   }
 }
