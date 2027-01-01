@@ -34,7 +34,7 @@ Install build dependencies:
 
 ```bash
 sudo apt update
-sudo apt install build-essential cmake libx11-dev libpng-dev xvfb
+sudo apt install build-essential cmake libx11-dev libpng-dev xvfb ffmpeg
 ```
 
 Clone and launch the project:
