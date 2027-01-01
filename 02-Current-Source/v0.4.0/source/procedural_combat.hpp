@@ -243,7 +243,6 @@ private:
     ProceduralCombatConfig config_;
     std::array<Plan, 2> plans_{};
     std::array<PlannedRound, 2> detailed_plans_{};
-    CombatTelemetry telemetry_{};
     std::array<FighterRuntime, 2> fighters_{};
     std::array<int, kCombatCellCount> cell_duration_ticks_{};
     std::array<int, kCombatCellCount> procedure_counts_{};
