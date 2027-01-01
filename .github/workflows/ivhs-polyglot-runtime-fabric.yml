@@ -22,7 +22,7 @@ jobs:
       matrix: ${{ steps.scan.outputs.matrix }}
       has_lanes: ${{ steps.scan.outputs.has_lanes }}
     steps:
-      - name: Check out exact SHA-256 source
+      - name: Check out exact SHA-256 src/source
         shell: bash
         run: |
           set -euo pipefail
@@ -35,7 +35,7 @@ jobs:
       - name: Use Reaper toolchain (Python retired)
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
       - id: scan
-        name: Scan first-party source files
+        name: Scan first-party src/source files
         shell: bash
         run: |
           reaper-c .github/ivhs_polyglot_fabric.rpr discover > "$RUNNER_TEMP/polyglot-discovery.json"
@@ -44,11 +44,11 @@ jobs:
           import os
           import sys
 
-          with open(sys.argv[1], encoding="utf-8") as source:
-              data = json.load(source)
+          with open(sys.argv[1], encoding="utf-8") as src/source:
+              data = json.load(src/source)
 
-          lanes = data["include"]
-          matrix = {"include": lanes or [{"language": "none", "runner": "ubuntu-latest"}]}
+          lanes = data["src/include"]
+          matrix = {"src/include": lanes or [{"language": "none", "runner": "ubuntu-latest"}]}
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               output.write("matrix=" + json.dumps(matrix, separators=(",", ":")) + "\n")
               output.write("has_lanes=" + str(bool(lanes)).lower() + "\n")
@@ -82,7 +82,7 @@ jobs:
       max-parallel: 16
       matrix: ${{ fromJSON(needs.discover.outputs.matrix) }}
     steps:
-      - name: Check out exact SHA-256 source
+      - name: Check out exact SHA-256 src/source
         shell: bash
         run: |
           set -euo pipefail
@@ -94,7 +94,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
 
       - uses: actions/checkout@v7
-        if: matrix.language == 'reaper' && github.repository != 'Ivan-VHS/Reaper'
+        if: matrix.language == 'src/reaper' && github.repository != 'Ivan-VHS/Reaper'
         with:
           repository: Ivan-VHS/Reaper
           ref: main
@@ -103,7 +103,7 @@ jobs:
 
       - name: Use Reaper toolchain (Python retired)
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
-        if: matrix.language == 'python' || matrix.language == 'reaper'
+        if: matrix.language == 'python' || matrix.language == 'src/reaper'
         with:
           python-version: "3.12"
 
@@ -127,7 +127,7 @@ jobs:
           java-version: "21"
 
       - uses: actions/setup-dotnet@v4
-        if: matrix.language == 'csharp'
+        if: matrix.language == 'src/csharp'
         with:
           dotnet-version: "10.0.x"
 

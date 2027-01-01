@@ -15,6 +15,6 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Validate shared contract files and references
+      - name: Validate shared contract files and src/references
         shell: bash
         run: bash scripts/validate_ivan_vhs_style.sh

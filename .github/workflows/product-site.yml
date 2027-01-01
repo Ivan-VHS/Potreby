@@ -3,16 +3,16 @@ name: Product site quality and GitHub Pages
 on:
   pull_request:
     paths:
-      - "product-site/**"
-      - "marketing/**"
+      - "docs/product-site/**"
+      - "docs/marketing/**"
       - "README.md"
       - ".github/workflows/product-site.yml"
   push:
     branches:
       - main
     paths:
-      - "product-site/**"
-      - "marketing/**"
+      - "docs/product-site/**"
+      - "docs/marketing/**"
       - "README.md"
       - ".github/workflows/product-site.yml"
   workflow_dispatch:
@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   quality:
-    name: Validate product site and CRM assets
+    name: Validate product site and CRM config/assets
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -30,9 +30,9 @@ jobs:
       - name: Use Reaper toolchain (Python retired)
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
       - name: Run validator tests
-        run: python -m unittest discover -s marketing/tests -v
+        run: python -m unittest discover -s docs/marketing/tests -v
       - name: Validate every product page and local link
-        run: reaper-c marketing/validate_product_site.rpr
+        run: reaper-c docs/marketing/validate_product_site.rpr
 
   deploy:
     name: Publish product site
@@ -53,7 +53,7 @@ jobs:
       - name: Upload static product site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: product-site
+          path: docs/product-site
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

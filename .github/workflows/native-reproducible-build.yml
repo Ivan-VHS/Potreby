@@ -3,19 +3,19 @@ name: Native reproducible build matrix
 on:
   pull_request:
     paths:
-      - "CMakeLists.txt"
-      - "CMakePresets.json"
-      - "02-Current-Source/v0.4.0/**"
-      - "tools/reproducible_build.rpr"
+      - "scripts/CMakeLists.txt"
+      - "scripts/CMakePresets.json"
+      - "src/02-Current-Source/v0.4.0/**"
+      - "scripts/tools/reproducible_build.rpr"
       - "docs/NATIVE_RUNTIME_INTEGRATION_V1.md"
       - ".github/workflows/native-reproducible-build.yml"
   push:
     branches: [main]
     paths:
-      - "CMakeLists.txt"
-      - "CMakePresets.json"
-      - "02-Current-Source/v0.4.0/**"
-      - "tools/reproducible_build.rpr"
+      - "scripts/CMakeLists.txt"
+      - "scripts/CMakePresets.json"
+      - "src/02-Current-Source/v0.4.0/**"
+      - "scripts/tools/reproducible_build.rpr"
       - ".github/workflows/native-reproducible-build.yml"
 
 permissions:
@@ -27,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
+        src/include:
           - os: ubuntu-latest
             preset: linux-release
           - os: windows-latest
@@ -46,10 +46,10 @@ jobs:
           sudo apt-get install -y ninja-build libx11-dev libpng-dev libsodium-dev xvfb
       - name: Configure, build, test and audit (Linux with libsodium)
         if: runner.os == 'Linux'
-        run: reaper-c tools/reproducible_build.rpr --preset linux-release --enable-crypto --enable-authored-animations
+        run: reaper-c scripts/tools/reproducible_build.rpr --preset linux-release --enable-crypto --enable-authored-animations
       - name: Configure, build, test and audit (Windows)
         if: runner.os == 'Windows'
-        run: reaper-c tools/reproducible_build.rpr --preset windows-release --enable-authored-animations
+        run: reaper-c scripts/tools/reproducible_build.rpr --preset windows-release --enable-authored-animations
       - name: Upload build evidence
         if: always()
         uses: actions/upload-artifact@v4

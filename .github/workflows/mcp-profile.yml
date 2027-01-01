@@ -6,13 +6,13 @@ on:
       - ".github/mcp.json"
       - ".github/mcp-profile.json"
       - ".github/workflows/mcp-profile.yml"
-      - "tools/check_mcp_profile.rpr"
+      - "scripts/tools/check_mcp_profile.rpr"
   pull_request:
     paths:
       - ".github/mcp.json"
       - ".github/mcp-profile.json"
       - ".github/workflows/mcp-profile.yml"
-      - "tools/check_mcp_profile.rpr"
+      - "scripts/tools/check_mcp_profile.rpr"
   workflow_dispatch:
 
 permissions:
@@ -22,7 +22,7 @@ jobs:
   validate-mcp-profile:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out exact SHA-256 source
+      - name: Check out exact SHA-256 src/source
         shell: bash
         run: |
           set -euo pipefail
@@ -38,4 +38,4 @@ jobs:
         env:
           MCP_EXPECTED_REPOSITORY: "Ivan-VHS/Potreby"
           MCP_GITHUB_TOKEN: ${{ secrets.MCP_GITHUB_TOKEN }}
-        run: reaper-c tools/check_mcp_profile.rpr
+        run: reaper-c scripts/tools/check_mcp_profile.rpr

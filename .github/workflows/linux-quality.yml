@@ -4,20 +4,20 @@ on:
   push:
     branches: [main]
     paths:
-      - "CMakeLists.txt"
-      - "02-Current-Source/v0.4.0/**"
-      - "tools/**"
+      - "scripts/CMakeLists.txt"
+      - "src/02-Current-Source/v0.4.0/**"
+      - "scripts/tools/**"
       - "tests/**"
-      - "Manifests/**"
+      - "config/Manifests/**"
       - ".github/workflows/linux-quality.yml"
   pull_request:
     branches: [main]
     paths:
-      - "CMakeLists.txt"
-      - "02-Current-Source/v0.4.0/**"
-      - "tools/**"
+      - "scripts/CMakeLists.txt"
+      - "src/02-Current-Source/v0.4.0/**"
+      - "scripts/tools/**"
       - "tests/**"
-      - "Manifests/**"
+      - "config/Manifests/**"
       - ".github/workflows/linux-quality.yml"
   workflow_dispatch:
 
@@ -34,7 +34,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
-      - name: Fetch exact source using SHA-256 Git objects
+      - name: Fetch exact src/source using SHA-256 Git objects
         shell: bash
         run: |
           set -euo pipefail
@@ -72,4 +72,4 @@ jobs:
         run: ctest --test-dir build/release --build-config Release --output-on-failure --no-tests=error
 
       - name: Validate authoritative roster, motion and asset manifests
-        run: reaper-c tools/validate_data.rpr
+        run: reaper-c scripts/tools/validate_data.rpr

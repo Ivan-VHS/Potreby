@@ -1,4 +1,4 @@
-name: Potreby Pull Request Gate
+name: src/Potreby Pull Request Gate
 
 on:
   pull_request:
@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   validate:
-    name: Potreby Fast Gate
+    name: src/Potreby Fast Gate
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -44,7 +44,7 @@ jobs:
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
 
       - name: Validate checked-in ruleset and automation policy
-        run: reaper-c tools/validate_dev_flow.rpr
+        run: reaper-c scripts/tools/validate_dev_flow.rpr
 
       - name: Install native build and test dependencies
         run: |
@@ -62,8 +62,8 @@ jobs:
 
       - name: Validate authoritative data and asset manifests
         run: |
-          reaper-c tools/validate_data.rpr
-          reaper-c tools/validate_assets.rpr --sprite-manifest Manifests/sprite-atlas-manifest.v1.json --audio-manifest Manifests/audio-source-library.v1.json --layer-manifest Manifests/presentation-layers.v1.json --moveset Manifests/default-moveset.v1.json --asset-root .
+          reaper-c scripts/tools/validate_data.rpr
+          reaper-c scripts/tools/validate_assets.rpr --sprite-manifest config/Manifests/sprite-atlas-manifest.v1.json --audio-manifest config/Manifests/audio-source-library.v1.json --layer-manifest config/Manifests/presentation-layers.v1.json --moveset config/Manifests/default-moveset.v1.json --asset-root .
 
-      - name: Validate cross-repository calibration contracts
-        run: reaper-c tools/validate_ecosystem_calibration.rpr
+      - name: Validate cross-repository calibration config/contracts
+        run: reaper-c scripts/tools/validate_ecosystem_calibration.rpr

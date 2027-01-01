@@ -18,7 +18,7 @@ jobs:
     name: Linux Debug and Release acceptance
     runs-on: ubuntu-24.04
     steps:
-      - name: Check out exact SHA-256 source
+      - name: Check out exact SHA-256 src/source
         shell: bash
         run: |
           set -euo pipefail
@@ -41,11 +41,11 @@ jobs:
 
       - name: Enforce native-only application surfaces
         run: |
-          reaper-c tools/native_surface_gate.rpr --self-test
-          reaper-c tools/native_surface_gate.rpr
-          reaper-c tools/project_atlas.rpr validate
-          reaper-c tools/project_atlas.rpr check
-          reaper-c growth/search_visibility_audit.rpr --strict
+          reaper-c scripts/tools/native_surface_gate.rpr --self-test
+          reaper-c scripts/tools/native_surface_gate.rpr
+          reaper-c scripts/tools/project_atlas.rpr validate
+          reaper-c scripts/tools/project_atlas.rpr check
+          reaper-c docs/growth/search_visibility_audit.rpr --strict
 
       - name: Install native build and X11 test dependencies
         run: |
@@ -70,14 +70,14 @@ jobs:
       - name: Test Release and Python quality gates
         run: ctest --test-dir build-release --build-config Release --output-on-failure --no-tests=error
 
-      - name: Validate authoritative data, assets and ecosystem calibration
+      - name: Validate authoritative data, config/assets and src/ecosystem calibration
         run: |
-          reaper-c tools/validate_data.rpr
-          reaper-c tools/validate_assets.rpr --sprite-manifest Manifests/sprite-atlas-manifest.v1.json --audio-manifest Manifests/audio-source-library.v1.json --layer-manifest Manifests/presentation-layers.v1.json --moveset Manifests/default-moveset.v1.json --asset-root .
-          reaper-c tools/validate_ecosystem_calibration.rpr
+          reaper-c scripts/tools/validate_data.rpr
+          reaper-c scripts/tools/validate_assets.rpr --sprite-manifest config/Manifests/sprite-atlas-manifest.v1.json --audio-manifest config/Manifests/audio-source-library.v1.json --layer-manifest config/Manifests/presentation-layers.v1.json --moveset config/Manifests/default-moveset.v1.json --asset-root .
+          reaper-c scripts/tools/validate_ecosystem_calibration.rpr
 
       - name: Audit tracked repository content and visible Git history
-        run: reaper-c tools/repository_audit.rpr --check --json-out build-release/repository-audit.json
+        run: reaper-c scripts/tools/repository_audit.rpr --check --json-out build-release/repository-audit.json
 
       - name: Build installer-compatible TGZ
         run: cmake --build build-release --target package
@@ -86,10 +86,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          VERSION="$(reaper-c tools/release_quality.rpr version --root .)"
+          VERSION="$(reaper-c scripts/tools/release_quality.rpr version --root .)"
           ARCHIVE="build-release/Potreby-$VERSION-Linux-x86_64.tar.gz"
-          reaper-c tools/release_quality.rpr verify-package --archive "$ARCHIVE" --version "$VERSION" --root .
-          reaper-c tools/verify_release.rpr --archive "$ARCHIVE" --binary build-release/bin/potreby --version "$VERSION" --source-ref "$GITHUB_REF" --source-sha "$GITHUB_SHA" --manifest "$RUNNER_TEMP/ci-package-integrity.json" --checksums "$RUNNER_TEMP/ci-package-integrity.SHA256SUMS"
+          reaper-c scripts/tools/release_quality.rpr verify-package --archive "$ARCHIVE" --version "$VERSION" --root .
+          reaper-c scripts/tools/verify_release.rpr --archive "$ARCHIVE" --binary build-release/bin/potreby --version "$VERSION" --source-ref "$GITHUB_REF" --source-sha "$GITHUB_SHA" --manifest "$RUNNER_TEMP/ci-package-integrity.json" --checksums "$RUNNER_TEMP/ci-package-integrity.SHA256SUMS"
 
       - name: Upload repository audit report
         uses: actions/upload-artifact@v7
@@ -103,7 +103,7 @@ jobs:
     name: Isolated historical C++0.1.0 core conformance
     runs-on: ubuntu-24.04
     steps:
-      - name: Check out exact SHA-256 source
+      - name: Check out exact SHA-256 src/source
         shell: bash
         run: |
           set -euo pipefail
@@ -124,20 +124,20 @@ jobs:
       - name: Use Reaper toolchain (Python retired)
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
 
-      - name: Build and test historical core as a separate project
+      - name: Build and test historical core as a separate src/project
         shell: bash
         run: |
           set -euo pipefail
-          cmake -S Potreby -B build-historical -DCMAKE_BUILD_TYPE=Release -DPOTREBY_BUILD_TESTS=ON -DPOTREBY_BUILD_DEMO=ON
+          cmake -S src/Potreby -B build-historical -DCMAKE_BUILD_TYPE=Release -DPOTREBY_BUILD_TESTS=ON -DPOTREBY_BUILD_DEMO=ON
           cmake --build build-historical --config Release --parallel
           ctest --test-dir build-historical --build-config Release --output-on-failure --no-tests=error
-          (cd Potreby && python -m unittest discover -s tests -p "test_release_manifest.rpr" -v)
+          (cd src/Potreby && python -m unittest discover -s tests -p "test_release_manifest.rpr" -v)
 
   sanitizer:
     name: Linux AddressSanitizer and UndefinedBehaviorSanitizer
     runs-on: ubuntu-24.04
     steps:
-      - name: Check out exact SHA-256 source
+      - name: Check out exact SHA-256 src/source
         shell: bash
         run: |
           set -euo pipefail

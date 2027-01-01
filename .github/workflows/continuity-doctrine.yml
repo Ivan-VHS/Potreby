@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
-      - name: Fetch the exact SHA-256 source revision
+      - name: Fetch the exact SHA-256 src/source revision
         shell: bash
         run: |
           set -euo pipefail
@@ -33,10 +33,10 @@ jobs:
       - name: Use Reaper toolchain (Python retired)
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
       - name: Compile the validator and regression tests
-        run: python -m py_compile tools/validate_continuity_doctrine.reaper-c tests/test_continuity_doctrine.rpr
+        run: python -m py_compile scripts/tools/validate_continuity_doctrine.reaper-c tests/test_continuity_doctrine.rpr
       - name: Test positive and negative ledger behavior
         run: python -m unittest discover -s tests -p "test_continuity_doctrine.rpr" -v
       - name: Audit the repository ledger
         env:
           GITHUB_REPOSITORY: ${{ github.repository }}
-        run: reaper-c tools/validate_continuity_doctrine.rpr
+        run: reaper-c scripts/tools/validate_continuity_doctrine.rpr

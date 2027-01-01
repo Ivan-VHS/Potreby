@@ -4,11 +4,11 @@ on:
   push:
     branches: [main]
     paths:
-      - "polyglot-mesh/**"
+      - "src/polyglot-mesh/**"
       - ".github/workflows/omnilang-mesh-conformance.yml"
   pull_request:
     paths:
-      - "polyglot-mesh/**"
+      - "src/polyglot-mesh/**"
       - ".github/workflows/omnilang-mesh-conformance.yml"
   workflow_dispatch:
 
@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Check out exact SHA-256 source
+      - name: Check out exact SHA-256 src/source
         shell: bash
         run: |
           set -euo pipefail
@@ -33,8 +33,8 @@ jobs:
       - name: Use Reaper toolchain (Python retired)
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
       - name: Test scheduler and mixed-source parser
-        run: reaper-c polyglot-mesh/runner.rpr self-test
-      - name: Validate repository project profile
-        run: reaper-c polyglot-mesh/runner.rpr check polyglot-mesh/project.v1.json
+        run: reaper-c src/polyglot-mesh/runner.rpr self-test
+      - name: Validate repository src/project profile
+        run: reaper-c src/polyglot-mesh/runner.rpr check src/polyglot-mesh/project.v1.json
       - name: Check the mixed-language example
-        run: reaper-c polyglot-mesh/runner.rpr check polyglot-mesh/examples/parallel.poly
+        run: reaper-c src/polyglot-mesh/runner.rpr check src/polyglot-mesh/examples/parallel.poly

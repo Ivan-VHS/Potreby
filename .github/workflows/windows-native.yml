@@ -6,19 +6,19 @@ on:
       - main
       - feature/windows-native-arcade-host-20261230
     paths:
-      - "02-Current-Source/v0.4.0/windows/**"
-      - "02-Current-Source/v0.4.0/source/procedural_combat.*"
-      - "02-Current-Source/v0.4.0/source/fighter_motion.*"
-      - "02-Current-Source/v0.4.0/tests/procedural_combat_tests.cpp"
-      - "02-Current-Source/v0.4.0/tests/fighter_motion_tests.cpp"
+      - "src/02-Current-Source/v0.4.0/windows/**"
+      - "src/02-Current-Source/v0.4.0/source/procedural_combat.*"
+      - "src/02-Current-Source/v0.4.0/source/fighter_motion.*"
+      - "src/02-Current-Source/v0.4.0/tests/procedural_combat_tests.cpp"
+      - "src/02-Current-Source/v0.4.0/tests/fighter_motion_tests.cpp"
       - ".github/workflows/windows-native.yml"
   pull_request:
     paths:
-      - "02-Current-Source/v0.4.0/windows/**"
-      - "02-Current-Source/v0.4.0/source/procedural_combat.*"
-      - "02-Current-Source/v0.4.0/source/fighter_motion.*"
-      - "02-Current-Source/v0.4.0/tests/procedural_combat_tests.cpp"
-      - "02-Current-Source/v0.4.0/tests/fighter_motion_tests.cpp"
+      - "src/02-Current-Source/v0.4.0/windows/**"
+      - "src/02-Current-Source/v0.4.0/source/procedural_combat.*"
+      - "src/02-Current-Source/v0.4.0/source/fighter_motion.*"
+      - "src/02-Current-Source/v0.4.0/tests/procedural_combat_tests.cpp"
+      - "src/02-Current-Source/v0.4.0/tests/fighter_motion_tests.cpp"
       - ".github/workflows/windows-native.yml"
   workflow_dispatch:
 
@@ -41,7 +41,7 @@ jobs:
           ref: ${{ github.head_ref || github.ref }}
 
       - name: Configure
-        run: cmake -S 02-Current-Source/v0.4.0/windows -B build/windows -A x64 -DBUILD_TESTING=ON
+        run: cmake -S src/02-Current-Source/v0.4.0/windows -B build/windows -A x64 -DBUILD_TESTING=ON
 
       - name: Build
         run: cmake --build build/windows --config Release --parallel

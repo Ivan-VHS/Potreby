@@ -1,16 +1,16 @@
-name: Native game ecosystem manifest
+name: Native game src/ecosystem manifest
 
 on:
   pull_request:
     paths:
-      - "Manifests/native-game-ecosystem.v1.json"
-      - "tools/validate_native_game_ecosystem.rpr"
+      - "config/Manifests/native-game-ecosystem.v1.json"
+      - "scripts/tools/validate_native_game_ecosystem.rpr"
       - ".github/workflows/native-game-ecosystem.yml"
   push:
     branches: [main]
     paths:
-      - "Manifests/native-game-ecosystem.v1.json"
-      - "tools/validate_native_game_ecosystem.rpr"
+      - "config/Manifests/native-game-ecosystem.v1.json"
+      - "scripts/tools/validate_native_game_ecosystem.rpr"
       - ".github/workflows/native-game-ecosystem.yml"
 
 permissions:
@@ -23,5 +23,5 @@ jobs:
       - uses: actions/checkout@v4
       - name: Use Reaper toolchain (Python retired)
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
-      - name: Validate native ecosystem catalog
-        run: reaper-c tools/validate_native_game_ecosystem.rpr --check
+      - name: Validate native src/ecosystem catalog
+        run: reaper-c scripts/tools/validate_native_game_ecosystem.rpr --check

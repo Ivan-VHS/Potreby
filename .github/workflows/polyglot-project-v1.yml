@@ -3,11 +3,11 @@ name: VHS Polyglot Project Contract
 on:
   push:
     paths:
-      - "polyglot/project.v1.json"
+      - "src/polyglot/project.v1.json"
       - ".github/workflows/polyglot-project-v1.yml"
   pull_request:
     paths:
-      - "polyglot/project.v1.json"
+      - "src/polyglot/project.v1.json"
       - ".github/workflows/polyglot-project-v1.yml"
   workflow_dispatch:
 
@@ -18,7 +18,7 @@ jobs:
   validate-project:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out exact SHA-256 source
+      - name: Check out exact SHA-256 src/source
         shell: bash
         run: |
           set -euo pipefail
@@ -37,7 +37,7 @@ jobs:
           import os
           from pathlib import Path
 
-          path = Path("polyglot/project.v1.json")
+          path = Path("src/polyglot/project.v1.json")
           data = json.loads(path.read_text(encoding="utf-8"))
           assert data.get("schema") == "vhs.polyglot-project.v1"
           assert data.get("repository") == os.environ["GITHUB_REPOSITORY"]
@@ -81,5 +81,5 @@ jobs:
               assert len(dependencies) == len(set(dependencies))
               assert set(dependencies) <= task_id_set
 
-          print(f"Validated {len(languages)} language surfaces, {len(interop)} interop contracts and {len(tasks)} task nodes.")
+          print(f"Validated {len(languages)} language surfaces, {len(interop)} interop config/contracts and {len(tasks)} task nodes.")
           PY

@@ -4,21 +4,21 @@ on:
   push:
     branches: [main, feat/windows-native-best-of-three]
     paths:
-      - "CMakeLists.txt"
-      - "02-Current-Source/v0.4.0/**"
+      - "scripts/CMakeLists.txt"
+      - "src/02-Current-Source/v0.4.0/**"
       - "README.md"
-      - "README.ru.md"
+      - "docs/README.ru.md"
       - "tests/**"
-      - "tools/**"
+      - "scripts/tools/**"
       - ".github/workflows/windows-build.yml"
   pull_request:
     paths:
-      - "CMakeLists.txt"
-      - "02-Current-Source/v0.4.0/**"
+      - "scripts/CMakeLists.txt"
+      - "src/02-Current-Source/v0.4.0/**"
       - "README.md"
-      - "README.ru.md"
+      - "docs/README.ru.md"
       - "tests/**"
-      - "tools/**"
+      - "scripts/tools/**"
       - ".github/workflows/windows-build.yml"
   workflow_dispatch:
 
@@ -31,7 +31,7 @@ concurrency:
 
 jobs:
   build:
-    name: Potreby root build / MSVC x64 / Release
+    name: src/Potreby root build / MSVC x64 / Release
     runs-on: windows-latest
     timeout-minutes: 35
     permissions:
@@ -39,7 +39,7 @@ jobs:
       id-token: write
       attestations: write
     steps:
-      - name: Fetch source using the repository SHA-256 object format
+      - name: Fetch src/source using the repository SHA-256 object format
         shell: pwsh
         run: |
           git init --object-format=sha256 .
@@ -48,7 +48,7 @@ jobs:
           git fetch --no-tags --depth=1 origin "refs/heads/$branch"
           git checkout --detach FETCH_HEAD
 
-      - name: Configure unified root project
+      - name: Configure unified root src/project
         run: cmake -S . -B build/windows -A x64 -DBUILD_TESTING=ON
 
       - name: Build application and test targets
@@ -70,7 +70,7 @@ jobs:
         run: ./.github/scripts/sign_windows_artifacts.ps1 -Paths 'build/windows/bin/Release/Potreby.exe'
 
       - name: Validate authoritative roster and data manifests
-        run: reaper-c tools/validate_data.rpr
+        run: reaper-c scripts/tools/validate_data.rpr
 
       - name: Assemble portable Windows ZIP
         run: cpack --config build/windows/CPackConfig.cmake -C Release -B build/windows
@@ -85,10 +85,10 @@ jobs:
 
           $required = @(
             "Potreby.exe",
-            "assets/fighters/fighters_atlas.png",
-            "assets/fighters/combat_pose_atlas.png",
+            "config/assets/fighters/fighters_atlas.png",
+            "config/assets/fighters/combat_pose_atlas.png",
             "README.md",
-            "README.ru.md",
+            "docs/README.ru.md",
             "LICENSE"
           )
           foreach ($relative in $required) {

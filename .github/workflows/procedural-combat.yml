@@ -1,21 +1,21 @@
-name: Potreby procedural combat
+name: src/Potreby procedural combat
 
 on:
   push:
     branches:
       - feat/potreby-procedural-combat-2027
     paths:
-      - "02-Current-Source/v0.4.0/**"
-      - "source/combat/**"
-      - "source/audio/**"
+      - "src/02-Current-Source/v0.4.0/**"
+      - "src/source/combat/**"
+      - "src/source/audio/**"
       - "tests/test_procedural_combat.cpp"
       - "docs/PROCEDURAL_COMBAT_2027*"
       - ".github/workflows/procedural-combat.yml"
   pull_request:
     paths:
-      - "02-Current-Source/v0.4.0/**"
-      - "source/combat/**"
-      - "source/audio/**"
+      - "src/02-Current-Source/v0.4.0/**"
+      - "src/source/combat/**"
+      - "src/source/audio/**"
       - "tests/test_procedural_combat.cpp"
       - "docs/PROCEDURAL_COMBAT_2027*"
       - ".github/workflows/procedural-combat.yml"
@@ -42,14 +42,14 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check -e _deps/Reaper
           test "$(git -C _deps/Reaper rev-parse HEAD)" = "feb5293fcedcd3c987ce2ec32b7ffb8259902f6e"
-      - name: Type-check Potreby Stage Omega contracts
-        run: reaper --check 02-Current-Source/v0.4.0/reaper/source/potreby_stage_omega.rpr
+      - name: Type-check src/Potreby Stage Omega config/contracts
+        run: src/reaper --check src/02-Current-Source/v0.4.0/reaper/source/potreby_stage_omega.rpr
       - name: Install native dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y cmake g++ libx11-dev libpng-dev libsdl2-dev pkg-config
       - name: Configure
-        run: cmake -S 02-Current-Source/v0.4.0 -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+        run: cmake -S src/02-Current-Source/v0.4.0 -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
       - name: Build
         run: cmake --build build/potreby --parallel 2
       - name: Run CTest

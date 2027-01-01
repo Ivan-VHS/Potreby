@@ -1,15 +1,15 @@
-name: Polyglot Nexus project manifest
+name: Polyglot Nexus src/project manifest
 
 on:
   pull_request:
     paths:
-      - "polyglot-nexus/project.v1.json"
-      - "polyglot-nexus/**"
+      - "src/polyglot-nexus/project.v1.json"
+      - "src/polyglot-nexus/**"
       - ".github/workflows/polyglot-nexus-manifest.yml"
   push:
     paths:
-      - "polyglot-nexus/project.v1.json"
-      - "polyglot-nexus/**"
+      - "src/polyglot-nexus/project.v1.json"
+      - "src/polyglot-nexus/**"
       - ".github/workflows/polyglot-nexus-manifest.yml"
   workflow_dispatch:
 
@@ -20,7 +20,7 @@ jobs:
   manifest:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out exact SHA-256 source
+      - name: Check out exact SHA-256 src/source
         shell: bash
         run: |
           set -euo pipefail
@@ -32,19 +32,19 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Use Reaper toolchain (Python retired)
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
-      - name: Validate project contract
+      - name: Validate src/project contract
         run: |
           python - <<'PY'
           import json
           from pathlib import Path
 
-          path = Path("polyglot-nexus/project.v1.json")
+          path = Path("src/polyglot-nexus/project.v1.json")
           data = json.loads(path.read_text(encoding="utf-8"))
           assert data.get("schema") == "polyglot-nexus.project.v1"
           assert data.get("version") == 1
-          assert isinstance(data.get("project"), dict)
-          assert isinstance(data["project"].get("id"), str) and data["project"]["id"]
-          assert isinstance(data["project"].get("repository"), str) and data["project"]["repository"]
+          assert isinstance(data.get("src/project"), dict)
+          assert isinstance(data["src/project"].get("id"), str) and data["src/project"]["id"]
+          assert isinstance(data["src/project"].get("repository"), str) and data["src/project"]["repository"]
           assert isinstance(data.get("languages"), list) and data["languages"]
           allowed = {"confirmed", "partial", "specified", "host-adapter-required"}
           seen = set()
@@ -60,5 +60,5 @@ jobs:
           assert isinstance(policy, dict)
           assert policy.get("kernel_execution") is False
           assert policy.get("implicit_ffi") is False
-          print(f"Validated {data['project']['repository']}: {len(seen)} language profile(s)")
+          print(f"Validated {data['src/project']['repository']}: {len(seen)} language profile(s)")
           PY

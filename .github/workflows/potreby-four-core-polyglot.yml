@@ -1,28 +1,28 @@
-name: Potreby Four-Core Polyglot
+name: src/Potreby Four-Core Polyglot
 
 on:
   pull_request:
     paths:
       - ".github/workflows/potreby-four-core-polyglot.yml"
-      - "ADR/**"
-      - "Manifests/potreby-four-core-*.json"
-      - "tools/polyglot-host/**"
-      - "tools/polyglot_fabric.rpr"
-      - "integrated/Reaper/**"
-      - "02-Current-Source/v0.4.0/**"
-      - "csharp/**"
+      - "src/ADR/**"
+      - "config/Manifests/potreby-four-core-*.json"
+      - "scripts/tools/polyglot-host/**"
+      - "scripts/tools/polyglot_fabric.rpr"
+      - "src/integrated/Reaper/**"
+      - "src/02-Current-Source/v0.4.0/**"
+      - "src/csharp/**"
       - "docs/POLYGLOT_FABRIC.md"
   push:
     branches: [main]
     paths:
       - ".github/workflows/potreby-four-core-polyglot.yml"
-      - "ADR/**"
-      - "Manifests/potreby-four-core-*.json"
-      - "tools/polyglot-host/**"
-      - "tools/polyglot_fabric.rpr"
-      - "integrated/Reaper/**"
-      - "02-Current-Source/v0.4.0/**"
-      - "csharp/**"
+      - "src/ADR/**"
+      - "config/Manifests/potreby-four-core-*.json"
+      - "scripts/tools/polyglot-host/**"
+      - "scripts/tools/polyglot_fabric.rpr"
+      - "src/integrated/Reaper/**"
+      - "src/02-Current-Source/v0.4.0/**"
+      - "src/csharp/**"
       - "docs/POLYGLOT_FABRIC.md"
 
 permissions:
@@ -42,19 +42,19 @@ jobs:
         with:
           dotnet-version: "10.0.x"
 
-      - name: Install native Potreby build dependencies
+      - name: Install native src/Potreby build dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y libx11-dev libpng-dev
 
-      - name: Build C# polyglot host
-        run: dotnet build tools/polyglot-host/Potreby.PolyglotHost.csproj --configuration Release
+      - name: Build C# src/polyglot host
+        run: dotnet build scripts/tools/polyglot-host/Potreby.PolyglotHost.csproj --configuration Release
 
-      - name: Validate four-core contracts
-        run: dotnet run --project tools/polyglot-host/Potreby.PolyglotHost.csproj --configuration Release --no-build -- --self-test
+      - name: Validate four-core config/contracts
+        run: dotnet run --project scripts/tools/polyglot-host/Potreby.PolyglotHost.csproj --configuration Release --no-build -- --self-test
 
       - name: Validate concurrent execution plan
-        run: dotnet run --project tools/polyglot-host/Potreby.PolyglotHost.csproj --configuration Release --no-build -- --dry-run
+        run: dotnet run --project scripts/tools/polyglot-host/Potreby.PolyglotHost.csproj --configuration Release --no-build -- --dry-run
 
       - name: Execute the four technology cores concurrently
-        run: dotnet run --project tools/polyglot-host/Potreby.PolyglotHost.csproj --configuration Release --no-build -- --jobs 4 --timeout 1800
+        run: dotnet run --project scripts/tools/polyglot-host/Potreby.PolyglotHost.csproj --configuration Release --no-build -- --jobs 4 --timeout 1800

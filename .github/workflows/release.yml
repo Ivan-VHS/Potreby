@@ -1,16 +1,16 @@
-name: Potreby Windows Release
+name: src/Potreby Windows Release
 
 on:
   push:
     tags: ["v*"]
   pull_request:
     paths:
-      - "CMakeLists.txt"
-      - "02-Current-Source/v0.4.0/**"
+      - "scripts/CMakeLists.txt"
+      - "src/02-Current-Source/v0.4.0/**"
       - "README.md"
-      - "README.ru.md"
+      - "docs/README.ru.md"
       - "tests/**"
-      - "tools/**"
+      - "scripts/tools/**"
       - ".github/workflows/release.yml"
   workflow_dispatch:
 
@@ -23,13 +23,13 @@ concurrency:
 
 jobs:
   build-windows:
-    name: Build and verify Potreby Windows x64 package
+    name: Build and verify src/Potreby Windows x64 package
     runs-on: windows-latest
     timeout-minutes: 40
     permissions:
       contents: read
     steps:
-      - name: Fetch exact source commit using SHA-256 object format
+      - name: Fetch exact src/source commit using SHA-256 object format
         shell: pwsh
         env:
           SOURCE_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
@@ -44,13 +44,13 @@ jobs:
             throw "Checked out $actual, expected $env:EXPECTED_SHA."
           }
 
-      - name: Verify release tag matches the CMake product version
+      - name: Verify scripts/release tag matches the CMake product version
         if: github.ref_type == 'tag'
         shell: pwsh
         run: |
-          $cmake = Get-Content CMakeLists.txt -Raw
+          $cmake = Get-Content scripts/CMakeLists.txt -Raw
           if ($cmake -notmatch 'project\(Potreby\s+VERSION\s+([0-9]+\.[0-9]+\.[0-9]+)') {
-            throw "Could not read the canonical Potreby version from CMakeLists.txt."
+            throw "Could not read the canonical src/Potreby version from CMakeLists.txt."
           }
           $version = $Matches[1]
           if ($env:GITHUB_REF_NAME -ne "v$version") {
@@ -58,7 +58,7 @@ jobs:
           }
           "POTREBY_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
-      - name: Configure unified root project
+      - name: Configure unified root src/project
         run: cmake -S . -B build/windows -A x64 -DBUILD_TESTING=ON
 
       - name: Build application and test targets
@@ -71,7 +71,7 @@ jobs:
         run: .\build\windows\bin\Release\Potreby.exe --self-test
 
       - name: Validate authoritative roster and data manifests
-        run: reaper-c tools/validate_data.rpr
+        run: reaper-c scripts/tools/validate_data.rpr
 
       - name: Assemble portable Windows ZIP
         run: cpack --config build/windows/CPackConfig.cmake -C Release -B build/windows
@@ -86,10 +86,10 @@ jobs:
 
           $required = @(
             "Potreby.exe",
-            "assets/fighters/fighters_atlas.png",
-            "assets/fighters/combat_pose_atlas.png",
+            "config/assets/fighters/fighters_atlas.png",
+            "config/assets/fighters/combat_pose_atlas.png",
             "README.md",
-            "README.ru.md",
+            "docs/README.ru.md",
             "LICENSE"
           )
           foreach ($relative in $required) {
@@ -113,7 +113,7 @@ jobs:
             throw "Potreby.exe is not a valid x86-64 PE executable."
           }
 
-      - name: Upload verified Windows release candidate
+      - name: Upload verified Windows scripts/release candidate
         uses: actions/upload-artifact@v7
         with:
           name: Potreby-0.5.0-Windows-x86_64
@@ -124,10 +124,10 @@ jobs:
   publish-release:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: build-windows
-    uses: Ivan-VHS/Reaper/.github/workflows/reusable-release-bundle.yml@release/reusable-bundle-v1
+    uses: Ivan-VHS/Reaper/.github/workflows/reusable-release-bundle.yml@scripts/release/reusable-bundle-v1
     with:
       artifact_pattern: "Potreby-0.5.0-Windows-x86_64"
-      release_title: "Potreby 0.5.0"
+      release_title: "src/Potreby 0.5.0"
       draft: true
       prerelease: false
       platform: "windows-x86_64"
