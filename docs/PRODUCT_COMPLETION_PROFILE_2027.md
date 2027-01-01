@@ -1,5 +1,7 @@
 # Potreby — Product Completion Profile (2027)
 
+
+> **Portfolio baseline:** [Free Toolchain and Product Quality Standard — 2027](https://github.com/Ivan-VHS/Reaper/blob/docs/free-toolchain-standard-2027/docs/FREE_TOOLCHAIN_AND_PRODUCT_QUALITY_2027.md). The shared contract owns default free toolchains, release evidence and common security gates; this profile defines the product-specific implementation.
 **Product boundary:** Native C++20 tactical fighting game. Preserve the 29 selectable fighter roster, the reserved non-selectable slot, ordered eight-cell action commitments and deterministic 60 Hz round resolution. Do not silently merge historical source snapshots with the active product source.
 
 ## Primary toolchain
