@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "task_id": "2027-01-01-hyr-zig-native-profile",
+  "task_id": "2027-01-01-hyr-replay-zig-foundation",
   "repository": "Ivan-VHS/Potreby",
-  "contribution": "Define the C++20 game-consumer boundary for HYR's C ABI and future Zig-backed helpers, preserving game-state authority and deterministic replay.",
+  "contribution": "Define the C++20 game-consumer admission boundary for HYR replays, preserving Potreby's authority over combat, match state, action semantics and deterministic checkpoint replay.",
   "deliverables": [
-    "docs/engineering/HYR_ZIG_GAME_CONSUMER_BINDING_V1.md"
+    "docs/engineering/HYR_REPLAY_GAME_CONSUMER_BOUNDARY_V1.md"
   ],
-  "evidence": "GitHub commit a921c87e358e798dfe301e9cf62cb4e259bc9a694cd5c56bdcf283fd7886c702 adds docs/engineering/HYR_ZIG_GAME_CONSUMER_BINDING_V1.md on the repository default branch. The local portfolio contribution is recorded; cross-repository Zig CI and final package verification remain pending.",
+  "evidence": "Artifact commit 94befb99bc5d255da1fb1ec559cde498612cd9f2fdbc92808999db5d9704e473 adds docs/engineering/HYR_REPLAY_GAME_CONSUMER_BOUNDARY_V1.md on feat/hyr-replay-foundation-2027-01-01. This repository-specific contribution is implemented; repository-specific validation and the Reaper portfolio gate remain pending.",
   "status": "implemented"
 }
