@@ -1,0 +1,64 @@
+{
+  "schema": "vhs.local-provider.v1",
+  "provider_id": "potreby",
+  "repository": "Ivan-VHS/Potreby",
+  "adapter_abi": "reaper-polyglot-adapter.v1",
+  "adapter_source": "src/reaper/provider_adapter_v1.rpr",
+  "transport": "reaper-provider-framed-json.v1",
+  "transport_abi": 1,
+  "operations": [
+    {
+      "id": "combat.fighter-config-valid",
+      "function_id": "potreby_fighter_config_valid",
+      "argument_count": 1,
+      "effect": "combat.validate",
+      "capability": "combat.read"
+    },
+    {
+      "id": "combat.move-spec-valid",
+      "function_id": "potreby_move_spec_valid",
+      "argument_count": 1,
+      "effect": "combat.validate",
+      "capability": "combat.read"
+    },
+    {
+      "id": "combat.world-valid",
+      "function_id": "potreby_world_valid",
+      "argument_count": 1,
+      "effect": "combat.validate",
+      "capability": "combat.read"
+    },
+    {
+      "id": "combat.simulation-step",
+      "function_id": "potreby_step",
+      "argument_count": 3,
+      "effect": "combat.simulate",
+      "capability": "combat.cpu"
+    },
+    {
+      "id": "combat.round-over",
+      "function_id": "potreby_round_over",
+      "argument_count": 1,
+      "effect": "combat.inspect",
+      "capability": "combat.read"
+    },
+    {
+      "id": "combat.player-view",
+      "function_id": "potreby_player_view",
+      "argument_count": 1,
+      "effect": "combat.inspect",
+      "capability": "combat.read"
+    }
+  ],
+  "qualification": {
+    "status": "pending_native_execution",
+    "qualified_operations": [],
+    "required_evidence": [
+      "native Reaper runtime test",
+      "provider operation result receipt",
+      "host permission and resource-limit test",
+      "CI run for this repository"
+    ],
+    "reason": "Adapter maps existing domain functions; native host/provider execution evidence has not yet been collected."
+  }
+}
