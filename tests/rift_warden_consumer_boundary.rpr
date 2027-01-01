@@ -1,0 +1,15 @@
+import "../policy/rift_warden/consumer_boundary.rpr" as input
+
+make tap := ["dak.game-input-event.v1", "rift-warden", 1, 20, "pulse-vault", 0, "foreground"]
+make parry := ["dak.game-input-event.v1", "rift-warden", 2, 45, "parry", 110, "foreground"]
+assert(input["rift_consumer_event_valid"](tap), "Rift Warden Pulse Vault event is valid")
+assert(input["rift_consumer_event_valid"](parry), "Rift Warden timed parry event is valid")
+assert(not input["rift_consumer_event_valid"](["dak.game-input-event.v1", "potreby", 3, 46, "light", 0, "foreground"]),
+    "Potreby fighter actions cannot enter Rift Warden")
+assert(not input["rift_consumer_event_valid"](["dak.game-input-event.v1", "rift-warden", 3, 46, "tether", 0, "suspended"]),
+    "suspended app cannot receive active game input")
+assert(not input["rift_consumer_event_valid"](["dak.game-input-event.v1", "rift-warden", 3, 46, "idle", 50, "foreground"]),
+    "untimed action cannot carry reaction time")
+assert(input["rift_consumer_batch_valid"]([tap, parry], 0, 0),
+    "normalized event batch preserves monotonic order")
+emit "RIFT_WARDEN_POTREBY_INPUT_BOUNDARY:PASS"
