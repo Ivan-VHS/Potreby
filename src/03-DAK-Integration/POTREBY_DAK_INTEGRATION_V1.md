@@ -49,7 +49,7 @@ The new combat layer does not create a second ECS, process model, renderer, audi
 
 The consumer-side contract is now implemented in the DAK branch under `src/projects/potreby/`: `include/potreby/dak_session.h`, `src/dak_session.c`, and `tests/test_dak_session.c`. The public JSON schema is mirrored here as `dak-session.v1.schema.json`.
 
-The v1 lease binds an app session to `session_id`, `session_generation`, `authority_epoch`, and a generation-bound presentation surface. The C17 guard checks ABI version, lifecycle state, 60 Hz tick policy, monotonic input sequence and tick watermarks, surface dimensions/pitch/buffer size, rendering quotas, memory, CPU time and worker count. Lease refresh cannot move any generation or watermark backwards.
+The v1 lease binds an app session to `session_id`, `session_generation`, `authority_epoch`, and a generation-bound presentation surface. The mirrored C17 guard under `native/` checks ABI version, lifecycle state, 60 Hz tick policy, monotonic input sequence and tick watermarks, surface dimensions/pitch/buffer size, rendering quotas, memory, CPU time and worker count. Lease refresh cannot move any generation or watermark backwards. Its initial maturity is `source-integrated`; the standalone Potreby C17 workflow is the verification gate.
 
 Default game capabilities are `clock.read`, `input.read`, and `surface.present`; optional per-user data access is separately scoped. `network.access`, kernel-driver, raw-device and audio-device capabilities are excluded. Audio/DSP ownership remains with VentuSample.
 
@@ -59,8 +59,8 @@ To run the C17 consumer guard tests from the DAK repository root:
 
 ```sh
 cmake -S src/projects/potreby/session-contract -B build/potreby -DBUILD_TESTING=ON
-cmake --build build/potreby --target dak_potreby_session_tests --parallel
-ctest --test-dir build/potreby --output-on-failure -R dak-potreby-dak-session
+cmake --build build/dak-session --parallel
+ctest --test-dir build/dak-session --output-on-failure
 ```
 
 ## 4. Ownership rules
