@@ -80,3 +80,13 @@
 - The title screen keeps the high-contrast arena identity, with a larger typographic hierarchy and layered native panels. Fighter-specific accents remain separate and gameplay-significant.
 - The concept key art at `assets/visuals/potreby-arena-keyart.svg` is a reference/preview asset. It does not replace approved fighter sprites, hitbox data, frame sequences or arena gameplay layers.
 - Native display fonts use available X11 core families with a safe fallback; no external font installation is required to launch the game.
+
+
+## 2027 cinematic material and lighting integration
+
+- Arena background and floor colors pass through the shared native material evaluator in both X11 and GDI+ hosts.
+- Concrete, metal, rusted metal, dry/wet asphalt, fabric, skin, water, neon glass and emissive lamps have versioned material profiles.
+- Wetness, deterministic low-point puddle masks, bounded local-light response, Fresnel, depth fog, emissive extraction and ACES-style display mapping are active parts of the CPU 2D material contract.
+- The current renderer uses deterministic primitive approximations. It does not claim true ray-marched volumetrics, voxel GI, hardware ray tracing, HDR render targets or GPU temporal upscaling.
+- Authored texture-map files remain a separate content gate; null map slots are intentional and must not be replaced with fabricated file paths.
+- Combat simulation, Reaper ticks, hitboxes, frame data, fighter palette identity and screen-space HUD remain outside scene shading and post effects.
