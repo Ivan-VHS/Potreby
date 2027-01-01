@@ -7,6 +7,7 @@
 #include <shellapi.h>
 
 #include "arcade_presentation.hpp"
+#include "cinematic_materials.hpp"
 #include "fighter_motion.hpp"
 #include "match_series.hpp"
 #include "procedural_combat.hpp"
@@ -1232,7 +1233,63 @@ private:
             second = Color(255, 10, 15, 18);
         }
 
+        // Use the same bounded material evaluator as the Linux/X11 renderer.
+        cinematic::LightingEnvironment lighting;
+        lighting.ambient = theme == L"industrial" || theme == L"underground"
+            ? potreby::Color{38, 42, 50} : potreby::Color{72, 82, 96};
+        lighting.key_color = theme == L"industrial"
+            ? potreby::Color{255, 188, 104} : potreby::Color{138, 184, 218};
+        lighting.key_intensity = 0.62F;
+        lighting.fog_color = potreby::Color{28, 34, 46};
+        lighting.fog_density = 0.0012F;
+        lighting.weather_wetness = theme == L"harbor" || theme == L"metro" ? 0.42F : 0.12F;
+        const std::array<cinematic::PointLight2D, 2> local_lights{{
+            {{270.0F, static_cast<float>(floor_y) - 132.0F},
+             {255, 190, 112}, 2.4F, 240.0F},
+            {{930.0F, static_cast<float>(floor_y) - 108.0F},
+             {74, 178, 222}, 1.8F, 190.0F}
+        }};
+        const auto shade_stage = [&](Gdiplus::Color source,
+                                     cinematic::SurfacePreset preset,
+                                     float depth, float elevation) {
+            cinematic::SurfaceInput sample;
+            sample.world_position = {static_cast<float>(arena_index_) * 127.0F + depth * 31.0F,
+                                     elevation * 911.0F};
+            sample.depth = depth;
+            sample.elevation = elevation;
+            sample.seed = 0x504F5452U ^ static_cast<std::uint32_t>(arena_index_);
+            const potreby::Color base{source.GetR(), source.GetG(), source.GetB()};
+            const auto shaded = cinematic::shade_surface(base, preset, sample,
+                lighting, local_lights, cinematic::QualityPreset::High).display_color;
+            return Gdiplus::Color(source.GetA(),
+                static_cast<BYTE>(std::clamp(shaded.r, 0, 255)),
+                static_cast<BYTE>(std::clamp(shaded.g, 0, 255)),
+                static_cast<BYTE>(std::clamp(shaded.b, 0, 255)));
+        };
+        first = shade_stage(first, cinematic::SurfacePreset::Concrete, 0.6F, 0.62F);
+        second = shade_stage(second, cinematic::SurfacePreset::Concrete, 4.0F, 0.88F);
+        const bool wet_stage = theme == L"harbor" || theme == L"metro" || theme == L"industrial";
+        const Gdiplus::Color floor_first = shade_stage(
+            Gdiplus::Color(255, 28, 34, 42),
+            wet_stage ? cinematic::SurfacePreset::WetAsphalt : cinematic::SurfacePreset::Asphalt,
+            9.0F, -0.12F);
+        const Gdiplus::Color floor_second = shade_stage(
+            Gdiplus::Color(255, 5, 8, 13),
+            wet_stage ? cinematic::SurfacePreset::WetAsphalt : cinematic::SurfacePreset::Asphalt,
+            15.0F, -0.18F);
+
         fillGradient(graphics, RectF(0.0F, 0.0F, 1280.0F, floor_y), first, second);
+        if (theme == L"industrial" || theme == L"underground" || theme == L"metro") {
+            Pen shaft(Gdiplus::Color(22,
+                static_cast<BYTE>(std::clamp(lighting.key_color.r, 0, 255)),
+                static_cast<BYTE>(std::clamp(lighting.key_color.g, 0, 255)),
+                static_cast<BYTE>(std::clamp(lighting.key_color.b, 0, 255))), 7.0F);
+            for (int ray = 0; ray < 7; ++ray) {
+                const REAL source_x = 125.0F + static_cast<REAL>(ray) * 172.0F;
+                graphics.DrawLine(&shaft, source_x, 0.0F,
+                    source_x + (source_x - 640.0F) * 0.22F, floor_y);
+            }
+        }
         for (int i = 0; i < 14; ++i) {
             const REAL x = static_cast<REAL>((i * 107) % 1280);
             const REAL height = 85.0F + static_cast<REAL>((i * 47) % 180);
@@ -1251,7 +1308,7 @@ private:
         Pen horizon(Color(115, 113, 155, 177), 1.4F);
         graphics.DrawLine(&horizon, 0.0F, floor_y - 2.0F, 1280.0F, floor_y - 2.0F);
         fillGradient(graphics, RectF(0.0F, floor_y, 1280.0F, 160.0F),
-            Color(255, 28, 34, 42), Color(255, 5, 8, 13));
+            floor_first, floor_second);
         for (int i = 0; i < 17; ++i) {
             Pen floorLine(Color(22, 169, 193, 207), 1.0F);
             const REAL y = floor_y + 12.0F + static_cast<REAL>(i) * 9.0F;
@@ -1375,14 +1432,14 @@ private:
                                         : series_.combat().player_two();
         const std::size_t fighter_index = static_cast<std::size_t>(selected_[player]);
         const auto& fighter = kFighters[fighter_index];
-        const Color accent = rgb(fighter.accent);
+        const Color authored_accent = rgb(fighter.accent);
         const REAL scale = 1.18F + motionProfileForFighter(fighter_index).weight * 0.05F;
 #ifdef POTREBY_ENABLE_AUTHORED_ANIMATIONS
         if (drawAuthoredFighter(
                 graphics, player, fighter_index, state, plans_[
                     static_cast<std::size_t>(player)][static_cast<std::size_t>(
                         std::clamp(series_.combat().current_cell(), 0, 7))],
-                floor_y, scale, accent)) {
+                floor_y, scale, authored_accent)) {
             return;
         }
 #endif
@@ -1438,8 +1495,36 @@ private:
                 thickness * 0.7F, thickness * 0.7F);
         };
 
-        const Color cloth = darken(accent, 0.24F);
-        const Color limb_color = darken(accent, 0.38F);
+        const auto shade_character = [&](Gdiplus::Color source,
+                                          cinematic::SurfacePreset preset) {
+            cinematic::SurfaceInput sample;
+            sample.world_position = {center_x, floor_y};
+            sample.normal = {0.18F, -0.98F};
+            sample.view_direction = {0.0F, -1.0F};
+            sample.depth = 0.8F;
+            sample.elevation = 0.35F;
+            sample.seed = 0x46494748U ^ static_cast<std::uint32_t>(
+                fighter_index * 131U + static_cast<std::size_t>(player));
+            const potreby::Color base{source.GetR(), source.GetG(), source.GetB()};
+            const auto shaded = cinematic::shade_surface(base, preset, sample,
+                cinematic::LightingEnvironment{
+                    potreby::Color{205, 205, 211}, potreby::Color{255, 242, 218},
+                    {0.0F, -1.0F}, 0.14F, potreby::Color{24, 30, 42},
+                    0.0F, 0.0F, 0.96F, 0.78F, 0.0F
+                }, {}, cinematic::QualityPreset::Standard).display_color;
+            return Gdiplus::Color(source.GetA(),
+                static_cast<BYTE>(std::clamp(shaded.r, 0, 255)),
+                static_cast<BYTE>(std::clamp(shaded.g, 0, 255)),
+                static_cast<BYTE>(std::clamp(shaded.b, 0, 255)));
+        };
+        const Color accent = shade_character(authored_accent,
+            cinematic::SurfacePreset::PaintedMetal);
+        const Color cloth = shade_character(darken(accent, 0.24F),
+            cinematic::SurfacePreset::Fabric);
+        const Color neck_color = shade_character(Color(255, 204, 164, 127),
+            cinematic::SurfacePreset::Skin);
+        const Color skin_color = shade_character(Color(255, 221, 181, 144),
+            cinematic::SurfacePreset::Skin);
         drawLimb(hip_left, point(pose.left_knee), point(pose.left_foot),
                  15.0F, Color(255, 29, 35, 47), cloth);
         drawLimb(hip_right, point(pose.right_knee), point(pose.right_foot),
@@ -1474,11 +1559,11 @@ private:
         graphics.DrawLine(&chest, origin_x - 16.0F * scale, origin_y - 36.0F * scale,
                           origin_x + 12.0F * scale, origin_y - 7.0F * scale);
 
-        SolidBrush neck(Color(255, 204, 164, 127));
+        SolidBrush neck(neck_color);
         graphics.FillRectangle(&neck, origin_x - 8.0F * scale,
                                origin_y - 62.0F * scale,
                                16.0F * scale, 16.0F * scale);
-        SolidBrush skin(Color(255, 221, 181, 144));
+        SolidBrush skin(skin_color);
         graphics.FillEllipse(&skin, origin_x - 17.0F * scale,
                              origin_y - 104.0F * scale,
                              34.0F * scale, 39.0F * scale);

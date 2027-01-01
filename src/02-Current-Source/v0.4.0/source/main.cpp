@@ -23,6 +23,7 @@
 #include <sys/types.h>
 #include <unistd.h>
 #include "presentation_theme.hpp"
+#include "cinematic_materials.hpp"
 #include "arcade_presentation.hpp"
 #include "procedural_combat.hpp"
 #include "combat_planner.hpp"
@@ -768,9 +769,56 @@ class Game{
    ground={ground.r*62/100,ground.g*62/100,ground.b*72/100};
    glow={std::min(255,glow.r*112/100),std::min(255,glow.g*105/100),std::min(255,glow.b*125/100)};
   }
+  // Shared linear-light material evaluation keeps the native X11 host consistent
+  // with the Windows host while leaving combat coordinates and HUD untouched.
+  cinematic::LightingEnvironment lighting;
+  lighting.ambient=nightPreset?Color{31,35,48}:Color{78,82,88};
+  lighting.key_color=glow;
+  lighting.key_intensity=nightPreset?0.82F:0.58F;
+  lighting.fog_color=sky;
+  lighting.fog_density=nightPreset?0.0018F:0.0009F;
+  lighting.weather_wetness=nightPreset?0.38F:0.08F;
+  const float sceneCenterX=static_cast<float>(x+ww/2);
+  const float sceneCenterY=static_cast<float>(y+hh/2);
+  const std::array<cinematic::PointLight2D,2> localLights{{
+   {{static_cast<float>(x+ww*2/3),static_cast<float>(y+hh/3)},{255,190,112},nightPreset?3.0F:1.2F,220.0F},
+   {{static_cast<float>(x+ww/4),static_cast<float>(y+hh/2)},{82,174,220},nightPreset?1.8F:0.7F,170.0F}
+  }};
+  cinematic::SurfaceInput skyInput;
+  skyInput.world_position={sceneCenterX,sceneCenterY};
+  skyInput.depth=0.35F;
+  skyInput.elevation=0.72F;
+  skyInput.seed=0x504F5400U^static_cast<std::uint32_t>(id);
+  sky=cinematic::shade_surface(sky,cinematic::SurfacePreset::Concrete,skyInput,
+      lighting,{},cinematic::QualityPreset::High).display_color;
+  cinematic::SurfaceInput floorInput=skyInput;
+  floorInput.world_position={static_cast<float>(x+ww/2),static_cast<float>(y+hh*7/8)};
+  floorInput.normal={0.0F,-1.0F};
+  floorInput.depth=8.0F;
+  floorInput.elevation=-0.12F;
+  const auto floorPreset=nightPreset?cinematic::SurfacePreset::WetAsphalt:
+      cinematic::SurfacePreset::Asphalt;
+  ground=cinematic::shade_surface(ground,floorPreset,floorInput,lighting,
+      localLights,cinematic::QualityPreset::High).display_color;
+  cinematic::SurfaceInput glowInput=skyInput;
+  glowInput.world_position={static_cast<float>(x+ww*4/5),static_cast<float>(y+hh/4)};
+  glow=cinematic::shade_surface(glow,cinematic::SurfacePreset::EmissiveLamp,
+      glowInput,lighting,localLights,cinematic::QualityPreset::Cinematic).display_color;
   rect(x,y,ww,hh,sky);
   for(int i=0;i<8;i++){int bx=x+i*ww/7;int h=hh*(25+(i*19)%52)/100;rect(bx,y+hh-h,ww/9,h,{sky.r/2,sky.g/2,sky.b/2});for(int j=0;j<3;j++)rect(bx+8+j*18,y+hh-h+12,8,8,glow);}
-  circle(x+ww*4/5,y+hh/4,std::max(16,hh/12),glow,false);line(x,y+hh*3/4,x+ww,y+hh*3/4,{24,23,27},3);rect(x,y+hh*3/4,ww,hh/4,ground);
+  const int sunX=x+ww*4/5;
+  const int sunY=y+hh/4;
+  const Color bloomOuter{glow.r/7,glow.g/7,glow.b/7};
+  const Color bloomInner{glow.r/3,glow.g/3,glow.b/3};
+  circle(sunX,sunY,std::max(28,hh/7),bloomOuter);
+  circle(sunX,sunY,std::max(20,hh/10),bloomInner);
+  for(int ray=0;ray<7;ray++){
+   const int offset=(ray-3)*std::max(5,ww/42);
+   const Color beam{glow.r/9,glow.g/9,glow.b/9};
+   line(sunX+offset/3,sunY+hh/9,sunX+offset*2,y+hh*3/4,beam,1);
+  }
+  circle(sunX,sunY,std::max(16,hh/12),glow,false);
+  line(x,y+hh*3/4,x+ww,y+hh*3/4,{24,23,27},3);rect(x,y+hh*3/4,ww,hh/4,ground);
   for(int i=0;i<20;i++){int gx=x+i*ww/19;line(gx,y+hh*3/4,gx-20,y+hh,{ground.r/2,ground.g/2,ground.b/2},1);}
   if(id==1){for(int i=0;i<6;i++)circle(x+50+i*80,y+hh/2+(i%2)*15,4,{255,220,217});}
   if(id==6){for(int i=0;i<8;i++)line(x+i*ww/8,y+hh*3/4,x+i*ww/8+20,y+hh,{240,90,35},3);}
@@ -805,11 +853,28 @@ class Game{
   const int dir=faceRight?1:-1;
   auto S=[&](int value){return std::max(1,static_cast<int>(static_cast<float>(value)*scale));};
   const Color outline={8,10,14};
-  const Color skin=(f.sketch==4||f.sketch==18)?Color{115,125,135}:
-                   (f.sketch==6||f.sketch==20||f.sketch==21||f.sketch==28)?Color{54,49,57}:
-                   f.sketch==19?Color{126,82,58}:Color{218,180,150};
-  const Color cloth=f.ink;
-  const Color accent=f.accent;
+  cinematic::LightingEnvironment characterLighting;
+  characterLighting.ambient={205,205,211};
+  characterLighting.key_color={255,242,218};
+  characterLighting.key_intensity=0.14F;
+  characterLighting.exposure=0.96F;
+  const auto shadeCharacter=[&](Color base,cinematic::SurfacePreset preset){
+   cinematic::SurfaceInput sample;
+   sample.world_position={static_cast<float>(x),static_cast<float>(y)};
+   sample.normal={0.18F,-0.98F};
+   sample.view_direction={0.0F,-1.0F};
+   sample.depth=0.8F;
+   sample.elevation=0.35F;
+   sample.seed=0x46494748U^static_cast<std::uint32_t>(idx*131+x);
+   return cinematic::shade_surface(base,preset,sample,characterLighting,{},
+       cinematic::QualityPreset::Standard).display_color;
+  };
+  const Color rawSkin=(f.sketch==4||f.sketch==18)?Color{115,125,135}:
+                      (f.sketch==6||f.sketch==20||f.sketch==21||f.sketch==28)?Color{54,49,57}:
+                      f.sketch==19?Color{126,82,58}:Color{218,180,150};
+  const Color skin=shadeCharacter(rawSkin,cinematic::SurfacePreset::Skin);
+  const Color cloth=shadeCharacter(f.ink,cinematic::SurfacePreset::Fabric);
+  const Color accent=shadeCharacter(f.accent,cinematic::SurfacePreset::PaintedMetal);
   circle(x,y-S(7),S(34),{0,0,0});
   // Frame-driven legs: each limb has its own knee and foot trajectory.
   const MotionPoint leftHip{-13.0F,-29.0F},rightHip{13.0F,-29.0F};
@@ -937,10 +1002,27 @@ class Game{
                              baseline+static_cast<int>(std::lround(value.y*scale))};
   };
   const Color outline={7,9,13};
-  const Color skin=fighter.sketch==4?Color{116,128,139}:
-                   fighter.sketch==6?Color{31,27,42}:Color{218,180,150};
-  const Color cloth=fighter.ink;
-  const Color accent=fighter.accent;
+  cinematic::LightingEnvironment characterLighting;
+  characterLighting.ambient={205,205,211};
+  characterLighting.key_color={255,242,218};
+  characterLighting.key_intensity=0.14F;
+  characterLighting.exposure=0.96F;
+  const auto shadeCharacter=[&](Color base,cinematic::SurfacePreset preset){
+   cinematic::SurfaceInput sample;
+   sample.world_position={static_cast<float>(centerX),static_cast<float>(baseline)};
+   sample.normal={0.18F,-0.98F};
+   sample.view_direction={0.0F,-1.0F};
+   sample.depth=0.8F;
+   sample.elevation=0.35F;
+   sample.seed=0x46494748U^static_cast<std::uint32_t>(fighterIndex*131+centerX);
+   return cinematic::shade_surface(base,preset,sample,characterLighting,{},
+       cinematic::QualityPreset::Standard).display_color;
+  };
+  const Color rawSkin=fighter.sketch==4?Color{116,128,139}:
+                      fighter.sketch==6?Color{31,27,42}:Color{218,180,150};
+  const Color skin=shadeCharacter(rawSkin,cinematic::SurfacePreset::Skin);
+  const Color cloth=shadeCharacter(fighter.ink,cinematic::SurfacePreset::Fabric);
+  const Color accent=shadeCharacter(fighter.accent,cinematic::SurfacePreset::PaintedMetal);
   XSetForeground(d,gc,color({0,0,0}));
   XFillArc(d,w,gc,centerX-S(34),baseline-S(8),static_cast<unsigned int>(S(68)),
            static_cast<unsigned int>(S(13)),0,360*64);

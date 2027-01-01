@@ -5,6 +5,10 @@ find_package(Python3 COMPONENTS Interpreter REQUIRED)
 option(POTREBY_ENABLE_AI_ASSISTANT "Build the optional native client for the local Duck Offline AI host" OFF)
 option(POTREBY_ENABLE_NVIDIA_NSIGHT_PROFILE "Enable the optional NVIDIA Nsight Systems profile target" OFF)
 
+if(NOT DEFINED POTREBY_REPOSITORY_ROOT)
+    get_filename_component(POTREBY_REPOSITORY_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../.." ABSOLUTE)
+endif()
+
 set(POTREBY_RUNTIME_DIR "${CMAKE_BINARY_DIR}/bin")
 set(POTREBY_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/source")
 set(POTREBY_TEST_DIR "${CMAKE_CURRENT_SOURCE_DIR}/tests")
@@ -77,6 +81,7 @@ if(WIN32)
         "${POTREBY_SOURCE_DIR}/combat_systems.cpp"
         "${POTREBY_SOURCE_DIR}/fighter_motion.cpp"
         "${POTREBY_SOURCE_DIR}/procedural_effects.cpp"
+        "${POTREBY_SOURCE_DIR}/cinematic_materials.cpp"
         "${POTREBY_SOURCE_DIR}/match_series.cpp"
         "${POTREBY_GENERATED_DATA}"
     )
@@ -104,7 +109,7 @@ if(WIN32)
 
     install(TARGETS Potreby RUNTIME DESTINATION .)
     install(FILES "${POTREBY_ASSET_DIR}/fighters_atlas.png" "${POTREBY_WINDOWS_COMBAT_ATLAS}" DESTINATION assets/fighters)
-    install(FILES "${CMAKE_SOURCE_DIR}/README.md" "${CMAKE_SOURCE_DIR}/README.ru.md" "${CMAKE_SOURCE_DIR}/LICENSE" DESTINATION .)
+    install(FILES "${POTREBY_REPOSITORY_ROOT}/README.md" "${POTREBY_REPOSITORY_ROOT}/README.ru.md" "${POTREBY_REPOSITORY_ROOT}/LICENSE" DESTINATION .)
 else()
     find_package(X11 REQUIRED)
     find_package(PNG REQUIRED)
@@ -120,6 +125,7 @@ else()
         "${POTREBY_SOURCE_DIR}/fighter_animation.cpp"
         "${POTREBY_SOURCE_DIR}/fighter_motion.cpp"
         "${POTREBY_SOURCE_DIR}/procedural_effects.cpp"
+        "${POTREBY_SOURCE_DIR}/cinematic_materials.cpp"
         "${POTREBY_SOURCE_DIR}/fighter_sprite_atlas_x11.cpp"
     )
     set_target_properties(potreby PROPERTIES
@@ -153,7 +159,7 @@ else()
 
     install(TARGETS potreby RUNTIME DESTINATION bin)
     install(FILES "${POTREBY_LINUX_COMBAT_ATLAS}" DESTINATION "${CMAKE_INSTALL_DATADIR}/potreby/assets/fighters")
-    install(FILES "${CMAKE_SOURCE_DIR}/README.md" "${CMAKE_SOURCE_DIR}/LICENSE" DESTINATION "${CMAKE_INSTALL_DATADIR}/doc/potreby")
+    install(FILES "${POTREBY_REPOSITORY_ROOT}/README.md" "${POTREBY_REPOSITORY_ROOT}/LICENSE" DESTINATION "${CMAKE_INSTALL_DATADIR}/doc/potreby")
 
     include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/ImageForge.cmake")
 endif()
@@ -381,6 +387,14 @@ endif()
 
 # Combat owner sources are shared by the application and deterministic native tests.
 if(BUILD_TESTING)
+    add_executable(potreby.cinematic-materials-tests
+        "${POTREBY_TEST_DIR}/cinematic_materials_tests.cpp"
+        "${POTREBY_SOURCE_DIR}/cinematic_materials.cpp")
+    target_include_directories(potreby.cinematic-materials-tests PRIVATE "${POTREBY_SOURCE_DIR}")
+    target_compile_features(potreby.cinematic-materials-tests PRIVATE cxx_std_20)
+    potreby_enable_warnings(potreby.cinematic-materials-tests)
+    add_test(NAME potreby.cinematic-materials COMMAND potreby.cinematic-materials-tests)
+
     add_executable(potreby.combat-director-tests
         "${POTREBY_TEST_DIR}/combat_director_tests.cpp"
         "${POTREBY_SOURCE_DIR}/combat_director.cpp")
@@ -419,6 +433,11 @@ if(BUILD_TESTING)
     target_compile_features(potreby.match-series-tests PRIVATE cxx_std_20)
     potreby_enable_warnings(potreby.match-series-tests)
     add_test(NAME potreby.match-series COMMAND potreby.match-series-tests)
+
+    add_test(NAME potreby.material-library
+        COMMAND "${Python3_EXECUTABLE}" "${POTREBY_TEST_DIR}/test_material_library.py"
+            --manifest "${CMAKE_CURRENT_SOURCE_DIR}/assets/materials/material-library.v1.json"
+            --schema "${CMAKE_CURRENT_SOURCE_DIR}/schemas/material-library.v1.schema.json")
 
     add_test(NAME potreby.sprite-forge
         COMMAND "${Python3_EXECUTABLE}" "${POTREBY_TEST_DIR}/test_sprite_forge.py")

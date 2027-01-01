@@ -1,0 +1,24 @@
+{
+  "schema": "potreby.material-library.v1",
+  "version": 1,
+  "color_space": "sRGB-albedo-linear-lighting",
+  "runtime": "native-cpu-2d",
+  "map_state": "profiles-only-authored-texture-maps-pending",
+  "sampling": {
+    "pixel_art": "nearest",
+    "atlas_edge_extrusion_required_for_mips": true,
+    "indexed_palette_values_must_not_be_bilinear_filtered": true
+  },
+  "materials": [
+    {"id":"concrete","preset":"Concrete","roughness":0.91,"metallic":0.0,"ambient_occlusion":0.88,"normal_strength":0.48,"height_scale":0.16,"emissive":0.0,"base_wetness":0.10,"puddle_strength":0.12,"maps":{"albedo":null,"normal":null,"roughness":null,"metallic":null,"ao":null,"height":null,"emissive":null}},
+    {"id":"painted-metal","preset":"PaintedMetal","roughness":0.43,"metallic":0.62,"ambient_occlusion":0.92,"normal_strength":0.24,"height_scale":0.08,"emissive":0.0,"base_wetness":0.08,"puddle_strength":0.08,"maps":{"albedo":null,"normal":null,"roughness":null,"metallic":null,"ao":null,"height":null,"emissive":null}},
+    {"id":"rusted-metal","preset":"RustedMetal","roughness":0.82,"metallic":0.34,"ambient_occlusion":0.83,"normal_strength":0.62,"height_scale":0.18,"emissive":0.0,"base_wetness":0.04,"puddle_strength":0.06,"maps":{"albedo":null,"normal":null,"roughness":null,"metallic":null,"ao":null,"height":null,"emissive":null}},
+    {"id":"asphalt","preset":"Asphalt","roughness":0.94,"metallic":0.02,"ambient_occlusion":0.78,"normal_strength":0.66,"height_scale":0.12,"emissive":0.0,"base_wetness":0.02,"puddle_strength":0.18,"maps":{"albedo":null,"normal":null,"roughness":null,"metallic":null,"ao":null,"height":null,"emissive":null}},
+    {"id":"wet-asphalt","preset":"WetAsphalt","roughness":0.25,"metallic":0.04,"ambient_occlusion":0.82,"normal_strength":0.42,"height_scale":0.08,"emissive":0.0,"base_wetness":0.72,"puddle_strength":0.48,"maps":{"albedo":null,"normal":null,"roughness":null,"metallic":null,"ao":null,"height":null,"emissive":null}},
+    {"id":"fabric","preset":"Fabric","roughness":0.96,"metallic":0.0,"ambient_occlusion":0.95,"normal_strength":0.38,"height_scale":0.05,"emissive":0.0,"base_wetness":0.02,"puddle_strength":0.0,"maps":{"albedo":null,"normal":null,"roughness":null,"metallic":null,"ao":null,"height":null,"emissive":null}},
+    {"id":"skin","preset":"Skin","roughness":0.72,"metallic":0.0,"ambient_occlusion":0.94,"normal_strength":0.18,"height_scale":0.02,"emissive":0.0,"base_wetness":0.0,"puddle_strength":0.0,"maps":{"albedo":null,"normal":null,"roughness":null,"metallic":null,"ao":null,"height":null,"emissive":null}},
+    {"id":"water","preset":"Water","roughness":0.08,"metallic":0.12,"ambient_occlusion":0.96,"normal_strength":0.12,"height_scale":0.0,"emissive":0.0,"base_wetness":1.0,"puddle_strength":0.85,"maps":{"albedo":null,"normal":null,"roughness":null,"metallic":null,"ao":null,"height":null,"emissive":null}},
+    {"id":"neon-glass","preset":"NeonGlass","roughness":0.16,"metallic":0.22,"ambient_occlusion":0.93,"normal_strength":0.10,"height_scale":0.0,"emissive":0.34,"base_wetness":0.34,"puddle_strength":0.12,"maps":{"albedo":null,"normal":null,"roughness":null,"metallic":null,"ao":null,"height":null,"emissive":null}},
+    {"id":"emissive-lamp","preset":"EmissiveLamp","roughness":0.22,"metallic":0.0,"ambient_occlusion":1.0,"normal_strength":0.0,"height_scale":0.0,"emissive":2.6,"base_wetness":0.0,"puddle_strength":0.0,"maps":{"albedo":null,"normal":null,"roughness":null,"metallic":null,"ao":null,"height":null,"emissive":null}}
+  ]
+}
