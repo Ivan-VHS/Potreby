@@ -20,7 +20,9 @@
     "capabilities",
     "execution",
     "maturity",
-    "originality"
+    "originality",
+    "game_session_contract",
+    "game_session_schema"
   ],
   "properties": {
     "schema": {
@@ -104,7 +106,8 @@
         "native_session_service",
         "renderer",
         "audio_service",
-        "online_services"
+        "online_services",
+        "session_consumer_guard"
       ],
       "properties": {
         "combat_core": {
@@ -156,6 +159,14 @@
             "source-integrated",
             "verified"
           ]
+        },
+        "session_consumer_guard": {
+          "enum": [
+            "not-implemented",
+            "source-integrated",
+            "host-tested",
+            "build-integrated"
+          ]
         }
       }
     },
@@ -182,6 +193,12 @@
           "const": "license-and-provenance-required"
         }
       }
+    },
+    "game_session_contract": {
+      "const": "dak.game-session-lease.v1"
+    },
+    "game_session_schema": {
+      "const": "src/03-DAK-Integration/dak-session.v1.schema.json"
     }
   }
 }
