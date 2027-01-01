@@ -152,6 +152,30 @@ else()
     potreby_enable_warnings(potreby)
 
     install(TARGETS potreby RUNTIME DESTINATION bin)
+
+    # The optional user soundtrack is staged only from a local checkout. CI/release
+    # archives remain free of user-supplied MP3 payloads until redistribution rights
+    # are independently cleared.
+    set(POTREBY_MUSIC_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../../Audio/MP3")
+    set(POTREBY_MUSIC_BUILD_DIR "${CMAKE_BINARY_DIR}/bin/Audio/MP3")
+    set(POTREBY_MUSIC_INSTALL_DIR "${CMAKE_INSTALL_FULL_DATADIR}/potreby/Audio/MP3")
+    target_sources(potreby PRIVATE "${POTREBY_SOURCE_DIR}/music_player.cpp")
+    target_compile_definitions(potreby PRIVATE
+        POTREBY_MUSIC_BUILD_DIR="${POTREBY_MUSIC_BUILD_DIR}"
+        POTREBY_MUSIC_INSTALL_DIR="${POTREBY_MUSIC_INSTALL_DIR}")
+    if(EXISTS "${POTREBY_MUSIC_SOURCE_DIR}")
+        add_custom_command(TARGET potreby POST_BUILD
+            COMMAND "${CMAKE_COMMAND}" -E make_directory "${POTREBY_MUSIC_BUILD_DIR}"
+            COMMAND "${CMAKE_COMMAND}" -E copy_directory
+                "${POTREBY_MUSIC_SOURCE_DIR}" "${POTREBY_MUSIC_BUILD_DIR}"
+            COMMENT "Stage local Potreby soundtrack assets beside the executable"
+            VERBATIM)
+        install(DIRECTORY "${POTREBY_MUSIC_SOURCE_DIR}/"
+            DESTINATION "${CMAKE_INSTALL_DATADIR}/potreby/Audio/MP3"
+            FILES_MATCHING PATTERN "*.mp3" PATTERN "manifest.json")
+    else()
+        message(STATUS "Potreby soundtrack not staged: extract the user import pack at the repository root")
+    endif()
     install(FILES "${POTREBY_LINUX_COMBAT_ATLAS}" DESTINATION "${CMAKE_INSTALL_DATADIR}/potreby/assets/fighters")
     install(FILES "${CMAKE_SOURCE_DIR}/README.md" "${CMAKE_SOURCE_DIR}/LICENSE" DESTINATION "${CMAKE_INSTALL_DATADIR}/doc/potreby")
 
@@ -486,8 +510,29 @@ if(BUILD_TESTING)
         add_test(NAME potreby.cli-help COMMAND ${POTREBY_APP_TARGET} --help)
         add_test(NAME potreby.cli-version COMMAND ${POTREBY_APP_TARGET} --version)
 
-        # The historical ffplay process tests were removed with the retired audio test harness.
-        # Keep platform-independent combat and presentation checks as the active acceptance suite.
+        add_executable(potreby.fake-ffplay-tests "${POTREBY_TEST_DIR}/fake_ffplay.cpp")
+        target_compile_features(potreby.fake-ffplay-tests PRIVATE cxx_std_20)
+        potreby_enable_warnings(potreby.fake-ffplay-tests)
+
+        add_executable(potreby.music-director-tests
+            "${POTREBY_TEST_DIR}/music_director_tests.cpp"
+            "${POTREBY_SOURCE_DIR}/music_player.cpp")
+        target_include_directories(potreby.music-director-tests PRIVATE "${POTREBY_SOURCE_DIR}")
+        target_compile_features(potreby.music-director-tests PRIVATE cxx_std_20)
+        potreby_enable_warnings(potreby.music-director-tests)
+        add_test(NAME potreby.music-director COMMAND potreby.music-director-tests)
+
+        add_executable(potreby.music-player-process-tests
+            "${POTREBY_TEST_DIR}/music_player_process_tests.cpp"
+            "${POTREBY_SOURCE_DIR}/music_player.cpp")
+        target_include_directories(potreby.music-player-process-tests PRIVATE "${POTREBY_SOURCE_DIR}")
+        target_compile_features(potreby.music-player-process-tests PRIVATE cxx_std_20)
+        potreby_enable_warnings(potreby.music-player-process-tests)
+        add_dependencies(potreby.music-player-process-tests potreby.fake-ffplay-tests)
+        add_test(NAME potreby.music-player-process
+            COMMAND potreby.music-player-process-tests
+                "$<TARGET_FILE:potreby.fake-ffplay-tests>")
+
 
         add_executable(potreby.presentation-theme-tests "${POTREBY_TEST_DIR}/test_presentation_theme.cpp")
         target_include_directories(potreby.presentation-theme-tests PRIVATE "${POTREBY_SOURCE_DIR}")

@@ -3,7 +3,7 @@
   "version": "0.4.0",
   "id": "potreby",
   "name": "Potreby",
-  "product": "Duck",
+  "product": "DAK",
   "category": "Games",
   "kind": "2d-fighting-game",
   "project_root": "projects/potreby",
@@ -31,7 +31,11 @@
     "architecture_update": "docs/status-2026-12-24.md",
     "combat_pose_atlas_source": "assets/fighters/combat_pose_atlas.b64/part-01.txt",
     "round_plan_schema": "schemas/round-plan.v1.schema.json",
-    "historical_audio_provenance": "data/audio-source-library.v1.json"
+    "historical_audio_provenance": "data/audio-source-library.v1.json",
+    "music_playback": "source/music_player.cpp",
+    "music_director_tests": "tests/music_director_tests.cpp",
+    "music_process_tests": "tests/music_player_process_tests.cpp",
+    "soundtrack_import_manifest": "Audio/MP3/manifest.json"
   },
   "roster": [
     "ivan",
@@ -98,8 +102,8 @@
     "allow_audio_production_modules": false,
     "online_pvp_claimed": false,
     "final_sprite_assets_claimed": false,
-    "runtime_audio_claimed": false,
-    "allow_audio_playback": false
+    "runtime_audio_claimed": true,
+    "allow_audio_playback": true
   },
   "artwork": {
     "portrait_atlas": "assets/fighters/fighters_atlas.png",
@@ -162,5 +166,29 @@
       "local_llm": "optional-non-authoritative-development-tooling",
       "plan_schema": "schemas/round-plan.v1.schema.json"
     }
+  },
+  "runtime_music": {
+    "owner": "Potreby native X11 host",
+    "player": "ffplay through argv-only process launch",
+    "default": "enabled; POTREBY_MUSIC=0 disables startup playback",
+    "toggle": "F10",
+    "pause": "match pause suspends the player process",
+    "loop": "restart at end-of-file",
+    "directory_override": "POTREBY_MUSIC_DIR",
+    "player_override": "POTREBY_FFPLAY",
+    "failure": "fail-silent; combat and replay remain independent",
+    "redistribution": "local user import only until source rights are cleared",
+    "platform_support": {
+      "linux_x11": "implemented-in-this-branch",
+      "windows_native": "not-included-in-v1",
+      "macos": "not-included-in-v1"
+    },
+    "install_note": "Extract the local import pack at the repository root before configuring the Linux CMake build.",
+    "playback_scope": "active-Fight-screen-only",
+    "menu_screens_silent": true,
+    "result_and_gallery_silent": true,
+    "training_theme": "sambo_arcade_fighting_anthem-during-active-training-match-only",
+    "stop_on_match_exit": true,
+    "route_by": "active-arena-and-arcade-campaign-stage"
   }
 }

@@ -161,7 +161,7 @@
       "suggested_review": "Music reference supplied by user; do not embed in the game without provenance/rights review and a selected soundtrack assignment."
     },
     {
-      "path": "Audio/MP3/Boss Stage Protocol (Remastered)(1).mp3",
+      "path": "Audio/MP3/boss_stage_protocol.mp3",
       "size_bytes": 4863056,
       "sha256": "6c987ce3e58fdecb1c215846963ac2132a89368f8f30d880c47d057b15715b09",
       "role": "runtime-game-music-source",
@@ -171,11 +171,12 @@
       "sample_rate_hz": 48000,
       "bit_rate": 195878,
       "duration_seconds": 197.232,
-      "suggested_review": "Music reference supplied by user; do not embed in the game without provenance/rights review and a selected soundtrack assignment.",
-      "gameplay_context": "Factory Yard"
+      "suggested_review": "Approved for local in-game fight playback by arena/theme assignment. Menu screens remain silent. Keep source MP3 excluded from redistributed public releases until provenance and redistribution rights are reviewed.",
+      "gameplay_context": "Factory Yard match",
+      "redistribution_policy": "local-user-import-only-until-rights-cleared"
     },
     {
-      "path": "Audio/MP3/Boss Stage Protocol 2(1).mp3",
+      "path": "Audio/MP3/boss_stage_protocol_2.mp3",
       "size_bytes": 4495935,
       "sha256": "1d43a444e4f6071b9ebb16e3b16bfb8b2f0c681752d72c45070e66f9c6f92d6a",
       "role": "runtime-game-music-source",
@@ -185,11 +186,12 @@
       "sample_rate_hz": 48000,
       "bit_rate": 196581,
       "duration_seconds": 181.632,
-      "suggested_review": "Music reference supplied by user; do not embed in the game without provenance/rights review and a selected soundtrack assignment.",
-      "gameplay_context": "Harbor Crane"
+      "suggested_review": "Approved for local in-game fight playback by arena/theme assignment. Menu screens remain silent. Keep source MP3 excluded from redistributed public releases until provenance and redistribution rights are reviewed.",
+      "gameplay_context": "Harbor Crane match",
+      "redistribution_policy": "local-user-import-only-until-rights-cleared"
     },
     {
-      "path": "Audio/MP3/SAMBO — Arcade Fighting Anthem (Remastered)(1).mp3",
+      "path": "Audio/MP3/sambo_arcade_fighting_anthem.mp3",
       "size_bytes": 3767774,
       "sha256": "5947575129b1d742581f7eab7477f13d64a0f0328b4d90a06c539adb14747bfe",
       "role": "runtime-game-music-source",
@@ -199,11 +201,12 @@
       "sample_rate_hz": 48000,
       "bit_rate": 190589,
       "duration_seconds": 156.84,
-      "suggested_review": "Music reference supplied by user; do not embed in the game without provenance/rights review and a selected soundtrack assignment.",
-      "gameplay_context": "Main menu, Arcade Hall, Neon Dock, Training and Gallery"
+      "suggested_review": "Approved for local in-game fight playback by arena/theme assignment. Menu screens remain silent. Keep source MP3 excluded from redistributed public releases until provenance and redistribution rights are reviewed.",
+      "gameplay_context": "Training matches, Arcade Hall, Neon Dock and non-final fallback fights",
+      "redistribution_policy": "local-user-import-only-until-rights-cleared"
     },
     {
-      "path": "Audio/MP3/Slavic Raijin (Remastered).mp3",
+      "path": "Audio/MP3/slavic_raijin.mp3",
       "size_bytes": 4640716,
       "sha256": "01475a6d92d29df83d7a81518cdc8fd92f81ed3ebad0d80f8060dfb2a50dacdf",
       "role": "runtime-game-music-source",
@@ -213,11 +216,12 @@
       "sample_rate_hz": 48000,
       "bit_rate": 193516,
       "duration_seconds": 190.44,
-      "suggested_review": "Music reference supplied by user; do not embed in the game without provenance/rights review and a selected soundtrack assignment.",
-      "gameplay_context": "Night Bridge and Tower Rooftop"
+      "suggested_review": "Approved for local in-game fight playback by arena/theme assignment. Menu screens remain silent. Keep source MP3 excluded from redistributed public releases until provenance and redistribution rights are reviewed.",
+      "gameplay_context": "Night Bridge and Tower Rooftop matches",
+      "redistribution_policy": "local-user-import-only-until-rights-cleared"
     },
     {
-      "path": "Audio/MP3/Terminal Knockout (Remastered)(1).mp3",
+      "path": "Audio/MP3/terminal_knockout.mp3",
       "size_bytes": 4250553,
       "sha256": "6c7796b3234e6a6024aad3964e4f19d1e47cf39aff35e8d4af088a513b26ffc5",
       "role": "runtime-game-music-source",
@@ -227,11 +231,12 @@
       "sample_rate_hz": 48000,
       "bit_rate": 194802,
       "duration_seconds": 173.232,
-      "suggested_review": "Music reference supplied by user; do not embed in the game without provenance/rights review and a selected soundtrack assignment.",
-      "gameplay_context": "Underground Ring and 16-Bit Rooftop"
+      "suggested_review": "Approved for local in-game fight playback by arena/theme assignment. Menu screens remain silent. Keep source MP3 excluded from redistributed public releases until provenance and redistribution rights are reviewed.",
+      "gameplay_context": "Underground Ring and 16-Bit Rooftop matches",
+      "redistribution_policy": "local-user-import-only-until-rights-cleared"
     },
     {
-      "path": "Audio/MP3/Terminal Knockout 2 (Remastered) (1)(1).mp3",
+      "path": "Audio/MP3/terminal_knockout_2.mp3",
       "size_bytes": 4369642,
       "sha256": "bf9749422360e854e4493010c3257beff2fbedeb7321bc6eabc4876be02aac67",
       "role": "runtime-game-music-source",
@@ -241,9 +246,24 @@
       "sample_rate_hz": 48000,
       "bit_rate": 195433,
       "duration_seconds": 177.48,
-      "suggested_review": "Music reference supplied by user; do not embed in the game without provenance/rights review and a selected soundtrack assignment.",
-      "gameplay_context": "Metro Depot and final Arcade stage"
+      "suggested_review": "Approved for local in-game fight playback by arena/theme assignment. Menu screens remain silent. Keep source MP3 excluded from redistributed public releases until provenance and redistribution rights are reviewed.",
+      "gameplay_context": "Metro Depot — final Arcade match only",
+      "redistribution_policy": "local-user-import-only-until-rights-cleared"
     }
   ],
-  "duplicate_source_note": "Terminal Knockout 2 (Remastered)(1).mp3 appeared twice in the Library with identical SHA-256; only one byte-identical copy is included."
+  "duplicate_source_note": "Terminal Knockout 2 (Remastered)(1).mp3 appeared twice in the Library with identical SHA-256; only one byte-identical copy is included.",
+  "runtime_music_contract": {
+    "schema": "potreby.runtime-music.v1",
+    "playback_owner": "native-host",
+    "external_player": "ffplay",
+    "default_enabled": true,
+    "toggle": "F10",
+    "failure_mode": "fail-silent",
+    "combat_and_replay_effect": false,
+    "six_unique_tracks": true,
+    "playback_scope": "active-Fight-screen-only",
+    "menu_music": false,
+    "stop_on_match_exit": true,
+    "training_gameplay_theme": "sambo_arcade_fighting_anthem"
+  }
 }

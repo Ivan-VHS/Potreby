@@ -39,4 +39,7 @@ __pycache__/
 .venv/
 venv/
 
+# User-imported Potreby soundtrack source; keep out of public source commits.
+/Audio/MP3/*.mp3
+
 # Keep checked-in release artifacts and historical archives explicit.
