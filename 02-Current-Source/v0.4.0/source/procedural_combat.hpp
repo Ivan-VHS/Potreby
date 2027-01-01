@@ -76,9 +76,6 @@ struct FighterCombatState {
     bool ultimate_attack = false;
     CombatMotion motion = CombatMotion::Idle;
     CombatAction attack_action = CombatAction::Hand;
-    int attack_startup_ticks = 0;
-    int attack_active_ticks = 0;
-    int attack_recovery_ticks = 0;
 };
 
 struct CombatEvent {
@@ -248,7 +245,6 @@ private:
     std::array<int, kCombatCellCount> procedure_counts_{};
     std::vector<CombatEvent> events_;
     std::array<CombatInputBuffer, 2> input_buffers_{};
-    CombatTelemetry telemetry_{};
     CombatFrameJournal frame_journal_{};
     std::uint32_t random_state_ = 0x50545242u;
     std::uint64_t event_sequence_ = 0;
