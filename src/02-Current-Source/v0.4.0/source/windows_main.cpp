@@ -313,10 +313,37 @@ public:
             series_.advance(std::min(elapsed.count(), 0.25));
             arcade_presentation_.synchronize(series_.combat().debug_snapshot(),
                                              series_.combat().events());
-            if (series_.phase() == MatchPhase::RoundResult)
+            for (const auto& event : series_.combat().events()) {
+                if (event.sequence <= last_audio_event_sequence_) continue;
+                last_audio_event_sequence_ = event.sequence;
+                switch (event.type) {
+                case CombatEventType::HitConnected:
+                    audio_.play_combat_event("impact");
+                    break;
+                case CombatEventType::AttackBlocked:
+                    audio_.play_combat_event("guard");
+                    break;
+                case CombatEventType::CounterConnected:
+                case CombatEventType::GuardBreak:
+                    audio_.play_combat_event("counter");
+                    break;
+                case CombatEventType::ComboActivated:
+                    audio_.play_announcer("combo");
+                    break;
+                default:
+                    break;
+                }
+            }
+            if (series_.phase() == MatchPhase::RoundResult) {
+                audio_.play_combat_event("ko");
+                audio_.play_announcer("knockout");
                 screen_ = Screen::RoundResult;
-            else if (series_.phase() == MatchPhase::MatchResult)
+            } else if (series_.phase() == MatchPhase::MatchResult) {
+                audio_.play_combat_event("victory");
+                audio_.play_announcer("winner");
+                audio_.play_crowd_chant();
                 screen_ = Screen::MatchResult;
+            }
         }
     }
 
@@ -526,6 +553,7 @@ private:
     ProceduralEffects effects_{};
     std::array<SecondaryMotionChain, kPlayerCount> secondary_motion_{};
     std::uint64_t last_fx_event_sequence_ = 0U;
+    std::uint64_t last_audio_event_sequence_ = 0U;
 
     void invalidate()
     {
