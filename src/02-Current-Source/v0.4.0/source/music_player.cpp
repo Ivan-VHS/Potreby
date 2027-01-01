@@ -64,10 +64,14 @@ MusicTrack choose_music_track(
     int arena_index,
     int story_stage) noexcept
 {
-    if (mode == MusicMode::Training ||
-        screen == MusicScreen::Title ||
-        screen == MusicScreen::Training ||
-        screen == MusicScreen::Gallery) {
+    // Music is a gameplay system, not a menu soundtrack. A non-Fight
+    // screen always resolves to silence. Training still gets its own in-game
+    // theme because its active match uses MusicScreen::Fight.
+    if (screen != MusicScreen::Fight) {
+        return {};
+    }
+
+    if (mode == MusicMode::Training) {
         return kSambo;
     }
 
