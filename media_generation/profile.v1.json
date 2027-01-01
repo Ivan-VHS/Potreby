@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "project": "Potreby",
+  "creative_focus": "Create consistent fighting-game characters, portraits, arenas, sprite atlases, combat animations, effects and promotional media for the Potreby game while preserving deterministic gameplay data and player readability.",
+  "modalities": {
+    "image": {
+      "min_long_edge_px": 2048,
+      "preferred_formats": [
+        "png",
+        "webp"
+      ],
+      "preferred_quality": "max for character and arena finals",
+      "alpha_policy": "transparent sprite assets required where appropriate"
+    },
+    "gif": {
+      "min_frames": 8,
+      "max_frames": 16,
+      "min_short_edge_px": 512,
+      "frame_duration_ms": 80,
+      "loop_policy": "loop only when the animation cycle is intentional; preserve first/last pose"
+    },
+    "video": {
+      "min_width_px": 1920,
+      "min_height_px": 1080,
+      "min_fps": 30,
+      "preferred_video_codecs": [
+        "h264",
+        "prores"
+      ],
+      "require_audio": true,
+      "inspect_with": "ffprobe"
+    },
+    "audio": {
+      "min_sample_rate_hz": 48000,
+      "min_channels": 2,
+      "min_bit_depth": 24,
+      "preferred_format": "wav",
+      "peak_ceiling_dbfs": -1,
+      "scope": "game sound effects and optional game soundtrack assets; not a new engine subsystem"
+    }
+  },
+  "provider_capabilities": {
+    "image": "GPT Image 2.6 for character concepts, portrait/arena art and sprite source ideas; sprite sheets require consistent poses, dimensions and transparency.",
+    "gif": "GPT Image 2.6 can return up to 16 GIF frames; use explicit pose references and frame sequence to reduce character drift.",
+    "video": "Sora Web/App and API were discontinued in 2026; use a configured local renderer or external provider for trailers and gameplay cuts.",
+    "audio": "ChatGPT Work sound generation is interactive, not a public API; supports instrumentals, effects, ambience and speech. Store game audio as authored assets."
+  },
+  "modality_directions": {
+    "image": "Lock character identity, costume, silhouette, palette, camera and anatomy. Keep sprite cells aligned to a fixed atlas grid and avoid cropping extremities.",
+    "gif": "Use discrete key poses, consistent pivot/origin, stable proportions and readable anticipation/contact/recovery. Avoid sprite-cell layout changes.",
+    "video": "Match game camera, arena palette, character roster and combat tempo. Separate actual gameplay capture from rendered concept footage.",
+    "audio": "Design short, layered and clearly distinguishable impact, guard, clash, movement and UI cues. Preserve transient attack and avoid clipping; stems must start at the same sample."
+  },
+  "project_guardrails": [
+    "Potreby owns game-specific characters, rules, arenas and authored content; HopeYouRise remains the reusable engine.",
+    "Generated artwork must not alter deterministic combat logic, hitbox/hurtbox values or canonical fighter data without explicit review.",
+    "Sprites need transparent backgrounds, stable pivots and atlas metadata before runtime integration."
+  ],
+  "privacy": {
+    "default": "local-first",
+    "upload": "only licensed assets or user-authorized references",
+    "secrets": "never commit API credentials"
+  }
+}
