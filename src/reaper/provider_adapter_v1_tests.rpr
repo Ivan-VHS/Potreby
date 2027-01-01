@@ -1,0 +1,11 @@
+import "provider_adapter_v1.rpr" as adapter
+assert(adapter["provider_call"]("combat.fighter-config-valid", [["Rook", 100, 100]]) == true)
+assert(adapter["provider_call"]("unknown.operation", []) == ["ERR", "POTREBY_PROVIDER_UNKNOWN_OPERATION"])
+# Every registered operation must be recognized and reject wrong arity before invoking project code.
+assert(adapter["provider_call"]("combat.fighter-config-valid", [null, null]) == ["ERR", "POTREBY_PROVIDER_ARGUMENT_COUNT"])
+assert(adapter["provider_call"]("combat.move-spec-valid", [null, null]) == ["ERR", "POTREBY_PROVIDER_ARGUMENT_COUNT"])
+assert(adapter["provider_call"]("combat.world-valid", [null, null]) == ["ERR", "POTREBY_PROVIDER_ARGUMENT_COUNT"])
+assert(adapter["provider_call"]("combat.simulation-step", [null, null, null, null]) == ["ERR", "POTREBY_PROVIDER_ARGUMENT_COUNT"])
+assert(adapter["provider_call"]("combat.round-over", [null, null]) == ["ERR", "POTREBY_PROVIDER_ARGUMENT_COUNT"])
+assert(adapter["provider_call"]("combat.player-view", [null, null]) == ["ERR", "POTREBY_PROVIDER_ARGUMENT_COUNT"])
+emit "Potreby Reaper provider adapter tests: PASS"
