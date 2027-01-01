@@ -5,6 +5,10 @@ find_package(Python3 COMPONENTS Interpreter REQUIRED)
 option(POTREBY_ENABLE_AI_ASSISTANT "Build the optional native client for the local Duck Offline AI host" OFF)
 option(POTREBY_ENABLE_NVIDIA_NSIGHT_PROFILE "Enable the optional NVIDIA Nsight Systems profile target" OFF)
 
+if(NOT DEFINED POTREBY_REPOSITORY_ROOT)
+    get_filename_component(POTREBY_REPOSITORY_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../.." ABSOLUTE)
+endif()
+
 set(POTREBY_RUNTIME_DIR "${CMAKE_BINARY_DIR}/bin")
 set(POTREBY_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/source")
 set(POTREBY_TEST_DIR "${CMAKE_CURRENT_SOURCE_DIR}/tests")
@@ -105,7 +109,7 @@ if(WIN32)
 
     install(TARGETS Potreby RUNTIME DESTINATION .)
     install(FILES "${POTREBY_ASSET_DIR}/fighters_atlas.png" "${POTREBY_WINDOWS_COMBAT_ATLAS}" DESTINATION assets/fighters)
-    install(FILES "${CMAKE_SOURCE_DIR}/README.md" "${CMAKE_SOURCE_DIR}/README.ru.md" "${CMAKE_SOURCE_DIR}/LICENSE" DESTINATION .)
+    install(FILES "${POTREBY_REPOSITORY_ROOT}/README.md" "${POTREBY_REPOSITORY_ROOT}/README.ru.md" "${POTREBY_REPOSITORY_ROOT}/LICENSE" DESTINATION .)
 else()
     find_package(X11 REQUIRED)
     find_package(PNG REQUIRED)
@@ -155,7 +159,7 @@ else()
 
     install(TARGETS potreby RUNTIME DESTINATION bin)
     install(FILES "${POTREBY_LINUX_COMBAT_ATLAS}" DESTINATION "${CMAKE_INSTALL_DATADIR}/potreby/assets/fighters")
-    install(FILES "${CMAKE_SOURCE_DIR}/README.md" "${CMAKE_SOURCE_DIR}/LICENSE" DESTINATION "${CMAKE_INSTALL_DATADIR}/doc/potreby")
+    install(FILES "${POTREBY_REPOSITORY_ROOT}/README.md" "${POTREBY_REPOSITORY_ROOT}/LICENSE" DESTINATION "${CMAKE_INSTALL_DATADIR}/doc/potreby")
 
     include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/ImageForge.cmake")
 endif()
