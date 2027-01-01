@@ -465,6 +465,7 @@ class Game{
   std::string raw=FIGHTERS[static_cast<std::size_t>(std::clamp(index,0,static_cast<int>(FIGHTERS.size()-1)))].name;
   std::string id;id.reserve(raw.size());
   for(unsigned char ch:raw){if(ch>='A'&&ch<='Z')id.push_back(static_cast<char>(ch-'A'+'a'));else if((ch>='a'&&ch<='z')||(ch>='0'&&ch<='9'))id.push_back(static_cast<char>(ch));}
+  if(id=="leia")id="leya";
   return id;
  }
  void playAnnouncer(std::string_view callout){const char* language=std::getenv("POTREBY_AUDIO_LANG");audioDirector.play_announcer(callout,language?language:"en");}
