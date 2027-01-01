@@ -184,6 +184,15 @@
     },
     "audio_language_environment": "POTREBY_AUDIO_LANG",
     "source_import_tool": "tools/prepare_potreby_audio.py",
-    "note": "Audio code and cue routing are integrated in both native hosts. Suno WAV exports have been unlocked, but their payloads are not yet materialized into assets/audio; do not claim audio is shipped until validation passes."
+    "note": "Audio code and cue routing are integrated in both native hosts. Suno WAV exports have been unlocked, but their payloads are not yet materialized into assets/audio; do not claim audio is shipped until validation passes.",
+    "fighter_voice_manual_review": [
+      "vita",
+      "vera",
+      "klipot",
+      "reapercripple"
+    ],
+    "announcer_alignment_phrase_count": 54,
+    "fighter_alignment_trim_count": 21,
+    "fighter_manual_review_count": 4
   }
 }
