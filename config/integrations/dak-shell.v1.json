@@ -1,0 +1,32 @@
+{
+  "schema": "dak.shell.peer-integration.v1",
+  "version": 1,
+  "repository": "Ivan-VHS/Potreby",
+  "owner": "Ivan-VHS/Potreby",
+  "role": "desktop-launch-and-input-regression",
+  "surface": "Native Linux launch/resize/focus test workload",
+  "status": "contract-prepared-adapter-verification-required",
+  "platforms": [
+    "Linux desktop"
+  ],
+  "capabilities": [
+    "Launch metadata",
+    "Window resize/focus smoke scenarios"
+  ],
+  "authority": "normal user process",
+  "verification": [
+    "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON",
+    "cmake --build build --parallel",
+    "ctest --test-dir build --output-on-failure"
+  ],
+  "non_goals": [
+    "No Android port claim",
+    "Potreby remains a separate game"
+  ],
+  "contract_rules": [
+    "Expose only versioned public APIs and bounded outputs.",
+    "Catalogue presence is not proof of executable capability.",
+    "Do not mark runtime adapters verified until named tests pass.",
+    "Preserve the repository product identity and single-owner boundaries."
+  ]
+}
