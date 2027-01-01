@@ -1,0 +1,97 @@
+{
+  "schema": "reaper.repository-provider.v1",
+  "version": 1,
+  "repository": "Ivan-VHS/Potreby",
+  "repository_id": "potreby",
+  "owner_role": "fighting-game-runtime",
+  "authoritative_runtime": "Potreby C++20 deterministic tactical fighting-game runtime and native presentation hosts",
+  "native_authority_boundary": "Potreby owns the eight-cell round-planning and deterministic combat rules, fighter/arena catalogues, hitbox resolution and assets. Reaper may author scenarios and request execution but cannot redefine game rules.",
+  "provider_abi": {
+    "name": "ReaperRepositoryProviderV1",
+    "abi_version": 1,
+    "contract_version": 1
+  },
+  "dispatch": {
+    "register": "reaper_repository_provider_register_v1",
+    "call": "reaper_repository_call_v1",
+    "unregister": "reaper_repository_provider_unregister_v1"
+  },
+  "capabilities": [
+    "eight-cell-round-plans",
+    "hand-foot-guard-actions",
+    "deterministic-round-resolution",
+    "fighter-and-arena-catalogue",
+    "hitbox-hurtbox-pushbox",
+    "guard-hitstop-stun-clash-trade",
+    "asset-integrity",
+    "replay-evidence"
+  ],
+  "operations": [
+    {
+      "id": "game.match.initialize",
+      "required_effects": [
+        "state.write"
+      ],
+      "max_payload_bytes": 16384
+    },
+    {
+      "id": "game.round.plan",
+      "required_effects": [
+        "simulation"
+      ],
+      "max_payload_bytes": 16384
+    },
+    {
+      "id": "game.round.resolve",
+      "required_effects": [
+        "simulation"
+      ],
+      "max_payload_bytes": 32768
+    },
+    {
+      "id": "game.roster.read",
+      "required_effects": [
+        "state.read"
+      ],
+      "max_payload_bytes": 16384
+    },
+    {
+      "id": "game.assets.validate",
+      "required_effects": [
+        "state.read"
+      ],
+      "max_payload_bytes": 32768
+    },
+    {
+      "id": "game.replay.capture",
+      "required_effects": [
+        "state.write"
+      ],
+      "max_payload_bytes": 32768
+    },
+    {
+      "id": "game.replay.export",
+      "required_effects": [
+        "state.read",
+        "publish"
+      ],
+      "max_payload_bytes": 32768
+    },
+    {
+      "id": "game.render.frame",
+      "required_effects": [
+        "media.render"
+      ],
+      "max_payload_bytes": 32768
+    }
+  ],
+  "provider_state": "contract_only",
+  "runtime_registration": "not_registered",
+  "safety": {
+    "effects_are_allowlists_not_grants": true,
+    "explicit_grant_required": true,
+    "imported_source_is_never_auto_executed": true,
+    "provider_callback_is_trusted_native_code": true,
+    "owner_approval_required_for_mutation": true
+  }
+}
