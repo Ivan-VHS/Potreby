@@ -229,14 +229,32 @@ def prepare(args: argparse.Namespace) -> dict:
 
         for item in manifest["fighter_voices"]:
             source = require_source(source_dir, item["suno_id"])
-            segments = speech_segments(source)
-            usable = [(a, b) for a, b in segments if 0.20 <= b - a <= 3.2]
-            if not usable:
+            if item.get("manual_review_required"):
                 review.append(item["fighter"])
                 continue
             target = work_dir / item["runtime_file"]
-            begin, end = usable[0]
-            render(source, target, begin, end, channels=1, lufs=-18)
+            timing = item.get("timing")
+            if timing:
+                try:
+                    begin = float(timing["start_s"])
+                    end = float(timing["end_s"])
+                except (KeyError, TypeError, ValueError) as exc:
+                    raise AudioPrepError(
+                        f"{item['fighter']}: invalid Suno-aligned bark timing"
+                    ) from exc
+                if not math.isfinite(begin) or not math.isfinite(end) or begin < 0 or end <= begin or end - begin > 3.2:
+                    review.append(item["fighter"])
+                    continue
+                render(source, target, max(0.0, begin - 0.06), end + 0.18,
+                       channels=1, lufs=-18)
+            else:
+                segments = speech_segments(source)
+                usable = [(a, b) for a, b in segments if 0.20 <= b - a <= 3.2]
+                if not usable:
+                    review.append(item["fighter"])
+                    continue
+                begin, end = usable[0]
+                render(source, target, begin, end, channels=1, lufs=-18)
             written.append(str(target.relative_to(work_dir)))
 
         announcer_root = work_dir / "announcer"
