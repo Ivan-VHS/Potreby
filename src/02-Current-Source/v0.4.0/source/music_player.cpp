@@ -64,7 +64,8 @@ MusicTrack choose_music_track(
     int arena_index,
     int story_stage) noexcept
 {
-    if (screen == MusicScreen::Title ||
+    if (mode == MusicMode::Training ||
+        screen == MusicScreen::Title ||
         screen == MusicScreen::Training ||
         screen == MusicScreen::Gallery) {
         return kSambo;
