@@ -1,17 +1,10 @@
 <!-- Potreby README · English · top-tier repository identity v1 -->
+<!-- Potreby / editorial README identity 2027 -->
 <div align="center">
-<img src="docs/readme-preview/overview.svg" alt="Potreby vector overview artwork" width="100%" />
-<img src="docs/design-system/native-views-2027/potreby-application-atlas.svg" alt="Potreby fighter and gameplay feature atlas" width="49%" />
-
-# Potreby — Native Linux Tactical Fighting Game
-
-**Plan the exchange. Lock eight actions. Watch a deterministic combat simulation resolve.**
-
-[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
-
-<img src="https://img.shields.io/badge/Core-C%2B%2B20-171717?style=for-the-badge" alt="C++20 core" />
-<img src="https://img.shields.io/badge/Simulation-60%20Hz-d4af37?style=for-the-badge" alt="60 Hz deterministic simulation" />
-<img src="https://img.shields.io/badge/Planning-8%20steps-171717?style=for-the-badge" alt="Eight-step planning" />
+<img src="docs/brand/readme-cover-2027.svg" alt="Potreby editorial identity cover" width="100%" />
+<h1>Potreby — Native Linux Tactical Fighting Game</h1>
+<p><strong>Plan the exchange. Lock eight actions. Watch a deterministic combat simulation resolve.</strong></p>
+<p><a href="README.md">English</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh-CN.md">简体中文</a></p>
 </div>
 
 ## Overview
@@ -89,3 +82,11 @@ Contributions should respect the documented game/engine boundary and the impleme
 ---
 
 <sub>Maintained by [Ivan-VHS](https://github.com/Ivan-VHS). The project is a tactical fighting-game prototype; current maturity is documented explicitly.</sub>
+
+## Visual identity and evidence
+
+The cover is an editorial identity asset, not a gameplay screenshot. Roster atlases, combat-flow diagrams and concept surfaces explain the design but are not proof of a running build. A genuine gameplay capture must identify the game version, commit, Linux environment, rendering path and scenario seed. It must show the eight-step planning and deterministic resolution exactly as implemented, without compositing hypothetical features into the frame.
+
+---
+
+> 谋定而后动，动则有序。
