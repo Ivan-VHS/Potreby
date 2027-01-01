@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Fail when browser presentation/runtime files are tracked by this repository."""
+"""Fail when browser files enter the active Potreby shipping source tree.
+
+The repository also contains independent design archives and integration snapshots.
+Those files are not inputs to the Potreby executable and must not be mistaken for
+its runtime. The gate therefore inspects only the active versioned game source.
+"""
 
 from __future__ import annotations
 
@@ -12,6 +17,7 @@ FORBIDDEN_SUFFIXES = {
     ".js", ".mjs", ".cjs", ".jsx", ".tsx",
 }
 FORBIDDEN_PACKAGE_FILES = {"package.json", "package-lock.json"}
+ACTIVE_PRODUCT_ROOT = "02-Current-Source/v0.4.0/"
 
 
 def tracked_paths() -> list[str]:
@@ -36,11 +42,13 @@ def main() -> int:
 
     violations = []
     for raw_path in paths:
+        if not raw_path.startswith(ACTIVE_PRODUCT_ROOT):
+            continue
         path = PurePosixPath(raw_path)
         if path.suffix.lower() in FORBIDDEN_SUFFIXES:
-            violations.append(f"browser file: {raw_path}")
+            violations.append(f"browser file in active Potreby source: {raw_path}")
         if path.name.lower() in FORBIDDEN_PACKAGE_FILES:
-            violations.append(f"JavaScript package manifest: {raw_path}")
+            violations.append(f"JavaScript package manifest in active Potreby source: {raw_path}")
 
     if violations:
         print("Native-only surface gate failed:")
@@ -48,7 +56,7 @@ def main() -> int:
             print(f"- {violation}")
         return 1
 
-    print(f"Native-only surface gate passed: {len(paths)} tracked files, no HTML/CSS/JavaScript runtime files.")
+    print(f"Native-only surface gate passed: active Potreby source tree checked across {len(paths)} tracked repository paths.")
     return 0
 
 
