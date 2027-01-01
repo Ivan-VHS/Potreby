@@ -1,0 +1,46 @@
+import importlib.util
+import json
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "tools" / "validate_audio_manifest.py"
+MANIFEST = ROOT / "data" / "audio-runtime.v1.json"
+SPEC = importlib.util.spec_from_file_location("validate_audio_manifest", SCRIPT)
+MODULE = importlib.util.module_from_spec(SPEC)
+assert SPEC and SPEC.loader
+SPEC.loader.exec_module(MODULE)
+
+
+class AudioManifestTests(unittest.TestCase):
+    def setUp(self):
+        self.manifest = json.loads(MANIFEST.read_text("utf-8"))
+
+    def test_complete_roster_and_callout_coverage(self):
+        result = MODULE.validate(self.manifest)
+        self.assertEqual(result["music_records"], 12)
+        self.assertEqual(result["fighter_voices"], 29)
+        self.assertEqual(result["announcer_phrases"], 54)
+        self.assertEqual(result["sfx_one_shots"], 9)
+
+    def test_rejects_parent_traversal(self):
+        bad = json.loads(json.dumps(self.manifest))
+        bad["music"][0]["runtime_file"] = "../outside.wav"
+        with self.assertRaises(MODULE.ManifestError):
+            MODULE.validate(bad)
+
+    def test_rejects_missing_fighter(self):
+        bad = json.loads(json.dumps(self.manifest))
+        bad["fighter_voices"].pop()
+        with self.assertRaises(MODULE.ManifestError):
+            MODULE.validate(bad)
+
+    def test_rejects_missing_announcer_phrase(self):
+        bad = json.loads(json.dumps(self.manifest))
+        bad["announcer"]["en"]["callouts"].pop()
+        with self.assertRaises(MODULE.ManifestError):
+            MODULE.validate(bad)
+
+
+if __name__ == "__main__":
+    unittest.main()
