@@ -41,3 +41,7 @@ Implementation roots currently identified: `src/`, `data/`, `assets/`, `tests/`.
 5. Delete superseded implementations only after no callers remain, consumer migration is complete, backups/rollback are tested, and builds/CI/docs/packages are updated.
 
 No source code, assets, user data, settings, project history or supported workflows are deleted in this phase. See the [portfolio modularization standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/APPLICATION_MODULARIZATION_PORTFOLIO_STANDARD_V1.md) and [manifest schema](https://github.com/Ivan-VHS/Reaper/blob/main/schemas/application-modules.v1.schema.json).
+
+## Existing local task-path compatibility
+
+This repository's current local portfolio workflow still consumes `config/.portfolio/task.json`. It is retained as a temporary compatibility mirror of the canonical root `.portfolio/task.json`; its pre-migration content is archived under `config/.portfolio/history/`. Remove this path only after the workflow and all callers migrate and CI verifies the root path exclusively.
