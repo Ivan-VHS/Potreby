@@ -2,9 +2,10 @@
   "schema_version": 1,
   "task_id": "2027-01-01-hyr-zig-native-profile",
   "repository": "Ivan-VHS/Potreby",
-  "contribution": "Define the C++20 game-consumer boundary for HYR's C ABI and future Zig-backed helpers, preserving game-state authority and deterministic replay.",
+  "contribution": "Define a read-only presentation adapter from Potreby's independent C++20 game state to HopeYouRise editor previews, preserving Potreby as the sole match/gameplay authority.",
   "deliverables": [
-    "docs/engineering/HYR_ZIG_GAME_CONSUMER_BINDING_V1.md"
+    "docs/engineering/HYR_ZIG_GAME_CONSUMER_BINDING_V1.md",
+    "docs/engineering/HYR_EDITOR_READ_ONLY_GAME_PRESENTATION_BINDING_V1.md"
   ],
   "evidence": "GitHub commit a921c87e358e798dfe301e9cf62cb4e259bc9a694cd5c56bdcf283fd7886c702 adds docs/engineering/HYR_ZIG_GAME_CONSUMER_BINDING_V1.md on the repository default branch. The local portfolio contribution is recorded; cross-repository Zig CI and final package verification remain pending.",
   "status": "implemented"
