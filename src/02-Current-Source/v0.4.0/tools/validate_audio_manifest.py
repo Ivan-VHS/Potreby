@@ -70,6 +70,19 @@ def validate(manifest: dict, asset_root: Path | None = None) -> dict:
         callouts = bank.get("callouts")
         if set(callouts or []) != EXPECTED_CALLOUTS or len(callouts or []) != 27:
             raise ManifestError(f"{language} announcer must include all 27 callouts")
+        timings = bank.get("timings")
+        if not isinstance(timings, list) or len(timings) != 27:
+            raise ManifestError(f"{language} announcer must include 27 Suno-aligned phrase timings")
+        for expected_key, timing in zip(callouts, timings):
+            if timing.get("key") != expected_key:
+                raise ManifestError(f"{language} announcer timing order does not match callout order")
+            try:
+                start_s = float(timing["start_s"])
+                end_s = float(timing["end_s"])
+            except (KeyError, TypeError, ValueError) as exc:
+                raise ManifestError(f"{language} announcer has an invalid phrase timing") from exc
+            if not (0 <= start_s < end_s):
+                raise ManifestError(f"{language} announcer has a non-positive phrase span")
         if not CLIP_ID.fullmatch(bank.get("suno_id", "")):
             raise ManifestError(f"{language} announcer has an invalid Suno clip ID")
         validate_path(bank.get("staging_file"))
