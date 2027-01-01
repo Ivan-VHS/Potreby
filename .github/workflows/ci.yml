@@ -36,6 +36,9 @@ jobs:
           test "$(git rev-parse --show-object-format)" = "sha256"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
 
+      - name: Verify canonical repository build and launch entrypoints
+        run: python tests/verify_repository_entrypoints.py
+
       - name: Use Reaper toolchain (Python retired)
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
 
