@@ -17,7 +17,7 @@ endif()
 
 add_library(potreby_reaper_provider SHARED src/reaper_provider.cpp)
 target_link_libraries(potreby_reaper_provider PRIVATE potreby_combat_runtime)
-target_include_directories(potreby_reaper_provider PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_include_directories(potreby_reaper_provider PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/reaper/include)
 target_compile_definitions(potreby_reaper_provider PRIVATE POTREBY_REAPER_PROVIDER_BUILD=1)
 if(MSVC)
     target_compile_options(potreby_reaper_provider PRIVATE /W4 /permissive-)
