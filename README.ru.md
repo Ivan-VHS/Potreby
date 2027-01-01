@@ -35,7 +35,7 @@ Potreby — нативный прототип файтинга для Linux, о�
 
 ```bash
 sudo apt update
-sudo apt install build-essential cmake libx11-dev libpng-dev python3
+sudo apt install build-essential cmake libx11-dev libpng-dev
 ```
 
 Клонирование и запуск проекта:
@@ -52,7 +52,8 @@ bash run-potreby.sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 cmake --build build --parallel
 ctest --test-dir build --output-on-failure --no-tests=error
-python3 tools/validate_data.py
+reaper reaper/tools/validate_project_data.rpr
+reaper reaper/tools/validate_asset_manifests.rpr
 ```
 
 ## Управление и карта проекта
