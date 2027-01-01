@@ -1,0 +1,38 @@
+# Rift Warden input/lifecycle consumer boundary.
+# DAK owns device discovery and focus. This policy consumes normalized game actions.
+
+export craft rift_consumer_text(value, maximum) {
+    yield kind(value) == "text" and size(value) > 0 and size(value) <= maximum
+}
+
+export craft rift_consumer_event_valid(event) {
+    # [schema, game_id, sequence, tick, action, reaction_ms, lifecycle]
+    when kind(event) != "list" or size(event) != 7 { yield false }
+    when event[0] != "dak.game-input-event.v1" or
+         event[1] != "rift-warden" or
+         kind(event[2]) != "number" or event[2] <= 0 or event[2] % 1 != 0 or
+         kind(event[3]) != "number" or event[3] < 0 or event[3] % 1 != 0 or
+         not contains(["idle", "tether", "phase-shift", "parry", "pulse-vault"], event[4]) or
+         kind(event[5]) != "number" or event[5] < 0 or event[5] > 360 or event[5] % 1 != 0 or
+         not contains(["foreground", "visible", "background", "suspended"], event[6]) {
+        yield false
+    }
+    when event[4] != "phase-shift" and event[4] != "parry" and event[5] != 0 {
+        yield false
+    }
+    when event[6] != "foreground" and event[4] != "idle" { yield false }
+    yield true
+}
+
+export craft rift_consumer_batch_valid(events, previous_sequence, previous_tick) {
+    when kind(events) != "list" or size(events) > 256 { yield false }
+    vary last_sequence := previous_sequence
+    vary last_tick := previous_tick
+    each event in events {
+        when not rift_consumer_event_valid(event) or
+             event[2] <= last_sequence or event[3] < last_tick { yield false }
+        change last_sequence := event[2]
+        change last_tick := event[3]
+    }
+    yield true
+}
