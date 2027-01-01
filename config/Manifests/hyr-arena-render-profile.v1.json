@@ -1,0 +1,62 @@
+{
+  "schema": "potreby.hyr-arena-render-profile.v1",
+  "version": 1,
+  "consumer": "Potreby",
+  "engine": {
+    "repository": "Ivan-VHS/HopeYouRise",
+    "minimum_render_graph_abi": 1
+  },
+  "simulation": {
+    "owner": "Potreby",
+    "fixed_tick_hz": 60,
+    "render_cadence_controls_simulation": false
+  },
+  "view": {
+    "target_aspect": "16:9",
+    "safe_area_per_mille": 40,
+    "dynamic_resolution": {
+      "enabled": true,
+      "minimum_per_mille": 700,
+      "maximum_per_mille": 1000
+    }
+  },
+  "fighter_readability": {
+    "outline_required": true,
+    "minimum_silhouette_contrast_ratio": 3,
+    "colorblind_variants": [
+      "protanopia",
+      "deuteranopia",
+      "tritanopia"
+    ]
+  },
+  "effects": {
+    "hit_spark_bloom": {
+      "enabled": true,
+      "max_intensity": 1.2
+    },
+    "screen_shake": {
+      "default": "reduced",
+      "user_disable": true
+    },
+    "motion_blur": {
+      "default": "off",
+      "user_disable": true
+    },
+    "volumetric_fog": {
+      "tier": "high"
+    },
+    "ray_tracing": {
+      "optional": true
+    }
+  },
+  "quality_profiles": [
+    "low",
+    "medium",
+    "high",
+    "ultra"
+  ],
+  "gameplay_authority": {
+    "rendered_overlap_confirms_hit": false,
+    "postfx_mutates_combat_state": false
+  }
+}
