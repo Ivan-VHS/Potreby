@@ -1,0 +1,160 @@
+{
+  "schema": "ivhs.system-core.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/Potreby",
+  "product": "Potreby",
+  "domain": "native fighting-game application, deterministic combat, presentation handoff and consuming-engine integration",
+  "runtime": "C++20 game application with Reaper combat policy, managed presentation adapter and bounded tensor library",
+  "architecture": {
+    "entrypoint": "composition",
+    "modules": [
+      {
+        "id": "combat-domain",
+        "kind": "gameplay-core",
+        "maturity": "implemented",
+        "sources": [
+          "02-Current-Source/v0.4.0/source/combat_engine_v1.cpp",
+          "02-Current-Source/v0.4.0/reaper/source/application_core.rpr"
+        ],
+        "tests": [
+          "02-Current-Source/v0.4.0/tests/combat_engine_v1_tests.cpp",
+          "02-Current-Source/v0.4.0/reaper/tests/test_application_core.rpr"
+        ],
+        "depends": [],
+        "owns": "Combat decisions, fixed-step simulation and match rules."
+      },
+      {
+        "id": "native-application",
+        "kind": "host-core",
+        "maturity": "implemented",
+        "sources": [
+          "02-Current-Source/v0.4.0/source/native_policy.cpp",
+          "Manifests/native-host-contract.v1.json"
+        ],
+        "tests": [
+          "02-Current-Source/v0.4.0/tests/native_policy_tests.cpp"
+        ],
+        "depends": [
+          "combat-domain"
+        ],
+        "owns": "Input, rendering, audio host integration and native application lifecycle."
+      },
+      {
+        "id": "presentation-bridge",
+        "kind": "adapter",
+        "maturity": "partial",
+        "sources": [
+          "Manifests/presentation-layers.v1.json",
+          "Manifests/potreby-four-core-fabric.v1.json"
+        ],
+        "tests": [
+          "02-Current-Source/v0.4.0/tests/presentation_module_tests.cpp"
+        ],
+        "depends": [
+          "combat-domain",
+          "native-application"
+        ],
+        "owns": "Managed presentation cues emitted only after authoritative combat events."
+      },
+      {
+        "id": "compute-and-replay",
+        "kind": "determinism-core",
+        "maturity": "partial",
+        "sources": [
+          "Manifests/potreby-four-core-stack.v1.json",
+          "Manifests/potreby-reaper-toolchain.v1.json"
+        ],
+        "tests": [
+          "02-Current-Source/v0.4.0/tests/replay_signature_tests.cpp"
+        ],
+        "depends": [
+          "combat-domain"
+        ],
+        "owns": "Bounded tensor operations, replay identity and deterministic verification."
+      },
+      {
+        "id": "composition",
+        "kind": "composition",
+        "maturity": "implemented",
+        "sources": [
+          "ADR/0007-four-core-polyglot-runtime.md",
+          "Manifests/potreby-four-core-fabric.v1.json"
+        ],
+        "tests": [
+          "02-Current-Source/v0.4.0/tests/combat_runtime_integration_tests.cpp"
+        ],
+        "depends": [
+          "native-application",
+          "presentation-bridge",
+          "compute-and-replay"
+        ],
+        "owns": "Single Potreby game composition over explicit runtime cores."
+      }
+    ],
+    "lifecycle": {
+      "initial": "cold",
+      "states": [
+        "cold",
+        "validating",
+        "ready",
+        "degraded",
+        "stopping",
+        "stopped",
+        "failed"
+      ],
+      "transitions": {
+        "cold": [
+          "validating",
+          "failed"
+        ],
+        "validating": [
+          "ready",
+          "degraded",
+          "failed"
+        ],
+        "ready": [
+          "degraded",
+          "stopping",
+          "failed"
+        ],
+        "degraded": [
+          "ready",
+          "stopping",
+          "failed"
+        ],
+        "failed": [
+          "validating",
+          "stopping"
+        ],
+        "stopping": [
+          "stopped"
+        ],
+        "stopped": []
+      },
+      "readiness_rule": "ready is emitted only after every required dependency has completed its own initialization and verification"
+    }
+  },
+  "invariants": [
+    "Potreby is a consuming game application; HopeYouRise remains the reusable game engine.",
+    "Combat authority stays in the deterministic gameplay core; presentation consumes confirmed events and cannot change damage or hit outcomes.",
+    "Simulation, replay and presentation have separate clocks and state ownership.",
+    "Each of the application runtime cores retains a versioned boundary; no fifth duplicate engine or global scheduler is introduced."
+  ],
+  "boundaries": [
+    "The composition root orchestrates owned modules; it does not duplicate their domain algorithms.",
+    "Cross-repository capabilities are consumed through versioned contracts and explicit adapters, never shared mutable state.",
+    "A declared capability is not evidence of execution, hardware access, safety, or production readiness."
+  ],
+  "migration": {
+    "supersedes": [
+      "ADR/0007-four-core-polyglot-runtime.md",
+      "04-GDD-and-Roadmaps/Reaper_Game_Engine_Roadmap_0_to_100.xlsx"
+    ],
+    "policy": "The architecture graph is the active source of subsystem ownership and dependency truth. Legacy numeric registers remain historical evidence only; they are not runtime backlogs, completion scores, or independent authorities."
+  },
+  "verification": {
+    "validator": "tools/validate_system_core.py",
+    "command": "python tools/validate_system_core.py",
+    "ci_status": "pending"
+  }
+}
