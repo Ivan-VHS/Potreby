@@ -34,7 +34,7 @@ Potreby — прототип нативного файтинга для Linux, �
 
 ```bash
 sudo apt update
-sudo apt install build-essential cmake libx11-dev libpng-dev
+sudo apt install build-essential cmake libx11-dev libpng-dev python3
 ```
 
 Клонируйте репозиторий и запустите игру:
