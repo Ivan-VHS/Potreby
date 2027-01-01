@@ -15,6 +15,7 @@
 #include "native_policy.hpp"
 #include "native_game_input.hpp"
 #include "combat_planner.hpp"
+#include "audio_runtime.hpp"
 #ifdef POTREBY_ENABLE_AUTHORED_ANIMATIONS
 #include "fighter_animation.hpp"
 #include "animation_content_registry.hpp"
@@ -281,6 +282,8 @@ public:
         register_potreby_authored_animation_content(authored_animation_catalog_);
         loadAuthoredAnimationPages();
 #endif
+        audio_.initialize();
+        audio_.set_scene(audio::Scene::Title, 0, 0);
         last_frame_ = std::chrono::steady_clock::now();
     }
 
@@ -290,6 +293,21 @@ public:
         const std::chrono::duration<double> elapsed = now - last_frame_;
         last_frame_ = now;
         ++presentation_ticks_;
+
+        audio::Scene audio_scene = audio::Scene::Title;
+        switch (screen_) {
+        case Screen::Title: audio_scene = audio::Scene::Title; break;
+        case Screen::FighterSelect: audio_scene = audio::Scene::CharacterSelect; break;
+        case Screen::ArenaSelect: audio_scene = audio::Scene::ArenaSelect; break;
+        case Screen::Planner: audio_scene = audio::Scene::Planner; break;
+        case Screen::Fight: audio_scene = audio::Scene::Fight; break;
+        case Screen::RoundResult:
+        case Screen::MatchResult: audio_scene = audio::Scene::Result; break;
+        }
+        audio_.set_scene(audio_scene, static_cast<int>(arena_index_),
+                         static_cast<int>(series_.current_round() - 1));
+        audio_.set_paused(screen_ == Screen::Fight && paused_);
+        audio_.update();
 
         if (screen_ == Screen::Fight && !paused_) {
             series_.advance(std::min(elapsed.count(), 0.25));
@@ -304,6 +322,11 @@ public:
 
     void onKey(WPARAM key)
     {
+        if (key == VK_F10) { audio_.toggle_music(); return; }
+        if (key == VK_F11) { audio_.toggle_sfx(); return; }
+        if (key == VK_RETURN) audio_.play_ui_confirm();
+        else if (key == VK_LEFT || key == VK_RIGHT || key == VK_UP || key == VK_DOWN)
+            audio_.play_ui_move();
         switch (screen_) {
         case Screen::Title:
             if (key == '1') chooseMode(GameMode::Arcade);
@@ -456,6 +479,24 @@ public:
     }
 
 private:
+    [[nodiscard]] std::string audioFighterId(int index) const
+    {
+        const std::size_t safe_index = static_cast<std::size_t>(
+            std::clamp(index, 0, static_cast<int>(kFighters.size() - 1)));
+        const std::string raw = narrow(kFighters[safe_index].name);
+        std::string result;
+        result.reserve(raw.size());
+        for (unsigned char character : raw) {
+            if (character >= 'A' && character <= 'Z')
+                result.push_back(static_cast<char>(character - 'A' + 'a'));
+            else if ((character >= 'a' && character <= 'z') ||
+                     (character >= '0' && character <= '9'))
+                result.push_back(static_cast<char>(character));
+        }
+        return result;
+    }
+
+    audio::AudioDirector audio_{};
     Screen screen_ = Screen::Title;
     GameMode mode_ = GameMode::Arcade;
     std::unique_ptr<Image> original_portrait_atlas_;
@@ -753,6 +794,7 @@ private:
 
     void beginMatch()
     {
+        audio_.play_ui_confirm();
         ProceduralCombatConfig config{};
         config.player_one = definitionFor(static_cast<std::size_t>(selected_[0]));
         config.player_two = definitionFor(static_cast<std::size_t>(selected_[1]));
@@ -920,6 +962,12 @@ private:
             arcade_presentation_.reset(round_seed);
             screen_ = Screen::Fight;
             paused_ = false;
+            audio_.play_announcer(series_.current_round() == 1 ? "round_one" :
+                                  series_.current_round() == 2 ? "round_two" : "final_round");
+            audio_.play_announcer("fight");
+            audio_.play_combat_event("round_start");
+            audio_.play_fighter_bark(audioFighterId(selected_[0]));
+            audio_.play_fighter_bark(audioFighterId(selected_[1]));
         } catch (...) {
             MessageBoxW(window, L"The round plan could not be started.",
                         L"Potreby", MB_ICONERROR | MB_OK);
