@@ -176,9 +176,28 @@ void fillGradient(Graphics& graphics, const RectF& rect,
 }
 
 void drawPanel(Graphics& graphics, const RectF& rect,
-               const Color& edge = Color(100, 105, 132, 153))
+               const Color& edge = Color(130, 105, 132, 153))
 {
-    fillRound(graphics, rect, 16.0F, kPanel);
+    if (rect.Width <= 4.0F || rect.Height <= 4.0F) return;
+
+    const RectF shadow(rect.X + 3.0F, rect.Y + 4.0F,
+                       rect.Width, rect.Height);
+    fillRound(graphics, shadow, 17.0F, kInk);
+
+    // Raised outer rim and recessed face keep the native game UI tactile
+    // without adding motion or decoration to the combat field itself.
+    fillRound(graphics, rect, 16.0F, kPanelLight);
+    const RectF face(rect.X + 1.0F, rect.Y + 1.0F,
+                     rect.Width - 2.0F, rect.Height - 2.0F);
+    fillRound(graphics, face, 15.0F, kPanel);
+
+    Pen upperEdge(Color(115, 255, 255, 255), 1.0F);
+    graphics.DrawLine(&upperEdge, rect.X + 18.0F, rect.Y + 1.0F,
+                      rect.GetRight() - 18.0F, rect.Y + 1.0F);
+    Pen lowerEdge(Color(120, 0, 0, 0), 1.0F);
+    graphics.DrawLine(&lowerEdge, rect.X + 12.0F, rect.GetBottom() - 1.0F,
+                      rect.GetRight() - 12.0F, rect.GetBottom() - 1.0F);
+
     strokeRound(graphics, rect, 16.0F, edge, 1.0F);
 }
 
