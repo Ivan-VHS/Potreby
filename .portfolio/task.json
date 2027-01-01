@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "task_id": "2027-01-01-all-repositories-zero-na-rollout",
+  "repository": "Ivan-VHS/Potreby",
+  "contribution": "Translate each portfolio task into a gameplay/content contract, native C++20 system integration, acceptance scenario, deterministic regression fixture or build/test improvement grounded in the game's actual architecture.",
+  "deliverables": [
+    "ALL_REPOSITORIES_EXECUTION_STANDARD.md",
+    "SYSTEM_CONTEXT.prompt",
+    ".portfolio/task.json",
+    ".github/workflows/portfolio-task.yml"
+  ],
+  "evidence": "GitHub Contents API write/read verification; the local GitHub Action validates the task record, role-fit contribution and referenced deliverable paths on every pull request and push.",
+  "status": "implemented"
+}
