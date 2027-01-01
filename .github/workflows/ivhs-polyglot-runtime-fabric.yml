@@ -32,8 +32,12 @@ jobs:
           git checkout --quiet --detach refs/remotes/origin/ci-source
           test "$(git rev-parse --show-object-format)" = "sha256"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-      - name: Use Reaper toolchain (Python retired)
-        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
+      - name: Set up native Reaper compiler
+        uses: Ivan-VHS/Reaper/.github/actions/setup-reaper@fix/native-reaper-ci-bootstrap-20270101
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
       - id: scan
         name: Scan first-party src/source files
         shell: bash
@@ -101,9 +105,11 @@ jobs:
           path: _deps/Reaper
           persist-credentials: false
 
-      - name: Use Reaper toolchain (Python retired)
-        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
+      - name: Set up native Reaper compiler
+        uses: Ivan-VHS/Reaper/.github/actions/setup-reaper@fix/native-reaper-ci-bootstrap-20270101
+      - name: Set up Python
         if: matrix.language == 'python' || matrix.language == 'src/reaper'
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
