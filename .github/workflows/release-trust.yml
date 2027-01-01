@@ -1,7 +1,7 @@
 name: Release Trust
 
 on:
-  scripts/release:
+  release:
     types: [published]
   workflow_dispatch:
     inputs:
