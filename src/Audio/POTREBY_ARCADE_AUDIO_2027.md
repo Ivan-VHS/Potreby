@@ -23,7 +23,7 @@ Audio is a presentation side effect outside the deterministic combat resolver, s
 
 ## Materialization still required
 
-The Suno WAV files must be saved locally under filenames matching the UUIDs in data/audio-runtime.v1.json. Run tools/prepare_potreby_audio.py to normalize music/voice/SFX to 48 kHz PCM-16, segment the 54 announcer phrases and nine SFX cues, trim battle barks and create a preparation report. Then run tools/validate_audio_manifest.py with --asset-root assets/audio to prove that all required runtime assets are present.
+The Suno WAV files must be saved locally under filenames matching the UUIDs in data/audio-runtime.v1.json. Run tools/prepare_potreby_audio.py to normalize music/voice/SFX to 48 kHz PCM-16, segment all 54 announcer phrases using Suno word-alignment timings, segment nine SFX cues, trim battle barks and create a preparation report with SHA-256 hashes. Then run tools/validate_audio_manifest.py with --asset-root assets/audio to prove that all required runtime assets are present.
 
 A fighter bark is accepted only when a short clean utterance is found. Ambiguous or repeated speech is reported for review; the importer does not invent a clean take.
 
