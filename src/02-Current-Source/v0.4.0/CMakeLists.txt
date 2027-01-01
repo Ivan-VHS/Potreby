@@ -70,6 +70,7 @@ if(WIN32)
 
     add_executable(Potreby WIN32
         "${POTREBY_SOURCE_DIR}/windows_main.cpp"
+        "${POTREBY_SOURCE_DIR}/audio_runtime.cpp"
         "${POTREBY_SOURCE_DIR}/arcade_presentation.cpp"
         "${POTREBY_SOURCE_DIR}/procedural_combat.cpp"
         "${POTREBY_SOURCE_DIR}/procedural_combat_authoring.cpp"
@@ -85,7 +86,7 @@ if(WIN32)
         RUNTIME_OUTPUT_DIRECTORY "${POTREBY_RUNTIME_DIR}")
     target_compile_features(Potreby PRIVATE cxx_std_20)
     target_include_directories(Potreby PRIVATE "${POTREBY_SOURCE_DIR}" "${POTREBY_GENERATED_DIR}")
-    target_compile_definitions(Potreby PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX POTREBY_VERSION="${PROJECT_VERSION}")
+    target_compile_definitions(Potreby PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX POTREBY_VERSION="${PROJECT_VERSION}" POTREBY_INSTALL_AUDIO_DIR="assets/audio")
     target_link_libraries(Potreby PRIVATE gdiplus user32 gdi32 shell32)
     if(POTREBY_ENABLE_VISUAL_MODULES)
         target_link_libraries(Potreby PRIVATE potreby_presentation_module)
@@ -105,6 +106,7 @@ if(WIN32)
     install(TARGETS Potreby RUNTIME DESTINATION .)
     install(FILES "${POTREBY_ASSET_DIR}/fighters_atlas.png" "${POTREBY_WINDOWS_COMBAT_ATLAS}" DESTINATION assets/fighters)
     install(FILES "${CMAKE_SOURCE_DIR}/README.md" "${CMAKE_SOURCE_DIR}/README.ru.md" "${CMAKE_SOURCE_DIR}/LICENSE" DESTINATION .)
+    install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/assets/audio/" DESTINATION assets/audio OPTIONAL)
 else()
     find_package(X11 REQUIRED)
     find_package(PNG REQUIRED)
@@ -112,6 +114,7 @@ else()
 
     add_executable(potreby
         "${POTREBY_SOURCE_DIR}/main.cpp"
+        "${POTREBY_SOURCE_DIR}/audio_runtime.cpp"
         "${POTREBY_SOURCE_DIR}/arcade_presentation.cpp"
         "${POTREBY_SOURCE_DIR}/procedural_combat.cpp"
         "${POTREBY_SOURCE_DIR}/procedural_combat_authoring.cpp"
@@ -144,6 +147,7 @@ else()
     add_dependencies(potreby potreby-sprite-atlas)
 
     target_compile_definitions(potreby PRIVATE
+        POTREBY_INSTALL_AUDIO_DIR="${CMAKE_INSTALL_FULL_DATADIR}/potreby/assets/audio"
         POTREBY_VERSION="${PROJECT_VERSION}"
         POTREBY_ASSET_DIR="${POTREBY_ASSET_DIR}"
         POTREBY_COMBAT_SPRITE_ATLAS_DEFAULT="${POTREBY_LINUX_COMBAT_ATLAS}"
@@ -153,6 +157,7 @@ else()
 
     install(TARGETS potreby RUNTIME DESTINATION bin)
     install(FILES "${POTREBY_LINUX_COMBAT_ATLAS}" DESTINATION "${CMAKE_INSTALL_DATADIR}/potreby/assets/fighters")
+    install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/assets/audio/" DESTINATION "${CMAKE_INSTALL_DATADIR}/potreby/assets/audio" OPTIONAL)
     install(FILES "${CMAKE_SOURCE_DIR}/README.md" "${CMAKE_SOURCE_DIR}/LICENSE" DESTINATION "${CMAKE_INSTALL_DATADIR}/doc/potreby")
 
     include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/ImageForge.cmake")
@@ -381,6 +386,14 @@ endif()
 
 # Combat owner sources are shared by the application and deterministic native tests.
 if(BUILD_TESTING)
+    add_executable(potreby.audio-runtime-tests
+        "${POTREBY_TEST_DIR}/audio_runtime_tests.cpp"
+        "${POTREBY_SOURCE_DIR}/audio_runtime.cpp")
+    target_include_directories(potreby.audio-runtime-tests PRIVATE "${POTREBY_SOURCE_DIR}")
+    target_compile_features(potreby.audio-runtime-tests PRIVATE cxx_std_20)
+    potreby_enable_warnings(potreby.audio-runtime-tests)
+    add_test(NAME potreby.audio-runtime COMMAND potreby.audio-runtime-tests)
+
     add_executable(potreby.combat-director-tests
         "${POTREBY_TEST_DIR}/combat_director_tests.cpp"
         "${POTREBY_SOURCE_DIR}/combat_director.cpp")
@@ -517,6 +530,7 @@ if(BUILD_TESTING)
     endif()
 
     add_test(NAME potreby.fighter-motion-manifest COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/validate_motion_library.py" --manifest "${POTREBY_ASSET_DIR}/production-motion-library.v1.json" --roster "${POTREBY_ASSET_DIR}/fighter_roster_30.json")
+    add_test(NAME potreby.audio-preparation-unit COMMAND "${Python3_EXECUTABLE}" "${POTREBY_TEST_DIR}/test_prepare_potreby_audio.py")
     add_test(NAME potreby.tactical-plan-ui COMMAND "${Python3_EXECUTABLE}" "${POTREBY_TEST_DIR}/test_tactical_plan_ui.py")
 
     # Reaper is an optional contract/conformance runtime, not a native game dependency.
