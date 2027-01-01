@@ -8,7 +8,6 @@ namespace potreby::cinematic {
 namespace {
 
 constexpr float kEpsilon = 0.0001F;
-constexpr float kPi = 3.14159265358979323846F;
 
 struct Rgb {
     float r = 0.0F;
