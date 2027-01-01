@@ -34,9 +34,16 @@ jobs:
             preset: windows-release
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+      - name: Check out repository SHA-256 objects
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          ref="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}"
+          git fetch --no-tags --depth=1 origin "refs/heads/${ref}"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse --show-object-format)" = "sha256"
       - name: Use Reaper toolchain (Python retired)
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
       - name: Install Linux native dependencies
@@ -44,11 +51,67 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ninja-build libx11-dev libpng-dev libsodium-dev xvfb
-      - name: Configure, build and test (Linux with libsodium)
+      - name: Configure Linux release and validate cinematic materials
         if: runner.os == 'Linux'
         working-directory: scripts
         run: |
           cmake --preset linux-release -DPOTREBY_ENABLE_REPLAY_SIGNATURES=ON -DPOTREBY_ENABLE_AUTHORED_ANIMATIONS=ON
+          cmake --build --preset linux-release --target potreby.cinematic-materials-tests --parallel
+          ctest --preset linux-release -R '^potreby\\.(cinematic-materials|material-library)
+      - name: Configure Windows release and validate cinematic materials
+        if: runner.os == 'Windows'
+        working-directory: scripts
+        run: |
+          cmake --preset windows-release -DPOTREBY_ENABLE_AUTHORED_ANIMATIONS=ON
+          cmake --build --preset windows-release --target potreby.cinematic-materials-tests --parallel
+          ctest --preset windows-release -C Release -R '^potreby\\.(cinematic-materials|material-library)
+      - name: Upload build evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: potreby-${{ matrix.preset }}-build-evidence
+          path: scripts/build/presets/${{ matrix.preset }}/
+          if-no-files-found: warn
+ --no-tests=error
+      - name: Build and test full Linux release
+        if: runner.os == 'Linux'
+        working-directory: scripts
+        run: |
+          cmake --build --preset linux-release --parallel
+          ctest --preset linux-release --no-tests=error
+      - name: Configure, build and test (Windows)
+        if: runner.os == 'Windows'
+        working-directory: scripts
+        run: |
+          cmake --preset windows-release -DPOTREBY_ENABLE_AUTHORED_ANIMATIONS=ON
+          cmake --build --preset windows-release --parallel
+          ctest --preset windows-release -C Release --no-tests=error
+      - name: Upload build evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: potreby-${{ matrix.preset }}-build-evidence
+          path: scripts/build/presets/${{ matrix.preset }}/
+          if-no-files-found: warn
+ --no-tests=error
+      - name: Build and test full Windows release
+        if: runner.os == 'Windows'
+        working-directory: scripts
+        run: |
+          cmake --build --preset windows-release --parallel
+          ctest --preset windows-release -C Release --no-tests=error
+      - name: Upload build evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: potreby-${{ matrix.preset }}-build-evidence
+          path: scripts/build/presets/${{ matrix.preset }}/
+          if-no-files-found: warn
+ --no-tests=error
+      - name: Build and test full Linux release
+        if: runner.os == 'Linux'
+        working-directory: scripts
+        run: |
           cmake --build --preset linux-release --parallel
           ctest --preset linux-release --no-tests=error
       - name: Configure, build and test (Windows)
