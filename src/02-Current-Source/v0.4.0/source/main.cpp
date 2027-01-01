@@ -30,6 +30,7 @@
 #include "fighter_sprite_atlas_x11.hpp"
 #include "native_policy.hpp"
 #include "native_game_input.hpp"
+#include "voice_audio.hpp"
 #ifdef POTREBY_ENABLE_AUTHORED_ANIMATIONS
 #include "animation_content_registry.hpp"
 #endif
@@ -122,6 +123,7 @@ class Game{
  LensProfile activeLensProfile=make_lens_profile(LensProfileKind::Helios);
  ImpactOpticsCue lastOpticsCue{};
  ProceduralCombat proceduralCombat;
+ audio::VoiceAudio voiceAudio{};
  ai::NativePolicyWorker nativePolicy{};
  std::uint64_t lastCombatEventSequence=0;
  int lastPlanner=1;
@@ -131,8 +133,6 @@ class Game{
  combat::CombatEngine combatEngine{};
  combat::Snapshot combatView{};
  combat::FighterPlan planOne{},planTwo{};
- audio::LiveAudio liveAudio{};
- std::size_t combatEventCursor=0;
  int selectedSlotOne=0,selectedSlotTwo=0;
  bool combatReady=false;
  double combatAccumulator=0.0;
@@ -509,6 +509,37 @@ class Game{
    if(event.sequence<=lastCombatEventSequence)continue;
    lastCombatEventSequence=event.sequence;
    addLog(event.message);
+
+   const auto actor=static_cast<std::uint8_t>(event.actor==1?1:0);
+   bool voiceCue=false;
+   audio::VoiceCue cue=audio::VoiceCue::Impact;
+   switch(event.type){
+   case CombatEventType::HitConnected:
+    voiceCue=(event.sequence%4U)==0U;
+    cue=audio::VoiceCue::Impact;
+    break;
+   case CombatEventType::CounterConnected:
+    voiceCue=true;cue=audio::VoiceCue::Counter;
+    break;
+   case CombatEventType::GuardBreak:
+    voiceCue=true;cue=audio::VoiceCue::GuardBreak;
+    break;
+   case CombatEventType::ComboActivated:
+    voiceCue=true;
+    if(event.message.find("ULTIMATE")!=std::string::npos||
+       event.message.find("DESPERATION")!=std::string::npos)
+     cue=audio::VoiceCue::Ultimate;
+    else cue=audio::VoiceCue::Signature;
+    break;
+   case CombatEventType::RoundCompleted:
+    voiceCue=true;
+    cue=proceduralCombat.winner()==static_cast<int>(actor)
+        ?audio::VoiceCue::Victory:audio::VoiceCue::Defeat;
+    break;
+   default:
+    break;
+   }
+   if(voiceCue)(void)voiceAudio.play_for_player(actor,cue,event.sequence);
   }
   arcadePresentation.synchronize(proceduralCombat.debug_snapshot(), proceduralCombat.events());
   if(proceduralCombat.finished()){
@@ -1274,7 +1305,9 @@ class Game{
   else if(player2Local&&(k==XK_m||k==XK_M))addInput(2,PlannerButton::Foot);
   else if(player2Local&&(k==XK_comma||k==XK_less))addInput(2,PlannerButton::Guard);
  }
- void handle(KeySym k){switch(screen){case Screen::Title:if(k==XK_1||k==XK_Return){mode=Mode::Arcade;storyStage=0;arena=0;p2=(p1+1)%(int)FIGHTERS.size();screen=Screen::Select;}else if(k==XK_2){mode=Mode::Versus;storyStage=0;screen=Screen::Select;}else if(k==XK_3)screen=Screen::Training;else if(k==XK_4)screen=Screen::Gallery;else if(k==XK_Escape)running=false;break;case Screen::Select:selectKey(k);break;case Screen::Plan:planKey(k);break;case Screen::Fight:
+ void handle(KeySym k){
+  if(k==XK_F10){voiceAudio.set_enabled(!voiceAudio.enabled());return;}
+  switch(screen){case Screen::Title:if(k==XK_1||k==XK_Return){mode=Mode::Arcade;storyStage=0;arena=0;p2=(p1+1)%(int)FIGHTERS.size();screen=Screen::Select;}else if(k==XK_2){mode=Mode::Versus;storyStage=0;screen=Screen::Select;}else if(k==XK_3)screen=Screen::Training;else if(k==XK_4)screen=Screen::Gallery;else if(k==XK_Escape)running=false;break;case Screen::Select:selectKey(k);break;case Screen::Plan:planKey(k);break;case Screen::Fight:
   // The eight-cell plans are locked before the round. Combat is fully
   // procedural; there are no additional live P/K/G inputs during resolution.
   if(k==XK_F3)debugOverlay=!debugOverlay;
@@ -1449,7 +1482,13 @@ class Game{
   windowHints.max_width=SW;windowHints.max_height=SH;
   XSetWMNormalHints(d,w,&windowHints);
   XStoreName(d,w,"Potreby — 29 fighters / 30 slots");XSelectInput(d,w,ExposureMask|KeyPressMask|StructureNotifyMask);wmDelete=XInternAtom(d,"WM_DELETE_WINDOW",False);XSetWMProtocols(d,w,&wmDelete,1);gc=XCreateGC(d,w,0,nullptr);titleFont=XLoadQueryFont(d,"12x24");if(!titleFont)titleFont=XLoadQueryFont(d,"10x20");font=XLoadQueryFont(d,"9x15bold");if(!font)font=XLoadQueryFont(d,"fixed");if(!titleFont)titleFont=font;loadPortraitAtlas();loadCombatSpriteAtlas();XMapWindow(d,w);XFlush(d);}}
-  ~Game(){musicPlayer.stop();if(d){combatSpriteAtlas.reset();if(portraitAtlas)XDestroyImage(portraitAtlas);if(titleFont&&titleFont!=font)XFreeFont(d,titleFont);if(font)XFreeFont(d,font);XFreeGC(d,gc);XDestroyWindow(d,w);XCloseDisplay(d);}}
+  ~Game(){if(d){combatSpriteAtlas.reset();if(portraitAtlas)XDestroyImage(portraitAtlas);if(titleFont&&titleFont!=font)XFreeFont(d,titleFont);if(font)XFreeFont(d,font);XFreeGC(d,gc);XDestroyWindow(d,w);XCloseDisplay(d);}}
+  void configureVoiceAudio(const std::filesystem::path& executable) noexcept{
+   std::error_code error;
+   auto absolute=std::filesystem::absolute(executable,error);
+   if(error)absolute=executable;
+   (void)voiceAudio.open(absolute.parent_path()/"assets"/"audio"/"voices");
+  }
   int run(){while(running){while(XPending(d)){XEvent e;XNextEvent(d,&e);if(e.type==ClientMessage&&(Atom)e.xclient.data.l[0]==wmDelete)running=false;else if(e.type==KeyPress){KeySym k=XLookupKeysym(&e.xkey,0);handle(k);}}tick();render();usleep(16000);}return 0;}
 };
 }
@@ -1459,4 +1498,4 @@ int main(int argc,char**argv){using namespace potreby;if(argc>1&&std::string(arg
   std::cout<<"active_runtime: 8 cells x 15 procedures @ 60 Hz; deterministic replay smoke test PASS\n";
   std::cout<<"legacy_rule_regressions: fighter signatures, comeback routes, anti-spam, passives, Fake-Out, Just Guard and Wall-Splat PASS\\n";return 0;
  }
- try{Game game;return game.run();}catch(const std::exception&e){std::cerr<<"POTREBY: "<<e.what()<<"\n";return 2;}}
+ try{Game game;game.configureVoiceAudio(argv[0]);return game.run();}catch(const std::exception&e){std::cerr<<"POTREBY: "<<e.what()<<"\n";return 2;}}
