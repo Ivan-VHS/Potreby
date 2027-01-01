@@ -171,6 +171,9 @@ public:
     void start(const ProceduralCombatConfig& config,
                const Plan& player_one_plan,
                const Plan& player_two_plan);
+    void start(const ProceduralCombatConfig& config,
+               const PlannedRound& player_one_round,
+               const PlannedRound& player_two_round);
     [[nodiscard]] bool queue_input(int player, CombatAction action,
                                     InputPriority priority = InputPriority::Normal) noexcept;
     void advance(double elapsed_seconds);
@@ -293,6 +296,7 @@ private:
                                     BodyRegion region) const noexcept;
     [[nodiscard]] Rect make_hitbox(const FighterRuntime& fighter) const noexcept;
     [[nodiscard]] ComboInfo combo_for_cell(int player, std::size_t cell) const;
+    [[nodiscard]] std::uint64_t state_hash() const noexcept;
 
     void emit(CombatEventType type, int actor, int damage, std::string message);
     void record_frame() noexcept;

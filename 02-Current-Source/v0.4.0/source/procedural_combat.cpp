@@ -57,6 +57,26 @@ void ProceduralCombat::start(const ProceduralCombatConfig& config,
                              const Plan& player_one_plan,
                              const Plan& player_two_plan)
 {
+    const PlannedRound player_one_round =
+        CombatPlanDirector::from_actions(player_one_plan, config.seed);
+    std::uint32_t second_seed = config.seed + 1u;
+    if (second_seed == 0u) second_seed = 1u;
+    const PlannedRound player_two_round =
+        CombatPlanDirector::from_actions(player_two_plan, second_seed);
+    start(config, player_one_round, player_two_round);
+}
+
+void ProceduralCombat::start(const ProceduralCombatConfig& config,
+                             const PlannedRound& player_one_round,
+                             const PlannedRound& player_two_round)
+{
+    const Plan player_one_plan = CombatPlanDirector::actions(player_one_round.plan);
+    const Plan player_two_plan = CombatPlanDirector::actions(player_two_round.plan);
+    if (!CombatPlanDirector::valid_round(player_one_round) ||
+        !CombatPlanDirector::valid_round(player_two_round)) {
+        throw std::invalid_argument("A procedural round requires two valid locked plans");
+    }
+
     const auto valid_route = [](const std::string& route,
                                 std::size_t minimum, std::size_t maximum) {
         return route.empty() ||
@@ -116,6 +136,7 @@ void ProceduralCombat::start(const ProceduralCombatConfig& config,
     procedure_counts_.fill(0);
     events_.clear();
     telemetry_.reset();
+    balance_telemetry_ = CombatTelemetry{};
     frame_journal_.reset();
     for (auto& input_buffer : input_buffers_) input_buffer.clear();
 

@@ -34,6 +34,10 @@ jobs:
     name: Potreby root build / MSVC x64 / Release
     runs-on: windows-latest
     timeout-minutes: 35
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
     steps:
       - name: Fetch source using the repository SHA-256 object format
         shell: pwsh
@@ -55,6 +59,15 @@ jobs:
 
       - name: Smoke-test Windows executable
         run: .\build\windows\bin\Release\Potreby.exe --self-test
+
+      - name: Sign Potreby.exe when publisher identity is configured
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        shell: pwsh
+        env:
+          WINDOWS_SIGNING_CERT_BASE64: ${{ secrets.WINDOWS_SIGNING_CERT_BASE64 }}
+          WINDOWS_SIGNING_CERT_PASSWORD: ${{ secrets.WINDOWS_SIGNING_CERT_PASSWORD }}
+          WINDOWS_SIGNING_TIMESTAMP_URL: ${{ vars.WINDOWS_SIGNING_TIMESTAMP_URL }}
+        run: ./.github/scripts/sign_windows_artifacts.ps1 -Paths 'build/windows/bin/Release/Potreby.exe'
 
       - name: Validate authoritative roster and data manifests
         run: python tools/validate_data.py
@@ -99,10 +112,25 @@ jobs:
             throw "Potreby.exe is not a valid x86-64 PE executable."
           }
 
+      - name: Generate portable-package checksum
+        shell: pwsh
+        run: |
+          $archive = 'build/windows/Potreby-0.5.0-Windows-x86_64.zip'
+          $hash = (Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          \"$hash  Potreby-0.5.0-Windows-x86_64.zip\" | Set-Content -Encoding ascii 'build/windows/SHA256SUMS.txt'
+
+      - name: Attest main-branch Windows package
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        uses: actions/attest@v4
+        with:
+          subject-path: build/windows/Potreby-0.5.0-Windows-x86_64.zip
+
       - name: Upload portable game
         uses: actions/upload-artifact@v4
         with:
           name: Potreby-0.5.0-Windows-x86_64
-          path: build/windows/Potreby-0.5.0-Windows-x86_64.zip
+          path: |
+            build/windows/Potreby-0.5.0-Windows-x86_64.zip
+            build/windows/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 14

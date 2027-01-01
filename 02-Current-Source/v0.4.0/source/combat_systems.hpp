@@ -90,7 +90,7 @@ struct CombatTelemetrySnapshot {
 };
 
 // Integer-only counters keep the telemetry independent of wall-clock timing.
-class CombatTelemetry {
+class CombatRuntimeTelemetry {
 public:
     void reset() noexcept;
     void record_frame(int distance_units) noexcept;
