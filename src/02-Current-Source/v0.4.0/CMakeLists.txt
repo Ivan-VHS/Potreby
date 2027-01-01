@@ -346,13 +346,14 @@ endif()
 # Optional user-provided voice assets are copied beside the executable and installed
 # as data. The runtime remains playable when the pack or ffplay is unavailable.
 if(EXISTS "${POTREBY_VOICE_ASSET_DIR}/lines")
-    add_custom_command(TARGET ${POTREBY_APP_TARGET} POST_BUILD
+    add_custom_target(potreby-voice-assets ALL
         COMMAND "${CMAKE_COMMAND}" -E copy_directory
             "${POTREBY_VOICE_ASSET_DIR}"
             "$<TARGET_FILE_DIR:${POTREBY_APP_TARGET}>/assets/audio/voices"
         VERBATIM
         COMMENT "Copy optional Potreby voice bank beside the game executable"
     )
+    add_dependencies(${POTREBY_APP_TARGET} potreby-voice-assets)
     install(DIRECTORY "${POTREBY_VOICE_ASSET_DIR}/"
         DESTINATION assets/audio/voices)
 endif()
