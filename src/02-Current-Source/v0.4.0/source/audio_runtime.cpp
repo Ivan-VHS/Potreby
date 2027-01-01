@@ -287,7 +287,7 @@ struct AudioDirector::Impl {
     bool paused{false};
 
     [[nodiscard]] std::filesystem::path resolve(std::string_view relative) const {
-        const std::filesystem::path path = std::filesystem::u8path(relative);
+        const std::filesystem::path path{std::string(relative)};
         if (path.is_absolute()) return {};
         for (const auto& part : path) if (part == "..") return {};
         return root / path;
@@ -297,6 +297,10 @@ struct AudioDirector::Impl {
         const auto path = resolve(relative);
         if (path.empty() || !std::filesystem::is_regular_file(path)) return;
         ChildProcess child;
+        if (one_shots.size() >= 24) {
+            one_shots.front().terminate();
+            one_shots.erase(one_shots.begin());
+        }
         if (child.start(player, path, master_volume * volume / 100, loop)) {
             one_shots.push_back(std::move(child));
         }
