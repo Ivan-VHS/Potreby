@@ -1,6 +1,6 @@
 {
   "schema": "potreby.soundtrack-import-pack.v1",
-  "version": 1,
+  "version": 2,
   "game": "Potreby",
   "scope": "local-user-import",
   "asset_root": "Audio/MP3",
@@ -18,7 +18,11 @@
     "default_playback": "enabled",
     "toggle": "F10",
     "pause_with_match": true,
-    "loop": "restart-track-after-end"
+    "loop": "restart-track-after-end",
+    "playback_scope": "active-Fight-screen-only",
+    "menu_and_result_screens_silent": true,
+    "stop_on_match_exit": true,
+    "training_menu_silent_training_match_uses_sambo": true
   },
   "tracks": [
     {
@@ -34,7 +38,7 @@
       "sample_peak_dbfs": -3.38,
       "rms_dbfs": -18.48,
       "format": "mp3",
-      "gameplay_context": "Metro Depot — Arcade campaign finale",
+      "gameplay_context": "Metro Depot — final Arcade match only",
       "rights_state": "user-supplied; redistribution rights not independently established"
     },
     {
@@ -50,7 +54,7 @@
       "sample_peak_dbfs": -3.53,
       "rms_dbfs": -18.66,
       "format": "mp3",
-      "gameplay_context": "Underground Ring and 16-Bit Rooftop",
+      "gameplay_context": "Underground Ring and 16-Bit Rooftop matches",
       "rights_state": "user-supplied; redistribution rights not independently established"
     },
     {
@@ -66,7 +70,7 @@
       "sample_peak_dbfs": -3.84,
       "rms_dbfs": -17.3,
       "format": "mp3",
-      "gameplay_context": "Factory Yard",
+      "gameplay_context": "Factory Yard matches",
       "rights_state": "user-supplied; redistribution rights not independently established"
     },
     {
@@ -82,7 +86,7 @@
       "sample_peak_dbfs": -3.63,
       "rms_dbfs": -17.54,
       "format": "mp3",
-      "gameplay_context": "Harbor Crane",
+      "gameplay_context": "Harbor Crane matches",
       "rights_state": "user-supplied; redistribution rights not independently established"
     },
     {
@@ -98,7 +102,7 @@
       "sample_peak_dbfs": -3.78,
       "rms_dbfs": -18.31,
       "format": "mp3",
-      "gameplay_context": "Main menu, Training, Gallery, Arcade Hall and Neon Dock",
+      "gameplay_context": "Training matches, Arcade Hall and Neon Dock matches; fallback arena theme for non-final fights",
       "rights_state": "user-supplied; redistribution rights not independently established"
     },
     {
@@ -114,7 +118,7 @@
       "sample_peak_dbfs": -2.97,
       "rms_dbfs": -19,
       "format": "mp3",
-      "gameplay_context": "Night Bridge and Tower Rooftop",
+      "gameplay_context": "Night Bridge and Tower Rooftop matches",
       "rights_state": "user-supplied; redistribution rights not independently established"
     }
   ],
@@ -129,5 +133,13 @@
   "distribution": {
     "status": "user supplied; public redistribution not independently cleared",
     "release_policy": "keep source MP3 files out of public repository/release archives until rights are cleared"
-  }
+  },
+  "non_gameplay_screens_silent": [
+    "Title",
+    "Select",
+    "Plan",
+    "Result",
+    "Training lobby",
+    "Gallery"
+  ]
 }
