@@ -1,0 +1,138 @@
+name: Potreby Windows Release
+
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - "CMakeLists.txt"
+      - "02-Current-Source/v0.4.0/**"
+      - "README.md"
+      - "README.ru.md"
+      - "tests/**"
+      - "tools/**"
+      - ".github/workflows/release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: potreby-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-windows:
+    name: Build and verify Potreby Windows x64 package
+    runs-on: windows-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - name: Fetch exact source commit using SHA-256 object format
+        shell: pwsh
+        env:
+          SOURCE_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin "https://github.com/$env:SOURCE_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$env:EXPECTED_SHA"
+          git checkout --detach FETCH_HEAD
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne $env:EXPECTED_SHA) {
+            throw "Checked out $actual, expected $env:EXPECTED_SHA."
+          }
+
+      - name: Verify release tag matches the CMake product version
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        run: |
+          $cmake = Get-Content CMakeLists.txt -Raw
+          if ($cmake -notmatch 'project\(Potreby\s+VERSION\s+([0-9]+\.[0-9]+\.[0-9]+)') {
+            throw "Could not read the canonical Potreby version from CMakeLists.txt."
+          }
+          $version = $Matches[1]
+          if ($env:GITHUB_REF_NAME -ne "v$version") {
+            throw "Release tag $env:GITHUB_REF_NAME does not match product version v$version."
+          }
+          "POTREBY_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Configure unified root project
+        run: cmake -S . -B build/windows -A x64 -DBUILD_TESTING=ON
+
+      - name: Build application and test targets
+        run: cmake --build build/windows --config Release --parallel
+
+      - name: Run native and repository tests
+        run: ctest --test-dir build/windows -C Release --output-on-failure
+
+      - name: Smoke-test Windows executable
+        run: .\build\windows\bin\Release\Potreby.exe --self-test
+
+      - name: Validate authoritative roster and data manifests
+        run: python tools/validate_data.py
+
+      - name: Assemble portable Windows ZIP
+        run: cpack --config build/windows/CPackConfig.cmake -C Release -B build/windows
+
+      - name: Verify Windows package layout and PE architecture
+        shell: pwsh
+        run: |
+          $archive = "build/windows/Potreby-0.5.0-Windows-x86_64.zip"
+          if (-not (Test-Path $archive)) { throw "Portable ZIP was not created." }
+          $destination = Join-Path $env:RUNNER_TEMP "potreby-package-check"
+          Expand-Archive -LiteralPath $archive -DestinationPath $destination -Force
+
+          $required = @(
+            "Potreby.exe",
+            "assets/fighters/fighters_atlas.png",
+            "assets/fighters/combat_pose_atlas.png",
+            "README.md",
+            "README.ru.md",
+            "LICENSE"
+          )
+          foreach ($relative in $required) {
+            $file = Join-Path $destination $relative
+            if (-not (Test-Path $file -PathType Leaf)) {
+              throw "Package is missing required file: $relative"
+            }
+          }
+
+          $binary = [System.IO.File]::ReadAllBytes((Join-Path $destination "Potreby.exe"))
+          if ($binary.Length -lt 512 -or $binary[0] -ne 0x4d -or $binary[1] -ne 0x5a) {
+            throw "Potreby.exe does not have a valid DOS/PE header."
+          }
+          $peOffset = [BitConverter]::ToInt32($binary, 0x3c)
+          if ($peOffset -lt 64 -or $peOffset + 6 -gt $binary.Length) {
+            throw "Potreby.exe has an invalid PE header offset."
+          }
+          $signature = [System.Text.Encoding]::ASCII.GetString($binary, $peOffset, 4)
+          $machine = [BitConverter]::ToUInt16($binary, $peOffset + 4)
+          if ($signature -ne ("PE" + [char]0 + [char]0) -or $machine -ne 0x8664) {
+            throw "Potreby.exe is not a valid x86-64 PE executable."
+          }
+
+      - name: Upload verified Windows release candidate
+        uses: actions/upload-artifact@v7
+        with:
+          name: Potreby-0.5.0-Windows-x86_64
+          path: build/windows/Potreby-0.5.0-Windows-x86_64.zip
+          if-no-files-found: error
+          retention-days: 90
+
+  publish-release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build-windows
+    uses: Ivan-VHS/Reaper/.github/workflows/reusable-release-bundle.yml@release/reusable-bundle-v1
+    with:
+      artifact_pattern: "Potreby-0.5.0-Windows-x86_64"
+      release_title: "Potreby 0.5.0"
+      draft: true
+      prerelease: false
+      platform: "windows-x86_64"
+    permissions:
+      actions: read
+      contents: write
+      id-token: write
+      attestations: write
