@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/Potreby/contracts/duck-host-integration-receipt.v1.schema.json",
+  "title": "Potreby Duck Host Integration Receipt v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "task_id",
+    "repository",
+    "game_authority",
+    "host_contract",
+    "capability_consumption",
+    "conformance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 80,
+      "pattern": "^[a-z0-9][a-z0-9-]+$"
+    },
+    "repository": {
+      "const": "Ivan-VHS/Potreby"
+    },
+    "game_authority": {
+      "const": "Potreby remains authoritative for roster, combat plans, match state, hit policy and balance."
+    },
+    "host_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider_repository",
+        "contract_id",
+        "contract_version",
+        "admission_mode"
+      ],
+      "properties": {
+        "provider_repository": {
+          "const": "Ivan-VHS/DAK"
+        },
+        "contract_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "contract_version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "admission_mode": {
+          "enum": [
+            "read-only",
+            "explicit-capability-request"
+          ]
+        }
+      }
+    },
+    "capability_consumption": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "capability",
+          "decision",
+          "reason"
+        ],
+        "properties": {
+          "capability": {
+            "type": "string",
+            "minLength": 1
+          },
+          "decision": {
+            "enum": [
+              "granted",
+              "denied",
+              "unavailable"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "conformance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "game_state_write_by_host",
+        "host_policy_bypass",
+        "unknown_contract_fails_closed"
+      ],
+      "properties": {
+        "game_state_write_by_host": {
+          "const": false
+        },
+        "host_policy_bypass": {
+          "const": false
+        },
+        "unknown_contract_fails_closed": {
+          "const": true
+        }
+      }
+    }
+  }
+}
