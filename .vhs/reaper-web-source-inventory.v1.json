@@ -1,0 +1,2841 @@
+{
+  "schema": "reaper.web.source-inventory.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/Potreby",
+  "default_branch": "main",
+  "repository_role": "Native tactical fighting game and its tools/previews",
+  "canonical_language": "Reaper",
+  "canonical_source_extension": ".rpr",
+  "source_extensions": [
+    ".html",
+    ".htm",
+    ".css",
+    ".js",
+    ".mjs",
+    ".webmanifest"
+  ],
+  "source_counts": {
+    "html": 47,
+    "htm": 0,
+    "css": 75,
+    "js": 55,
+    "mjs": 128,
+    "webmanifest": 5,
+    "total": 310
+  },
+  "sources": [
+    {
+      "path": "integrated/DAK/.github/scripts/browser-visual-regression.mjs",
+      "kind": "javascript",
+      "blob_sha": "aad12d659fb2e88e108af6c4157ec23186e017df32beea2ebf5f68973f80775e",
+      "target_path": "reaper-migration/sources/integrated/DAK/.github/scripts/browser-visual-regression.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/.github/scripts/pno-independent-review.mjs",
+      "kind": "javascript",
+      "blob_sha": "6b350892b444c26c797c53dcdbfe806080e64652ed8a9c813d22dca6e70dfd2e",
+      "target_path": "reaper-migration/sources/integrated/DAK/.github/scripts/pno-independent-review.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/.github/scripts/pno-independent-review.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "f615bad303e2716787e6a473485f808008047e3d504106c344819e745fcb0336",
+      "target_path": "reaper-migration/sources/integrated/DAK/.github/scripts/pno-independent-review.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/apps/potreby/preview/index.html",
+      "kind": "html",
+      "blob_sha": "84a1ab86929171f31a20014429ed439f24149a7e37e52278e5eaba32022b5f1d",
+      "target_path": "reaper-migration/sources/integrated/DAK/apps/potreby/preview/index.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/apps/potreby/preview/preview.css",
+      "kind": "css",
+      "blob_sha": "843e5175b7eb8c1b28b20dbf953c812f2e0d14ae22ab1a3b706646ccf9679b9a",
+      "target_path": "reaper-migration/sources/integrated/DAK/apps/potreby/preview/preview.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/apps/potreby/preview/preview.js",
+      "kind": "javascript",
+      "blob_sha": "ceb3e7120d30652a78476dd5e70a30d19dcb81e94732c31b679e6b7de8d697b5",
+      "target_path": "reaper-migration/sources/integrated/DAK/apps/potreby/preview/preview.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/archive/recovered-work/2026-12-23/desktop-shell/app.js",
+      "kind": "javascript",
+      "blob_sha": "8fae014d8db187c7f180a68d938a02414e9fdff58d63c81208cddce64733cd2a",
+      "target_path": "reaper-migration/sources/integrated/DAK/archive/recovered-work/2026-12-23/desktop-shell/app.js.rpr",
+      "status": "inventory",
+      "scope": "archive",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/assets/identity/technical-atlas.tokens.css",
+      "kind": "css",
+      "blob_sha": "cc0a667a661ab922ba671de7abc2f6fbf8a094a4d67c6d56c614460f354ddcdb",
+      "target_path": "reaper-migration/sources/integrated/DAK/assets/identity/technical-atlas.tokens.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/assets/identity/tokens.css",
+      "kind": "css",
+      "blob_sha": "ef37ef3575213f1d25e32dba533fc12b3559a14d049ba9e2bea9ded5de844221",
+      "target_path": "reaper-migration/sources/integrated/DAK/assets/identity/tokens.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/control-center/app.js",
+      "kind": "javascript",
+      "blob_sha": "cfe508a496a5ea8d9b0aae746538fd37b31bf075300332976432886e65f11c8f",
+      "target_path": "reaper-migration/sources/integrated/DAK/control-center/app.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/control-center/index.html",
+      "kind": "html",
+      "blob_sha": "b590358fa4d092fdb8489fdd9d02e9b41095b0978c929a719aa938892542d0f9",
+      "target_path": "reaper-migration/sources/integrated/DAK/control-center/index.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/control-center/styles.css",
+      "kind": "css",
+      "blob_sha": "299821522b616f8ba3f8c4124108a34a258a89beb4b802edbdf7d79074139979",
+      "target_path": "reaper-migration/sources/integrated/DAK/control-center/styles.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/design-system/concept-visual-system.v1.css",
+      "kind": "css",
+      "blob_sha": "ee15c366332841c3443f27caf650809a5f92ecbe825612d5f7105aaf494c8153",
+      "target_path": "reaper-migration/sources/integrated/DAK/design-system/concept-visual-system.v1.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/design-system/dak-mora-2027.css",
+      "kind": "css",
+      "blob_sha": "0c177fbed325bc88ff6af7dfb79e5a33c1cf6f811ed7a009dbd6fca0c4e7b83f",
+      "target_path": "reaper-migration/sources/integrated/DAK/design-system/dak-mora-2027.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/design-system/east-coast-mora-v1.css",
+      "kind": "css",
+      "blob_sha": "6cef0c5dabd6b57a70cc2bbeeae7a520320dd1a60b78cad245f780d0d930dafb",
+      "target_path": "reaper-migration/sources/integrated/DAK/design-system/east-coast-mora-v1.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/design-system/functional-geometry.css",
+      "kind": "css",
+      "blob_sha": "5e8d29474e508c4de22e4423987cffeecfaea74cf126f392cb18ccda017d0b61",
+      "target_path": "reaper-migration/sources/integrated/DAK/design-system/functional-geometry.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/design-system/functional-shell.css",
+      "kind": "css",
+      "blob_sha": "f528c6022722bb4a2f3434caaa6fc8b4eabdd70bf33b00dff12f2c8a24a90f64",
+      "target_path": "reaper-migration/sources/integrated/DAK/design-system/functional-shell.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/design-system/future-luminous-functionalism-v1.css",
+      "kind": "css",
+      "blob_sha": "ef8e891ddec8ed0071bc69d4bdf907b00f8960c61370f4f748b68be4a4440672",
+      "target_path": "reaper-migration/sources/integrated/DAK/design-system/future-luminous-functionalism-v1.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/design-system/future-luminous-shell-v1.css",
+      "kind": "css",
+      "blob_sha": "a91b226ad9b04e6fd5f0dcda34169f09d6c885050ed34860ef02d4e9e750ba73",
+      "target_path": "reaper-migration/sources/integrated/DAK/design-system/future-luminous-shell-v1.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/design-system/ivhs-color-system-v1.css",
+      "kind": "css",
+      "blob_sha": "6c22e72e14539da84ea991725dec76a54dc65e37afe450107e342071f7279470",
+      "target_path": "reaper-migration/sources/integrated/DAK/design-system/ivhs-color-system-v1.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/design-system/ivhs-concept-2027.css",
+      "kind": "css",
+      "blob_sha": "65a377a6b8b18f6eeed73edb69dcd5c58c0461f6c43b9f544a87815ad249db20",
+      "target_path": "reaper-migration/sources/integrated/DAK/design-system/ivhs-concept-2027.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/design-system/mora-visual-tokens.v1.css",
+      "kind": "css",
+      "blob_sha": "438efd3dcb1210edd3b3a4f8675b95ea91375c55aaee73043634bdb7c1c7a038",
+      "target_path": "reaper-migration/sources/integrated/DAK/design-system/mora-visual-tokens.v1.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/design-system/type-foundry/ivhs-foundry-fonts.css",
+      "kind": "css",
+      "blob_sha": "3da7b33ad39a6e81df66e1047ba623eb07be66ceeb5beca7fbcff322c0c7869b",
+      "target_path": "reaper-migration/sources/integrated/DAK/design-system/type-foundry/ivhs-foundry-fonts.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/design-system/type-foundry/preview.html",
+      "kind": "html",
+      "blob_sha": "0948b101ae248f5a17fca98d03162eea30f13949649c580007c9139586e4ca28",
+      "target_path": "reaper-migration/sources/integrated/DAK/design-system/type-foundry/preview.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/design-system/typography-v1.css",
+      "kind": "css",
+      "blob_sha": "0ae600a91bd8d65aee0768cc01ae29e189f091dbc900107161afc1a15ceeff32",
+      "target_path": "reaper-migration/sources/integrated/DAK/design-system/typography-v1.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/design-system/ui-resolution-layout-v2.css",
+      "kind": "css",
+      "blob_sha": "791e9d21e4ee7f0112fdde15ae4ebae1756a9e16f439acfbda899fc961c88d23",
+      "target_path": "reaper-migration/sources/integrated/DAK/design-system/ui-resolution-layout-v2.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/desktop/16x9-workspace.css",
+      "kind": "css",
+      "blob_sha": "f063b6c1249d024e8335264596225defe622d76eacab3757b00cdf5172afbc69",
+      "target_path": "reaper-migration/sources/integrated/DAK/desktop/16x9-workspace.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/desktop/affect-studio/index.html",
+      "kind": "html",
+      "blob_sha": "36ac5390f85f61377fb139a63cfa9b0e218a3357fe5a0c45521c42f3922d22ee",
+      "target_path": "reaper-migration/sources/integrated/DAK/desktop/affect-studio/index.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/desktop/app.js",
+      "kind": "javascript",
+      "blob_sha": "dd0be11b79a442ff41afcced6de181af601cbc4b01dfade77c36266c67ac0319",
+      "target_path": "reaper-migration/sources/integrated/DAK/desktop/app.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/desktop/concept-shell.css",
+      "kind": "css",
+      "blob_sha": "a5d42ae47d790fe8efddca3aaaae446675900582534102afdffe8dfe19017352",
+      "target_path": "reaper-migration/sources/integrated/DAK/desktop/concept-shell.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/desktop/concept-visual-system.v1.css",
+      "kind": "css",
+      "blob_sha": "ee15c366332841c3443f27caf650809a5f92ecbe825612d5f7105aaf494c8153",
+      "target_path": "reaper-migration/sources/integrated/DAK/desktop/concept-visual-system.v1.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/desktop/demo/index.html",
+      "kind": "html",
+      "blob_sha": "95cb0e5c311cadf5f2358e1758237dd60f363914bc6660cc5e9d757ac387ac35",
+      "target_path": "reaper-migration/sources/integrated/DAK/desktop/demo/index.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/desktop/experience-contract.js",
+      "kind": "javascript",
+      "blob_sha": "a8a83502c141fb00e70dc360f656ac938bc837494c97b4a266072451ee1ca48b",
+      "target_path": "reaper-migration/sources/integrated/DAK/desktop/experience-contract.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/desktop/experience-shell.js",
+      "kind": "javascript",
+      "blob_sha": "5f4746bd9a7be54ed1306dde3dfa98741550e472abe6fe8cc415423a67ac2008",
+      "target_path": "reaper-migration/sources/integrated/DAK/desktop/experience-shell.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/desktop/index.html",
+      "kind": "html",
+      "blob_sha": "161d6519d55e4a90cfdd8b6fad00344c219c40453198fececc27e06d67f85ec6",
+      "target_path": "reaper-migration/sources/integrated/DAK/desktop/index.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/desktop/ivhs-identity.css",
+      "kind": "css",
+      "blob_sha": "04ee0738f13b1ec60ed3c7b24943398e8502f9298df60933cf102124550ae922",
+      "target_path": "reaper-migration/sources/integrated/DAK/desktop/ivhs-identity.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/desktop/mora-2027.css",
+      "kind": "css",
+      "blob_sha": "839ffe9ed968b84f51a3f6bfd07ea393bd353000ac38eb937716ec46d2a901ed",
+      "target_path": "reaper-migration/sources/integrated/DAK/desktop/mora-2027.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/desktop/mora-2027.js",
+      "kind": "javascript",
+      "blob_sha": "3a2ce33d2b7b9869b82e1abac26062cc25f3a80e2864e4b62bd617b7be0174ba",
+      "target_path": "reaper-migration/sources/integrated/DAK/desktop/mora-2027.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/desktop/mora-catalog.css",
+      "kind": "css",
+      "blob_sha": "99cf8fc1395d115ce18b6ee895848d0bd2f225762442f4c916c1c6ee0e4d51aa",
+      "target_path": "reaper-migration/sources/integrated/DAK/desktop/mora-catalog.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/desktop/mora-catalog.js",
+      "kind": "javascript",
+      "blob_sha": "2980501b44c89189c80f76f05318944661116220325f51c770a2c2f17254b283",
+      "target_path": "reaper-migration/sources/integrated/DAK/desktop/mora-catalog.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/desktop/mora-cinematic.css",
+      "kind": "css",
+      "blob_sha": "dfc8a2392c54381314956de5917eec82fef3279b7c721405bb064d642ac7bfba",
+      "target_path": "reaper-migration/sources/integrated/DAK/desktop/mora-cinematic.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/desktop/mora-cinematic.js",
+      "kind": "javascript",
+      "blob_sha": "ac8844962e44d34cb49e0e1d064953316d8b6fe5d395b76a22484b89bb91f682",
+      "target_path": "reaper-migration/sources/integrated/DAK/desktop/mora-cinematic.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/desktop/mora-figma-native-v3.css",
+      "kind": "css",
+      "blob_sha": "906c2927eb5293616b40f503c55930b8e0a0878e1018901ae6eea9a9d24040c1",
+      "target_path": "reaper-migration/sources/integrated/DAK/desktop/mora-figma-native-v3.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/desktop/mora-spatial/app.js",
+      "kind": "javascript",
+      "blob_sha": "7cb40b89bfe74e2bbb6dafc0cf97912e5602f8250119e76909d10cfb5c3b3471",
+      "target_path": "reaper-migration/sources/integrated/DAK/desktop/mora-spatial/app.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/desktop/mora-spatial/index.html",
+      "kind": "html",
+      "blob_sha": "f98899bcfb42ace8f332b5b5f0b55ca3556333bfa0178a2e0a446ec8b03d8b71",
+      "target_path": "reaper-migration/sources/integrated/DAK/desktop/mora-spatial/index.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/desktop/mora-spatial/styles.css",
+      "kind": "css",
+      "blob_sha": "2464b650c3a4d34691edcdee841e87d77df9b80695cadf5f3e98f1852fe71adf",
+      "target_path": "reaper-migration/sources/integrated/DAK/desktop/mora-spatial/styles.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/desktop/newsroom/index.html",
+      "kind": "html",
+      "blob_sha": "d8997c7208f918669604a19ecbb33a469a8e7a66c19d8717aaf54751519263c6",
+      "target_path": "reaper-migration/sources/integrated/DAK/desktop/newsroom/index.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/desktop/newsroom/newsroom.css",
+      "kind": "css",
+      "blob_sha": "234ac704a60a9729630cc5b3e245628616ac56bae34fa34bc1c4003ecb805f80",
+      "target_path": "reaper-migration/sources/integrated/DAK/desktop/newsroom/newsroom.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/desktop/newsroom/newsroom.js",
+      "kind": "javascript",
+      "blob_sha": "aad3f4c0aac3cbc88a2a6835ae6d9cd3142edfe3221dd5906baf692bd54453da",
+      "target_path": "reaper-migration/sources/integrated/DAK/desktop/newsroom/newsroom.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/desktop/pomni/index.html",
+      "kind": "html",
+      "blob_sha": "d6aa379c7162d5756ee48070dda2e68477dab7646ef18058e40b2fb86ef93021",
+      "target_path": "reaper-migration/sources/integrated/DAK/desktop/pomni/index.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/desktop/shell-ux-a11y.js",
+      "kind": "javascript",
+      "blob_sha": "909c5ce4602d3ac6ee55a50ef4fe83474834aac9c4f79e7d252b39bde96faf50",
+      "target_path": "reaper-migration/sources/integrated/DAK/desktop/shell-ux-a11y.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/desktop/shell-ux.css",
+      "kind": "css",
+      "blob_sha": "599d9c4587bf5b4386fe73df3dac4ca05ec0bf5945c121108083eb212f40d2e6",
+      "target_path": "reaper-migration/sources/integrated/DAK/desktop/shell-ux.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/desktop/shell-ux.js",
+      "kind": "javascript",
+      "blob_sha": "2414a0cce72afa70f53c409da1b77875f69cd751276978b46200c4710f7c6ed8",
+      "target_path": "reaper-migration/sources/integrated/DAK/desktop/shell-ux.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/desktop/styles.css",
+      "kind": "css",
+      "blob_sha": "af71c96315512629e47559ffa8178134783eb6c47242d2f0c34065eb464bcfdf",
+      "target_path": "reaper-migration/sources/integrated/DAK/desktop/styles.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/desktop/system-app-contract.js",
+      "kind": "javascript",
+      "blob_sha": "a9963046d801dae1012bb881478741fc53eba6de67570834cb8ffc00a70ca872",
+      "target_path": "reaper-migration/sources/integrated/DAK/desktop/system-app-contract.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/desktop/system-apps.css",
+      "kind": "css",
+      "blob_sha": "028de4b9d6ef26bfb16fa40ac4da7541d925e9edc3f96b306dba3d52c0c81a75",
+      "target_path": "reaper-migration/sources/integrated/DAK/desktop/system-apps.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/desktop/system-apps.js",
+      "kind": "javascript",
+      "blob_sha": "0cc07c11410e43945f4beea03c686eb4a72f47edfb729f98bc4ce2021bf00e6c",
+      "target_path": "reaper-migration/sources/integrated/DAK/desktop/system-apps.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/desktop/technical-atlas.css",
+      "kind": "css",
+      "blob_sha": "0460aa0705ab7c9688f7c49585478af448bef105c1142b12a937a7eaea71df75",
+      "target_path": "reaper-migration/sources/integrated/DAK/desktop/technical-atlas.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/desktop/uiux-premium-2027.css",
+      "kind": "css",
+      "blob_sha": "e79213160081c106e954c8fa9cf1840f35382b6430f19baee7739768406e3670",
+      "target_path": "reaper-migration/sources/integrated/DAK/desktop/uiux-premium-2027.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/desktop/uiux-v2.css",
+      "kind": "css",
+      "blob_sha": "b22c4c15e134095eed8ab6d2cbaf2f1c8968b91934840d0b99e932b122d25c4a",
+      "target_path": "reaper-migration/sources/integrated/DAK/desktop/uiux-v2.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/docs/screenshot-atlas/index.html",
+      "kind": "html",
+      "blob_sha": "118664e6be9fd70df99ce6e862fba79b65fb5b33a9906ba368a0322105612643",
+      "target_path": "reaper-migration/sources/integrated/DAK/docs/screenshot-atlas/index.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/ecosystem/desktop-demo/index.html",
+      "kind": "html",
+      "blob_sha": "7c643da85f8150b4ceda054620332f06a8e6a253b41f2b0ecc1a16503d4432fa",
+      "target_path": "reaper-migration/sources/integrated/DAK/ecosystem/desktop-demo/index.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/ecosystem/desktop-demo/mora-home.html",
+      "kind": "html",
+      "blob_sha": "00ebdcabb24cc80a6fbb775b720c5fe7762bbb970fd754af1c3a033e59409f4c",
+      "target_path": "reaper-migration/sources/integrated/DAK/ecosystem/desktop-demo/mora-home.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/ecosystem/mora/aether-win03.css",
+      "kind": "css",
+      "blob_sha": "481ac189297aa7169d5e801ee3a52d2de349e4705290c936989123f37c46c8e2",
+      "target_path": "reaper-migration/sources/integrated/DAK/ecosystem/mora/aether-win03.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/ecosystem/mora/aether-win03.html",
+      "kind": "html",
+      "blob_sha": "3a20cb0fbcf71d854bc83b015765c801d8fe9d46ce1e37d8d6ab9606fa4a84e4",
+      "target_path": "reaper-migration/sources/integrated/DAK/ecosystem/mora/aether-win03.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/ecosystem/mora/aether-win03.js",
+      "kind": "javascript",
+      "blob_sha": "261f6c6cbda709ca26f35a5b53adbe2e0b9660d06dada5aa0ee5ade8acebaead",
+      "target_path": "reaper-migration/sources/integrated/DAK/ecosystem/mora/aether-win03.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/ecosystem/mora/app.js",
+      "kind": "javascript",
+      "blob_sha": "e423c68ee5160a95bd33e5537bc727f27bc004220b388ae6986ad7248e6f0c59",
+      "target_path": "reaper-migration/sources/integrated/DAK/ecosystem/mora/app.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/ecosystem/mora/commons-catalog.js",
+      "kind": "javascript",
+      "blob_sha": "2bb83c4662dc45b4fa6cf130bd8ee97f1e5987daab4559aee0d1659694fee619",
+      "target_path": "reaper-migration/sources/integrated/DAK/ecosystem/mora/commons-catalog.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/ecosystem/mora/continuity-panel.js",
+      "kind": "javascript",
+      "blob_sha": "d818a91ade9c73b076743f2bf49e8f1c00439191f6ce64a2350b655291845964",
+      "target_path": "reaper-migration/sources/integrated/DAK/ecosystem/mora/continuity-panel.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/ecosystem/mora/core.js",
+      "kind": "javascript",
+      "blob_sha": "1768f6ec05dc0af34f1f9b131b8ab3e38d1906ef46dfb82a47a8ec20ec54ff02",
+      "target_path": "reaper-migration/sources/integrated/DAK/ecosystem/mora/core.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/ecosystem/mora/index.html",
+      "kind": "html",
+      "blob_sha": "3aed6946b7e4292ccb3a10d9b6fb054f1f8c76ae6785fd0c49f40b788a893e9f",
+      "target_path": "reaper-migration/sources/integrated/DAK/ecosystem/mora/index.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/ecosystem/mora/local-store.js",
+      "kind": "javascript",
+      "blob_sha": "22f80b53a2b69084eabcda068ebeb8d4bf7d0149c2f0990b282b52c7166fc4c1",
+      "target_path": "reaper-migration/sources/integrated/DAK/ecosystem/mora/local-store.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/ecosystem/mora/manifest.webmanifest",
+      "kind": "webmanifest",
+      "blob_sha": "acd734767ce9124de13afc3235107de6105bf99f7e4c7fc9302d067014429272",
+      "target_path": "reaper-migration/sources/integrated/DAK/ecosystem/mora/manifest.webmanifest.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/ecosystem/mora/mora-v3-system-apps.js",
+      "kind": "javascript",
+      "blob_sha": "62153c9fe887e641a428aaeee51f18c2cd6bf8a3496dd9f99ddeb4763f14ab46",
+      "target_path": "reaper-migration/sources/integrated/DAK/ecosystem/mora/mora-v3-system-apps.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/ecosystem/mora/noo-lan-policy.js",
+      "kind": "javascript",
+      "blob_sha": "4dcba03988bc365a965f71013a755339b7b2027dd391d66307b40ced424efa5f",
+      "target_path": "reaper-migration/sources/integrated/DAK/ecosystem/mora/noo-lan-policy.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/ecosystem/mora/noo-lan.js",
+      "kind": "javascript",
+      "blob_sha": "e2223e1d1a8dd5fb6de00e956c40822014b39242208da7852d6eb8cbf066b83e",
+      "target_path": "reaper-migration/sources/integrated/DAK/ecosystem/mora/noo-lan.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/ecosystem/mora/seamvault.js",
+      "kind": "javascript",
+      "blob_sha": "a443ef8fc894cc9b282732103cf196f611639931aabd7c1245964088475b959f",
+      "target_path": "reaper-migration/sources/integrated/DAK/ecosystem/mora/seamvault.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/ecosystem/mora/service-worker.js",
+      "kind": "javascript",
+      "blob_sha": "fc1618f005aca6d56642c4404c75be1ac7deae4faf8dd405d45f3baadad45131",
+      "target_path": "reaper-migration/sources/integrated/DAK/ecosystem/mora/service-worker.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/ecosystem/mora/settings-center.js",
+      "kind": "javascript",
+      "blob_sha": "c2f6c8f5d37b74111c60627555078340b2868a280e1eb5d5030d0992c89a463a",
+      "target_path": "reaper-migration/sources/integrated/DAK/ecosystem/mora/settings-center.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/ecosystem/mora/shell-control.js",
+      "kind": "javascript",
+      "blob_sha": "626faa218cd8071f473ed0f3b37c9a534905c8af62bdb4e997f8e1b39af1db72",
+      "target_path": "reaper-migration/sources/integrated/DAK/ecosystem/mora/shell-control.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/ecosystem/mora/styles.css",
+      "kind": "css",
+      "blob_sha": "27f7edfdf2db72b5f119723961c8f3e926a24e81719f9a4924d2c731d3fda2e3",
+      "target_path": "reaper-migration/sources/integrated/DAK/ecosystem/mora/styles.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/ecosystem/mora/tests/commons.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "2e5f184e4f85bc1d2e94ca281359d8e78c5a06735194fad3a52ae6c017162703",
+      "target_path": "reaper-migration/sources/integrated/DAK/ecosystem/mora/tests/commons.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/ecosystem/mora/tests/continuity-panel.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "c59e4ab05311284ce4d990ad0bd770680771d8d066799b37e5b2aa7bd813ccdc",
+      "target_path": "reaper-migration/sources/integrated/DAK/ecosystem/mora/tests/continuity-panel.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/ecosystem/mora/tests/contract.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "813565749c8720bca0b226511d5627a3600466e72e76f1eb62ded331ad9b89bf",
+      "target_path": "reaper-migration/sources/integrated/DAK/ecosystem/mora/tests/contract.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/ecosystem/mora/tests/core.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "2b797e30716b65d980e56759886815eac0398f1625cae02c9d33c28a61a26187",
+      "target_path": "reaper-migration/sources/integrated/DAK/ecosystem/mora/tests/core.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/ecosystem/mora/tests/ecosystem-cloud-contract.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "68a9b3d11db5d59b71758305aad071f414132a33866c27fdcc7cf4bf60ec8f25",
+      "target_path": "reaper-migration/sources/integrated/DAK/ecosystem/mora/tests/ecosystem-cloud-contract.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/ecosystem/mora/tests/federation.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "8e91be3334ef78dd71086e9b1e522701aef771295619b1c66f33d30c0e3bfe44",
+      "target_path": "reaper-migration/sources/integrated/DAK/ecosystem/mora/tests/federation.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/ecosystem/mora/tests/nexus-system-services.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "67cf840010f79826f5553c33cae177a00ad492506a13098841d536a59513742f",
+      "target_path": "reaper-migration/sources/integrated/DAK/ecosystem/mora/tests/nexus-system-services.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/ecosystem/mora/tests/red-sparrow.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "e406e49b1a38a0f7d7ec46f9cd9bfd51156a016c9f87232df793804e2fa94d83",
+      "target_path": "reaper-migration/sources/integrated/DAK/ecosystem/mora/tests/red-sparrow.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/ecosystem/mora/tests/seamvault.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "602231601db984c79e7383c8671d620ee4353223213620acafb1338eafa5cf1b",
+      "target_path": "reaper-migration/sources/integrated/DAK/ecosystem/mora/tests/seamvault.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/ecosystem/mora/tools/test_mora_browser.mjs",
+      "kind": "javascript",
+      "blob_sha": "91d834f3603971e03648f024c8e6d026553c5e068558892748b1f36af6fd140f",
+      "target_path": "reaper-migration/sources/integrated/DAK/ecosystem/mora/tools/test_mora_browser.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/ecosystem/mora/tools/test_visual_refresh.mjs",
+      "kind": "javascript",
+      "blob_sha": "fdf9d269622d18dd8ef52afea5f57bb2531316fd3a6a7ab53a4de9e7b068a07b",
+      "target_path": "reaper-migration/sources/integrated/DAK/ecosystem/mora/tools/test_visual_refresh.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/ecosystem/mora/visual-refresh.css",
+      "kind": "css",
+      "blob_sha": "6f630fec2c408eec1219a8630ceb463368243cfc8ca03562a09a1ad342e75e6e",
+      "target_path": "reaper-migration/sources/integrated/DAK/ecosystem/mora/visual-refresh.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/ecosystem/neural/tools/validate_gui_neuro_profile.mjs",
+      "kind": "javascript",
+      "blob_sha": "5d5d18dc75251981d9a60dfd66464a5f0b01d5a2435a3e0061b0070ce47883d0",
+      "target_path": "reaper-migration/sources/integrated/DAK/ecosystem/neural/tools/validate_gui_neuro_profile.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/ecosystem/portal/site/index.html",
+      "kind": "html",
+      "blob_sha": "2919ebf222233f50d0432b0d0209852a28ad11c1dfead3ab00192ea0314aff9e",
+      "target_path": "reaper-migration/sources/integrated/DAK/ecosystem/portal/site/index.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/index.html",
+      "kind": "html",
+      "blob_sha": "34203f303f7c5ed44dc3f01136a7d5b4a1b39ea7221e22d4b46673a8eccbfbe6",
+      "target_path": "reaper-migration/sources/integrated/DAK/index.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/mini-apps/index.html",
+      "kind": "html",
+      "blob_sha": "eac78a305a5d704c2ad21c84a6767b8acd1de3f0dccc6c96607c0f98f1c51922",
+      "target_path": "reaper-migration/sources/integrated/DAK/mini-apps/index.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/mobile-dak/app.js",
+      "kind": "javascript",
+      "blob_sha": "24d6a26e71d1e2bdfb17ae0e6c330ef033fe930bfa50c7fac6e7e3cbcfa61280",
+      "target_path": "reaper-migration/sources/integrated/DAK/mobile-dak/app.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/mobile-dak/blackline-theme.css",
+      "kind": "css",
+      "blob_sha": "d382e2ee7db0593dcb1159285c644a1d9d9633482d40e34fff83ba2cd064181d",
+      "target_path": "reaper-migration/sources/integrated/DAK/mobile-dak/blackline-theme.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/mobile-dak/blackline.html",
+      "kind": "html",
+      "blob_sha": "110bb024ed2323f096935756f71892c0746599694e490ac259d4b43176a5cc6e",
+      "target_path": "reaper-migration/sources/integrated/DAK/mobile-dak/blackline.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/mobile-dak/bridge/anthem-host.js",
+      "kind": "javascript",
+      "blob_sha": "2c889cd16003f82cef90de1ea845985a275bf2510799a35ced70130615a9951a",
+      "target_path": "reaper-migration/sources/integrated/DAK/mobile-dak/bridge/anthem-host.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/mobile-dak/bridge/anthem-host.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "c69f2e34c39bea92ecfb08645b8ddd3ac32a45795acf66eea8649ad65425a5be",
+      "target_path": "reaper-migration/sources/integrated/DAK/mobile-dak/bridge/anthem-host.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/mobile-dak/bridge/ecosystem-catalog.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "73c49290ebeebaa20eee5a5e066dc1545fd2772454e48279c875826c94b7159b",
+      "target_path": "reaper-migration/sources/integrated/DAK/mobile-dak/bridge/ecosystem-catalog.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/mobile-dak/concept-shell.css",
+      "kind": "css",
+      "blob_sha": "aa3670151f0dcf28831a402c8e1ea846da4cfcd47527a5041b41cd2d5e12e357",
+      "target_path": "reaper-migration/sources/integrated/DAK/mobile-dak/concept-shell.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/mobile-dak/concept-visual-system.v1.css",
+      "kind": "css",
+      "blob_sha": "ee15c366332841c3443f27caf650809a5f92ecbe825612d5f7105aaf494c8153",
+      "target_path": "reaper-migration/sources/integrated/DAK/mobile-dak/concept-visual-system.v1.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/mobile-dak/downloads.html",
+      "kind": "html",
+      "blob_sha": "000afdef86558eb07e5b7fba55f9a6d105dddcde2668f8d1aacdc86c2dbaaff7",
+      "target_path": "reaper-migration/sources/integrated/DAK/mobile-dak/downloads.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/mobile-dak/downloads.js",
+      "kind": "javascript",
+      "blob_sha": "fbaa412d29b5ca1d30a0151cd5b36a0037ccea170b64084d57038cd389edfb1f",
+      "target_path": "reaper-migration/sources/integrated/DAK/mobile-dak/downloads.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/mobile-dak/index.html",
+      "kind": "html",
+      "blob_sha": "ec6faa979acad20667a819e712c16f678e1ca88fcbc16f8f653e4a23011c140c",
+      "target_path": "reaper-migration/sources/integrated/DAK/mobile-dak/index.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/mobile-dak/manifest.webmanifest",
+      "kind": "webmanifest",
+      "blob_sha": "c2bc939d91f9ca3ef337de95deae7b13b800db8105621c518c534f1997a07485",
+      "target_path": "reaper-migration/sources/integrated/DAK/mobile-dak/manifest.webmanifest.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/mobile-dak/mora-2027.css",
+      "kind": "css",
+      "blob_sha": "debe8c93e6f2fdb86c27c76368691cbfc96860e66887e1fc5bff83f0515f8b19",
+      "target_path": "reaper-migration/sources/integrated/DAK/mobile-dak/mora-2027.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/mobile-dak/scripts/verify-mobile-catalog.mjs",
+      "kind": "javascript",
+      "blob_sha": "05ddf5bbf82d379dd7bfee4a6e362763d11b52dfe44f77fdcb38e0285ddc8d89",
+      "target_path": "reaper-migration/sources/integrated/DAK/mobile-dak/scripts/verify-mobile-catalog.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/mobile-dak/shell-core.js",
+      "kind": "javascript",
+      "blob_sha": "357c7258569b703fa6f89605e40965c542e66132b78e16ada32f70ca5dbf1f7d",
+      "target_path": "reaper-migration/sources/integrated/DAK/mobile-dak/shell-core.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/mobile-dak/shell-ux.css",
+      "kind": "css",
+      "blob_sha": "fa172834e71704232203c3913dc67502593404bb2fc58a11a2327ced992cc958",
+      "target_path": "reaper-migration/sources/integrated/DAK/mobile-dak/shell-ux.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/mobile-dak/shell-ux.js",
+      "kind": "javascript",
+      "blob_sha": "f31fdb0c4f678b44d47f96e437c488f0afdb85b3eeec78e18d95526b2fe51b06",
+      "target_path": "reaper-migration/sources/integrated/DAK/mobile-dak/shell-ux.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/mobile-dak/styles.css",
+      "kind": "css",
+      "blob_sha": "9e939b0a00083f917c6f8f0fe5be2a7041b9f7ad9f6a5127a3133b79be94d90f",
+      "target_path": "reaper-migration/sources/integrated/DAK/mobile-dak/styles.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/mobile-dak/sw.js",
+      "kind": "javascript",
+      "blob_sha": "588227e25ed4152a85ce281f5930009938929a460b6884b3961ba409d75df709",
+      "target_path": "reaper-migration/sources/integrated/DAK/mobile-dak/sw.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/mobile-dak/tests/shell-contract.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "f5aaefc4083313860fedb6662d98e013f9f232690bbbaf7d9b60df86cf93811d",
+      "target_path": "reaper-migration/sources/integrated/DAK/mobile-dak/tests/shell-contract.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/mobile/anthem.tokens.css",
+      "kind": "css",
+      "blob_sha": "895801ed9a79156d3f056a8cb89744bd789495442e71f742eb58d1c73d272d84",
+      "target_path": "reaper-migration/sources/integrated/DAK/mobile/anthem.tokens.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/mora/app.js",
+      "kind": "javascript",
+      "blob_sha": "d4b266df41f45015c22d9a30ac01c5b0e767eba2b430e4c83a821c7ab96a22e0",
+      "target_path": "reaper-migration/sources/integrated/DAK/mora/app.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/mora/apps/kontexa/kontexa/web/app.css",
+      "kind": "css",
+      "blob_sha": "610e8ac1a4326033cd0a3666e8b3f8f8e16f6f49ce93e8aa4e42546391c86e3b",
+      "target_path": "reaper-migration/sources/integrated/DAK/mora/apps/kontexa/kontexa/web/app.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/mora/apps/kontexa/kontexa/web/app.js",
+      "kind": "javascript",
+      "blob_sha": "4afb5667da938b6bd0ab901f45a90a37ae0c780cd78597d5e62cec66d5bfbe11",
+      "target_path": "reaper-migration/sources/integrated/DAK/mora/apps/kontexa/kontexa/web/app.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/mora/apps/kontexa/kontexa/web/cognition.css",
+      "kind": "css",
+      "blob_sha": "56910c9ab8912af7b39030376e22fab57e357d67b7635dd9c0498e6b67da30d2",
+      "target_path": "reaper-migration/sources/integrated/DAK/mora/apps/kontexa/kontexa/web/cognition.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/mora/apps/kontexa/kontexa/web/cognition.js",
+      "kind": "javascript",
+      "blob_sha": "a2572e9264887e6cadb0cac5bcdef35efaa612d78675239cda34a9d2bc3f40f1",
+      "target_path": "reaper-migration/sources/integrated/DAK/mora/apps/kontexa/kontexa/web/cognition.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/mora/apps/kontexa/kontexa/web/index.html",
+      "kind": "html",
+      "blob_sha": "79281d290e89062c3aa035c25db3eb10c42419c1508c9eaa990267195afe860c",
+      "target_path": "reaper-migration/sources/integrated/DAK/mora/apps/kontexa/kontexa/web/index.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/mora/commons-catalog.js",
+      "kind": "javascript",
+      "blob_sha": "8e45d2a6819c6700566dca7928f147479f6166ef29817425465e474e0537d9af",
+      "target_path": "reaper-migration/sources/integrated/DAK/mora/commons-catalog.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/mora/core.js",
+      "kind": "javascript",
+      "blob_sha": "a29a804142d8ee697d69f342efc3f39e614fd83293fb8734260164546255ea31",
+      "target_path": "reaper-migration/sources/integrated/DAK/mora/core.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/mora/hardware/index.html",
+      "kind": "html",
+      "blob_sha": "5458984dc3d54c18c9de7ec51804ab6a4adac5abeb30cd4d88571f548a877174",
+      "target_path": "reaper-migration/sources/integrated/DAK/mora/hardware/index.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/mora/index.html",
+      "kind": "html",
+      "blob_sha": "efd25f9017a5eac20eacfc66b81a21d1c60d6a5ca0416c082eb2ecd2e55fccf6",
+      "target_path": "reaper-migration/sources/integrated/DAK/mora/index.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/mora/jora.js",
+      "kind": "javascript",
+      "blob_sha": "aa88350657a11b8831e558b877643879891100b9374c69ae13799fa67323b93d",
+      "target_path": "reaper-migration/sources/integrated/DAK/mora/jora.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/mora/local-store.js",
+      "kind": "javascript",
+      "blob_sha": "b1a45ecf2fd644b4c5ad48441996893e032b04807514bf1794cc3bee156b5580",
+      "target_path": "reaper-migration/sources/integrated/DAK/mora/local-store.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/mora/manifest.webmanifest",
+      "kind": "webmanifest",
+      "blob_sha": "2e2bc33c547a0dc7cb7fd4f6c0b8565d915e4ebe81bbbc391b036085204991f1",
+      "target_path": "reaper-migration/sources/integrated/DAK/mora/manifest.webmanifest.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/mora/service-worker.js",
+      "kind": "javascript",
+      "blob_sha": "8af860a61e2fd4abdc3a4ac75943240a1fb0788d88660eae987cc344b95b1d31",
+      "target_path": "reaper-migration/sources/integrated/DAK/mora/service-worker.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/mora/styles.css",
+      "kind": "css",
+      "blob_sha": "9326bd8c8b1d70cbaa18060c83e21bccda812cce4b2d431f853d2fb147089242",
+      "target_path": "reaper-migration/sources/integrated/DAK/mora/styles.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/portal/assets/portal.css",
+      "kind": "css",
+      "blob_sha": "2b7971095e22087e89f8309bfdb8de0b30a7563d727f3226f28aeceb65959b71",
+      "target_path": "reaper-migration/sources/integrated/DAK/portal/assets/portal.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/portal/index.html",
+      "kind": "html",
+      "blob_sha": "6812953849d96e582d86eaec5c23e443bceb855dc9dea8a4c81875f5e33c9eaa",
+      "target_path": "reaper-migration/sources/integrated/DAK/portal/index.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/projects/duck-everyday/app.js",
+      "kind": "javascript",
+      "blob_sha": "bc0e759042ec0f17206162a721d6ae66641605a68a67710d654627198c67a323",
+      "target_path": "reaper-migration/sources/integrated/DAK/projects/duck-everyday/app.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/projects/duck-everyday/core.mjs",
+      "kind": "javascript",
+      "blob_sha": "2a0877cb63b249c206ea69e55d928aa5191e9610abec91dd208ef7a42c723ff8",
+      "target_path": "reaper-migration/sources/integrated/DAK/projects/duck-everyday/core.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/projects/duck-everyday/index.html",
+      "kind": "html",
+      "blob_sha": "2570bdae4a5b65df0d5c4d6bd9778e02f08919249d276f72cafb1d3b531ca171",
+      "target_path": "reaper-migration/sources/integrated/DAK/projects/duck-everyday/index.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/projects/duck-everyday/manifest.webmanifest",
+      "kind": "webmanifest",
+      "blob_sha": "72e2ae8ece516b9c95732514730794e184bbfa7181d0e196e931b1b7e386cc64",
+      "target_path": "reaper-migration/sources/integrated/DAK/projects/duck-everyday/manifest.webmanifest.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/projects/duck-everyday/service-worker.js",
+      "kind": "javascript",
+      "blob_sha": "d0010f71afc46a78f8180c13a1159bd4e635e6e349ef37635294e51de0f42931",
+      "target_path": "reaper-migration/sources/integrated/DAK/projects/duck-everyday/service-worker.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/projects/duck-everyday/storage.mjs",
+      "kind": "javascript",
+      "blob_sha": "409637a89c6d4f52bb52d91ad8b2016d91776624b6094423f0c03f906cd66ed6",
+      "target_path": "reaper-migration/sources/integrated/DAK/projects/duck-everyday/storage.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/projects/duck-everyday/styles.css",
+      "kind": "css",
+      "blob_sha": "d7bfc82c8fcc4bbc015a9e6d3f9767d31ac037766081e68b2c8cb4cb71343777",
+      "target_path": "reaper-migration/sources/integrated/DAK/projects/duck-everyday/styles.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/projects/duck-everyday/tests/core.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "c0df4626e7987369ad0412568761343e7c2b7964f7dcc559023d0b063dfe5869",
+      "target_path": "reaper-migration/sources/integrated/DAK/projects/duck-everyday/tests/core.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/projects/oplague/docs/resource-allocation-500-uah.html",
+      "kind": "html",
+      "blob_sha": "2f9fd6f434d6694b4c59543e6ed9e114f987e9b561c26847bba56ca1ae87c761",
+      "target_path": "reaper-migration/sources/integrated/DAK/projects/oplague/docs/resource-allocation-500-uah.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/projects/oplague/tools/check_i18n.mjs",
+      "kind": "javascript",
+      "blob_sha": "20c058d5f21a41c5a32c84b24d18ecb5d0fc082bc6b0ccb62044a3f68c2dbc36",
+      "target_path": "reaper-migration/sources/integrated/DAK/projects/oplague/tools/check_i18n.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/projects/pytyliki/docs/resource-allocation-500-uah.html",
+      "kind": "html",
+      "blob_sha": "2f9fd6f434d6694b4c59543e6ed9e114f987e9b561c26847bba56ca1ae87c761",
+      "target_path": "reaper-migration/sources/integrated/DAK/projects/pytyliki/docs/resource-allocation-500-uah.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/projects/reaper/docs/resource-allocation-500-uah.html",
+      "kind": "html",
+      "blob_sha": "2f9fd6f434d6694b4c59543e6ed9e114f987e9b561c26847bba56ca1ae87c761",
+      "target_path": "reaper-migration/sources/integrated/DAK/projects/reaper/docs/resource-allocation-500-uah.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/projects/reaper/tests/noo_tah/conformance.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "9381dbe532bc3f1d2b1df15ddf61b2414a366c25c68dfc767c7960a65eebbf84",
+      "target_path": "reaper-migration/sources/integrated/DAK/projects/reaper/tests/noo_tah/conformance.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/projects/ventusample/docs/resource-allocation-500-uah.html",
+      "kind": "html",
+      "blob_sha": "2f9fd6f434d6694b4c59543e6ed9e114f987e9b561c26847bba56ca1ae87c761",
+      "target_path": "reaper-migration/sources/integrated/DAK/projects/ventusample/docs/resource-allocation-500-uah.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/projects/ventusample/tools/check_i18n.mjs",
+      "kind": "javascript",
+      "blob_sha": "20c058d5f21a41c5a32c84b24d18ecb5d0fc082bc6b0ccb62044a3f68c2dbc36",
+      "target_path": "reaper-migration/sources/integrated/DAK/projects/ventusample/tools/check_i18n.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/projects/vertical-wardrobe/ai.js",
+      "kind": "javascript",
+      "blob_sha": "291d02ef8d01286256ffd696db1d0320a08d3e9a41c24f9a9d09883ae34927c3",
+      "target_path": "reaper-migration/sources/integrated/DAK/projects/vertical-wardrobe/ai.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/projects/vertical-wardrobe/app.js",
+      "kind": "javascript",
+      "blob_sha": "7b922c81f86ab105afb177010afee53fea628cbd5255cc3cb4c9201b80f19495",
+      "target_path": "reaper-migration/sources/integrated/DAK/projects/vertical-wardrobe/app.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/projects/vertical-wardrobe/index.html",
+      "kind": "html",
+      "blob_sha": "8689e210d7bf1a6f7f802b06f203577d1454f4f5a82f27403e2e3c3408efa31e",
+      "target_path": "reaper-migration/sources/integrated/DAK/projects/vertical-wardrobe/index.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/projects/vertical-wardrobe/style.css",
+      "kind": "css",
+      "blob_sha": "c1fd339a913bec453717f4aa2e48ca03b1b207364ac3a908fa02566ecdbec6da",
+      "target_path": "reaper-migration/sources/integrated/DAK/projects/vertical-wardrobe/style.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/prototype/mora-home.html",
+      "kind": "html",
+      "blob_sha": "f7ad376bcf72ac73a9175e682089c0c74084fbf80ce0865913adc421e2917d51",
+      "target_path": "reaper-migration/sources/integrated/DAK/prototype/mora-home.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/scripts/mora-demo-server.mjs",
+      "kind": "javascript",
+      "blob_sha": "dd297c39e3800677535251feef7b8c44c5b93ddcc374b2b3126471527dcc6e3a",
+      "target_path": "reaper-migration/sources/integrated/DAK/scripts/mora-demo-server.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/site/index.html",
+      "kind": "html",
+      "blob_sha": "21a0bfed1ff127677360fe51d3573930df2b29df25db514af1fa7cafb4eecfb9",
+      "target_path": "reaper-migration/sources/integrated/DAK/site/index.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/aether-win03.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "304bf3c50641fe9e581ff365d3a461e0a34a733968b6377efbbec7ad5e96157b",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/aether-win03.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/dak-anthem-blackline.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "34ca3ffe77c9ed5f3c73b6b08d8b6441b4bb8c2b41cd145bcfdc893664fab38c",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/dak-anthem-blackline.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/dak-anthem-shell.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "fda5559799c06c39a11052cd27fbc89ec4e06c75c7a7d79074136b101e0784a9",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/dak-anthem-shell.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/desktop-shell-ux-a11y.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "b5c6c0b2feba0e914a296bbf80d75678fe5aee494f83566a99d9091b3af3c88a",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/desktop-shell-ux-a11y.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/ecosystem-federation.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "2e65556082a3987f3283461ed4bf69981136a73a4ed7e46da72231ada9c705e9",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/ecosystem-federation.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/experience-shell.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "3272c83e3264d3f0c5b67125b158d9226e0554c1474bc05a089086fd05360c8a",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/experience-shell.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/ivan-vhs-ecosystem-mesh.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "3011c4a863d0434f16bdcf0ee69ae76aa33e1c61217d51aca0ee88d96ebc9de7",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/ivan-vhs-ecosystem-mesh.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/jora-ui.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "bab087e2d2e3aa77cc6f9cc00666ffa4f621e42f827e8a58d2d9f55775dfb144",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/jora-ui.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/mobile-catalog.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "2695ab482376b3d82a863cf2ecb3ed5f8d3a5b1ca21b023183db3f274ba050da",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/mobile-catalog.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/mobile-ecosystem.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "289a2877ffdfc39b1d9b836f26837920b8f32fe99311ddf953d948419fbb055e",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/mobile-ecosystem.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/mora-2027-visual-system.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "abe0d0e22c86ef7f6a134edc45f1625d12768aa5123944203f6067ad4a2c1f63",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/mora-2027-visual-system.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/mora-belle.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "84a9fb42cceaa1ea9e493aba1a014e0ceb5cb224052064d204db879270423955",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/mora-belle.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/mora-categories.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "b75d3227b80baf486be8d184ce76ca95e9a0a9727b758fc5f60e690155ed1af2",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/mora-categories.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/mora-cinematic.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "d26f1c0f6ad487572b4236952913d8abe3141dd60fca43bb6b39c6f71da6e783",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/mora-cinematic.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/mora-commons.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "d91dacc4c6559b03e1604ff5fcaf276e9960498b996a11fa0c4a9a3b9a74dc23",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/mora-commons.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/mora-compatibility.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "1ac0bcd91fdae87fe5025e8493a9717ac937e82608fa29329b749cef6744dd61",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/mora-compatibility.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/mora-concrete-thump.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "5dc63d08858c1cd982c951a3811a9b0285671199301a7bbcd6d643af6b4718ff",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/mora-concrete-thump.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/mora-console.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "7c5956d507e706ef9d3c19e12cde11f465d1d0b6bd25843f9a5df3e88b07edf9",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/mora-console.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/mora-contract.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "44a4470e835d59dc1ed38b17ac3d0715388d42d021c19309b30bfecf04e9b88c",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/mora-contract.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/mora-core.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "26de7de3bf4149424b7a119b0ed9e2d98a5f407973206820b56180e47734e204",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/mora-core.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/mora-desktop-demo.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "51526d8ba0139deed3e0ab34ba3ee7a6e7189883ccf8c4f00f2eb8e09683e5f8",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/mora-desktop-demo.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/mora-ecosystem-cloud-contract.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "acaa4820c48be65db139545d696a6f6583598c575324873e3f26acb71f09a418",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/mora-ecosystem-cloud-contract.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/mora-experience-v1.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "18c8ccdf3c6ad484166619f89c5f9b65a9272fcfc009cc544f4155b34057b82e",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/mora-experience-v1.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/mora-federation.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "73deecb1ed478482ae05225a331fdb1b071731995d361f9b1cc6296a3950bfeb",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/mora-federation.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/mora-hardware.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "ba9fd7726067b13f3c760de7b36ae01555147956ba90ce5349b5d5233cd017d8",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/mora-hardware.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/mora-host-bridge.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "cf3f013a47394c667fe328e178db6743f40c62d2dcb17df4cbc84dee9526d604",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/mora-host-bridge.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/mora-i18n.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "bba7e6d46ae401417f92cc7333eb0522bfcb6d6659b497c5b583a63a56367250",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/mora-i18n.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/mora-jora.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "103112a1003ae3e33a3acce8faf226b4af699b86dd95c07a06c00141b3d9805e",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/mora-jora.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/mora-katyuhen.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "a583fdd418f59e3da8282dd4ac744bdfef8b78cebd2dbd873653f0f5e94cb229",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/mora-katyuhen.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/mora-local-store.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "b0856b1df2f1e8cdb23f4925194ac114db5070f559bd633926e0ae93c8aaf567",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/mora-local-store.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/mora-news-core.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "39cb8a1b0ca27210ebb32829cab4b2739ce2a0e56aaa7239d5a441fc20650b06",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/mora-news-core.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/mora-news-feed.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "98f8e99546f65f1bccde660959b0283ca99d17760429485f8dcd5667c85ce5af",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/mora-news-feed.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/mora-nexus-federation.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "7841702d5305b794f8766c645f5b0110a9bc732282de3382dbee7e3cb787b005",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/mora-nexus-federation.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/mora-nexus-system-services.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "d05087dec5fe620ab6cf8db3ecd0390d1dd148388faf135078ef64ffdaa73af5",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/mora-nexus-system-services.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/mora-personal-suite.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "7b43b403dbd7ffe4aa35ae55b8fcc3d021ac4e1ce1f698d1292b80c75fd28121",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/mora-personal-suite.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/mora-platform.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "b57e2f645b152934ff74d659e575764a0460e293958005ff669438d958f84420",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/mora-platform.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/mora-red-sparrow.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "844e198893bffc0e024f7b6cfe1a9fd67cac45cb982d03aec0d0c1c7270a38db",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/mora-red-sparrow.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/mora-runtime-manager.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "da83a7a4dc7ec6a3a32938643c568f585a408aa721285de33a8724d4cff60298",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/mora-runtime-manager.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/mora-shell-control.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "10c32126012d3413ad8bcd3bac802ff2c8b397211e4badd8c8d097b4b83e1500",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/mora-shell-control.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/mora-spatial-lab.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "08c86991f1bda9c3b23473289044b4484d2c9d406a1a657128cdc359bb433a61",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/mora-spatial-lab.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/mora-system-app-suite.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "28ce1c1c7e9001486603faae3156e67e5ef9d1c96b0dd6ce12ee8cd71882cfb6",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/mora-system-app-suite.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/mora-system-apps.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "f2d9c2ab2ea21d796c69a6287a15737b9e5c6d3a8b8f91f7f7782dc287645847",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/mora-system-apps.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/mora-theme-contract.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "b77e8a0871c70c3f6dd890fadc883c3dc84346303a6015cd5019360503a67833",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/mora-theme-contract.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/mora-ui-contract.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "7adb9a7891652f112acd01e323411bc5017a64c41eeac7264c2d98c267a3458e",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/mora-ui-contract.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/mora-v3-system-apps.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "84c30c6bde0be0b0b06687656fb411f848a1e776308617fcc90b48a03509930b",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/mora-v3-system-apps.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/mora-vendored-sources.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "d0a755ca284d6b47b8fb2161ee14b377c72591c4b7bc2fcc9a59ec8e9a928f65",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/mora-vendored-sources.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/mora-workspace.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "afd758474ad74e3b9ac5f2fb6036266cfa540d0f460cddfcd49ca6a20b74959d",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/mora-workspace.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/noo-lan.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "eb54df21249250b100aa84fef7fc725538c9fb7352aad8a1886b280f6cf58891",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/noo-lan.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/pomni-workspace.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "c273850f5ea2c8d2795900d7239dbefdfa9f5c21cf72cf22f70791022f334895",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/pomni-workspace.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/project-ladder.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "e8d884c1ff4be0b78fd8e8360c0034e02b477ca99e8672da7b31c52dcc402d09",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/project-ladder.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/reaper-os-dependency-graph.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "ebc2e34cc436771eae0d5c6e20a3c34807827f6a382b9bb944accb0f3c6dc787",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/reaper-os-dependency-graph.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/repository-layout.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "20db6d458fbcf4993e23ec6228be619baf58d60125a705ae60c58f0159c92e71",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/repository-layout.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/repository-os.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "e76c57e6e7cb74aa7537d9660088689b548b1578cb2f87a5900cef67018f10cd",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/repository-os.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/settings_center.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "1122f34ce80bd843aa434da14557782fae609471a639a4bffe28084adf653faf",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/settings_center.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/software-taxonomy.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "184bfc4546a01bf494539d875f4a7969bb71cb4b891552ce3797812b12c0dc07",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/software-taxonomy.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/toolchain-conformance.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "6bf34a9e552224f475c3b025a1db6c4e142cf792652fc89c8bf2eb303f16feb1",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/toolchain-conformance.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/traceability.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "98c7c16d857a65d0ced65231ac1586c559e88a0eea076fdcbdd29c293bcc2f32",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/traceability.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tests/ui-foundry.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "0b8f724d67ddb0db3150e3dce65562f0e568ae93c2317517280cb8ca8b0ae56d",
+      "target_path": "reaper-migration/sources/integrated/DAK/tests/ui-foundry.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tools/check_i18n.mjs",
+      "kind": "javascript",
+      "blob_sha": "6d7a9845662ebfdd5051b0853e0758e1736c5f7f226c2920dd89344109c046f4",
+      "target_path": "reaper-migration/sources/integrated/DAK/tools/check_i18n.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tools/desktop-qa/capture-browser-atlas.mjs",
+      "kind": "javascript",
+      "blob_sha": "ecd322fe9c142bae62ec391c7de0b6723fd4ef999eb1a072ecbfc974820a1d52",
+      "target_path": "reaper-migration/sources/integrated/DAK/tools/desktop-qa/capture-browser-atlas.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tools/mora-art/index.html",
+      "kind": "html",
+      "blob_sha": "4cd1cbc4a23fc1dcd5a499041efd36d8d603550f7569e970675f1efe6bbea412",
+      "target_path": "reaper-migration/sources/integrated/DAK/tools/mora-art/index.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tools/mora-art/validate.mjs",
+      "kind": "javascript",
+      "blob_sha": "4184a744f3aa82bf3fb487d0a1a1359a590f9584590893b24f3996a2bdb25699",
+      "target_path": "reaper-migration/sources/integrated/DAK/tools/mora-art/validate.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tools/screenshot-atlas/capture.mjs",
+      "kind": "javascript",
+      "blob_sha": "b196d248baa3c369adf8618e8e7e159c0924fe759ed0c743893144a14c856f84",
+      "target_path": "reaper-migration/sources/integrated/DAK/tools/screenshot-atlas/capture.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tools/test_mora_browser.mjs",
+      "kind": "javascript",
+      "blob_sha": "c1f1c973fd2e271d4c72c4247c9a83288a6e7e20debbb2b308cb23885fec3d52",
+      "target_path": "reaper-migration/sources/integrated/DAK/tools/test_mora_browser.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tools/ui-foundry/app.mjs",
+      "kind": "javascript",
+      "blob_sha": "e603dc6b3a113086d915642509148b2199093b69bdb5c1e7660d8e1c51b72770",
+      "target_path": "reaper-migration/sources/integrated/DAK/tools/ui-foundry/app.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tools/ui-foundry/engine.mjs",
+      "kind": "javascript",
+      "blob_sha": "c0c06e085ebdbb9fce5a2785b6dedb145fd0f2cf1c397bf9df8679f33310c346",
+      "target_path": "reaper-migration/sources/integrated/DAK/tools/ui-foundry/engine.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tools/ui-foundry/foundry.css",
+      "kind": "css",
+      "blob_sha": "cbf9e1daa63f6865258dd6956eaaa858a61a9a46b9eb244f22a33e602f18e029",
+      "target_path": "reaper-migration/sources/integrated/DAK/tools/ui-foundry/foundry.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tools/ui-foundry/index.html",
+      "kind": "html",
+      "blob_sha": "04d446172cf79d19fa6d5299c4c286ec0034a8cb0cd417f1b8d01150d757b70c",
+      "target_path": "reaper-migration/sources/integrated/DAK/tools/ui-foundry/index.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tools/validate_continuity_doctrine.mjs",
+      "kind": "javascript",
+      "blob_sha": "d8d8b5e2d3affb5ff14d618dea71d162de0727a7871fb05a821972170728024e",
+      "target_path": "reaper-migration/sources/integrated/DAK/tools/validate_continuity_doctrine.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tools/validate_ecosystem.mjs",
+      "kind": "javascript",
+      "blob_sha": "f7ec44a699626bff5620256cb8965027f8cc533666a75fd25efe495bdee0a354",
+      "target_path": "reaper-migration/sources/integrated/DAK/tools/validate_ecosystem.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tools/validate_full_system_roadmap.mjs",
+      "kind": "javascript",
+      "blob_sha": "376117a515b1023761a1688f5e1145200daff86bc421459bd934cdc3f18c8bf5",
+      "target_path": "reaper-migration/sources/integrated/DAK/tools/validate_full_system_roadmap.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tools/validate_gui_neuro_profile.mjs",
+      "kind": "javascript",
+      "blob_sha": "5d5d18dc75251981d9a60dfd66464a5f0b01d5a2435a3e0061b0070ce47883d0",
+      "target_path": "reaper-migration/sources/integrated/DAK/tools/validate_gui_neuro_profile.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tools/validate_ivan_vhs_mesh.mjs",
+      "kind": "javascript",
+      "blob_sha": "6b736dd81af39741526dbbd8addb9f00bb01712d0ba1d84db1836d1c63b28b5c",
+      "target_path": "reaper-migration/sources/integrated/DAK/tools/validate_ivan_vhs_mesh.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tools/validate_project_ladder.mjs",
+      "kind": "javascript",
+      "blob_sha": "91b2e378fa5b709eca656120e8fab87d513166d8a33c735e5689ab2697a3be6b",
+      "target_path": "reaper-migration/sources/integrated/DAK/tools/validate_project_ladder.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tools/validate_reaper_os_dependency_graph.mjs",
+      "kind": "javascript",
+      "blob_sha": "904737cc00a9badfb0d67ea04a7bf16012b41021fce69c497c4da37ec86d386c",
+      "target_path": "reaper-migration/sources/integrated/DAK/tools/validate_reaper_os_dependency_graph.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tools/validate_repository_layout.mjs",
+      "kind": "javascript",
+      "blob_sha": "8ddee2377dc02f3ecf67a0773ae27bd152cbe402cbd973880de82444c5da94da",
+      "target_path": "reaper-migration/sources/integrated/DAK/tools/validate_repository_layout.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tools/validate_repository_os.mjs",
+      "kind": "javascript",
+      "blob_sha": "1eceed048cc522e0faadab45f81f035f7e355b8e2b05cfae25bddc89abe3d985",
+      "target_path": "reaper-migration/sources/integrated/DAK/tools/validate_repository_os.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tools/validate_software_taxonomy.mjs",
+      "kind": "javascript",
+      "blob_sha": "7d6a6be32bc80df651b3eb57ff0b5d170ec56f6591128e4f659b29ebebfc1e29",
+      "target_path": "reaper-migration/sources/integrated/DAK/tools/validate_software_taxonomy.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tools/validate_toolchain_conformance.mjs",
+      "kind": "javascript",
+      "blob_sha": "82473240106eeb8937ce53d56fad530fb23ea63e0aa3cdaafc9f69da40580085",
+      "target_path": "reaper-migration/sources/integrated/DAK/tools/validate_toolchain_conformance.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/DAK/tools/validate_traceability.mjs",
+      "kind": "javascript",
+      "blob_sha": "3b52925937375320a2aa7770b39cbf8c7f925eba3a02f945ccaa71f8f05a6fd6",
+      "target_path": "reaper-migration/sources/integrated/DAK/tools/validate_traceability.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/.github/scripts/browser-visual-regression.mjs",
+      "kind": "javascript",
+      "blob_sha": "fe7043d5dd2ab67b9f3d82d9ab68d2cb75e03503b9becde5f1b9bb981f0e3b6a",
+      "target_path": "reaper-migration/sources/integrated/Reaper/.github/scripts/browser-visual-regression.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/.github/scripts/pno-independent-review.mjs",
+      "kind": "javascript",
+      "blob_sha": "6b350892b444c26c797c53dcdbfe806080e64652ed8a9c813d22dca6e70dfd2e",
+      "target_path": "reaper-migration/sources/integrated/Reaper/.github/scripts/pno-independent-review.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/.github/scripts/pno-independent-review.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "f615bad303e2716787e6a473485f808008047e3d504106c344819e745fcb0336",
+      "target_path": "reaper-migration/sources/integrated/Reaper/.github/scripts/pno-independent-review.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/applications/memento/app.js",
+      "kind": "javascript",
+      "blob_sha": "cccf9c5e241570220fab650e065e248fbddf58b7e10887baeafea466f7b991b0",
+      "target_path": "reaper-migration/sources/integrated/Reaper/applications/memento/app.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/applications/memento/index.html",
+      "kind": "html",
+      "blob_sha": "6dd0c17092c32ac48e67f69aab3f813487e6747036fad8c524db16c0e706e971",
+      "target_path": "reaper-migration/sources/integrated/Reaper/applications/memento/index.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/applications/memento/manifest.webmanifest",
+      "kind": "webmanifest",
+      "blob_sha": "97f55dde71ff56679c3d744b2345fb58ae3166a44d0af4cabd96f98e2dca9e7b",
+      "target_path": "reaper-migration/sources/integrated/Reaper/applications/memento/manifest.webmanifest.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/applications/memento/policy.js",
+      "kind": "javascript",
+      "blob_sha": "946efba24c0d6f8deaa26ad3bfcab22963ae9cce06170e9cd070bb3f3b9c30fc",
+      "target_path": "reaper-migration/sources/integrated/Reaper/applications/memento/policy.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/applications/memento/scripts/build.mjs",
+      "kind": "javascript",
+      "blob_sha": "3349cc724daea8fcfedce75aedff771655dc54ccda37979bb01f133577ecc410",
+      "target_path": "reaper-migration/sources/integrated/Reaper/applications/memento/scripts/build.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/applications/memento/styles-part-2.css",
+      "kind": "css",
+      "blob_sha": "c3a58876ff434b6c6a9f701a2d496ba0d79389c2c00054de9a399a6ab71e3ea4",
+      "target_path": "reaper-migration/sources/integrated/Reaper/applications/memento/styles-part-2.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/applications/memento/styles-part-3.css",
+      "kind": "css",
+      "blob_sha": "b0081d7ed7445dff637eb0691614d3337a692d9495a8ca76066a9588c10d88e7",
+      "target_path": "reaper-migration/sources/integrated/Reaper/applications/memento/styles-part-3.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/applications/memento/styles-part-4.css",
+      "kind": "css",
+      "blob_sha": "0087e7ba3911fb513735674cb97f20e94a42685e01b5223e47eabc6c10508d4b",
+      "target_path": "reaper-migration/sources/integrated/Reaper/applications/memento/styles-part-4.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/applications/memento/styles.css",
+      "kind": "css",
+      "blob_sha": "3a99b00e4bd1d91573fa100e093f93078f3e6bddf439aebee9c5a2b6315c3a87",
+      "target_path": "reaper-migration/sources/integrated/Reaper/applications/memento/styles.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/applications/memento/sw.js",
+      "kind": "javascript",
+      "blob_sha": "668de226c4d4e6f89eab2aa1ad3b546291b4e3bae70e02155032de00aabd0eb3",
+      "target_path": "reaper-migration/sources/integrated/Reaper/applications/memento/sw.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/applications/memento/tests/policy.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "0a89418e80d2eb65699284f151fe888538a5e2886432a554e3c85e56865f5760",
+      "target_path": "reaper-migration/sources/integrated/Reaper/applications/memento/tests/policy.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/assets/identity/tokens.css",
+      "kind": "css",
+      "blob_sha": "ef37ef3575213f1d25e32dba533fc12b3559a14d049ba9e2bea9ded5de844221",
+      "target_path": "reaper-migration/sources/integrated/Reaper/assets/identity/tokens.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/control-center/app.js",
+      "kind": "javascript",
+      "blob_sha": "cfe508a496a5ea8d9b0aae746538fd37b31bf075300332976432886e65f11c8f",
+      "target_path": "reaper-migration/sources/integrated/Reaper/control-center/app.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/control-center/index.html",
+      "kind": "html",
+      "blob_sha": "f2a4251f265f03b3a9c6aa599dfa6db4352c3d416ccc079345dc9f31c3250807",
+      "target_path": "reaper-migration/sources/integrated/Reaper/control-center/index.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/control-center/styles.css",
+      "kind": "css",
+      "blob_sha": "6488567ab1d07335ca9aa490cd0c002120f3839f0dd26a261e71850bfc617379",
+      "target_path": "reaper-migration/sources/integrated/Reaper/control-center/styles.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/design-system/concept-visual-system.v1.css",
+      "kind": "css",
+      "blob_sha": "e46b0a21f31ba2fcae941df7d6d6a0e26088ab4dc53296edc6bd0d0ab626a41a",
+      "target_path": "reaper-migration/sources/integrated/Reaper/design-system/concept-visual-system.v1.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/design-system/east-coast-night-v1.css",
+      "kind": "css",
+      "blob_sha": "4d5d84331de19f5911dcc76592e9cb683a51264c69892bbe565ca6ba55eeb80b",
+      "target_path": "reaper-migration/sources/integrated/Reaper/design-system/east-coast-night-v1.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/design-system/future-luminous-functionalism-v1.css",
+      "kind": "css",
+      "blob_sha": "8ed04568cbc46c5b7c99e6f0f4506725748ff49ca6fd88aa3098c3830c0b2bab",
+      "target_path": "reaper-migration/sources/integrated/Reaper/design-system/future-luminous-functionalism-v1.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/design-system/ghost-cable/components.css",
+      "kind": "css",
+      "blob_sha": "ae668f66f57b5ae6e3c72de5f95fa07ae396416abb96734ec3add4c3ced65e7e",
+      "target_path": "reaper-migration/sources/integrated/Reaper/design-system/ghost-cable/components.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/design-system/ghost-cable/preview.html",
+      "kind": "html",
+      "blob_sha": "1f2a4bbd7ff358c8ab16b4b30636f337405409832115a63dbc0682a807fb7094",
+      "target_path": "reaper-migration/sources/integrated/Reaper/design-system/ghost-cable/preview.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/design-system/ghost-cable/tokens.css",
+      "kind": "css",
+      "blob_sha": "7da2078a6ace211625211ed727e7ff4690663c57d9e10470f00c1e4a4f9008c8",
+      "target_path": "reaper-migration/sources/integrated/Reaper/design-system/ghost-cable/tokens.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/design-system/ivhs-color-system-v1.css",
+      "kind": "css",
+      "blob_sha": "5adb1b8e82524f9948d5cb591487701d82d009d9212558e58ff215052d676204",
+      "target_path": "reaper-migration/sources/integrated/Reaper/design-system/ivhs-color-system-v1.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/design-system/ivhs-concept-2027.css",
+      "kind": "css",
+      "blob_sha": "1905c2ff86b0201e284100378835f120b0379d6351c11fdef62866c55f26cd7a",
+      "target_path": "reaper-migration/sources/integrated/Reaper/design-system/ivhs-concept-2027.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/design-system/ivhs-concept-surface.v2.css",
+      "kind": "css",
+      "blob_sha": "b90991b3244fbd56e8d40be9f1b6f8db84c30cdc2e348df666520589efb96fac",
+      "target_path": "reaper-migration/sources/integrated/Reaper/design-system/ivhs-concept-surface.v2.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/design-system/mora/components.css",
+      "kind": "css",
+      "blob_sha": "ecfaa1ceb44f84370e08b2d158ee14a28633d5f878e70e2975a20274a52488fc",
+      "target_path": "reaper-migration/sources/integrated/Reaper/design-system/mora/components.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/design-system/mora/preview.html",
+      "kind": "html",
+      "blob_sha": "728a342e0f1a8d561a4d68d9fd1f15949b7194a29bf2ffc82d937bed77867a6a",
+      "target_path": "reaper-migration/sources/integrated/Reaper/design-system/mora/preview.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/design-system/mora/tokens.css",
+      "kind": "css",
+      "blob_sha": "8ab36748c618fe88f836e797ad95201aa40b0ea8eb683ce7fed426e66a96303d",
+      "target_path": "reaper-migration/sources/integrated/Reaper/design-system/mora/tokens.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/design-system/typography-v1.css",
+      "kind": "css",
+      "blob_sha": "0ae600a91bd8d65aee0768cc01ae29e189f091dbc900107161afc1a15ceeff32",
+      "target_path": "reaper-migration/sources/integrated/Reaper/design-system/typography-v1.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/design-system/ui-resolution-layout-v2.css",
+      "kind": "css",
+      "blob_sha": "791e9d21e4ee7f0112fdde15ae4ebae1756a9e16f439acfbda899fc961c88d23",
+      "target_path": "reaper-migration/sources/integrated/Reaper/design-system/ui-resolution-layout-v2.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/docs/reaper2-launcher/index.html",
+      "kind": "html",
+      "blob_sha": "c1993d03e3947be776ca9ec2c74cc71e97bf217b51e5b4014031e659975dd800",
+      "target_path": "reaper-migration/sources/integrated/Reaper/docs/reaper2-launcher/index.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/docs/reaper2-launcher/launcher.css",
+      "kind": "css",
+      "blob_sha": "79cb5b71db91da8638e84d4294c824c9f4a4d2b9c5216018e19daf3a41e79bc8",
+      "target_path": "reaper-migration/sources/integrated/Reaper/docs/reaper2-launcher/launcher.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/docs/resource-allocation-500-uah.html",
+      "kind": "html",
+      "blob_sha": "2f9fd6f434d6694b4c59543e6ed9e114f987e9b561c26847bba56ca1ae87c761",
+      "target_path": "reaper-migration/sources/integrated/Reaper/docs/resource-allocation-500-uah.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/editors/browser/content.js",
+      "kind": "javascript",
+      "blob_sha": "e960daebac84b4f6dd279c9e2873a88012d8d362d0b19fdc52d18e887e893d39",
+      "target_path": "reaper-migration/sources/integrated/Reaper/editors/browser/content.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/editors/browser/theme.css",
+      "kind": "css",
+      "blob_sha": "8355ccfb0bd8f43ca99d511ab0a1004b03d2026790aaf6c5056385a2cecfa100",
+      "target_path": "reaper-migration/sources/integrated/Reaper/editors/browser/theme.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/kontexa/web/app.css",
+      "kind": "css",
+      "blob_sha": "f3cc07e25d26bdef04a2a62dc4be966685d8a2de6fa1efb5628ce87f3a113d33",
+      "target_path": "reaper-migration/sources/integrated/Reaper/kontexa/web/app.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/kontexa/web/app.js",
+      "kind": "javascript",
+      "blob_sha": "4afb5667da938b6bd0ab901f45a90a37ae0c780cd78597d5e62cec66d5bfbe11",
+      "target_path": "reaper-migration/sources/integrated/Reaper/kontexa/web/app.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/kontexa/web/cognition.css",
+      "kind": "css",
+      "blob_sha": "56910c9ab8912af7b39030376e22fab57e357d67b7635dd9c0498e6b67da30d2",
+      "target_path": "reaper-migration/sources/integrated/Reaper/kontexa/web/cognition.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/kontexa/web/cognition.js",
+      "kind": "javascript",
+      "blob_sha": "a2572e9264887e6cadb0cac5bcdef35efaa612d78675239cda34a9d2bc3f40f1",
+      "target_path": "reaper-migration/sources/integrated/Reaper/kontexa/web/cognition.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/kontexa/web/index.html",
+      "kind": "html",
+      "blob_sha": "9c8b97601bf7850c56bc5917aa343d0100cf74f19443bcd9bd47b2b3814184ac",
+      "target_path": "reaper-migration/sources/integrated/Reaper/kontexa/web/index.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/kontexa/web/linguistics.css",
+      "kind": "css",
+      "blob_sha": "4bbbd818a53c178d1a50500eb3fb8a43f48aef60acf61456a2bceed542ed28d7",
+      "target_path": "reaper-migration/sources/integrated/Reaper/kontexa/web/linguistics.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/kontexa/web/linguistics.js",
+      "kind": "javascript",
+      "blob_sha": "f2b6b40bb6c82e874c9bb826fcf69710c65a4950bf736a4ea603d9ba83531a29",
+      "target_path": "reaper-migration/sources/integrated/Reaper/kontexa/web/linguistics.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/mini-apps/index.html",
+      "kind": "html",
+      "blob_sha": "d7d48bd865889feeaad706792c6c5b41ca81d22a427e1946f0aae29f6c60bd44",
+      "target_path": "reaper-migration/sources/integrated/Reaper/mini-apps/index.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/runtime/web/reaper_web_host.css",
+      "kind": "css",
+      "blob_sha": "d9236399da32bbd3e50c7e7950640c9fd886d2c5e84a53c730e71b98d40ddd2c",
+      "target_path": "reaper-migration/sources/integrated/Reaper/runtime/web/reaper_web_host.css.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/runtime/web/reaper_web_host.template.js",
+      "kind": "javascript",
+      "blob_sha": "77d3a7f734d1f5becd389dd831bb3a695f01af61a0b4c5a42990767c73920946",
+      "target_path": "reaper-migration/sources/integrated/Reaper/runtime/web/reaper_web_host.template.js.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/site/index.html",
+      "kind": "html",
+      "blob_sha": "9f7c2a35a650714a5c9a7b115412be2e642a46fb215cc05774b8630bd9273567",
+      "target_path": "reaper-migration/sources/integrated/Reaper/site/index.html.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/tests/conformance-traceability.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "d06fa75fb478d445a26850279a08a805d983e7e572872aa9249c57123f103007",
+      "target_path": "reaper-migration/sources/integrated/Reaper/tests/conformance-traceability.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/tests/ivan-vhs-ecosystem-mesh-peer.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "3c2357c0c319ae1d16614f45eea2f6a2d4346868644a65481e623e1b3d559a94",
+      "target_path": "reaper-migration/sources/integrated/Reaper/tests/ivan-vhs-ecosystem-mesh-peer.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/tests/noo_tah/conformance.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "9381dbe532bc3f1d2b1df15ddf61b2414a366c25c68dfc767c7960a65eebbf84",
+      "target_path": "reaper-migration/sources/integrated/Reaper/tests/noo_tah/conformance.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/tests/plan-ir-conformance.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "ee7684ae4b4380f4b6b03c4cb5be06367f13f637a7b39a75765039bc368455d7",
+      "target_path": "reaper-migration/sources/integrated/Reaper/tests/plan-ir-conformance.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/tests/project-ladder.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "e8d884c1ff4be0b78fd8e8360c0034e02b477ca99e8672da7b31c52dcc402d09",
+      "target_path": "reaper-migration/sources/integrated/Reaper/tests/project-ladder.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/tests/test_processor_fabric_import.mjs",
+      "kind": "javascript",
+      "blob_sha": "1ee62e5c2d1edfe399d5e4e0ad48f2d3c3edd26d815c3874c9957eb8c1bc3f4d",
+      "target_path": "reaper-migration/sources/integrated/Reaper/tests/test_processor_fabric_import.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/tests/web/browser/conformance.mjs",
+      "kind": "javascript",
+      "blob_sha": "43b042caff89fea99f90e77054d171d434ef90cbe402f12334304eb9a85c45b7",
+      "target_path": "reaper-migration/sources/integrated/Reaper/tests/web/browser/conformance.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/tools/check_i18n.mjs",
+      "kind": "javascript",
+      "blob_sha": "25c283ce42663d24e7bf2d8b615941a0ebd8aad574e8d6c7a66e789db9b88178",
+      "target_path": "reaper-migration/sources/integrated/Reaper/tools/check_i18n.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/tools/import_processor_fabric.mjs",
+      "kind": "javascript",
+      "blob_sha": "1a100ea4186cbc32685987cf0e56d45376f69744485b0ff0e69fcd4bd80c64d3",
+      "target_path": "reaper-migration/sources/integrated/Reaper/tools/import_processor_fabric.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/tools/plan_ir.mjs",
+      "kind": "javascript",
+      "blob_sha": "79004f869fe564240f2776051b7e84cc10fdd020d76fbef8869faff18f190fa1",
+      "target_path": "reaper-migration/sources/integrated/Reaper/tools/plan_ir.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/tools/plan_ir_conformance.mjs",
+      "kind": "javascript",
+      "blob_sha": "d195bf243a16a09ac17f824377700b7aef5506fe7edf99be874589ce7ea1b0d6",
+      "target_path": "reaper-migration/sources/integrated/Reaper/tools/plan_ir_conformance.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/tools/validate_conformance_traceability.mjs",
+      "kind": "javascript",
+      "blob_sha": "f7497e1eaccfd8c53a36d0e6270814192ee937020eeff28345bb5fac6065d3a4",
+      "target_path": "reaper-migration/sources/integrated/Reaper/tools/validate_conformance_traceability.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/tools/validate_continuity_doctrine.mjs",
+      "kind": "javascript",
+      "blob_sha": "d8d8b5e2d3affb5ff14d618dea71d162de0727a7871fb05a821972170728024e",
+      "target_path": "reaper-migration/sources/integrated/Reaper/tools/validate_continuity_doctrine.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/tools/validate_gui_neuro_profile.mjs",
+      "kind": "javascript",
+      "blob_sha": "5d5d18dc75251981d9a60dfd66464a5f0b01d5a2435a3e0061b0070ce47883d0",
+      "target_path": "reaper-migration/sources/integrated/Reaper/tools/validate_gui_neuro_profile.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/tools/validate_ivan_vhs_mesh_peer.mjs",
+      "kind": "javascript",
+      "blob_sha": "ddbfb02bf47ba65a04f7bb3c1d3d1bc2c503ee447256c0950962ff5973742c64",
+      "target_path": "reaper-migration/sources/integrated/Reaper/tools/validate_ivan_vhs_mesh_peer.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/tools/validate_neural_contract.mjs",
+      "kind": "javascript",
+      "blob_sha": "ce2edf1627f5cbae74812d5aa323f67c3273161b39b8eb4b61df1ee0a12c1d80",
+      "target_path": "reaper-migration/sources/integrated/Reaper/tools/validate_neural_contract.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/tools/validate_processor_project.mjs",
+      "kind": "javascript",
+      "blob_sha": "f8c45451ca8bcc64d79ea2d91ab8fa1e0d67d004df1bafceba28b6dc60bd355c",
+      "target_path": "reaper-migration/sources/integrated/Reaper/tools/validate_processor_project.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/tools/validate_processor_workbench_report.mjs",
+      "kind": "javascript",
+      "blob_sha": "4588f9ab5dc88529d23cc149483641f6e9f6f6d367f9af37cee286ae7a4a15b0",
+      "target_path": "reaper-migration/sources/integrated/Reaper/tools/validate_processor_workbench_report.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/tools/validate_project_ladder.mjs",
+      "kind": "javascript",
+      "blob_sha": "e2919a83491d6092bf682f6909973025ba458f053f3d20b0edb1869670eda8b1",
+      "target_path": "reaper-migration/sources/integrated/Reaper/tools/validate_project_ladder.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "integrated/Reaper/tools/validate_repo_lang_symbiosis.mjs",
+      "kind": "javascript",
+      "blob_sha": "abda3a1667e03a99d9f01004c1e63dae6186f3d5d01288d7161d4fbc33468e75",
+      "target_path": "reaper-migration/sources/integrated/Reaper/tools/validate_repo_lang_symbiosis.mjs.rpr",
+      "status": "inventory",
+      "scope": "vendored",
+      "legacy_retained": true
+    },
+    {
+      "path": "product-site/guides/alternatives.html",
+      "kind": "html",
+      "blob_sha": "2b997745d11a93c65cd617c510ced9253eb623bd78e6680f4f97d95db579d7d8",
+      "target_path": "reaper-migration/sources/product-site/guides/alternatives.html.rpr",
+      "status": "inventory",
+      "scope": "site",
+      "legacy_retained": true
+    },
+    {
+      "path": "product-site/guides/enterprise-evaluation.html",
+      "kind": "html",
+      "blob_sha": "02b6adcbc93cf9d3eea10d1e2a4ebdeb937d08a0cbb0f53035bf7018b651da20",
+      "target_path": "reaper-migration/sources/product-site/guides/enterprise-evaluation.html.rpr",
+      "status": "inventory",
+      "scope": "site",
+      "legacy_retained": true
+    },
+    {
+      "path": "product-site/guides/quick-start.html",
+      "kind": "html",
+      "blob_sha": "359d3bd7e20e262e6688d6b19539cf09021e51d7abf2c6ff164fdfc8b6169360",
+      "target_path": "reaper-migration/sources/product-site/guides/quick-start.html.rpr",
+      "status": "inventory",
+      "scope": "site",
+      "legacy_retained": true
+    },
+    {
+      "path": "product-site/index.html",
+      "kind": "html",
+      "blob_sha": "d4174860dfc4f14449ae7984851a8c8d7056ba24fc242240076e2ffd1026ca64",
+      "target_path": "reaper-migration/sources/product-site/index.html.rpr",
+      "status": "inventory",
+      "scope": "site",
+      "legacy_retained": true
+    },
+    {
+      "path": "product-site/site.css",
+      "kind": "css",
+      "blob_sha": "41ed0897a9ae3d9b54a31f602d15e6bf183d38a6c6648f821faa441d8670a51e",
+      "target_path": "reaper-migration/sources/product-site/site.css.rpr",
+      "status": "inventory",
+      "scope": "site",
+      "legacy_retained": true
+    }
+  ],
+  "policy": {
+    "status": "inventory_only",
+    "old_sources_must_remain_until_parity_verified": true,
+    "target_paths_are_reserved_not_yet_materialized": true,
+    "required_retirement_evidence": [
+      "source_inventory",
+      "parse",
+      "typed_ui_ir",
+      "behavior_parity",
+      "renderer_parity",
+      "interaction_parity",
+      "accessibility_parity",
+      "capability_audit",
+      "differential_tests",
+      "target_build",
+      "rollback"
+    ]
+  },
+  "audit": {
+    "method": "GitHub recursive git tree",
+    "tree_sha": "1a3e90eae59176ae1489970655b8a5183662782c8b0de1443f549eff608cb52d",
+    "interpretation": "Includes screens, styles, JS/MJS, tests, tools, archives and vendored integrations; not a count of active UI screens."
+  }
+}
