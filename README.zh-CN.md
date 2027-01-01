@@ -1,43 +1,44 @@
-# Potreby — 原生 Linux 战术格斗游戏
+<div align="center">
+<p align="center"><img src="POTREBY_Impact_03_Illidia_vs_Blob.gif" alt="Potreby tactical combat preview" width="100%" /></p>
+<p align="center"><img src="POTREBY_8K_Impact_ContactSheet.jpg" alt="Potreby combat visual contact sheet" width="49%" /> <img src="atlases/roster-01-15.png" alt="Potreby fighter roster atlas" width="49%" /></p>
 
-> 基于 C++20 的格斗游戏原型：每个回合先规划八步战术序列，再由确定性模拟自动结算。
+# Potreby — Linux 原生战术格斗游戏
 
-[English (US)](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · **简体中文**
+**规划交锋、锁定八个动作，并观看确定性的战斗模拟完成结算。**
 
-<p align="center"><img src="POTREBY_Impact_03_Illidia_vs_Blob.gif" alt="Potreby tactical fighting game visual preview" width="100%"></p>
-<p align="center"><sub>Gameplay preview from the current prototype; not a claim that every fighter animation is complete.</sub></p>
+[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
-Potreby 是一款面向 Linux 的原生游戏原型，核心玩法强调战术规划，而非实时按键输入。每个回合开始前，双方先准备有序计划；双方锁定计划后，系统通过确定性的 60 Hz 模拟自动结算交锋。
+<img src="https://img.shields.io/badge/Core-C%2B%2B20-171717?style=for-the-badge" alt="C++20" />
+<img src="https://img.shields.io/badge/Simulation-60_Hz-f0c94a?style=for-the-badge" alt="60 Hz 模拟" />
+<img src="https://img.shields.io/badge/Combat-8--step_planning-171717?style=for-the-badge" alt="八步规划" />
+<img src="https://img.shields.io/badge/README-4_languages-f0c94a?style=for-the-badge" alt="四种语言" />
+</div>
+
+Potreby 是一款面向 Linux 的原生格斗游戏原型，核心是有计划的战术选择，而非实时按键操作。每回合开始前，双方分别准备有序计划；当两份计划都锁定后，系统在确定性的 60 Hz 模拟中自动结算交锋。
 
 ## 游戏机制与内容
 
-- **29 名已命名角色**：当前阵容目录包含 29 名角色；第 30 个预留位置不可选。
-- **八步回合规划：** 每方必须提交恰好八个有序单元，每格选择 Hand、Foot 或 Guard。
-- **确定性结算：** 双方锁定计划后，整回合自动运行；结算期间不接受手动移动或攻击输入。
-- **角色与场地数据：** 版本化定义和资源清单与源码一起维护。
-- **不同程度的视觉资源覆盖：** 新增的 15 名角色拥有 pose atlas 素材；原有 14 名角色使用 portrait atlas 和矢量/程序化备用方案，动画工作仍在继续。
+- **八步回合规划：**双方各自提交恰好八个有序单元，每个单元为 Hand、Foot 或 Guard。
+- **确定性结算：**双方计划锁定后完整结算回合；结算期间不接受手动移动或攻击输入。
+- **当前名册包含 29 名具名角色；**第 30 个预留位置不可选择。
+- **九个竞技场**以及版本化的角色、场地和资源数据。
+- **战斗几何：**hitbox、hurtbox 与 pushbox 接触，防御、hitstop、stun、clash 和 trade。
+- **视觉覆盖情况：**新增的 15 名角色具有 pose atlas 素材；原有 14 名角色使用肖像图集与矢量/程序化回退方案，动画工作仍在继续。
 
-## 项目状态
+## 回合流程
 
-Potreby 目前是原型。阵容中存在某个角色，并不代表其完整逐帧动画已经完成。动画覆盖、战斗平衡、视觉呈现和更广泛的玩法验证仍在开发中。
+选择角色与竞技场 → 准备八个 Hand / Foot / Guard 单元 → 锁定双方计划 → 自动结算交锋 → 查看结果。
 
-当前目标平台为 **Linux x86_64 + X11**。不宣称支持 Windows 或 macOS 构建。在线 PvP、rollback 网络和观战模式不是已发布功能。
+## 构建与验证
 
-## 环境要求
-
-- 使用 X11 桌面会话的 Linux x86_64。
-- C++20 编译器和 CMake 3.20 或更新版本。
-- X11 与 libpng 开发包。
-- 用于资源组装和项目数据验证的 Python 3。
-
-Debian 或 Ubuntu：
+在 Ubuntu/Debian 上安装主机依赖：
 
 ```bash
 sudo apt update
 sudo apt install build-essential cmake libx11-dev libpng-dev python3
 ```
 
-## 快速开始
+克隆并启动项目：
 
 ```bash
 git clone https://github.com/Ivan-VHS/Potreby.git
@@ -45,9 +46,7 @@ cd Potreby
 bash run-potreby.sh
 ```
 
-启动脚本会配置 CMake 构建、编译原生游戏并启动应用。需要可用的 X11 显示环境。
-
-## 构建与验证
+构建并运行验证：
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
@@ -56,15 +55,18 @@ ctest --test-dir build --output-on-failure --no-tests=error
 python3 tools/validate_data.py
 ```
 
-这些命令运行仓库本地验证套件。本地测试不能被视为远端 CI 已通过的证据。
-
-## 操作说明与项目地图
+## 操作与项目导航
 
 - [操作指南](02-Current-Source/v0.4.0/docs/controls.md)
+- [当前实现状态](02-Current-Source/v0.4.0/docs/status.md)
+- [生产就绪检查清单](docs/PRODUCTION_READINESS_2027-01-01.md)
 - [Project Atlas](PROJECT_ATLAS.md)
 - [文档](docs/)
-- [贡献指南](CONTRIBUTING.md) · [许可证](LICENSE)
 
-## 搜索关键词
+## 范围与成熟度
 
-原生 Linux 格斗游戏 · 战术格斗游戏原型 · C++20 游戏 · 确定性战斗模拟 · 回合战术规划 · 八步战斗系统 · X11 游戏开发
+Potreby 是一个具有明确实现边界的原型。角色目录、图集、回合规划与模拟系统的存在，并不意味着所有角色动画、视觉效果或生产功能都已完成。请结合实现状态与生产就绪文档评估当前版本。
+
+## 项目维护者
+
+[ Ivan-VHS ](https://github.com/Ivan-VHS) · [贡献指南](CONTRIBUTING.md) · [许可证](LICENSE)
