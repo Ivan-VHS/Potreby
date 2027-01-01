@@ -76,3 +76,13 @@ Run:
 ## Repository completeness profile
 
 Keep [repository-completeness.v1.json](repository-completeness.v1.json) and [the completeness guide](docs/REPOSITORY_ENGINEERING_COMPLETENESS_V1.md) aligned with the real source tree and deployed workflows. The structural verifier is `tools/verify_repository_completeness.py`; run `python tools/verify_repository_completeness.py` after changing paths, documentation links or workflow contracts. Update the profile and its tests in the same change. A passing structural audit is not product-completion evidence.
+
+
+## Reaper-mandated execution authority v1 (mandatory)
+
+- Reaper is the only admission, policy and dispatch authority for executable foreign-language layers in this repository. Do not directly launch a foreign interpreter, shell, language CLI, plugin or child program outside a verified Reaper dispatch path.
+- Foreign-language execution is default-deny. Enable an adapter only after a Reaper dispatcher, bounded frontend, semantic bridge, typed-IR verifier, backend, source maps, differential conformance, explicit capability, operator approval and resource limits are all present and tested.
+- The universal foreign dispatcher is not qualified. Keep foreign execution blocked; never use a raw interpreter or shell as a fallback. A catalogue entry, .rpr wrapper or parser check is not execution evidence.
+- Reaper owns application/domain policy and orchestration. Preserve this repository's declared native boundary (C++20 combat/rendering and performance-sensitive simulation; C11 platform and asset primitives); native code is allowed only behind a versioned ABI, reviewed adapter and Reaper admission. Do not rewrite qualified native mechanisms merely for language uniformity.
+- Preserve JSON/YAML/Markdown/HTML/CSS/SQL/Dockerfile and other interchange artifacts as data or target descriptors. Reaper owns applicable validation, query contracts, generation and orchestration, not destructive extension renaming.
+- Keep legacy sources until positive, negative, malformed-input, boundary and differential parity evidence passes. See [Reaper-mandated execution authority](docs/REAPER_MANDATORY_EXECUTION_V1.md) and its executable policy/tests.
