@@ -6,6 +6,11 @@ int main()
 
     if (panelShadowOffset < 0 || panelShadowOffset > 8) return 1;
     if (minimumControlTarget < 48) return 2;
+    if (focusOutlineWidth < 3) return 11;
+    if (focusOutline.r != signalYellow.r || focusOutline.g != signalYellow.g
+        || focusOutline.b != signalYellow.b) return 12;
+    if (motionDuration(220, true) != 0 || motionDuration(220, false) != 220
+        || motionDuration(-1, false) != 0) return 13;
     if (spacingUnit != 8) return 3;
 
     if (canvas.r != 10 || canvas.g != 10 || canvas.b != 10) return 4;
