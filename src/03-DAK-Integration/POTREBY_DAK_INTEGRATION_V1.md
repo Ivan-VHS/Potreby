@@ -1,7 +1,7 @@
-# Potreby ↔ Duck OS integration v1
+# Potreby ↔ DAK OS integration v1
 
 **Subsystem:** Potreby Fighting  
-**OS owner:** DAK / Duck OS  
+**OS owner:** DAK OS  
 **Policy language:** Reaper  
 **Native combat implementation:** C17 user-space library  
 **Shared simulation substrate:** `dak_game_engine`  
@@ -13,11 +13,14 @@
 Mora / Illidia game library
        │ opens Potreby panel and reads app manifest
        ▼
-DAK game-session service (future; no native launch claim yet)
+DAK game-session broker (v1 lease and policy contract; privileged provider remains gated)
        │ user-approved, bounded session contract
        ▼
-Reaper policy (`policy/specs/gaming/potreby.rpr`)
-       │ validates actions and chooses CPU intent
+Reaper policy and DAK-issued session lease
+       │ validates scoped input and presentation authority
+       ▼
+Potreby session consumer guard (C17, generation/quota checks)
+       │ admits bounded input and surface presentation
        ▼
 Potreby combat core (`dak_potreby_combat`, C17)
        │ uses existing DAK entities/transforms and 60 Hz world ticks
@@ -42,7 +45,25 @@ The new combat layer does not create a second ECS, process model, renderer, audi
 - Reaper policy admits only known action/archetype/difficulty values and provides a bounded CPU-action policy. DAK still revalidates every action inside the native boundary.
 - Mora catalog and panel discovery entry, with launch maturity explicitly marked `not-implemented`.
 
-## 3. Ownership rules
+## 3. DAK game-session lease v1
+
+The consumer-side contract is now implemented in the DAK branch under `src/projects/potreby/`: `include/potreby/dak_session.h`, `src/dak_session.c`, and `tests/test_dak_session.c`. The public JSON schema is mirrored here as `dak-session.v1.schema.json`.
+
+The v1 lease binds an app session to `session_id`, `session_generation`, `authority_epoch`, and a generation-bound presentation surface. The C17 guard checks ABI version, lifecycle state, 60 Hz tick policy, monotonic input sequence and tick watermarks, surface dimensions/pitch/buffer size, rendering quotas, memory, CPU time and worker count. Lease refresh cannot move any generation or watermark backwards.
+
+Default game capabilities are `clock.read`, `input.read`, and `surface.present`; optional per-user data access is separately scoped. `network.access`, kernel-driver, raw-device and audio-device capabilities are excluded. Audio/DSP ownership remains with VentuSample.
+
+**Maturity boundary:** the Potreby consumer guard and its host tests are source-integrated and host-tested. This does not implement or qualify the privileged DAK process/session provider, PID 1 service supervisor, native launcher, GPU surface broker, or device-input provider. The DAK system-layer catalogue records `game-session-broker` as layer 23, but admission intentionally remains denied until its `service-supervisor` dependency reaches policy-implemented maturity and the trusted native provider is qualified.
+
+To run the C17 consumer guard tests from the DAK repository root:
+
+```sh
+cmake -S src/projects/potreby -B build/potreby -DBUILD_TESTING=ON
+cmake --build build/potreby --target dak_potreby_session_tests --parallel
+ctest --test-dir build/potreby --output-on-failure -R dak-potreby-dak-session
+```
+
+## 4. Ownership rules
 
 | Layer | Owner | Responsibility |
 |---|---|---|
@@ -54,7 +75,7 @@ The new combat layer does not create a second ECS, process model, renderer, audi
 
 Reaper policy approval is not a permission grant. The native library validates ABI, world generation, entity handles, action enums and tick ordering again. No app receives device or kernel authority.
 
-## 4. Honest maturity boundary
+## 5. Honest maturity boundary
 
 This slice does **not** claim:
 - a working native launcher/session manager in Mora;
@@ -64,7 +85,7 @@ This slice does **not** claim:
 
 The full Reaper language reference runtime remains the semantic reference. DAK executes the domain mechanics through its bounded C17 user-space library; Reaper supplies policy and decision source. The existing DAK CMake Reaper integration is not bypassed or assumed to be a full OS-hosted interpreter.
 
-## 5. Originality / provenance controls
+## 6. Originality / provenance controls
 
 - No external game's characters, costumes, logos, arena layouts, UI artwork, animation, music, dialogue, maps or proprietary source are imported.
 - The roster in this slice uses new names and role labels; future character biographies, silhouettes, palettes, combat moves, arenas and assets must be authored independently.
@@ -73,7 +94,7 @@ The full Reaper language reference runtime remains the semantic reference. DAK e
 - User-supplied music is not treated as automatically commercially cleared. Keep rights metadata with each audio asset.
 - Similarity review is required before public release. This is an engineering safeguard, not a legal guarantee.
 
-## 6. Build and verification
+## 7. Build and verification
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON -DDAK_ENABLE_SANITIZERS=ON
@@ -83,7 +104,7 @@ ctest --test-dir build --output-on-failure -R 'dak-potreby-combat-core|dak-game-
 
 The Reaper policy test is `policy/tests/potreby_game_policy_v1.rpr` and should be run with the DAK-pinned Reaper reference runtime/CI workflow. A passing standalone C test is not evidence that Mora can launch the game.
 
-## 7. Next integration gates
+## 8. Next integration gates
 
 1. Wire the combat core into a DAK-owned game-session host with explicit lifecycle and resource limits.
 2. Add a Reaper-to-native typed command adapter using the established game-engine command schema and generation/sequence checks.
