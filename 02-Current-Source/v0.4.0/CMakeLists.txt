@@ -180,6 +180,7 @@ if(POTREBY_ENABLE_NVIDIA_NSIGHT_PROFILE)
     )
 endif()
 
+# Combat owner sources are shared by the application and deterministic native tests.
 if(BUILD_TESTING)
     add_executable(potreby.procedural-combat-tests
         "${POTREBY_TEST_DIR}/procedural_combat_tests.cpp"
