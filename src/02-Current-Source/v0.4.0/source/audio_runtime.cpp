@@ -279,6 +279,7 @@ struct AudioDirector::Impl {
     ChildProcess music;
     std::vector<ChildProcess> one_shots;
     std::string current_music;
+    int music_retry_frames{0};
     int master_volume{75};
     bool initialized{false};
     bool music_on{true};
@@ -294,44 +295,66 @@ struct AudioDirector::Impl {
     }
 
     void play(std::string_view relative, int volume, bool loop = false) noexcept {
-        const auto path = resolve(relative);
-        if (path.empty() || !std::filesystem::is_regular_file(path)) return;
-        ChildProcess child;
-        if (one_shots.size() >= 24) {
-            one_shots.front().terminate();
-            one_shots.erase(one_shots.begin());
-        }
-        if (child.start(player, path, master_volume * volume / 100, loop)) {
-            one_shots.push_back(std::move(child));
+        try {
+            const auto path = resolve(relative);
+            std::error_code error;
+            if (path.empty() || !std::filesystem::is_regular_file(path, error) || error) return;
+            ChildProcess child;
+            if (one_shots.size() >= 24) {
+                one_shots.front().terminate();
+                one_shots.erase(one_shots.begin());
+            }
+            if (child.start(player, path, master_volume * volume / 100, loop)) {
+                one_shots.push_back(std::move(child));
+            }
+        } catch (...) {
+            // Audio failure must never escape into the game/event loop.
         }
     }
 
     void update() noexcept {
+        const bool music_was_active = music.active();
         music.update();
+        if (music_was_active && !music.active()) music_retry_frames = 300;
+        else if (music_retry_frames > 0) --music_retry_frames;
         for (auto& child : one_shots) child.update();
         one_shots.erase(std::remove_if(one_shots.begin(), one_shots.end(),
             [](const ChildProcess& child) { return !child.active(); }), one_shots.end());
     }
 
     void set_music(std::string_view relative) noexcept {
-        if (!music_on || relative.empty()) {
-            music.terminate();
-            current_music.clear();
-            return;
-        }
-        if (paused) {
+        try {
+            if (!music_on || relative.empty()) {
+                music.terminate();
+                current_music.clear();
+                music_retry_frames = 0;
+                return;
+            }
+            if (paused) {
+                music.terminate();
+                current_music.assign(relative);
+                return;
+            }
+            if (current_music == relative &&
+                (music.active() || music_retry_frames > 0)) return;
             music.terminate();
             current_music.assign(relative);
-            return;
-        }
-        if (current_music == relative && music.active()) return;
-        music.terminate();
-        current_music.assign(relative);
-        const auto path = resolve(relative);
-        if (!path.empty() && std::filesystem::is_regular_file(path)) {
-            if (!music.start(player, path, master_volume, true)) current_music.clear();
-        } else {
+            const auto path = resolve(relative);
+            std::error_code error;
+            if (!path.empty() && std::filesystem::is_regular_file(path, error) && !error) {
+                if (!music.start(player, path, master_volume, true)) {
+                    current_music.clear();
+                    music_retry_frames = 300;
+                } else {
+                    music_retry_frames = 0;
+                }
+            } else {
+                current_music.clear();
+            }
+        } catch (...) {
+            music.terminate();
             current_music.clear();
+            music_retry_frames = 300;
         }
     }
 };
@@ -386,13 +409,18 @@ void AudioDirector::set_scene(Scene scene, int arena_index,
 void AudioDirector::set_paused(bool paused) noexcept {
     if (!impl_ || !impl_->initialized || impl_->paused == paused) return;
     impl_->paused = paused;
-    if (paused) {
-        impl_->music.pause(true);
-    } else {
+    try {
+        if (paused) {
+            impl_->music.pause(true);
+        } else {
+            impl_->music.terminate();
+            const std::string selected = impl_->current_music;
+            impl_->current_music.clear();
+            impl_->set_music(selected);
+        }
+    } catch (...) {
         impl_->music.terminate();
-        const std::string selected = impl_->current_music;
         impl_->current_music.clear();
-        impl_->set_music(selected);
     }
 }
 
@@ -452,28 +480,35 @@ void AudioDirector::play_combat_event(std::string_view event_name) noexcept {
 }
 
 void AudioDirector::play_fighter_bark(std::string_view fighter_id) noexcept {
-    if (!impl_ || !impl_->initialized || !impl_->voice_on) return;
-    if (fighter_id.empty()) return;
-    for (const char ch : fighter_id) {
-        const bool safe = (ch >= 'a' && ch <= 'z') ||
-                          (ch >= '0' && ch <= '9') || ch == '_';
-        if (!safe) return;
+    if (!impl_ || !impl_->initialized || !impl_->voice_on || fighter_id.empty()) return;
+    try {
+        for (const char ch : fighter_id) {
+            const bool safe = (ch >= 'a' && ch <= 'z') ||
+                              (ch >= '0' && ch <= '9') || ch == '_';
+            if (!safe) return;
+        }
+        impl_->play(std::string("voices/") + std::string(fighter_id) +
+                    "_battle_bark.wav", 84);
+    } catch (...) {
+        // Missing/invalid voice paths are non-fatal presentation failures.
     }
-    impl_->play(std::string("voices/") + std::string(fighter_id) +
-                "_battle_bark.wav", 84);
 }
 
 void AudioDirector::play_announcer(std::string_view callout,
                                    std::string_view language) noexcept {
     if (!impl_ || !impl_->initialized || !impl_->voice_on) return;
-    if (language != "en" && language != "ru") language = "en";
-    for (const char ch : callout) {
-        const bool safe = (ch >= 'a' && ch <= 'z') ||
-                          (ch >= '0' && ch <= '9') || ch == '_';
-        if (!safe) return;
+    try {
+        if (language != "en" && language != "ru") language = "en";
+        for (const char ch : callout) {
+            const bool safe = (ch >= 'a' && ch <= 'z') ||
+                              (ch >= '0' && ch <= '9') || ch == '_';
+            if (!safe) return;
+        }
+        impl_->play(std::string("announcer/") + std::string(language) +
+                    "/" + std::string(callout) + ".wav", 90);
+    } catch (...) {
+        // Text/audio cue failures never affect game state.
     }
-    impl_->play(std::string("announcer/") + std::string(language) +
-                "/" + std::string(callout) + ".wav", 90);
 }
 
 void AudioDirector::play_crowd_chant() noexcept {
