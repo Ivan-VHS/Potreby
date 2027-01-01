@@ -89,3 +89,32 @@ Use exact validator arguments and manifest paths declared by current README/CI. 
 ## 9. Maintenance and promotion
 
 One canonical game manifest, one live runtime, one versioned integration path. Keep active game and retained reference runtime separate. Update tests and docs with every balance or simulation change. Promote to verified only with exact commit, named Linux host, test commands/results and artifact digest. Do not restore old game concepts as active without a deliberate product decision.
+
+## 11. Complete legacy planning-source inventory
+
+The following source paths were present in this repository tree when this master was rebuilt. Their requirements, decisions, lists, acceptance constraints and historical context are integrated in the master sections above. The files remain available as subordinate technical sources and provenance; their original status words are not implementation evidence. When a source changes, reconcile both the affected master requirement and this inventory.
+
+- docs/ARCHITECTURE.md
+- docs/ARCHITECTURE_2.md
+- docs/IMPLEMENTATION-REPORT.md
+- docs/INTEGRATION_STATUS_2026-12-25.md
+- docs/POLYGLOT_FABRIC.md
+- docs/PROJECT_ATLAS.md
+- docs/PROJECT_LAYOUT.md
+- docs/Potreby-INTEGRATION-STATUS.md
+- docs/README_RELEASE_QUALITY_FRAGMENT.md
+- docs/REAPER_FIRST_ARCHITECTURE_V1.md
+- docs/RELEASE_CHECKLIST.md
+- docs/RELEASE_CHECKLIST_ADDENDUM_V1.md
+- docs/RELEASE_ENGINEERING_V1.md
+- docs/RELEASE_QUALITY_APPLY.md
+- docs/RELEASE_QUALITY_V1.md
+- docs/RELEASE_TRUST.md
+- docs/RELEASE_TRUST_2.md
+- docs/ROADMAP.md
+- docs/VISUAL_HELP_ATLAS.md
+- docs/architecture/CORE_FUNCTION_ARCHITECTURE.md
+- docs/design-system/ivan-vhs-project-profile.v1.json
+- docs/engineering/CHANGE_PLAN_IMPLEMENTATION_V1.md
+- docs/project-atlas/atlas.json
+- docs/superpowers/plans/2026-12-30-arcade-presentation-production.md
