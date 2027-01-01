@@ -297,4 +297,9 @@ Name the observable acceptance signal and keep its test deterministic
 
 ---
 
-> 谋定而后动，动则有序。
+## Repository motto
+
+- **Русский:** «Продуманный план превращает каждый ход в осмысленное решение.»
+- **Українська:** «Продуманий план перетворює кожен хід на осмислене рішення.»
+- **English:** “A thoughtful plan turns every move into a deliberate decision.”
+- **中文：**「周密的计划，让每一步都成为经过思考的选择。」
