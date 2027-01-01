@@ -702,7 +702,7 @@ private:
                 static_cast<REAL>(cell_size), static_cast<REAL>(cell_size),
                 UnitPixel);
         } else {
-            const Color authored_accent = rgb(fighter.accent);
+            const Color accent = rgb(fighter.accent);
             fillRound(graphics, destination, 7.0F,
                 Color(230, accent.GetR(), accent.GetG(), accent.GetB()));
             const std::wstring fallback = widen(fighter.name);
