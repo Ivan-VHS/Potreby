@@ -1,17 +1,10 @@
 <!-- Potreby README · 简体中文 · top-tier repository identity v1 -->
+<!-- Potreby / editorial README identity 2027 -->
 <div align="center">
-<img src="docs/readme-preview/overview.svg" alt="Potreby vector overview artwork" width="100%" />
-<img src="docs/design-system/native-views-2027/potreby-application-atlas.svg" alt="Potreby fighter and gameplay feature atlas" width="49%" />
-
-# Potreby — 原生 Linux 战术格斗游戏
-
-**规划交锋，锁定八个动作，观看确定性战斗模拟结算。**
-
-[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
-
-<img src="https://img.shields.io/badge/Core-C%2B%2B20-171717?style=for-the-badge" alt="C++20 core" />
-<img src="https://img.shields.io/badge/Simulation-60%20Hz-d4af37?style=for-the-badge" alt="60 Hz deterministic simulation" />
-<img src="https://img.shields.io/badge/Planning-8%20steps-171717?style=for-the-badge" alt="Eight-step planning" />
+<img src="docs/brand/readme-cover-2027.svg" alt="Potreby editorial identity cover" width="100%" />
+<h1>Potreby — 原生 Linux 战术格斗游戏</h1>
+<p><strong>规划交锋，锁定八个动作，观看确定性战斗模拟结算。</strong></p>
+<p><a href="README.md">English</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh-CN.md">简体中文</a></p>
 </div>
 
 ## 项目概览
@@ -89,3 +82,11 @@ Contributions should respect the documented game/engine boundary and the impleme
 ---
 
 <sub>Maintained by [Ivan-VHS](https://github.com/Ivan-VHS). The project is a tactical fighting-game prototype; current maturity is documented explicitly.</sub>
+
+## 视觉识别与证据
+
+封面是品牌编辑视觉，并非游戏截图。角色图集、战斗流程图和概念界面用于解释设计，不能证明某个构建版本正在运行。真实游戏画面必须注明游戏版本、提交、Linux 环境、渲染路径和场景种子。画面应准确展示已实现的八步计划与确定性结算，不得把尚未实现的功能合成进截图。
+
+---
+
+> 谋定而后动，动则有序。
