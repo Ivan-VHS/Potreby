@@ -1,0 +1,38 @@
+{
+  "schema": "vhs.upscaling.profile.v1",
+  "profile_id": "potreby-game-art",
+  "project": "Potreby",
+  "purpose": "Fighter portraits, sprite atlases, arena backgrounds, combat overlays and game UI textures.",
+  "integration": "CPU asset preprocessing; preserve source atlases",
+  "entrypoint": "tools/upscale_assets.py",
+  "default_scale": 2,
+  "default_method": "lanczos",
+  "max_scale": 4,
+  "max_dimension": 32768,
+  "max_output_pixels": 100000000,
+  "supported_methods": [
+    "nearest",
+    "bilinear",
+    "bicubic",
+    "lanczos"
+  ],
+  "supported_formats": [
+    "png",
+    "jpg",
+    "jpeg",
+    "webp",
+    "bmp",
+    "tif",
+    "tiff"
+  ],
+  "targets": [
+    "fighter portraits",
+    "sprite atlases",
+    "arena art",
+    "UI textures"
+  ],
+  "source_policy": "read-only",
+  "output_policy": "sidecar-or-explicit-output; atomic-write; no in-place replacement",
+  "ai_policy": "not-enabled-in-this-adapter",
+  "notes": "Use nearest for pixel-art and hard-edged sprite sheets; Lanczos is the default for portraits and photographic artwork. Preserve original atlas metadata and animation timing."
+}
