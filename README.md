@@ -34,7 +34,7 @@ Install build dependencies:
 
 ```bash
 sudo apt update
-sudo apt install build-essential cmake libx11-dev libpng-dev
+sudo apt install build-essential cmake libx11-dev libpng-dev xvfb
 ```
 
 Clone and launch the project:
@@ -53,8 +53,7 @@ Build and run the verification suite:
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 cmake --build build --parallel
 ctest --test-dir build --output-on-failure --no-tests=error
-reaper reaper/tools/validate_project_data.rpr
-reaper reaper/tools/validate_asset_manifests.rpr
+python3 src/02-Current-Source/v0.4.0/tools/validate_audio_manifest.py --manifest src/02-Current-Source/v0.4.0/data/audio-runtime.v1.json
 ```
 
 ## Scope and maturity
@@ -68,6 +67,8 @@ Potreby owns game-specific roster, arenas, combat configuration, presentation an
 ## Documentation
 
 - [Controls guide](src/02-Current-Source/v0.4.0/docs/controls.md)
+- [Arcade audio asset setup](src/02-Current-Source/v0.4.0/docs/AUDIO_ASSET_SETUP.md)
+- [Arcade audio runtime manifest](src/02-Current-Source/v0.4.0/data/audio-runtime.v1.json)
 - [Active implementation status](src/02-Current-Source/v0.4.0/docs/status.md)
 - [Production readiness checklist](docs/PRODUCTION_READINESS_2027-01-01.md)
 - [Project Atlas](docs/PROJECT_ATLAS.md)
