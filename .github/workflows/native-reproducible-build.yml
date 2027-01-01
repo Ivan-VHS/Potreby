@@ -57,14 +57,14 @@ jobs:
         run: |
           cmake --preset linux-release -DPOTREBY_ENABLE_REPLAY_SIGNATURES=ON -DPOTREBY_ENABLE_AUTHORED_ANIMATIONS=ON
           cmake --build --preset linux-release --target potreby.cinematic-materials-tests --parallel
-          ctest --preset linux-release -R '^potreby\\.(cinematic-materials|material-library)
+          ctest --preset linux-release -R '^potreby\.(cinematic-materials|material-library)
       - name: Configure Windows release and validate cinematic materials
         if: runner.os == 'Windows'
         working-directory: scripts
         run: |
           cmake --preset windows-release -DPOTREBY_ENABLE_AUTHORED_ANIMATIONS=ON
           cmake --build --preset windows-release --target potreby.cinematic-materials-tests --parallel
-          ctest --preset windows-release -C Release -R '^potreby\\.(cinematic-materials|material-library)
+          ctest --preset windows-release -C Release -R '^potreby\.(cinematic-materials|material-library)
       - name: Upload build evidence
         if: always()
         uses: actions/upload-artifact@v4
