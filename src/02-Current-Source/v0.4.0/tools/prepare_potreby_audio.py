@@ -83,7 +83,7 @@ def rms_dbfs(raw: bytes, sample_width: int, channels: int) -> float:
     return 20.0 * math.log10(math.sqrt(mean_square) / scale)
 
 
-def speech_segments(path: Path) -> list[tuple[float, float]]:
+def speech_segments(path: Path, min_gap_ms: int = MIN_GAP_MS) -> list[tuple[float, float]]:
     """Detect separated audio regions directly from PCM WAV frames."""
     try:
         with wave.open(str(path), "rb") as wav:
@@ -110,7 +110,7 @@ def speech_segments(path: Path) -> list[tuple[float, float]]:
             return []
         groups: list[tuple[int, int]] = []
         start = previous = active[0]
-        max_gap_windows = max(1, MIN_GAP_MS // FRAME_MS)
+        max_gap_windows = max(1, min_gap_ms // FRAME_MS)
         for index in active[1:]:
             if index - previous > max_gap_windows:
                 groups.append((start, previous + 1))
@@ -181,8 +181,8 @@ def render(source: Path, target: Path, start: float | None = None,
 
 
 def split_named(source: Path, target_dir: Path, names: list[str],
-                lufs: int = -18) -> list[Path]:
-    segments = speech_segments(source)
+                lufs: int = -18, min_gap_ms: int = MIN_GAP_MS) -> list[Path]:
+    segments = speech_segments(source, min_gap_ms=min_gap_ms)
     if len(segments) < len(names):
         raise AudioPrepError(
             f"{source.name}: found {len(segments)} separated audio regions; "
@@ -260,7 +260,8 @@ def prepare(args: argparse.Namespace) -> dict:
 
         for pack in manifest["sound_effects"].values():
             source = require_source(source_dir, pack["suno_id"])
-            split_named(source, work_dir / "sfx", pack["segments"], lufs=-18)
+            split_named(source, work_dir / "sfx", pack["segments"],
+                        lufs=-18, min_gap_ms=100)
             written.extend(
                 str((work_dir / "sfx" / f"{name}.wav").relative_to(work_dir))
                 for name in pack["segments"]
