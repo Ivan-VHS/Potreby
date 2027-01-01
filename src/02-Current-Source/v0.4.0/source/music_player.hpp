@@ -21,6 +21,7 @@ enum class MusicScreen {
 enum class MusicMode {
     Arcade,
     Versus,
+    Training,
 };
 
 struct MusicTrack {
