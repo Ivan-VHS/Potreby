@@ -1,11 +1,15 @@
 {
   "schema_version": 1,
-  "task_id": "2027-01-01-hyr-reaper-runtime-expansion-v2",
+  "task_id": "2027-01-01-potreby-chiptune-voice-bank",
   "repository": "Ivan-VHS/Potreby",
-  "contribution": "Define the C++20 fighting-game consumer boundary for HYR runtime v2, keeping Potreby's roster, match rules, balance and hit policy authoritative while using Reaper proposals as validated read-only policy inputs.",
+  "contribution": "Add a presentation-layer chiptune voice bank to both native Potreby hosts. The module selects low and high pitch profiles, triggers short phrases from combat presentation events, keeps speech centred in stereo, exposes an F10 mute toggle and leaves deterministic combat state untouched.",
   "deliverables": [
-    "docs/engineering/HYR_RUNTIME_V2_GAME_CONSUMER.md"
+    "src/02-Current-Source/v0.4.0/source/voice_audio.hpp",
+    "src/02-Current-Source/v0.4.0/source/voice_audio.cpp",
+    "src/02-Current-Source/v0.4.0/tests/voice_audio_tests.cpp",
+    "src/02-Current-Source/v0.4.0/docs/VOICE_AUDIO_INTEGRATION.md",
+    "src/02-Current-Source/v0.4.0/CMakeLists.txt"
   ],
-  "evidence": "GitHub commit 8b00cb615e7824f9f7b81558883d2239f90abb870e54cc300858643b2a40a352 adds the consumer boundary. A compiled game-side integration is not claimed.",
+  "evidence": "Draft PR #220 contains the implementation and focused host wiring. The separate rendered pack contains 65 short clips per pitch profile; ffprobe confirmed 48 kHz two-channel output and exact left/right channel identity for the centered preview. Full Linux/Windows CI checks are pending.",
   "status": "implemented"
 }
