@@ -177,6 +177,12 @@
     "directory_override": "POTREBY_MUSIC_DIR",
     "player_override": "POTREBY_FFPLAY",
     "failure": "fail-silent; combat and replay remain independent",
-    "redistribution": "local user import only until source rights are cleared"
+    "redistribution": "local user import only until source rights are cleared",
+    "platform_support": {
+      "linux_x11": "implemented-in-this-branch",
+      "windows_native": "not-included-in-v1",
+      "macos": "not-included-in-v1"
+    },
+    "install_note": "Extract the local import pack at the repository root before configuring the Linux CMake build."
   }
 }
