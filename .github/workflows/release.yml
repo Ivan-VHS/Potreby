@@ -59,7 +59,7 @@ jobs:
           "POTREBY_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
       - name: Configure unified root src/project
-        run: cmake -S . -B build/windows -A x64 -DBUILD_TESTING=ON
+        run: cmake -S scripts -B build/windows -A x64 -DBUILD_TESTING=ON
 
       - name: Build application and test targets
         run: cmake --build build/windows --config Release --parallel
