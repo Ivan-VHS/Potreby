@@ -1,0 +1,46 @@
+# Reaper local provider adapter v1: Potreby deterministic combat simulation adapter
+# This facade dispatches only to existing Potreby functions.
+import "combat_simulation_v1.rpr" as native
+
+export craft provider_descriptor() {
+    yield {
+        "schema": "vhs.local-provider.v1",
+        "provider_id": "potreby",
+        "repository": "Ivan-VHS/Potreby",
+        "adapter_abi": "reaper-polyglot-adapter.v1",
+        "transport": "reaper-provider-framed-json.v1",
+        "qualification_status": "pending_native_execution",
+        "operations": [{"id":"combat.fighter-config-valid","function_id":"potreby_fighter_config_valid","argument_count":1,"effect":"combat.validate","capability":"combat.read"},{"id":"combat.move-spec-valid","function_id":"potreby_move_spec_valid","argument_count":1,"effect":"combat.validate","capability":"combat.read"},{"id":"combat.world-valid","function_id":"potreby_world_valid","argument_count":1,"effect":"combat.validate","capability":"combat.read"},{"id":"combat.simulation-step","function_id":"potreby_step","argument_count":3,"effect":"combat.simulate","capability":"combat.cpu"},{"id":"combat.round-over","function_id":"potreby_round_over","argument_count":1,"effect":"combat.inspect","capability":"combat.read"},{"id":"combat.player-view","function_id":"potreby_player_view","argument_count":1,"effect":"combat.inspect","capability":"combat.read"}]
+    }
+}
+
+export craft provider_call(operation, args) {
+    when kind(operation) != "text" or kind(args) != "list" {
+        yield ["ERR", "POTREBY_PROVIDER_INVALID_ARGUMENTS"]
+    }
+    when operation == "combat.fighter-config-valid" {
+        when size(args) != 1 { yield ["ERR", "POTREBY_PROVIDER_ARGUMENT_COUNT"] }
+        yield native["potreby_fighter_config_valid"](args[0])
+    }
+    when operation == "combat.move-spec-valid" {
+        when size(args) != 1 { yield ["ERR", "POTREBY_PROVIDER_ARGUMENT_COUNT"] }
+        yield native["potreby_move_spec_valid"](args[0])
+    }
+    when operation == "combat.world-valid" {
+        when size(args) != 1 { yield ["ERR", "POTREBY_PROVIDER_ARGUMENT_COUNT"] }
+        yield native["potreby_world_valid"](args[0])
+    }
+    when operation == "combat.simulation-step" {
+        when size(args) != 3 { yield ["ERR", "POTREBY_PROVIDER_ARGUMENT_COUNT"] }
+        yield native["potreby_step"](args[0], args[1], args[2])
+    }
+    when operation == "combat.round-over" {
+        when size(args) != 1 { yield ["ERR", "POTREBY_PROVIDER_ARGUMENT_COUNT"] }
+        yield native["potreby_round_over"](args[0])
+    }
+    when operation == "combat.player-view" {
+        when size(args) != 1 { yield ["ERR", "POTREBY_PROVIDER_ARGUMENT_COUNT"] }
+        yield native["potreby_player_view"](args[0])
+    }
+    yield ["ERR", "POTREBY_PROVIDER_UNKNOWN_OPERATION"]
+}
