@@ -4,6 +4,9 @@
 
 [English (US)](README.md) · [Українська](README.uk.md) · **Русский** · [简体中文](README.zh-CN.md)
 
+<p align="center"><img src="POTREBY_Impact_03_Illidia_vs_Blob.gif" alt="Potreby tactical fighting game visual preview" width="100%"></p>
+<p align="center"><sub>Gameplay preview from the current prototype; not a claim that every fighter animation is complete.</sub></p>
+
 Potreby — нативный игровой прототип для Linux, построенный вокруг тактического планирования, а не ввода команд в реальном времени. Перед раундом обе стороны готовят упорядоченный план; после фиксации обоих планов обмен автоматически разрешается в детерминированной симуляции с частотой 60 Гц.
 
 ## Игровая система и контент
