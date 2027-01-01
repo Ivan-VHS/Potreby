@@ -63,5 +63,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: potreby-${{ matrix.preset }}-build-evidence
-          path: build/reproducible/${{ matrix.preset }}/
+          path: scripts/build/presets/${{ matrix.preset }}/
           if-no-files-found: warn
