@@ -1,0 +1,21 @@
+import "../provider_dispatch.rpr" as provider
+
+make combat_simulation_rate_valid := provider["provider_dispatch"]("combat.simulation_rate_valid", [60])
+assert(combat_simulation_rate_valid[0] == "reaper.provider-result.v1" and combat_simulation_rate_valid[3] == "ok" and combat_simulation_rate_valid[4] == true, "combat.simulation_rate_valid failed")
+make combat_input_window_open := provider["provider_dispatch"]("combat.input_window_open", [10,8,12])
+assert(combat_input_window_open[0] == "reaper.provider-result.v1" and combat_input_window_open[3] == "ok" and combat_input_window_open[4] == true, "combat.input_window_open failed")
+make combat_action_allowed := provider["provider_dispatch"]("combat.action_allowed", [true,true,true,50,20])
+assert(combat_action_allowed[0] == "reaper.provider-result.v1" and combat_action_allowed[3] == "ok" and combat_action_allowed[4] == true, "combat.action_allowed failed")
+make combat_combo_damage := provider["provider_dispatch"]("combat.combo_damage", [100,5])
+assert(combat_combo_damage[0] == "reaper.provider-result.v1" and combat_combo_damage[3] == "ok" and combat_combo_damage[4] == 60, "combat.combo_damage failed")
+make combat_round_transition := provider["provider_dispatch"]("combat.round_transition", ["ready","active"])
+assert(combat_round_transition[0] == "reaper.provider-result.v1" and combat_round_transition[3] == "ok" and combat_round_transition[4] == true, "combat.round_transition failed")
+make combat_replay_record_valid := provider["provider_dispatch"]("combat.replay_record_valid", [true,0,true,true])
+assert(combat_replay_record_valid[0] == "reaper.provider-result.v1" and combat_replay_record_valid[3] == "ok" and combat_replay_record_valid[4] == true, "combat.replay_record_valid failed")
+make combat_step_valid := provider["provider_dispatch"]("combat.step_valid", [10000,25000])
+assert(combat_step_valid[0] == "reaper.provider-result.v1" and combat_step_valid[3] == "ok" and combat_step_valid[4] == true, "combat.step_valid failed")
+make bad_arity := provider["provider_dispatch"]("combat.simulation_rate_valid", [])
+assert(bad_arity[3] == "error" and bad_arity[4] == "invalid-arity", "argument count must be checked")
+make unknown := provider["provider_dispatch"]("unknown.operation", [])
+assert(unknown[3] == "error" and unknown[4] == "unknown-operation", "unknown operation must fail closed")
+emit "POTREBY_REAPER_PROVIDER_DISPATCH_V1:PASS"

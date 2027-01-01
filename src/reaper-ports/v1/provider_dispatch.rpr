@@ -1,0 +1,42 @@
+# Reaper operation router over this repository's existing domain functions.
+# Source dispatch has no implicit host authority or OS/device side effects.
+import "combat_runtime.rpr" as combat
+
+export make PROVIDER_ID := "potreby.local"
+export make PROVIDER_RESULT_SCHEMA := "reaper.provider-result.v1"
+export make PROVIDER_ADAPTER_STATE := "partial"
+
+export craft provider_dispatch(operation, arguments) {
+    when kind(operation) != "text" or size(operation) == 0 or kind(arguments) != "list" {
+        yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, "invalid", "error", "invalid-request"]
+    }
+    when operation == "combat.simulation_rate_valid" {
+        when size(arguments) != 1 { yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "error", "invalid-arity"] }
+        yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "ok", combat["simulation_rate_valid"](arguments[0])]
+    }
+    when operation == "combat.input_window_open" {
+        when size(arguments) != 3 { yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "error", "invalid-arity"] }
+        yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "ok", combat["input_window_open"](arguments[0], arguments[1], arguments[2])]
+    }
+    when operation == "combat.action_allowed" {
+        when size(arguments) != 5 { yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "error", "invalid-arity"] }
+        yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "ok", combat["action_allowed"](arguments[0], arguments[1], arguments[2], arguments[3], arguments[4])]
+    }
+    when operation == "combat.combo_damage" {
+        when size(arguments) != 2 { yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "error", "invalid-arity"] }
+        yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "ok", combat["combo_damage"](arguments[0], arguments[1])]
+    }
+    when operation == "combat.round_transition" {
+        when size(arguments) != 2 { yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "error", "invalid-arity"] }
+        yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "ok", combat["round_transition_allowed"](arguments[0], arguments[1])]
+    }
+    when operation == "combat.replay_record_valid" {
+        when size(arguments) != 4 { yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "error", "invalid-arity"] }
+        yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "ok", combat["replay_record_valid"](arguments[0], arguments[1], arguments[2], arguments[3])]
+    }
+    when operation == "combat.step_valid" {
+        when size(arguments) != 2 { yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "error", "invalid-arity"] }
+        yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "ok", combat["simulation_step_valid"](arguments[0], arguments[1])]
+    }
+    yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "error", "unknown-operation"]
+}
