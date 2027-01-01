@@ -1,13 +1,14 @@
 {
   "schema_version": 1,
-  "task_id": "2027-01-01-dak-anthem-mobile-os-platform",
+  "task_id": "2027-01-01-rift-warden-reaper-dak",
   "repository": "Ivan-VHS/Potreby",
-  "contribution": "Specify a mobile game consumer contract for normalized touch/gamepad/viewport/posture events and OS lifecycle interruption without moving system input privileges or OS services into the game.",
+  "contribution": "Define a namespaced Rift Warden consumer input/lifecycle contract, reject Potreby fighter action leakage and prohibit active gameplay input while backgrounded or suspended.",
   "deliverables": [
-    "docs/DAK_ANTHEM_GAME_INPUT_LIFECYCLE_V1.md",
-    "docs/DAK_ANTHEM_GAME_HOST_EVENTS_V1.schema.json",
+    "policy/rift_warden/consumer_boundary.rpr",
+    "tests/rift_warden_consumer_boundary.rpr",
+    "docs/RIFT_WARDEN_INPUT_BOUNDARY_V1.md",
     ".portfolio/task.json"
   ],
-  "evidence": "Game input/lifecycle contract and event schema committed to main: document eadc3caaf275fedf6eb0acd3e76a8a66d815d91bd533b67e3d51c56c69a988ef and schema 1969b608ccf74f1c557f2c44d3d1aefd80714ce05d5464e7493a5542dbea544f. No running mobile game host adapter is claimed.",
+  "evidence": "Reaper normalized input/lifecycle validator, conformance fixture and ownership documentation are committed on feat/rift-warden-reaper-2027-01-01. No raw device provider or mobile host adapter is claimed; Reaper VM execution remains pending.",
   "status": "implemented"
 }
