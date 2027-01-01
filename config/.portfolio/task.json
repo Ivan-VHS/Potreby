@@ -10,6 +10,6 @@
     "src/02-Current-Source/v0.4.0/docs/VOICE_AUDIO_INTEGRATION.md",
     "src/02-Current-Source/v0.4.0/CMakeLists.txt"
   ],
-  "evidence": "Draft PR #220 contains the implementation and focused host wiring. The separate rendered pack contains 65 short clips per pitch profile; ffprobe confirmed 48 kHz two-channel output and exact left/right channel identity for the centered preview. Full Linux/Windows CI checks are pending.",
+  "evidence": "Draft PR #220 contains the implementation and focused host wiring. The separate rendered pack contains 67 short clips for each pitch profile, drawn from all six uploaded recordings; ffprobe confirmed 48 kHz two-channel output and exact left/right channel identity for the centred preview. Full Linux/Windows CI checks are pending.",
   "status": "implemented"
 }
