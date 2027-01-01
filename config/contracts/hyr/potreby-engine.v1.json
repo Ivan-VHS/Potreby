@@ -10,8 +10,8 @@
   "engine": {
     "name": "HopeYouRise",
     "role": "general-purpose-game-engine",
-    "repository": "Ivan-VHS/Reaper",
-    "source_path": "hyr",
+    "repository": "Ivan-VHS/HopeYouRise",
+    "source_path": "engine/hyr",
     "native_language": "C17",
     "cmake_target": "hyr",
     "source_pin": "e861041ffe528a2212ee6fdb1bc0d3d4aeb56e24",
@@ -95,7 +95,7 @@
     "second_authoritative_world": false
   },
   "maturity": {
-    "contract": "documented",
+    "contract": "documented-corrected",
     "dak_hyr_host_adapter": "open-draft-pr-767",
     "potreby_bridge_proposal": "open-pr-768-deferred",
     "bridge_blocker": "public-animation-render-api-and-cmake-reconciliation",
@@ -108,7 +108,8 @@
   },
   "source_of_truth": {
     "potreby_runtime": "Ivan-VHS/DAK/projects/potreby",
-    "hyr_engine": "Ivan-VHS/Reaper/hyr",
+    "hyr_engine": "Ivan-VHS/HopeYouRise",
     "dak_host_integration": "Ivan-VHS/DAK/docs/HYR_DAK_INTEGRATION_V1.md"
-  }
+  },
+  "maturity_note": "Repository identity corrected; live host and renderer qualification remains pending."
 }

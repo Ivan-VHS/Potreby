@@ -33,7 +33,7 @@ Target frame flow:
 1. DAK delivers input to the Potreby host under the active user-approved session.
 2. Potreby validates input and advances its authoritative fixed 60 Hz match tick.
 3. Potreby publishes a versioned, generation-bound match snapshot.
-4. Reaper/HYR presentation policy maps the snapshot to a bounded visual state.
+4. The versioned Reaper gameplay/presentation policy maps the snapshot to a bounded visual state; the generic engine implementation is consumed from HopeYouRise.
 5. The host resolves approved atlas/clip references and decodes source art into caller-owned ARGB8888 buffers.
 6. The host composites engine output with the Potreby arena and HUD, presents the surface and releases it.
 7. Any stale generation, invalid frame index, undersized buffer or invalid asset reference is rejected without partially advancing authoritative game state.
@@ -71,7 +71,7 @@ Additional clips (KO, intro, victory, throws, parries, transitions) require vers
 
 | Repository | Canonical paths | Role |
 |---|---|---|
-| Reaper | hyr/, stdlib/hope_you_rise*.rpr, applications/hope_you_rise/ | HYR engine source and Reaper contracts |
+| HopeYouRise | engine/hyr/ and engine-facing public headers | Reusable C17 game-engine source and runtime APIs |
 | DAK | projects/potreby/, include/dak/hyr/, native/services/hyr_host/, docs/HYR_DAK_INTEGRATION_V1.md | Potreby native project, generic DAK host bridge and integration |
 | Potreby | this repository's contracts/, docs/ and preservation assets | Project handoff, game-specific content archive and integration record |
 
@@ -81,7 +81,7 @@ The active Potreby implementation remains in DAK at projects/potreby/ until a se
 
 Known upstream work as of 2026-12-24:
 
-- Reaper PR #940 merged the standalone HYR C17 runtime and Reaper policies.
+- HopeYouRise owns the standalone C17 HYR runtime; Reaper owns the game-policy and conformance tooling.
 - Reaper PR #892 merged hybrid engine policy/roadmap contracts.
 - Reaper PR #1132 is an open documentation PR clarifying that HYR is a game engine only and consolidating the 2D/2.5D/3D roadmap.
 - DAK PR #767 is an open draft for the generic HYR host adapter. Its code and tests cover a HYR-owned world mode; platform providers and release qualification remain pending.

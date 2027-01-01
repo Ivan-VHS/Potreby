@@ -40,8 +40,18 @@ jobs:
           test "$(git rev-parse --show-object-format)" = "sha256"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
 
-      - name: Use Reaper toolchain (Python retired)
-        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
+      - name: Install the pinned Reaper CLI toolchain
+        uses: Ivan-VHS/Reaper/.github/actions/setup-reaper@main
+        with:
+          build-native: true
+          build-stdlib-tests: true
+
+      - name: Verify Reaper compiler availability
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v reaper-c
+          reaper-c --version
 
       - name: Validate checked-in ruleset and automation policy
         run: reaper-c scripts/tools/validate_dev_flow.rpr
