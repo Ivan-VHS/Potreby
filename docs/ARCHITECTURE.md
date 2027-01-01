@@ -75,3 +75,42 @@ ctest --test-dir build --output-on-failure
 ```
 
 The native executable requires X11 for the interactive window. The procedural combat test target is headless and covers action validation, cell/procedure counts, time windows, collision, blocking, combos, trades, deterministic seeds, bounded elapsed-time handling, and one hundred seeded headless rounds. CI results remain the authoritative build gate for a proposed merge.
+
+
+## Implementation map and verification evidence
+
+**Document status:** architecture reference for the 0.4.0 runtime line. The canonical combat contract is round-based planning followed by automatic procedural resolution; do not describe it as real-time manual combat.
+
+| Concern | Implementation | Test or validation source |
+|---|---|---|
+| Procedural combat engine | [source/combat/procedural_combat.cpp](../source/combat/procedural_combat.cpp), [source/combat/procedural_combat.hpp](../source/combat/procedural_combat.hpp) | [combat_engine_v1_tests.cpp](../02-Current-Source/v0.4.0/tests/combat_engine_v1_tests.cpp) |
+| Round-planning conformance | [Potreby/include/potreby/combat_simulation.hpp](../Potreby/include/potreby/combat_simulation.hpp), [Potreby/src/combat_simulation.cpp](../Potreby/src/combat_simulation.cpp) | [test_potreby_round_8slots.rpr](../02-Current-Source/v0.4.0/reaper/tests/test_potreby_round_8slots.rpr) |
+| Root build and CTest registration | [CMakeLists.txt](../CMakeLists.txt) | [Potreby/tests/combat_tests.cpp](../Potreby/tests/combat_tests.cpp) |
+
+The paths were confirmed in the repository tree on 2026-12-30. This documentation update did not run the native or Reaper test suites. Use CI evidence for the exact revision and platform before asserting a test pass or release readiness.
+
+## Canonical round contract and edge cases
+
+| Invariant | Required behavior |
+|---|---|
+| Plan size | Each player commits exactly eight ordered cells before resolution. |
+| Action alphabet | Every cell contains exactly one action: Hand, Foot or Guard. |
+| Resolution | The round runs automatically after both plans validate; no real-time movement or attack input is accepted during resolution. |
+| Timing | The simulation advances on the fixed 60 Hz tick contract. |
+| Determinism | The seed, both plans and the same configuration produce the same schedule and frame-state digest. |
+| Contact | Damage requires an active hitbox/hurtbox overlap on the same simulation frame; touching edges alone do not count. |
+| Replay evidence | The checksum is a replay diagnostic, not a cryptographic signature or anti-cheat guarantee. |
+
+```mermaid
+stateDiagram-v2
+    [*] --> Planning
+    Planning --> InvalidPlan: wrong cell count or invalid action
+    Planning --> Locked: both eight-cell plans accepted
+    Locked --> Resolving: deterministic simulation starts
+    Resolving --> Resolving: advance fixed 60 Hz frame
+    Resolving --> Finished: all cells and events resolved
+    InvalidPlan --> [*]
+    Finished --> [*]
+```
+
+Reject invalid action values, incomplete plans, out-of-range configuration and invalid schedule parameters before the round begins. During resolution, preserve the configured frame/time bounds and deterministic ordering. Missing hitbox overlap must never produce phantom damage. Any replay or checksum documentation must state the serialization and seed assumptions it depends on.
