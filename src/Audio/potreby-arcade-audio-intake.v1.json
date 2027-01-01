@@ -1,0 +1,1300 @@
+{
+  "schema": "potreby.arcade-audio-intake.v1",
+  "version": 1,
+  "project": "Potreby",
+  "generated_with": "Suno",
+  "created_at": "2027-01-01",
+  "creative_direction": "Bright, melodic, high-energy arcade fighting-game anthems; no dark ambient score as the primary identity.",
+  "suno_workspace": {
+    "id": "3f0fafe3-fbae-41d7-b45c-caeded14debe",
+    "name": "Potreby — Arcade Audio Pack",
+    "inventory_count": 92
+  },
+  "runtime_download_plan": {
+    "selected_asset_count": 49,
+    "suno_download_credits_required": 49,
+    "credits_available_when_checked": 60,
+    "status": "awaiting_user_approval_for_download_credits",
+    "target_format": "wav",
+    "note": "Binary delivery is intentionally blocked until the user approves Suno download-credit use. No download credits have been spent."
+  },
+  "selected_runtime_assets": [
+    {
+      "id": "19250ce8-ca44-4db1-83dd-a214b5d3875d",
+      "title": "Potreby — Eightfold Arena",
+      "category": "music",
+      "role": "source-original-a",
+      "duration_s": 131.36,
+      "suno_url": "https://suno.com/song/19250ce8-ca44-4db1-83dd-a214b5d3875d",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/music/eightfold_arena_original_a.wav",
+      "selected_for_game": true,
+      "note": "Original Eightfold Arena source take A; retained as lineage/reference source."
+    },
+    {
+      "id": "6d294727-48b9-4129-9b9b-e98584376de2",
+      "title": "Potreby — Eightfold Arena",
+      "category": "music",
+      "role": "source-original-b",
+      "duration_s": 110.6,
+      "suno_url": "https://suno.com/song/6d294727-48b9-4129-9b9b-e98584376de2",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/music/eightfold_arena_original_b.wav",
+      "selected_for_game": true,
+      "note": "Original Eightfold Arena source take B; retained as lineage/reference source."
+    },
+    {
+      "id": "43eac15e-019b-4fcf-a9a4-43f7ea7c17c2",
+      "title": "Potreby — Eightfold Arena (Arcade Anthem Remaster A)",
+      "category": "music",
+      "role": "arcade-remaster-a1",
+      "duration_s": 96.4,
+      "suno_url": "https://suno.com/song/43eac15e-019b-4fcf-a9a4-43f7ea7c17c2",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/music/eightfold_arena_arcade_remaster_a1.wav",
+      "selected_for_game": true,
+      "note": "Arcade re-arrangement A, source lineage preserved."
+    },
+    {
+      "id": "27c6e6b0-9d0e-4e5e-b1a4-d830b2b51d6e",
+      "title": "Potreby — Eightfold Arena (Arcade Anthem Remaster A)",
+      "category": "music",
+      "role": "arcade-remaster-a2",
+      "duration_s": 102,
+      "suno_url": "https://suno.com/song/27c6e6b0-9d0e-4e5e-b1a4-d830b2b51d6e",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/music/eightfold_arena_arcade_remaster_a2.wav",
+      "selected_for_game": true,
+      "note": "Second take of arcade re-arrangement A."
+    },
+    {
+      "id": "5aea1a80-8c14-41bf-833b-be46f4cf679f",
+      "title": "Potreby — Eightfold Arena (Arcade Anthem Remaster B)",
+      "category": "music",
+      "role": "arcade-remaster-b1",
+      "duration_s": 106.8,
+      "suno_url": "https://suno.com/song/5aea1a80-8c14-41bf-833b-be46f4cf679f",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/music/eightfold_arena_arcade_remaster_b1.wav",
+      "selected_for_game": true,
+      "note": "Arcade re-arrangement B, distinct electro-rock variant."
+    },
+    {
+      "id": "5c0772c2-dfae-433d-bfc4-481936530316",
+      "title": "Potreby — Eightfold Arena (Arcade Anthem Remaster B)",
+      "category": "music",
+      "role": "arcade-remaster-b2",
+      "duration_s": 95,
+      "suno_url": "https://suno.com/song/5c0772c2-dfae-433d-bfc4-481936530316",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/music/eightfold_arena_arcade_remaster_b2.wav",
+      "selected_for_game": true,
+      "note": "Second take of arcade re-arrangement B."
+    },
+    {
+      "id": "7b3cd391-6b5b-44b8-af05-e6faafc69da4",
+      "title": "Potreby — Arcade Champion Anthem",
+      "category": "music",
+      "role": "arcade-champion-a",
+      "duration_s": 120.72,
+      "suno_url": "https://suno.com/song/7b3cd391-6b5b-44b8-af05-e6faafc69da4",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/music/arcade_champion_anthem_a.wav",
+      "selected_for_game": true,
+      "note": "Main-menu/character-select candidate."
+    },
+    {
+      "id": "d49675e9-efcc-4b1d-b3e6-0f1108962766",
+      "title": "Potreby — Arcade Champion Anthem",
+      "category": "music",
+      "role": "arcade-champion-b",
+      "duration_s": 137.48,
+      "suno_url": "https://suno.com/song/d49675e9-efcc-4b1d-b3e6-0f1108962766",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/music/arcade_champion_anthem_b.wav",
+      "selected_for_game": true,
+      "note": "Alternate main-menu/character-select mix."
+    },
+    {
+      "id": "4bca21e0-a0f6-411d-a74c-0839c3e4ead9",
+      "title": "Potreby — Battle Circuit",
+      "category": "music",
+      "role": "battle-circuit-a",
+      "duration_s": 139.48,
+      "suno_url": "https://suno.com/song/4bca21e0-a0f6-411d-a74c-0839c3e4ead9",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/music/battle_circuit_a.wav",
+      "selected_for_game": true,
+      "note": "Arena combat theme variant A."
+    },
+    {
+      "id": "4adbefc7-22f5-4cb6-8576-fade2716f8ae",
+      "title": "Potreby — Battle Circuit",
+      "category": "music",
+      "role": "battle-circuit-b",
+      "duration_s": 148.12,
+      "suno_url": "https://suno.com/song/4adbefc7-22f5-4cb6-8576-fade2716f8ae",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/music/battle_circuit_b.wav",
+      "selected_for_game": true,
+      "note": "Highest hook/brightness-scoring Battle Circuit take."
+    },
+    {
+      "id": "f18980cc-ce81-492b-8d6a-ac589809737c",
+      "title": "Potreby — Final Round Fever",
+      "category": "music",
+      "role": "final-round-a",
+      "duration_s": 148,
+      "suno_url": "https://suno.com/song/f18980cc-ce81-492b-8d6a-ac589809737c",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/music/final_round_fever_a.wav",
+      "selected_for_game": true,
+      "note": "Final-round/knockout theme; strong loop score."
+    },
+    {
+      "id": "d5312ee4-a50f-4d83-bd72-a0cf7b43e32c",
+      "title": "Potreby — Final Round Fever",
+      "category": "music",
+      "role": "final-round-b",
+      "duration_s": 147.6,
+      "suno_url": "https://suno.com/song/d5312ee4-a50f-4d83-bd72-a0cf7b43e32c",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/music/final_round_fever_b.wav",
+      "selected_for_game": true,
+      "note": "Alternate final-round theme take."
+    },
+    {
+      "id": "21fdeb88-8ce1-4736-8bf8-55e3f8fadd99",
+      "title": "Potreby — IVAN Battle Shout",
+      "category": "character-voice",
+      "role": "fighter-ivan",
+      "duration_s": 49.96,
+      "suno_url": "https://suno.com/song/21fdeb88-8ce1-4736-8bf8-55e3f8fadd99",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/voices/ivan_battle_bark.wav",
+      "selected_for_game": true,
+      "note": "One selected primary shout for roster fighter ivan; trim repeated takes to the first clean usable phrase during mastering."
+    },
+    {
+      "id": "2b5c3b8e-f188-46e0-8407-22c6cda7e842",
+      "title": "Potreby — MORA Battle Shout",
+      "category": "character-voice",
+      "role": "fighter-mora",
+      "duration_s": 22.56,
+      "suno_url": "https://suno.com/song/2b5c3b8e-f188-46e0-8407-22c6cda7e842",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/voices/mora_battle_bark.wav",
+      "selected_for_game": true,
+      "note": "One selected primary shout for roster fighter mora; trim repeated takes to the first clean usable phrase during mastering."
+    },
+    {
+      "id": "2017eeba-3b3e-49af-829c-a47eeff7240b",
+      "title": "Potreby — KURT Battle Shout",
+      "category": "character-voice",
+      "role": "fighter-kurt",
+      "duration_s": 9.96,
+      "suno_url": "https://suno.com/song/2017eeba-3b3e-49af-829c-a47eeff7240b",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/voices/kurt_battle_bark.wav",
+      "selected_for_game": true,
+      "note": "One selected primary shout for roster fighter kurt; trim repeated takes to the first clean usable phrase during mastering."
+    },
+    {
+      "id": "60f81006-9760-436c-9cc3-87a179e26348",
+      "title": "Potreby — VITA Battle Shout",
+      "category": "character-voice",
+      "role": "fighter-vita",
+      "duration_s": 20,
+      "suno_url": "https://suno.com/song/60f81006-9760-436c-9cc3-87a179e26348",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/voices/vita_battle_bark.wav",
+      "selected_for_game": true,
+      "note": "One selected primary shout for roster fighter vita; trim repeated takes to the first clean usable phrase during mastering."
+    },
+    {
+      "id": "2c7bc744-240e-469c-b35c-05f5ae47b672",
+      "title": "Potreby — R01 Battle Shout",
+      "category": "character-voice",
+      "role": "fighter-r01",
+      "duration_s": 10,
+      "suno_url": "https://suno.com/song/2c7bc744-240e-469c-b35c-05f5ae47b672",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/voices/r01_battle_bark.wav",
+      "selected_for_game": true,
+      "note": "One selected primary shout for roster fighter r01; trim repeated takes to the first clean usable phrase during mastering."
+    },
+    {
+      "id": "483050b9-61bd-4e23-ab03-d97ee2a87e55",
+      "title": "Potreby — BLOP Battle Shout",
+      "category": "character-voice",
+      "role": "fighter-blop",
+      "duration_s": 45.2,
+      "suno_url": "https://suno.com/song/483050b9-61bd-4e23-ab03-d97ee2a87e55",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/voices/blop_battle_bark.wav",
+      "selected_for_game": true,
+      "note": "One selected primary shout for roster fighter blop; trim repeated takes to the first clean usable phrase during mastering."
+    },
+    {
+      "id": "af0e4427-ee7f-4bd5-9a87-418ca379ecf3",
+      "title": "Potreby — SHADOW Battle Shout",
+      "category": "character-voice",
+      "role": "fighter-shadow",
+      "duration_s": 19.68,
+      "suno_url": "https://suno.com/song/af0e4427-ee7f-4bd5-9a87-418ca379ecf3",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/voices/shadow_battle_bark.wav",
+      "selected_for_game": true,
+      "note": "One selected primary shout for roster fighter shadow; trim repeated takes to the first clean usable phrase during mastering."
+    },
+    {
+      "id": "5d9a4e45-dde9-4c1b-97db-766c8aa3fca7",
+      "title": "Potreby — SKECH Battle Shout",
+      "category": "character-voice",
+      "role": "fighter-skech",
+      "duration_s": 52.4,
+      "suno_url": "https://suno.com/song/5d9a4e45-dde9-4c1b-97db-766c8aa3fca7",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/voices/skech_battle_bark.wav",
+      "selected_for_game": true,
+      "note": "One selected primary shout for roster fighter skech; trim repeated takes to the first clean usable phrase during mastering."
+    },
+    {
+      "id": "800f89fa-cb14-4ded-9690-31a98f8265a8",
+      "title": "Potreby — VERA Battle Shout",
+      "category": "character-voice",
+      "role": "fighter-vera",
+      "duration_s": 19.96,
+      "suno_url": "https://suno.com/song/800f89fa-cb14-4ded-9690-31a98f8265a8",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/voices/vera_battle_bark.wav",
+      "selected_for_game": true,
+      "note": "One selected primary shout for roster fighter vera; trim repeated takes to the first clean usable phrase during mastering."
+    },
+    {
+      "id": "125e11f0-8c9a-42f6-85f1-517c0cae8442",
+      "title": "Potreby — LEIA Battle Shout",
+      "category": "character-voice",
+      "role": "fighter-leya",
+      "duration_s": 35.16,
+      "suno_url": "https://suno.com/song/125e11f0-8c9a-42f6-85f1-517c0cae8442",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/voices/leya_battle_bark.wav",
+      "selected_for_game": true,
+      "note": "One selected primary shout for roster fighter leya; trim repeated takes to the first clean usable phrase during mastering."
+    },
+    {
+      "id": "beb603d6-49d9-4961-aa20-9a63a0f2dfe2",
+      "title": "Potreby — MARTA Battle Shout",
+      "category": "character-voice",
+      "role": "fighter-marta",
+      "duration_s": 20,
+      "suno_url": "https://suno.com/song/beb603d6-49d9-4961-aa20-9a63a0f2dfe2",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/voices/marta_battle_bark.wav",
+      "selected_for_game": true,
+      "note": "One selected primary shout for roster fighter marta; trim repeated takes to the first clean usable phrase during mastering."
+    },
+    {
+      "id": "ecedb9f2-a1e1-4a76-b27e-81af8954363c",
+      "title": "Potreby — NIKA Battle Shout",
+      "category": "character-voice",
+      "role": "fighter-nika",
+      "duration_s": 19.2,
+      "suno_url": "https://suno.com/song/ecedb9f2-a1e1-4a76-b27e-81af8954363c",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/voices/nika_battle_bark.wav",
+      "selected_for_game": true,
+      "note": "One selected primary shout for roster fighter nika; trim repeated takes to the first clean usable phrase during mastering."
+    },
+    {
+      "id": "ae140631-f231-47f4-a0f6-966cec4fbf04",
+      "title": "Potreby — BORIS Battle Shout",
+      "category": "character-voice",
+      "role": "fighter-boris",
+      "duration_s": 20,
+      "suno_url": "https://suno.com/song/ae140631-f231-47f4-a0f6-966cec4fbf04",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/voices/boris_battle_bark.wav",
+      "selected_for_game": true,
+      "note": "One selected primary shout for roster fighter boris; trim repeated takes to the first clean usable phrase during mastering."
+    },
+    {
+      "id": "889268a3-8e8d-4621-9a36-c9d2e8bd6d8e",
+      "title": "Potreby — MAX Battle Shout",
+      "category": "character-voice",
+      "role": "fighter-max",
+      "duration_s": 10.28,
+      "suno_url": "https://suno.com/song/889268a3-8e8d-4621-9a36-c9d2e8bd6d8e",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/voices/max_battle_bark.wav",
+      "selected_for_game": true,
+      "note": "One selected primary shout for roster fighter max; trim repeated takes to the first clean usable phrase during mastering."
+    },
+    {
+      "id": "658f31ed-a1a9-4457-8a9a-7ca37e1fd4e0",
+      "title": "Potreby — SAMBO Battle Shout",
+      "category": "character-voice",
+      "role": "fighter-sambo",
+      "duration_s": 19.8,
+      "suno_url": "https://suno.com/song/658f31ed-a1a9-4457-8a9a-7ca37e1fd4e0",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/voices/sambo_battle_bark.wav",
+      "selected_for_game": true,
+      "note": "One selected primary shout for roster fighter sambo; trim repeated takes to the first clean usable phrase during mastering."
+    },
+    {
+      "id": "0d1f7d01-1be7-4923-ae4b-887db6f13f1f",
+      "title": "Potreby — UTKA Battle Shout",
+      "category": "character-voice",
+      "role": "fighter-utka",
+      "duration_s": 17.2,
+      "suno_url": "https://suno.com/song/0d1f7d01-1be7-4923-ae4b-887db6f13f1f",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/voices/utka_battle_bark.wav",
+      "selected_for_game": true,
+      "note": "One selected primary shout for roster fighter utka; trim repeated takes to the first clean usable phrase during mastering."
+    },
+    {
+      "id": "f2cee0c5-faf3-4c63-ab9a-1c75856e453e",
+      "title": "Potreby — KLOZ Battle Shout",
+      "category": "character-voice",
+      "role": "fighter-kloz",
+      "duration_s": 65.8,
+      "suno_url": "https://suno.com/song/f2cee0c5-faf3-4c63-ab9a-1c75856e453e",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/voices/kloz_battle_bark.wav",
+      "selected_for_game": true,
+      "note": "One selected primary shout for roster fighter kloz; trim repeated takes to the first clean usable phrase during mastering."
+    },
+    {
+      "id": "06288cf2-252f-4bea-b611-225b8a277a30",
+      "title": "Potreby — ILLIDIA Battle Shout",
+      "category": "character-voice",
+      "role": "fighter-illidia",
+      "duration_s": 20,
+      "suno_url": "https://suno.com/song/06288cf2-252f-4bea-b611-225b8a277a30",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/voices/illidia_battle_bark.wav",
+      "selected_for_game": true,
+      "note": "One selected primary shout for roster fighter illidia; trim repeated takes to the first clean usable phrase during mastering."
+    },
+    {
+      "id": "34cd66e9-7a99-44cd-b531-82d22c52c970",
+      "title": "Potreby — HELLDUCK Battle Shout",
+      "category": "character-voice",
+      "role": "fighter-hellduck",
+      "duration_s": 19.88,
+      "suno_url": "https://suno.com/song/34cd66e9-7a99-44cd-b531-82d22c52c970",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/voices/hellduck_battle_bark.wav",
+      "selected_for_game": true,
+      "note": "One selected primary shout for roster fighter hellduck; trim repeated takes to the first clean usable phrase during mastering."
+    },
+    {
+      "id": "263285c3-6b7b-4cc7-907d-e701236449dc",
+      "title": "Potreby — BLOB Battle Shout",
+      "category": "character-voice",
+      "role": "fighter-blob",
+      "duration_s": 10,
+      "suno_url": "https://suno.com/song/263285c3-6b7b-4cc7-907d-e701236449dc",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/voices/blob_battle_bark.wav",
+      "selected_for_game": true,
+      "note": "One selected primary shout for roster fighter blob; trim repeated takes to the first clean usable phrase during mastering."
+    },
+    {
+      "id": "3e14a1a8-21db-47ad-a250-e5b08f9731cd",
+      "title": "Potreby — REAPER Battle Shout",
+      "category": "character-voice",
+      "role": "fighter-reaper",
+      "duration_s": 50.04,
+      "suno_url": "https://suno.com/song/3e14a1a8-21db-47ad-a250-e5b08f9731cd",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/voices/reaper_battle_bark.wav",
+      "selected_for_game": true,
+      "note": "One selected primary shout for roster fighter reaper; trim repeated takes to the first clean usable phrase during mastering."
+    },
+    {
+      "id": "ecb08a7b-27d1-44ba-9d21-c87b4c40e967",
+      "title": "Potreby — NUN Battle Shout",
+      "category": "character-voice",
+      "role": "fighter-nun",
+      "duration_s": 35.04,
+      "suno_url": "https://suno.com/song/ecb08a7b-27d1-44ba-9d21-c87b4c40e967",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/voices/nun_battle_bark.wav",
+      "selected_for_game": true,
+      "note": "One selected primary shout for roster fighter nun; trim repeated takes to the first clean usable phrase during mastering."
+    },
+    {
+      "id": "0f700483-4e1b-4393-84f3-279ddbb3a1da",
+      "title": "Potreby — SAINTSI Battle Shout",
+      "category": "character-voice",
+      "role": "fighter-saintsi",
+      "duration_s": 9.96,
+      "suno_url": "https://suno.com/song/0f700483-4e1b-4393-84f3-279ddbb3a1da",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/voices/saintsi_battle_bark.wav",
+      "selected_for_game": true,
+      "note": "One selected primary shout for roster fighter saintsi; trim repeated takes to the first clean usable phrase during mastering."
+    },
+    {
+      "id": "a0ab339a-a35f-46ca-88e5-e3694e383ca8",
+      "title": "Potreby — FRAGILE Battle Shout",
+      "category": "character-voice",
+      "role": "fighter-fragile",
+      "duration_s": 50.04,
+      "suno_url": "https://suno.com/song/a0ab339a-a35f-46ca-88e5-e3694e383ca8",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/voices/fragile_battle_bark.wav",
+      "selected_for_game": true,
+      "note": "One selected primary shout for roster fighter fragile; trim repeated takes to the first clean usable phrase during mastering."
+    },
+    {
+      "id": "4c3e6ce4-0c65-49a4-95d3-465c8b6630a2",
+      "title": "Potreby — LUCI Battle Shout",
+      "category": "character-voice",
+      "role": "fighter-luci",
+      "duration_s": 10,
+      "suno_url": "https://suno.com/song/4c3e6ce4-0c65-49a4-95d3-465c8b6630a2",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/voices/luci_battle_bark.wav",
+      "selected_for_game": true,
+      "note": "One selected primary shout for roster fighter luci; trim repeated takes to the first clean usable phrase during mastering."
+    },
+    {
+      "id": "0ce7c930-40c7-41c4-9b51-f6d71a98f4d0",
+      "title": "Potreby — KLIPOT Battle Shout",
+      "category": "character-voice",
+      "role": "fighter-klipot",
+      "duration_s": 40,
+      "suno_url": "https://suno.com/song/0ce7c930-40c7-41c4-9b51-f6d71a98f4d0",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/voices/klipot_battle_bark.wav",
+      "selected_for_game": true,
+      "note": "One selected primary shout for roster fighter klipot; trim repeated takes to the first clean usable phrase during mastering."
+    },
+    {
+      "id": "003e09e1-4dc4-43b5-8bee-1799572d40c5",
+      "title": "Potreby — TOOLNG Battle Shout",
+      "category": "character-voice",
+      "role": "fighter-toolng",
+      "duration_s": 52.64,
+      "suno_url": "https://suno.com/song/003e09e1-4dc4-43b5-8bee-1799572d40c5",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/voices/toolng_battle_bark.wav",
+      "selected_for_game": true,
+      "note": "One selected primary shout for roster fighter toolng; trim repeated takes to the first clean usable phrase during mastering."
+    },
+    {
+      "id": "7f857049-77f2-408d-b58a-858729f4be4e",
+      "title": "Potreby — REAPERCRIPPLE Battle Shout",
+      "category": "character-voice",
+      "role": "fighter-reapercripple",
+      "duration_s": 39.88,
+      "suno_url": "https://suno.com/song/7f857049-77f2-408d-b58a-858729f4be4e",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/voices/reapercripple_battle_bark.wav",
+      "selected_for_game": true,
+      "note": "One selected primary shout for roster fighter reapercripple; trim repeated takes to the first clean usable phrase during mastering."
+    },
+    {
+      "id": "7fdddd20-50b1-4bb9-8a23-93b172c29f2f",
+      "title": "Potreby — OPLAGUE Battle Shout",
+      "category": "character-voice",
+      "role": "fighter-oplague",
+      "duration_s": 49.68,
+      "suno_url": "https://suno.com/song/7fdddd20-50b1-4bb9-8a23-93b172c29f2f",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/voices/oplague_battle_bark.wav",
+      "selected_for_game": true,
+      "note": "One selected primary shout for roster fighter oplague; trim repeated takes to the first clean usable phrase during mastering."
+    },
+    {
+      "id": "d72e1ac6-ac79-4f65-a6f6-a5e602a6969f",
+      "title": "Potreby — Arcade Announcer EN",
+      "category": "speech",
+      "role": "announcer-en",
+      "duration_s": 43.04,
+      "suno_url": "https://suno.com/song/d72e1ac6-ac79-4f65-a6f6-a5e602a6969f",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/announcer/announcer_en.wav",
+      "selected_for_game": true,
+      "note": "English arcade announcer callout pack."
+    },
+    {
+      "id": "8678adbf-9289-4372-ab0a-c0915741c3fc",
+      "title": "Potreby — Arcade Announcer RU",
+      "category": "speech",
+      "role": "announcer-ru",
+      "duration_s": 69.92,
+      "suno_url": "https://suno.com/song/8678adbf-9289-4372-ab0a-c0915741c3fc",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/announcer/announcer_ru.wav",
+      "selected_for_game": true,
+      "note": "Russian arcade announcer callout pack."
+    },
+    {
+      "id": "f2b12e87-12b2-42f7-b3cb-c368a3f27839",
+      "title": "Potreby — Arena Crowd Chants",
+      "category": "speech",
+      "role": "crowd-chant",
+      "duration_s": 14.8,
+      "suno_url": "https://suno.com/song/f2b12e87-12b2-42f7-b3cb-c368a3f27839",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/announcer/crowd_chants.wav",
+      "selected_for_game": true,
+      "note": "Stadium-style crowd chants."
+    },
+    {
+      "id": "af6bd940-4a8c-464a-a7a2-507c40c2c2f6",
+      "title": "Potreby — Arcade UI Blips",
+      "category": "sound-effect",
+      "role": "ui-blips",
+      "duration_s": 2,
+      "suno_url": "https://suno.com/song/af6bd940-4a8c-464a-a7a2-507c40c2c2f6",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/sfx/ui_blips.wav",
+      "selected_for_game": true,
+      "note": "Choose individual one-shots from the pack during SFX editing."
+    },
+    {
+      "id": "eaa2674b-75ae-438c-95b6-84e6f63e28d0",
+      "title": "Potreby — Combat Impact Pack",
+      "category": "sound-effect",
+      "role": "combat-impacts",
+      "duration_s": 3.16,
+      "suno_url": "https://suno.com/song/eaa2674b-75ae-438c-95b6-84e6f63e28d0",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/sfx/combat_impacts.wav",
+      "selected_for_game": true,
+      "note": "Choose individual one-shots from the pack during SFX editing."
+    },
+    {
+      "id": "480c0c9a-c816-411d-81fb-a174f150b20f",
+      "title": "Potreby — Guard Parry Counter",
+      "category": "sound-effect",
+      "role": "guard-parry-counter",
+      "duration_s": 3.6,
+      "suno_url": "https://suno.com/song/480c0c9a-c816-411d-81fb-a174f150b20f",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/sfx/guard_parry_counter.wav",
+      "selected_for_game": true,
+      "note": "Choose individual one-shots from the pack during SFX editing."
+    },
+    {
+      "id": "c8d3abf8-cd28-4dc6-b4c5-753c226ecf8d",
+      "title": "Potreby — Round Start Fanfare",
+      "category": "sound-effect",
+      "role": "round-start",
+      "duration_s": 5.72,
+      "suno_url": "https://suno.com/song/c8d3abf8-cd28-4dc6-b4c5-753c226ecf8d",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/sfx/round_start_fanfare.wav",
+      "selected_for_game": true,
+      "note": "Choose individual one-shots from the pack during SFX editing."
+    },
+    {
+      "id": "99d1a75c-f0cf-41ca-ab72-3c869a39c152",
+      "title": "Potreby — KO Victory Stingers",
+      "category": "sound-effect",
+      "role": "ko-victory",
+      "duration_s": 4,
+      "suno_url": "https://suno.com/song/99d1a75c-f0cf-41ca-ab72-3c869a39c152",
+      "runtime_file": "src/02-Current-Source/v0.4.0/assets/audio/sfx/ko_victory_stingers.wav",
+      "selected_for_game": true,
+      "note": "Choose individual one-shots from the pack during SFX editing."
+    }
+  ],
+  "full_suno_inventory": [
+    {
+      "id": "81b5a13c-c735-42f5-8fb8-974ee43fcede",
+      "title": "Potreby — KO Victory Stingers",
+      "duration_s": 3.96,
+      "suno_url": "https://suno.com/song/81b5a13c-c735-42f5-8fb8-974ee43fcede",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "99d1a75c-f0cf-41ca-ab72-3c869a39c152",
+      "title": "Potreby — KO Victory Stingers",
+      "duration_s": 4,
+      "suno_url": "https://suno.com/song/99d1a75c-f0cf-41ca-ab72-3c869a39c152",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "4e0e82d0-de58-433f-a7ea-a8017d20f1ce",
+      "title": "Potreby — Round Start Fanfare",
+      "duration_s": 7.48,
+      "suno_url": "https://suno.com/song/4e0e82d0-de58-433f-a7ea-a8017d20f1ce",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "c8d3abf8-cd28-4dc6-b4c5-753c226ecf8d",
+      "title": "Potreby — Round Start Fanfare",
+      "duration_s": 5.72,
+      "suno_url": "https://suno.com/song/c8d3abf8-cd28-4dc6-b4c5-753c226ecf8d",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "b2c3fd90-21d6-4386-aecf-f0dac3593c96",
+      "title": "Potreby — Guard Parry Counter",
+      "duration_s": 5.2,
+      "suno_url": "https://suno.com/song/b2c3fd90-21d6-4386-aecf-f0dac3593c96",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "480c0c9a-c816-411d-81fb-a174f150b20f",
+      "title": "Potreby — Guard Parry Counter",
+      "duration_s": 3.6,
+      "suno_url": "https://suno.com/song/480c0c9a-c816-411d-81fb-a174f150b20f",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "eaa2674b-75ae-438c-95b6-84e6f63e28d0",
+      "title": "Potreby — Combat Impact Pack",
+      "duration_s": 3.16,
+      "suno_url": "https://suno.com/song/eaa2674b-75ae-438c-95b6-84e6f63e28d0",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "053ebd0d-12ca-4b4f-a0fa-69c56e629b24",
+      "title": "Potreby — Combat Impact Pack",
+      "duration_s": 4.8,
+      "suno_url": "https://suno.com/song/053ebd0d-12ca-4b4f-a0fa-69c56e629b24",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "af6bd940-4a8c-464a-a7a2-507c40c2c2f6",
+      "title": "Potreby — Arcade UI Blips",
+      "duration_s": 2,
+      "suno_url": "https://suno.com/song/af6bd940-4a8c-464a-a7a2-507c40c2c2f6",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "f6fd3244-1aa7-4899-b3bd-74401fc7491d",
+      "title": "Potreby — Arcade UI Blips",
+      "duration_s": 5.2,
+      "suno_url": "https://suno.com/song/f6fd3244-1aa7-4899-b3bd-74401fc7491d",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "7fdddd20-50b1-4bb9-8a23-93b172c29f2f",
+      "title": "Potreby — OPLAGUE Battle Shout",
+      "duration_s": 49.68,
+      "suno_url": "https://suno.com/song/7fdddd20-50b1-4bb9-8a23-93b172c29f2f",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "3ca8dedd-bb78-4725-ab05-006f7167af5c",
+      "title": "Potreby — OPLAGUE Battle Shout",
+      "duration_s": 60.28,
+      "suno_url": "https://suno.com/song/3ca8dedd-bb78-4725-ab05-006f7167af5c",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "cb6797b9-6863-4643-ab21-aece8c3b01e6",
+      "title": "Potreby — REAPERCRIPPLE Battle Shout",
+      "duration_s": 40.2,
+      "suno_url": "https://suno.com/song/cb6797b9-6863-4643-ab21-aece8c3b01e6",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "7f857049-77f2-408d-b58a-858729f4be4e",
+      "title": "Potreby — REAPERCRIPPLE Battle Shout",
+      "duration_s": 39.88,
+      "suno_url": "https://suno.com/song/7f857049-77f2-408d-b58a-858729f4be4e",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "003e09e1-4dc4-43b5-8bee-1799572d40c5",
+      "title": "Potreby — TOOLNG Battle Shout",
+      "duration_s": 52.64,
+      "suno_url": "https://suno.com/song/003e09e1-4dc4-43b5-8bee-1799572d40c5",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "e4716a07-c5ef-40e0-b903-7f1206b574bc",
+      "title": "Potreby — TOOLNG Battle Shout",
+      "duration_s": 65.04,
+      "suno_url": "https://suno.com/song/e4716a07-c5ef-40e0-b903-7f1206b574bc",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "0ce7c930-40c7-41c4-9b51-f6d71a98f4d0",
+      "title": "Potreby — KLIPOT Battle Shout",
+      "duration_s": 40,
+      "suno_url": "https://suno.com/song/0ce7c930-40c7-41c4-9b51-f6d71a98f4d0",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "7fee1a2c-ea43-43e4-a6f6-8da55b04f5ca",
+      "title": "Potreby — KLIPOT Battle Shout",
+      "duration_s": 68.68,
+      "suno_url": "https://suno.com/song/7fee1a2c-ea43-43e4-a6f6-8da55b04f5ca",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "1792707f-b27b-4668-8828-f76cda192813",
+      "title": "Potreby — LUCI Battle Shout",
+      "duration_s": 66.4,
+      "suno_url": "https://suno.com/song/1792707f-b27b-4668-8828-f76cda192813",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "4c3e6ce4-0c65-49a4-95d3-465c8b6630a2",
+      "title": "Potreby — LUCI Battle Shout",
+      "duration_s": 10,
+      "suno_url": "https://suno.com/song/4c3e6ce4-0c65-49a4-95d3-465c8b6630a2",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "b5e63cb1-2627-4e1d-aecd-afa8396bd8e1",
+      "title": "Potreby — FRAGILE Battle Shout",
+      "duration_s": 53.16,
+      "suno_url": "https://suno.com/song/b5e63cb1-2627-4e1d-aecd-afa8396bd8e1",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "a0ab339a-a35f-46ca-88e5-e3694e383ca8",
+      "title": "Potreby — FRAGILE Battle Shout",
+      "duration_s": 50.04,
+      "suno_url": "https://suno.com/song/a0ab339a-a35f-46ca-88e5-e3694e383ca8",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "c6bcce9a-7cb3-4d67-87dd-303214d7695d",
+      "title": "Potreby — SAINTSI Battle Shout",
+      "duration_s": 39.52,
+      "suno_url": "https://suno.com/song/c6bcce9a-7cb3-4d67-87dd-303214d7695d",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "0f700483-4e1b-4393-84f3-279ddbb3a1da",
+      "title": "Potreby — SAINTSI Battle Shout",
+      "duration_s": 9.96,
+      "suno_url": "https://suno.com/song/0f700483-4e1b-4393-84f3-279ddbb3a1da",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "ecb08a7b-27d1-44ba-9d21-c87b4c40e967",
+      "title": "Potreby — NUN Battle Shout",
+      "duration_s": 35.04,
+      "suno_url": "https://suno.com/song/ecb08a7b-27d1-44ba-9d21-c87b4c40e967",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "3f058d85-98cc-43e8-a007-885db8fa6242",
+      "title": "Potreby — NUN Battle Shout",
+      "duration_s": 74,
+      "suno_url": "https://suno.com/song/3f058d85-98cc-43e8-a007-885db8fa6242",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "453ba6e6-991d-4422-903d-cd397ec16b6f",
+      "title": "Potreby — REAPER Battle Shout",
+      "duration_s": 80.48,
+      "suno_url": "https://suno.com/song/453ba6e6-991d-4422-903d-cd397ec16b6f",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "3e14a1a8-21db-47ad-a250-e5b08f9731cd",
+      "title": "Potreby — REAPER Battle Shout",
+      "duration_s": 50.04,
+      "suno_url": "https://suno.com/song/3e14a1a8-21db-47ad-a250-e5b08f9731cd",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "f6df3a9f-7c89-4823-962c-f9c191795d32",
+      "title": "Potreby — ILLIDIA Battle Shout",
+      "duration_s": 47.48,
+      "suno_url": "https://suno.com/song/f6df3a9f-7c89-4823-962c-f9c191795d32",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "06288cf2-252f-4bea-b611-225b8a277a30",
+      "title": "Potreby — ILLIDIA Battle Shout",
+      "duration_s": 20,
+      "suno_url": "https://suno.com/song/06288cf2-252f-4bea-b611-225b8a277a30",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "245f0e21-5175-4e99-a3e2-621ceaa1e118",
+      "title": "Potreby — LEIA Battle Shout",
+      "duration_s": 39.76,
+      "suno_url": "https://suno.com/song/245f0e21-5175-4e99-a3e2-621ceaa1e118",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "125e11f0-8c9a-42f6-85f1-517c0cae8442",
+      "title": "Potreby — LEIA Battle Shout",
+      "duration_s": 35.16,
+      "suno_url": "https://suno.com/song/125e11f0-8c9a-42f6-85f1-517c0cae8442",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "c1c96f67-14a2-4e77-8be4-83b7b1293cb4",
+      "title": "Potreby — BLOB Battle Shout",
+      "duration_s": 10,
+      "suno_url": "https://suno.com/song/c1c96f67-14a2-4e77-8be4-83b7b1293cb4",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "263285c3-6b7b-4cc7-907d-e701236449dc",
+      "title": "Potreby — BLOB Battle Shout",
+      "duration_s": 10,
+      "suno_url": "https://suno.com/song/263285c3-6b7b-4cc7-907d-e701236449dc",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "34cd66e9-7a99-44cd-b531-82d22c52c970",
+      "title": "Potreby — HELLDUCK Battle Shout",
+      "duration_s": 19.88,
+      "suno_url": "https://suno.com/song/34cd66e9-7a99-44cd-b531-82d22c52c970",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "a319b168-6fb5-4b91-9cdf-745a4f548c03",
+      "title": "Potreby — HELLDUCK Battle Shout",
+      "duration_s": 45.08,
+      "suno_url": "https://suno.com/song/a319b168-6fb5-4b91-9cdf-745a4f548c03",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "b0029b36-9f7f-4057-b75f-b1ec8c5345a2",
+      "title": "Potreby — KLOZ Battle Shout",
+      "duration_s": 67.36,
+      "suno_url": "https://suno.com/song/b0029b36-9f7f-4057-b75f-b1ec8c5345a2",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "f2cee0c5-faf3-4c63-ab9a-1c75856e453e",
+      "title": "Potreby — KLOZ Battle Shout",
+      "duration_s": 65.8,
+      "suno_url": "https://suno.com/song/f2cee0c5-faf3-4c63-ab9a-1c75856e453e",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "0d1f7d01-1be7-4923-ae4b-887db6f13f1f",
+      "title": "Potreby — UTKA Battle Shout",
+      "duration_s": 17.2,
+      "suno_url": "https://suno.com/song/0d1f7d01-1be7-4923-ae4b-887db6f13f1f",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "3b356d09-76c2-4c61-a0c9-518d95653e4d",
+      "title": "Potreby — UTKA Battle Shout",
+      "duration_s": 30,
+      "suno_url": "https://suno.com/song/3b356d09-76c2-4c61-a0c9-518d95653e4d",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "658f31ed-a1a9-4457-8a9a-7ca37e1fd4e0",
+      "title": "Potreby — SAMBO Battle Shout",
+      "duration_s": 19.8,
+      "suno_url": "https://suno.com/song/658f31ed-a1a9-4457-8a9a-7ca37e1fd4e0",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "15253b27-d88b-41ea-b523-256a3e22a496",
+      "title": "Potreby — SAMBO Battle Shout",
+      "duration_s": 39.88,
+      "suno_url": "https://suno.com/song/15253b27-d88b-41ea-b523-256a3e22a496",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "889268a3-8e8d-4621-9a36-c9d2e8bd6d8e",
+      "title": "Potreby — MAX Battle Shout",
+      "duration_s": 10.28,
+      "suno_url": "https://suno.com/song/889268a3-8e8d-4621-9a36-c9d2e8bd6d8e",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "18b76e48-d333-40b6-b224-9d325321e0b5",
+      "title": "Potreby — MAX Battle Shout",
+      "duration_s": 13.16,
+      "suno_url": "https://suno.com/song/18b76e48-d333-40b6-b224-9d325321e0b5",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "34d30e00-a77e-4fb0-ba9f-154763b1626c",
+      "title": "Potreby — BORIS Battle Shout",
+      "duration_s": 39.96,
+      "suno_url": "https://suno.com/song/34d30e00-a77e-4fb0-ba9f-154763b1626c",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "ae140631-f231-47f4-a0f6-966cec4fbf04",
+      "title": "Potreby — BORIS Battle Shout",
+      "duration_s": 20,
+      "suno_url": "https://suno.com/song/ae140631-f231-47f4-a0f6-966cec4fbf04",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "1e413e5c-6c3b-43d0-af03-a36e0c08cffb",
+      "title": "Potreby — NIKA Battle Shout",
+      "duration_s": 19.84,
+      "suno_url": "https://suno.com/song/1e413e5c-6c3b-43d0-af03-a36e0c08cffb",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "ecedb9f2-a1e1-4a76-b27e-81af8954363c",
+      "title": "Potreby — NIKA Battle Shout",
+      "duration_s": 19.2,
+      "suno_url": "https://suno.com/song/ecedb9f2-a1e1-4a76-b27e-81af8954363c",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "beb603d6-49d9-4961-aa20-9a63a0f2dfe2",
+      "title": "Potreby — MARTA Battle Shout",
+      "duration_s": 20,
+      "suno_url": "https://suno.com/song/beb603d6-49d9-4961-aa20-9a63a0f2dfe2",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "1dc185f2-218c-4bcf-9ed3-f39f3ab063a0",
+      "title": "Potreby — MARTA Battle Shout",
+      "duration_s": 40,
+      "suno_url": "https://suno.com/song/1dc185f2-218c-4bcf-9ed3-f39f3ab063a0",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "800f89fa-cb14-4ded-9690-31a98f8265a8",
+      "title": "Potreby — VERA Battle Shout",
+      "duration_s": 19.96,
+      "suno_url": "https://suno.com/song/800f89fa-cb14-4ded-9690-31a98f8265a8",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "d7f0bacb-5135-4f42-aa3b-10663da3085b",
+      "title": "Potreby — VERA Battle Shout",
+      "duration_s": 40,
+      "suno_url": "https://suno.com/song/d7f0bacb-5135-4f42-aa3b-10663da3085b",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "5d9a4e45-dde9-4c1b-97db-766c8aa3fca7",
+      "title": "Potreby — SKECH Battle Shout",
+      "duration_s": 52.4,
+      "suno_url": "https://suno.com/song/5d9a4e45-dde9-4c1b-97db-766c8aa3fca7",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "f01d2284-8735-4fe8-b10c-6abad1197fed",
+      "title": "Potreby — SKECH Battle Shout",
+      "duration_s": 79.96,
+      "suno_url": "https://suno.com/song/f01d2284-8735-4fe8-b10c-6abad1197fed",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "af0e4427-ee7f-4bd5-9a87-418ca379ecf3",
+      "title": "Potreby — SHADOW Battle Shout",
+      "duration_s": 19.68,
+      "suno_url": "https://suno.com/song/af0e4427-ee7f-4bd5-9a87-418ca379ecf3",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "ea63db8c-7bff-441e-89a9-16b9c6f69180",
+      "title": "Potreby — SHADOW Battle Shout",
+      "duration_s": 20,
+      "suno_url": "https://suno.com/song/ea63db8c-7bff-441e-89a9-16b9c6f69180",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "483050b9-61bd-4e23-ab03-d97ee2a87e55",
+      "title": "Potreby — BLOP Battle Shout",
+      "duration_s": 45.2,
+      "suno_url": "https://suno.com/song/483050b9-61bd-4e23-ab03-d97ee2a87e55",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "34bb3019-6640-4e75-842e-843a8ad2f48e",
+      "title": "Potreby — BLOP Battle Shout",
+      "duration_s": 47.04,
+      "suno_url": "https://suno.com/song/34bb3019-6640-4e75-842e-843a8ad2f48e",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "2c7bc744-240e-469c-b35c-05f5ae47b672",
+      "title": "Potreby — R01 Battle Shout",
+      "duration_s": 10,
+      "suno_url": "https://suno.com/song/2c7bc744-240e-469c-b35c-05f5ae47b672",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "006bd206-d3e1-47e1-8bae-ddfa51b80a38",
+      "title": "Potreby — R01 Battle Shout",
+      "duration_s": 12.4,
+      "suno_url": "https://suno.com/song/006bd206-d3e1-47e1-8bae-ddfa51b80a38",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "63650b02-0577-4cf6-9ae3-e7ed3512a17c",
+      "title": "Potreby — VITA Battle Shout",
+      "duration_s": 52.88,
+      "suno_url": "https://suno.com/song/63650b02-0577-4cf6-9ae3-e7ed3512a17c",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "60f81006-9760-436c-9cc3-87a179e26348",
+      "title": "Potreby — VITA Battle Shout",
+      "duration_s": 20,
+      "suno_url": "https://suno.com/song/60f81006-9760-436c-9cc3-87a179e26348",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "18dc13da-ecee-4407-aca4-75714d10b814",
+      "title": "Potreby — KURT Battle Shout",
+      "duration_s": 69.28,
+      "suno_url": "https://suno.com/song/18dc13da-ecee-4407-aca4-75714d10b814",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "2017eeba-3b3e-49af-829c-a47eeff7240b",
+      "title": "Potreby — KURT Battle Shout",
+      "duration_s": 9.96,
+      "suno_url": "https://suno.com/song/2017eeba-3b3e-49af-829c-a47eeff7240b",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "2b5c3b8e-f188-46e0-8407-22c6cda7e842",
+      "title": "Potreby — MORA Battle Shout",
+      "duration_s": 22.56,
+      "suno_url": "https://suno.com/song/2b5c3b8e-f188-46e0-8407-22c6cda7e842",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "abb5b119-ce58-43b4-b3e5-0846b6d21400",
+      "title": "Potreby — MORA Battle Shout",
+      "duration_s": 30,
+      "suno_url": "https://suno.com/song/abb5b119-ce58-43b4-b3e5-0846b6d21400",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "e046c688-da37-427d-a87e-48379eb0c0e1",
+      "title": "Potreby — IVAN Battle Shout",
+      "duration_s": 150,
+      "suno_url": "https://suno.com/song/e046c688-da37-427d-a87e-48379eb0c0e1",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "21fdeb88-8ce1-4736-8bf8-55e3f8fadd99",
+      "title": "Potreby — IVAN Battle Shout",
+      "duration_s": 49.96,
+      "suno_url": "https://suno.com/song/21fdeb88-8ce1-4736-8bf8-55e3f8fadd99",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "f2b12e87-12b2-42f7-b3cb-c368a3f27839",
+      "title": "Potreby — Arena Crowd Chants",
+      "duration_s": 14.8,
+      "suno_url": "https://suno.com/song/f2b12e87-12b2-42f7-b3cb-c368a3f27839",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "f2c7171d-d98c-4d56-b51b-5020af1f6de1",
+      "title": "Potreby — Arena Crowd Chants",
+      "duration_s": 20.8,
+      "suno_url": "https://suno.com/song/f2c7171d-d98c-4d56-b51b-5020af1f6de1",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "12a0b2dd-6dd3-4158-941d-657602bee666",
+      "title": "Potreby — Arcade Announcer RU",
+      "duration_s": 79.68,
+      "suno_url": "https://suno.com/song/12a0b2dd-6dd3-4158-941d-657602bee666",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "8678adbf-9289-4372-ab0a-c0915741c3fc",
+      "title": "Potreby — Arcade Announcer RU",
+      "duration_s": 69.92,
+      "suno_url": "https://suno.com/song/8678adbf-9289-4372-ab0a-c0915741c3fc",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "d72e1ac6-ac79-4f65-a6f6-a5e602a6969f",
+      "title": "Potreby — Arcade Announcer EN",
+      "duration_s": 43.04,
+      "suno_url": "https://suno.com/song/d72e1ac6-ac79-4f65-a6f6-a5e602a6969f",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "0ba0949c-b8a2-4213-9acf-138d81029064",
+      "title": "Potreby — Arcade Announcer EN",
+      "duration_s": 45.12,
+      "suno_url": "https://suno.com/song/0ba0949c-b8a2-4213-9acf-138d81029064",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "5c0772c2-dfae-433d-bfc4-481936530316",
+      "title": "Potreby — Eightfold Arena (Arcade Anthem Remaster B)",
+      "duration_s": 95,
+      "suno_url": "https://suno.com/song/5c0772c2-dfae-433d-bfc4-481936530316",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "5aea1a80-8c14-41bf-833b-be46f4cf679f",
+      "title": "Potreby — Eightfold Arena (Arcade Anthem Remaster B)",
+      "duration_s": 106.8,
+      "suno_url": "https://suno.com/song/5aea1a80-8c14-41bf-833b-be46f4cf679f",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "27c6e6b0-9d0e-4e5e-b1a4-d830b2b51d6e",
+      "title": "Potreby — Eightfold Arena (Arcade Anthem Remaster A)",
+      "duration_s": 102,
+      "suno_url": "https://suno.com/song/27c6e6b0-9d0e-4e5e-b1a4-d830b2b51d6e",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "43eac15e-019b-4fcf-a9a4-43f7ea7c17c2",
+      "title": "Potreby — Eightfold Arena (Arcade Anthem Remaster A)",
+      "duration_s": 96.4,
+      "suno_url": "https://suno.com/song/43eac15e-019b-4fcf-a9a4-43f7ea7c17c2",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "d5312ee4-a50f-4d83-bd72-a0cf7b43e32c",
+      "title": "Potreby — Final Round Fever",
+      "duration_s": 147.6,
+      "suno_url": "https://suno.com/song/d5312ee4-a50f-4d83-bd72-a0cf7b43e32c",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "f18980cc-ce81-492b-8d6a-ac589809737c",
+      "title": "Potreby — Final Round Fever",
+      "duration_s": 148,
+      "suno_url": "https://suno.com/song/f18980cc-ce81-492b-8d6a-ac589809737c",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "4adbefc7-22f5-4cb6-8576-fade2716f8ae",
+      "title": "Potreby — Battle Circuit",
+      "duration_s": 148.12,
+      "suno_url": "https://suno.com/song/4adbefc7-22f5-4cb6-8576-fade2716f8ae",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "4bca21e0-a0f6-411d-a74c-0839c3e4ead9",
+      "title": "Potreby — Battle Circuit",
+      "duration_s": 139.48,
+      "suno_url": "https://suno.com/song/4bca21e0-a0f6-411d-a74c-0839c3e4ead9",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "d49675e9-efcc-4b1d-b3e6-0f1108962766",
+      "title": "Potreby — Arcade Champion Anthem",
+      "duration_s": 137.48,
+      "suno_url": "https://suno.com/song/d49675e9-efcc-4b1d-b3e6-0f1108962766",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "7b3cd391-6b5b-44b8-af05-e6faafc69da4",
+      "title": "Potreby — Arcade Champion Anthem",
+      "duration_s": 120.72,
+      "suno_url": "https://suno.com/song/7b3cd391-6b5b-44b8-af05-e6faafc69da4",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "497f4a2f-9860-4465-ae12-bda676719e67",
+      "title": "Potreby — Slavic Raijin",
+      "duration_s": 135.16,
+      "suno_url": "https://suno.com/song/497f4a2f-9860-4465-ae12-bda676719e67",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "519cc644-e764-4b44-819b-bc5fef38d08c",
+      "title": "Potreby — Slavic Raijin",
+      "duration_s": 122.12,
+      "suno_url": "https://suno.com/song/519cc644-e764-4b44-819b-bc5fef38d08c",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "9c745f46-44e5-4fbb-82f2-f233d4e3cea3",
+      "title": "Potreby — Foundry Pressure",
+      "duration_s": 126.76,
+      "suno_url": "https://suno.com/song/9c745f46-44e5-4fbb-82f2-f233d4e3cea3",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "f2ada1e7-9d80-4a7e-a872-bbb6c7dfc3d9",
+      "title": "Potreby — Foundry Pressure",
+      "duration_s": 132.16,
+      "suno_url": "https://suno.com/song/f2ada1e7-9d80-4a7e-a872-bbb6c7dfc3d9",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "2730f845-ba4b-4e38-b494-95a556ead47b",
+      "title": "Potreby — Eightfold Oath",
+      "duration_s": 141.76,
+      "suno_url": "https://suno.com/song/2730f845-ba4b-4e38-b494-95a556ead47b",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "6144fc3d-f38d-484d-9129-2d4e21eb8f76",
+      "title": "Potreby — Eightfold Oath",
+      "duration_s": 125.96,
+      "suno_url": "https://suno.com/song/6144fc3d-f38d-484d-9129-2d4e21eb8f76",
+      "status": "complete",
+      "runtime_selected": false
+    },
+    {
+      "id": "19250ce8-ca44-4db1-83dd-a214b5d3875d",
+      "title": "Potreby — Eightfold Arena",
+      "duration_s": 131.36,
+      "suno_url": "https://suno.com/song/19250ce8-ca44-4db1-83dd-a214b5d3875d",
+      "status": "complete",
+      "runtime_selected": true
+    },
+    {
+      "id": "6d294727-48b9-4129-9b9b-e98584376de2",
+      "title": "Potreby — Eightfold Arena",
+      "duration_s": 110.6,
+      "suno_url": "https://suno.com/song/6d294727-48b9-4129-9b9b-e98584376de2",
+      "status": "complete",
+      "runtime_selected": true
+    }
+  ]
+}
