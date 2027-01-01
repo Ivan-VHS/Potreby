@@ -68,7 +68,7 @@ reaper reaper/tools/validate_project_data.rpr\nreaper reaper/tools/validate_asse
 Potreby is a prototype with explicit implementation boundaries. The roster catalogue, atlases, gameplay planning and simulation systems do not imply that every fighter animation, visual effect or production feature is finished. The current game should be evaluated against the implementation status and production-readiness documents.
 
 
-The current main tree still contains a large legacy Python surface; it must be migrated behavior-first into Reaper and retired only after parity tests. Do not delete it mechanically.
+The main tree has converted 1,613 Python source files to Reaper (`.rpr`) in the AST-transpilation migration. The remaining acceptance work is semantic/runtime parity, not extension renaming: every converted module must pass its behavior, error, boundary and recovery fixtures before the migration is declared complete.
 
 ## Reaper-first architecture
 
