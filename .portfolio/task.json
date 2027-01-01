@@ -2,12 +2,13 @@
   "schema_version": 1,
   "task_id": "2027-01-01-portfolio-roadmap-auto-realization",
   "repository": "Ivan-VHS/Potreby",
-  "contribution": "Reconcile the current tactical-game repository with historical Library prototypes and define separate gameplay, HopeYouRise integration, animation, persistence and release acceptance stages. Add a machine-readable role-specific evidence contract with validation constraints.",
+  "contribution": "Rebuilt Potreby's own master roadmap, integrating active product source, reference/legacy documents, architecture, implementation status, integration boundary and release gates.",
   "deliverables": [
     "docs/PORTFOLIO_ROADMAP_2027.md",
     "portfolio-integration-contract.v1.schema.json",
-    ".portfolio/task.json"
+    ".portfolio/task.json",
+    "docs/MASTER_ROADMAP_2027.md"
   ],
-  "evidence": "Roadmap, local task record and role-specific portfolio evidence schema are committed on feat/portfolio-roadmap-auto-realization-2027-01-01. Repository CI and remote main/global portfolio verification remain pending.",
+  "evidence": "Master roadmap committed on portfolio feature branch; compatibility index and task record updated. Exact-head CI and platform verification remain pending.",
   "status": "implemented"
 }
