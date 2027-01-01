@@ -1,7 +1,8 @@
 # Potreby soundtrack v1
 
-The native Linux/X11 host owns soundtrack selection and presentation. Audio
-production, mastering, DSP and asset-generation remain owned by VentuSample.
+The current v1 playback adapter targets Potreby's native Linux/X11 host.
+Windows and macOS playback adapters are not part of this change. Audio production,
+mastering, DSP and asset-generation remain owned by VentuSample.
 HopeYouRise remains audio-agnostic; DAK provides the platform audio environment
 without moving game music into the kernel or global system sound pack.
 
