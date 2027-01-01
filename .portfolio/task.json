@@ -1,11 +1,23 @@
 {
   "schema_version": 1,
-  "task_id": "2027-01-01-hyr-reaper-runtime-expansion-v2",
+  "task_id": "2027-01-01-duck-zero-na-portfolio-gate",
   "repository": "Ivan-VHS/Potreby",
-  "contribution": "Define the C++20 fighting-game consumer boundary for HYR runtime v2, keeping Potreby's roster, match rules, balance and hit policy authoritative while using Reaper proposals as validated read-only policy inputs.",
+  "contribution": "Define a safe C++20 consumer receipt for Duck host capabilities while keeping Potreby's combat rules and authoritative match state inside the game.",
   "deliverables": [
-    "docs/engineering/HYR_RUNTIME_V2_GAME_CONSUMER.md"
+    "contracts/duck-host-integration-receipt.v1.schema.json"
   ],
-  "evidence": "GitHub commit 8b00cb615e7824f9f7b81558883d2239f90abb870e54cc300858643b2a40a352 adds the consumer boundary. A compiled game-side integration is not claimed.",
+  "evidence": "Artifact commit 8bcd5cdb698b2dd3ffe6ad3d070d14f99d4fddd3 on feat/2027-01-01-duck-zero-na-portfolio-gate; GitHub fetch and JSON.parse succeeded; 7 required top-level contract declarations were checked.",
+  "verification": {
+    "source_commit": "8bcd5cdb698b2dd3ffe6ad3d070d14f99d4fddd3",
+    "branch": "feat/2027-01-01-duck-zero-na-portfolio-gate",
+    "checks": [
+      {
+        "name": "artifact JSON parse and required-field assertions",
+        "command": "GitHub fetch_file + JSON.parse + required-field assertions",
+        "result": "passed"
+      }
+    ],
+    "portfolio_gate": "pending"
+  },
   "status": "implemented"
 }
