@@ -41,8 +41,13 @@ def tracked_paths() -> list[str]:
         )
     except (OSError, subprocess.CalledProcessError) as exc:
         raise RuntimeError(f"cannot enumerate tracked repository files: {exc}") from exc
-    return [part.decode("utf-8", errors="surrogateescape")
-            for part in result.stdout.split(b"\0") if part]
+    return [
+        decoded
+        for part in result.stdout.split(b"\0")
+        if part
+        for decoded in [part.decode("utf-8", errors="surrogateescape")]
+        if PurePosixPath(decoded).parts[0] != "integrated"
+    ]
 
 
 def self_test() -> None:

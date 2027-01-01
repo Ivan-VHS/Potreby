@@ -92,7 +92,16 @@ def collect_fighters(fighters_doc: dict[str, Any],
             portrait_index = int(portrait.get("index", -1))
             if portrait_index != expected_index:
                 raise ValueError(f"{name}: expanded fighter atlas index does not match fighter_roster_30.json")
-            source["display_name_en"] = name
+            roster_stats = (entry["hp"], entry["punch"], entry["kick"], entry["speed"], entry["guard"])
+            source_stats = (
+                tactical["hp"], tactical["punch"], tactical["kick"],
+                tactical["speed_rating"], tactical["guard"]
+            )
+            if tuple(map(int, source_stats)) != tuple(map(int, roster_stats)):
+                raise ValueError(f"{name}: tactical stats differ between the stable-ID manifests")
+            source["display_name_en"] = str(
+                source.get("display_name_en") or source.get("name") or name
+            )
             source["portrait_index"] = portrait_index
             source["expanded_portrait"] = True
             ordered.append(source)
