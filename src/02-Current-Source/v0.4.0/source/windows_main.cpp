@@ -319,9 +319,6 @@ public:
                 switch (event.type) {
                 case CombatEventType::HitConnected:
                     audio_.play_combat_event("impact");
-                    if (event.actor == 0 || event.actor == 1)
-                        audio_.play_fighter_bark(audioFighterId(
-                            selected_[static_cast<std::size_t>(event.actor)]));
                     break;
                 case CombatEventType::AttackBlocked:
                     audio_.play_combat_event("guard");
@@ -332,6 +329,9 @@ public:
                     break;
                 case CombatEventType::ComboActivated:
                     audio_.play_announcer("combo");
+                    if (event.actor == 0 || event.actor == 1)
+                        audio_.play_fighter_bark(audioFighterId(
+                            selected_[static_cast<std::size_t>(event.actor)]));
                     break;
                 default:
                     break;
