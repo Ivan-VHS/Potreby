@@ -74,19 +74,27 @@ VoiceAudio::~VoiceAudio()
 
 bool VoiceAudio::open(const std::filesystem::path& asset_root) noexcept
 {
-    stop();
-    asset_root_ = asset_root;
-    selection_sequence_ = 0U;
-    last_started_ = {};
+    try {
+        stop();
+        asset_root_ = asset_root;
+        selection_sequence_ = 0U;
+        last_started_ = {};
 
-    const char* configured_player = std::getenv("POTREBY_FFPLAY");
-    player_executable_ = (configured_player != nullptr && *configured_player != '\0')
-        ? configured_player : "ffplay";
+        const char* configured_player = std::getenv("POTREBY_FFPLAY");
+        player_executable_ =
+            (configured_player != nullptr && *configured_player != '\0')
+                ? configured_player : "ffplay";
 
-    const bool male_loaded = load_clips(asset_root_ / "lines" / "male", male_clips_);
-    const bool female_loaded = load_clips(asset_root_ / "lines" / "female",
-                                          female_clips_);
-    return male_loaded && female_loaded;
+        const bool male_loaded = load_clips(
+            asset_root_ / "lines" / "male", male_clips_);
+        const bool female_loaded = load_clips(
+            asset_root_ / "lines" / "female", female_clips_);
+        return male_loaded && female_loaded;
+    } catch (...) {
+        male_clips_.clear();
+        female_clips_.clear();
+        return false;
+    }
 }
 
 bool VoiceAudio::ready() const noexcept
@@ -188,28 +196,32 @@ bool VoiceAudio::spawn(const std::filesystem::path& clip) noexcept
         return false;
     }
 #else
-    const std::string file = clip.string();
-    char* const arguments[] = {
-        player_executable_.data(),
-        const_cast<char*>("-nodisp"),
-        const_cast<char*>("-autoexit"),
-        const_cast<char*>("-hide_banner"),
-        const_cast<char*>("-loglevel"),
-        const_cast<char*>("quiet"),
-        const_cast<char*>("-volume"),
-        const_cast<char*>("78"),
-        const_cast<char*>("-vn"),
-        const_cast<char*>("-i"),
-        const_cast<char*>(file.c_str()),
-        nullptr
-    };
+    try {
+        const std::string file = clip.string();
+        char* const arguments[] = {
+            player_executable_.data(),
+            const_cast<char*>("-nodisp"),
+            const_cast<char*>("-autoexit"),
+            const_cast<char*>("-hide_banner"),
+            const_cast<char*>("-loglevel"),
+            const_cast<char*>("quiet"),
+            const_cast<char*>("-volume"),
+            const_cast<char*>("78"),
+            const_cast<char*>("-vn"),
+            const_cast<char*>("-i"),
+            const_cast<char*>(file.c_str()),
+            nullptr
+        };
 
-    pid_t child = -1;
-    const int result = posix_spawnp(&child, player_executable_.c_str(),
-                                    nullptr, nullptr, arguments, environ);
-    if (result != 0) return false;
-    process_id_ = static_cast<std::int64_t>(child);
-    return true;
+        pid_t child = -1;
+        const int result = posix_spawnp(&child, player_executable_.c_str(),
+                                        nullptr, nullptr, arguments, environ);
+        if (result != 0) return false;
+        process_id_ = static_cast<std::int64_t>(child);
+        return true;
+    } catch (...) {
+        return false;
+    }
 #endif
 }
 
