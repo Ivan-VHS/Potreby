@@ -27,6 +27,10 @@ int main()
 
     const MusicTrack training = choose_music_track(MusicScreen::Training, MusicMode::Versus, 4, 3);
     require(training.filename == title.filename, "training should use the practice theme");
+    const MusicTrack training_flow =
+        choose_music_track(MusicScreen::Fight, MusicMode::Training, 3, 4);
+    require(training_flow.filename == title.filename,
+            "the Training mode should keep its practice theme during the session");
 
     const MusicTrack gallery = choose_music_track(MusicScreen::Gallery, MusicMode::Arcade, 8, 8);
     require(gallery.filename == title.filename, "gallery should not inherit the finale theme");
