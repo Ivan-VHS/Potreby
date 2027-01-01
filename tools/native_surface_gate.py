@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Fail when browser presentation/runtime files are tracked by this repository."""
+"""Reject browser runtime files only inside the active native Potreby product tree.
+
+Integrated repository snapshots, archival material, design references, and
+root-level documentation are not Potreby application surfaces.
+"""
 
 from __future__ import annotations
 
@@ -12,6 +16,7 @@ FORBIDDEN_SUFFIXES = {
     ".js", ".mjs", ".cjs", ".jsx", ".tsx",
 }
 FORBIDDEN_PACKAGE_FILES = {"package.json", "package-lock.json"}
+ACTIVE_PRODUCT_PREFIX = "02-Current-Source/v0.4.0/"
 
 
 def tracked_paths() -> list[str]:
@@ -35,7 +40,16 @@ def main() -> int:
         return 2
 
     violations = []
-    for raw_path in paths:
+    active_paths = [raw_path for raw_path in paths
+                    if raw_path.startswith(ACTIVE_PRODUCT_PREFIX)]
+    if not active_paths:
+        print(
+            f"Native surface gate: active product tree not found: {ACTIVE_PRODUCT_PREFIX}",
+            file=sys.stderr,
+        )
+        return 2
+
+    for raw_path in active_paths:
         path = PurePosixPath(raw_path)
         if path.suffix.lower() in FORBIDDEN_SUFFIXES:
             violations.append(f"browser file: {raw_path}")
@@ -48,7 +62,7 @@ def main() -> int:
             print(f"- {violation}")
         return 1
 
-    print(f"Native-only surface gate passed: {len(paths)} tracked files, no HTML/CSS/JavaScript runtime files.")
+    print(f"Native-only surface gate passed: {len(active_paths)} active-product files, no HTML/CSS/JavaScript runtime files.")
     return 0
 
 
