@@ -30,6 +30,7 @@
 #include "fighter_sprite_atlas_x11.hpp"
 #include "native_policy.hpp"
 #include "native_game_input.hpp"
+#include "music_player.hpp"
 #ifdef POTREBY_ENABLE_AUTHORED_ANIMATIONS
 #include "animation_content_registry.hpp"
 #endif
@@ -132,6 +133,7 @@ class Game{
  combat::Snapshot combatView{};
  combat::FighterPlan planOne{},planTwo{};
  audio::LiveAudio liveAudio{};
+ MusicPlayer musicPlayer;
  std::size_t combatEventCursor=0;
  int selectedSlotOne=0,selectedSlotTwo=0;
  bool combatReady=false;
@@ -1233,7 +1235,29 @@ class Game{
    text(x+5,y+173,std::string(f.signatureName).substr(0,14),f.accent,9);
   }
   center(690,"ESC: BACK TO MAIN MENU",{245,246,248});
- } void render(){switch(screen){case Screen::Title:drawTitle();break;case Screen::Select:drawSelect();break;case Screen::Plan:drawPlan();break;case Screen::Fight:drawFight();break;case Screen::Result:drawResult();break;case Screen::Training:drawTraining();break;case Screen::Gallery:drawGallery();break;}drawMusicStatus();XFlush(d);}
+ }
+ void syncMusicToScreen(){
+  MusicScreen musicScreen=MusicScreen::Title;
+  switch(screen){
+   case Screen::Title:musicScreen=MusicScreen::Title;break;
+   case Screen::Select:musicScreen=MusicScreen::Select;break;
+   case Screen::Plan:musicScreen=MusicScreen::Plan;break;
+   case Screen::Fight:musicScreen=MusicScreen::Fight;break;
+   case Screen::Result:musicScreen=MusicScreen::Result;break;
+   case Screen::Training:musicScreen=MusicScreen::Training;break;
+   case Screen::Gallery:musicScreen=MusicScreen::Gallery;break;
+  }
+  const MusicMode musicMode=mode==Mode::Versus?MusicMode::Versus:MusicMode::Arcade;
+  musicPlayer.set_track(choose_music_track(musicScreen,musicMode,arena,storyStage));
+  musicPlayer.set_paused(screen==Screen::Fight&&paused);
+  musicPlayer.update();
+ }
+ void drawMusicStatus(){
+  const char* status=!musicPlayer.enabled()?"MUSIC OFF / F10":
+      musicPlayer.failed()?"MUSIC UNAVAILABLE":"MUSIC ON / F10";
+  text(W-178,22,status,{255,230,0},10);
+ }
+ void render(){switch(screen){case Screen::Title:drawTitle();break;case Screen::Select:drawSelect();break;case Screen::Plan:drawPlan();break;case Screen::Fight:drawFight();break;case Screen::Result:drawResult();break;case Screen::Training:drawTraining();break;case Screen::Gallery:drawGallery();break;}drawMusicStatus();XFlush(d);}
  void selectKey(KeySym k){
   auto step=[&](int&index,int delta){index=(index+delta+(int)FIGHTERS.size())%(int)FIGHTERS.size();};
   if(k==XK_Left||k==XK_a||k==XK_A)step(p1,-1);
@@ -1274,7 +1298,7 @@ class Game{
   else if(player2Local&&(k==XK_m||k==XK_M))addInput(2,PlannerButton::Foot);
   else if(player2Local&&(k==XK_comma||k==XK_less))addInput(2,PlannerButton::Guard);
  }
- void handle(KeySym k){switch(screen){case Screen::Title:if(k==XK_1||k==XK_Return){mode=Mode::Arcade;storyStage=0;arena=0;p2=(p1+1)%(int)FIGHTERS.size();screen=Screen::Select;}else if(k==XK_2){mode=Mode::Versus;storyStage=0;screen=Screen::Select;}else if(k==XK_3)screen=Screen::Training;else if(k==XK_4)screen=Screen::Gallery;else if(k==XK_Escape)running=false;break;case Screen::Select:selectKey(k);break;case Screen::Plan:planKey(k);break;case Screen::Fight:
+ void handle(KeySym k){if(k==XK_F10){musicPlayer.set_enabled(!musicPlayer.enabled());return;}switch(screen){case Screen::Title:if(k==XK_1||k==XK_Return){mode=Mode::Arcade;storyStage=0;arena=0;p2=(p1+1)%(int)FIGHTERS.size();screen=Screen::Select;}else if(k==XK_2){mode=Mode::Versus;storyStage=0;screen=Screen::Select;}else if(k==XK_3)screen=Screen::Training;else if(k==XK_4)screen=Screen::Gallery;else if(k==XK_Escape)running=false;break;case Screen::Select:selectKey(k);break;case Screen::Plan:planKey(k);break;case Screen::Fight:
   // The eight-cell plans are locked before the round. Combat is fully
   // procedural; there are no additional live P/K/G inputs during resolution.
   if(k==XK_F3)debugOverlay=!debugOverlay;
@@ -1288,6 +1312,7 @@ class Game{
   last=now;
   // Never let a window stall turn into an unbounded simulation catch-up.
   const double frameDt=std::clamp(rawDt,0.0,0.25);
+  syncMusicToScreen();
   anim+=static_cast<float>(frameDt);
   shake*=std::exp(-8.0F*static_cast<float>(frameDt));
   if(shake<0.1F)shake=0.0F;
@@ -1448,7 +1473,12 @@ class Game{
   windowHints.min_width=SW;windowHints.min_height=SH;
   windowHints.max_width=SW;windowHints.max_height=SH;
   XSetWMNormalHints(d,w,&windowHints);
-  XStoreName(d,w,"Potreby — 29 fighters / 30 slots");XSelectInput(d,w,ExposureMask|KeyPressMask|StructureNotifyMask);wmDelete=XInternAtom(d,"WM_DELETE_WINDOW",False);XSetWMProtocols(d,w,&wmDelete,1);gc=XCreateGC(d,w,0,nullptr);titleFont=XLoadQueryFont(d,"12x24");if(!titleFont)titleFont=XLoadQueryFont(d,"10x20");font=XLoadQueryFont(d,"9x15bold");if(!font)font=XLoadQueryFont(d,"fixed");if(!titleFont)titleFont=font;loadPortraitAtlas();loadCombatSpriteAtlas();XMapWindow(d,w);XFlush(d);}}
+  XStoreName(d,w,"Potreby — 29 fighters / 30 slots");XSelectInput(d,w,ExposureMask|KeyPressMask|StructureNotifyMask);wmDelete=XInternAtom(d,"WM_DELETE_WINDOW",False);XSetWMProtocols(d,w,&wmDelete,1);gc=XCreateGC(d,w,0,nullptr);titleFont=XLoadQueryFont(d,"12x24");if(!titleFont)titleFont=XLoadQueryFont(d,"10x20");font=XLoadQueryFont(d,"9x15bold");if(!font)font=XLoadQueryFont(d,"fixed");if(!titleFont)titleFont=font;loadPortraitAtlas();loadCombatSpriteAtlas();
+  musicPlayer.set_track(choose_music_track(MusicScreen::Title,MusicMode::Arcade,0,0));
+  const char* musicSetting=std::getenv("POTREBY_MUSIC");
+  const bool musicStartsEnabled=musicSetting==nullptr||std::string_view(musicSetting)!="0";
+  musicPlayer.set_enabled(musicStartsEnabled);
+  XMapWindow(d,w);XFlush(d);}}
   ~Game(){musicPlayer.stop();if(d){combatSpriteAtlas.reset();if(portraitAtlas)XDestroyImage(portraitAtlas);if(titleFont&&titleFont!=font)XFreeFont(d,titleFont);if(font)XFreeFont(d,font);XFreeGC(d,gc);XDestroyWindow(d,w);XCloseDisplay(d);}}
   int run(){while(running){while(XPending(d)){XEvent e;XNextEvent(d,&e);if(e.type==ClientMessage&&(Atom)e.xclient.data.l[0]==wmDelete)running=false;else if(e.type==KeyPress){KeySym k=XLookupKeysym(&e.xkey,0);handle(k);}}tick();render();usleep(16000);}return 0;}
 };
