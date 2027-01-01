@@ -139,7 +139,8 @@ def main() -> int:
     require(agent_layer.get("behavior_authoring") == "LimboAI" and
             agent_layer.get("version_line") == "1.9.x" and
             agent_layer.get("planning_boundary") == "pre-round-plan-only" and
-            agent_layer.get("plan_contract") == "eight-cells-hand-foot-guard",
+            agent_layer.get("plan_contract") == "eight-cells-hand-foot-guard" and
+            agent_layer.get("local_llm") == "optional-non-authoritative-development-tooling",
             "the agent layer must emit validated eight-cell plans before deterministic combat begins")
     require(fighters_data.get("schema") == "potreby.fighters.v1", "unexpected fighter schema")
     require(arenas_data.get("schema") == "potreby.arenas.v1", "unexpected arena schema")
