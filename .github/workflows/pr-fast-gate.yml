@@ -40,8 +40,10 @@ jobs:
           test "$(git rev-parse --show-object-format)" = "sha256"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
 
-      - name: Use Reaper toolchain (Python retired)
-        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
+      - name: Install the pinned native Reaper toolchain
+        uses: Ivan-VHS/Reaper/.github/actions/setup-reaper@1ba26c1987255504ed63fa05a2d364656037919e
+        with:
+          reaper-ref: 1ba26c1987255504ed63fa05a2d364656037919e
 
       - name: Validate checked-in ruleset and automation policy
         run: reaper-c scripts/tools/validate_dev_flow.rpr
@@ -49,7 +51,7 @@ jobs:
       - name: Install native build and test dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential cmake libx11-dev libpng-dev xvfb ffmpeg
+          sudo apt-get install -y build-essential cmake libx11-dev libpng-dev xvfb ffmpeg python3
 
       - name: Configure optimized candidate build
         run: cmake -S . -B build-fast -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
