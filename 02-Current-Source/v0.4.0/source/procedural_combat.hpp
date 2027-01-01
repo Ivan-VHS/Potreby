@@ -76,9 +76,6 @@ struct FighterCombatState {
     bool ultimate_attack = false;
     CombatMotion motion = CombatMotion::Idle;
     CombatAction attack_action = CombatAction::Hand;
-    int attack_startup_ticks = 0;
-    int attack_active_ticks = 0;
-    int attack_recovery_ticks = 0;
 };
 
 struct CombatEvent {
@@ -189,6 +186,10 @@ public:
     [[nodiscard]] const FighterCombatState& player_two() const noexcept;
     [[nodiscard]] const std::vector<CombatEvent>& events() const noexcept;
     [[nodiscard]] const CombatEvent* latest_event() const noexcept;
+    [[nodiscard]] CombatTelemetrySnapshot telemetry() const noexcept;
+    [[nodiscard]] BalanceReport balance_report() const noexcept;
+    [[nodiscard]] std::uint64_t replay_digest() const noexcept;
+    [[nodiscard]] std::uint64_t journaled_frames() const noexcept;
     // Read-only projection for Training/inspection UI; never advances simulation.
     [[nodiscard]] CombatDebugSnapshot debug_snapshot() const;
     [[nodiscard]] static const char* action_name(CombatAction action) noexcept;
@@ -242,13 +243,13 @@ private:
     ProceduralCombatConfig config_;
     std::array<Plan, 2> plans_{};
     std::array<PlannedRound, 2> detailed_plans_{};
-    CombatTelemetry telemetry_{};
     std::array<FighterRuntime, 2> fighters_{};
     std::array<int, kCombatCellCount> cell_duration_ticks_{};
     std::array<int, kCombatCellCount> procedure_counts_{};
     std::vector<CombatEvent> events_;
     std::array<CombatInputBuffer, 2> input_buffers_{};
     CombatTelemetry telemetry_{};
+    CombatBalanceTelemetry balance_telemetry_{};
     CombatFrameJournal frame_journal_{};
     std::uint32_t random_state_ = 0x50545242u;
     std::uint64_t event_sequence_ = 0;

@@ -42,6 +42,7 @@ jobs:
 
       - name: Enforce native-only application surfaces
         run: |
+          python tools/native_surface_gate.py --self-test
           python tools/native_surface_gate.py
           python tools/project_atlas.py validate
           python tools/project_atlas.py check

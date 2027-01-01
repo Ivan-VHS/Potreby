@@ -60,6 +60,9 @@ if(WIN32)
     add_executable(Potreby WIN32
         "${POTREBY_SOURCE_DIR}/windows_main.cpp"
         "${POTREBY_SOURCE_DIR}/procedural_combat.cpp"
+        "${POTREBY_SOURCE_DIR}/procedural_combat_authoring.cpp"
+        "${POTREBY_SOURCE_DIR}/combat_director.cpp"
+        "${POTREBY_SOURCE_DIR}/combat_systems.cpp"
         "${POTREBY_SOURCE_DIR}/fighter_motion.cpp"
         "${POTREBY_SOURCE_DIR}/match_series.cpp"
         "${POTREBY_GENERATED_DATA}"
@@ -94,6 +97,9 @@ else()
     add_executable(potreby
         "${POTREBY_SOURCE_DIR}/main.cpp"
         "${POTREBY_SOURCE_DIR}/procedural_combat.cpp"
+        "${POTREBY_SOURCE_DIR}/procedural_combat_authoring.cpp"
+        "${POTREBY_SOURCE_DIR}/combat_director.cpp"
+        "${POTREBY_SOURCE_DIR}/combat_systems.cpp"
         "${POTREBY_SOURCE_DIR}/fighter_animation.cpp"
         "${POTREBY_SOURCE_DIR}/fighter_motion.cpp"
         "${POTREBY_SOURCE_DIR}/fighter_sprite_atlas_x11.cpp"
@@ -175,13 +181,40 @@ if(POTREBY_ENABLE_NVIDIA_NSIGHT_PROFILE)
 endif()
 
 if(BUILD_TESTING)
-    add_executable(potreby.procedural-combat-tests "${POTREBY_TEST_DIR}/procedural_combat_tests.cpp" "${POTREBY_SOURCE_DIR}/procedural_combat.cpp")
+    add_executable(potreby.combat-director-tests
+        "${POTREBY_TEST_DIR}/combat_director_tests.cpp"
+        "${POTREBY_SOURCE_DIR}/combat_director.cpp")
+    target_include_directories(potreby.combat-director-tests PRIVATE "${POTREBY_SOURCE_DIR}")
+    target_compile_features(potreby.combat-director-tests PRIVATE cxx_std_20)
+    potreby_enable_warnings(potreby.combat-director-tests)
+    add_test(NAME potreby.combat-director COMMAND potreby.combat-director-tests)
+
+    add_executable(potreby.combat-systems-tests
+        "${POTREBY_TEST_DIR}/combat_systems_tests.cpp"
+        "${POTREBY_SOURCE_DIR}/combat_systems.cpp")
+    target_include_directories(potreby.combat-systems-tests PRIVATE "${POTREBY_SOURCE_DIR}")
+    target_compile_features(potreby.combat-systems-tests PRIVATE cxx_std_20)
+    potreby_enable_warnings(potreby.combat-systems-tests)
+    add_test(NAME potreby.combat-systems COMMAND potreby.combat-systems-tests)
+
+    add_executable(potreby.procedural-combat-tests
+        "${POTREBY_TEST_DIR}/procedural_combat_tests.cpp"
+        "${POTREBY_SOURCE_DIR}/procedural_combat.cpp"
+        "${POTREBY_SOURCE_DIR}/procedural_combat_authoring.cpp"
+        "${POTREBY_SOURCE_DIR}/combat_director.cpp"
+        "${POTREBY_SOURCE_DIR}/combat_systems.cpp")
     target_include_directories(potreby.procedural-combat-tests PRIVATE "${POTREBY_SOURCE_DIR}")
     target_compile_features(potreby.procedural-combat-tests PRIVATE cxx_std_20)
     potreby_enable_warnings(potreby.procedural-combat-tests)
     add_test(NAME potreby.procedural-combat COMMAND potreby.procedural-combat-tests)
 
-    add_executable(potreby.match-series-tests "${POTREBY_TEST_DIR}/match_series_tests.cpp" "${POTREBY_SOURCE_DIR}/match_series.cpp" "${POTREBY_SOURCE_DIR}/procedural_combat.cpp")
+    add_executable(potreby.match-series-tests
+        "${POTREBY_TEST_DIR}/match_series_tests.cpp"
+        "${POTREBY_SOURCE_DIR}/match_series.cpp"
+        "${POTREBY_SOURCE_DIR}/procedural_combat.cpp"
+        "${POTREBY_SOURCE_DIR}/procedural_combat_authoring.cpp"
+        "${POTREBY_SOURCE_DIR}/combat_director.cpp"
+        "${POTREBY_SOURCE_DIR}/combat_systems.cpp")
     target_include_directories(potreby.match-series-tests PRIVATE "${POTREBY_SOURCE_DIR}")
     target_compile_features(potreby.match-series-tests PRIVATE cxx_std_20)
     potreby_enable_warnings(potreby.match-series-tests)

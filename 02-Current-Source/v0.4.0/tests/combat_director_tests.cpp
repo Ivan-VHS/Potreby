@@ -128,7 +128,7 @@ void test_lens_profiles_produce_bounded_impact_cues()
 
 void test_telemetry_exposes_action_skew_and_contact_outcomes()
 {
-    CombatTelemetry telemetry;
+    CombatBalanceTelemetry telemetry;
     for (int i = 0; i < 6; ++i) telemetry.record_choice(CombatAction::Hand);
     telemetry.record_choice(CombatAction::Foot);
     telemetry.record_choice(CombatAction::Guard);
