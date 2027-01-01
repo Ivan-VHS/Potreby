@@ -20,6 +20,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
       - name: Configure standalone consumer
         run: cmake -S src/03-DAK-Integration/native -B build/dak-session -DBUILD_TESTING=ON
       - name: Build C17 consumer and tests
@@ -30,6 +32,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
       - name: Validate mirrored contract schema
         run: |
           jq -e '.properties.schema.const == "dak.game-session-lease.v1" and .properties.abiMajor.const == 1 and .properties.tickRateHz.const == 60' src/03-DAK-Integration/dak-session.v1.schema.json
