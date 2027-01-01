@@ -1,0 +1,68 @@
+# Potreby — Reaper-owned tactical plan; native simulation remains C++20.
+export make ROUND_PLAN_SCHEMA := "potreby.round-plan.v1"
+export make ROUND_ACTIONS := ["hand", "foot", "guard"]
+export make ROUND_SLOTS := 8
+
+export craft action_cell(action) {
+    when not contains(ROUND_ACTIONS, action) {
+        yield [false, [], "unsupported-round-action"]
+    }
+    yield [true, [action], "ok"]
+}
+
+export craft round_plan(fighter_id, slots, revision) {
+    when kind(fighter_id) != "text" or size(trim(fighter_id)) == 0 or size(fighter_id) > 64 {
+        yield [false, [], "fighter-id-invalid"]
+    }
+    when kind(slots) != "list" or size(slots) != ROUND_SLOTS {
+        yield [false, [], "round-requires-exactly-eight-slots"]
+    }
+    when kind(revision) != "number" or revision < 0 or revision % 1 != 0 {
+        yield [false, [], "plan-revision-invalid"]
+    }
+    vary normalized := []
+    each slot in slots {
+        when not contains(ROUND_ACTIONS, slot) {
+            yield [false, [], "invalid-action-in-round-plan"]
+        }
+        change normalized := push(normalized, slot)
+    }
+    yield [true, [
+        ROUND_PLAN_SCHEMA, fighter_id, normalized,
+        revision, "draft", "native-simulation-owner"
+    ], "ok"]
+}
+
+export craft lock_plan(plan, current_revision) {
+    when kind(plan) != "list" or size(plan) != 6 or plan[0] != ROUND_PLAN_SCHEMA {
+        yield [false, [], "round-plan-invalid"]
+    }
+    when plan[3] != current_revision { yield [false, [], "stale-round-plan"] }
+    when plan[4] != "draft" { yield [false, [], "round-plan-not-editable"] }
+    yield [true, [
+        plan[0], plan[1], plan[2], plan[3], "locked", plan[5]
+    ], "immutable-after-lock"]
+}
+
+export craft resolve_round_request(player_one, player_two, current_revision, both_confirmed) {
+    when kind(player_one) != "list" or kind(player_two) != "list" or
+         size(player_one) != 6 or size(player_two) != 6 or
+         player_one[0] != ROUND_PLAN_SCHEMA or player_two[0] != ROUND_PLAN_SCHEMA {
+        yield [false, [], "both-round-plans-required"]
+    }
+    when player_one[4] != "locked" or player_two[4] != "locked" {
+        yield [false, [], "both-plans-must-be-locked"]
+    }
+    when player_one[3] != current_revision or player_two[3] != current_revision {
+        yield [false, [], "round-plan-revision-mismatch"]
+    }
+    when both_confirmed != true { yield [false, [], "both-players-must-confirm"] }
+    yield [true, [
+        "reaper.web.host-action.v1",
+        "potreby.round.resolve",
+        "potreby.native.simulation.step",
+        true,
+        player_one, player_two,
+        "deterministic-60hz-native-resolution"
+    ], "ready-for-native-simulation"]
+}
