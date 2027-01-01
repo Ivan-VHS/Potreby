@@ -549,6 +549,7 @@ if(BUILD_TESTING)
 
     add_test(NAME potreby.fighter-motion-manifest COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/validate_motion_library.py" --manifest "${POTREBY_ASSET_DIR}/production-motion-library.v1.json" --roster "${POTREBY_ASSET_DIR}/fighter_roster_30.json")
     add_test(NAME potreby.audio-preparation-unit COMMAND "${Python3_EXECUTABLE}" "${POTREBY_TEST_DIR}/test_prepare_potreby_audio.py")
+    add_test(NAME potreby.audio-manifest COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/validate_audio_manifest.py" --manifest "${CMAKE_CURRENT_SOURCE_DIR}/data/audio-runtime.v1.json")
     add_test(NAME potreby.tactical-plan-ui COMMAND "${Python3_EXECUTABLE}" "${POTREBY_TEST_DIR}/test_tactical_plan_ui.py")
 
     # Reaper is an optional contract/conformance runtime, not a native game dependency.
