@@ -29,6 +29,8 @@ Runtime controls: F10 toggles music, F11 toggles SFX, F12 toggles voice/crowd. S
 
 ### Audio asset staging
 
+Full handoff instructions: [docs/AUDIO_ASSET_SETUP.md](docs/AUDIO_ASSET_SETUP.md).
+
 The integration code and 49-file inventory are committed, but the Suno WAV binaries have not yet been materialized into this checkout. The project intentionally does not claim audio assets are shipped.
 
 After saving each WAV as its Suno clip UUID plus .wav in a staging folder, run:
