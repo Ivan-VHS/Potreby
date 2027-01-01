@@ -30,6 +30,7 @@
 #include "fighter_sprite_atlas_x11.hpp"
 #include "native_policy.hpp"
 #include "native_game_input.hpp"
+#include "audio_runtime.hpp"
 #ifdef POTREBY_ENABLE_AUTHORED_ANIMATIONS
 #include "animation_content_registry.hpp"
 #endif
@@ -131,7 +132,7 @@ class Game{
  combat::CombatEngine combatEngine{};
  combat::Snapshot combatView{};
  combat::FighterPlan planOne{},planTwo{};
- audio::LiveAudio liveAudio{};
+ audio::AudioDirector audioDirector{};
  std::size_t combatEventCursor=0;
  int selectedSlotOne=0,selectedSlotTwo=0;
  bool combatReady=false;
@@ -459,6 +460,20 @@ class Game{
    seq2[i]=ProceduralCombat::action_code(plan[i]);
   n2=8;
  }
+ std::string audioFighterId(int index) const {
+  std::string raw=FIGHTERS[static_cast<std::size_t>(std::clamp(index,0,static_cast<int>(FIGHTERS.size()-1)))].name;
+  std::string id;id.reserve(raw.size());
+  for(unsigned char ch:raw){if(ch>='A'&&ch<='Z')id.push_back(static_cast<char>(ch-'A'+'a'));else if((ch>='a'&&ch<='z')||(ch>='0'&&ch<='9'))id.push_back(static_cast<char>(ch));}
+  return id;
+ }
+ void playAnnouncer(std::string_view callout){const char* language=std::getenv("POTREBY_AUDIO_LANG");audioDirector.play_announcer(callout,language?language:"en");}
+ std::string_view audioCueFor(std::string message) const {
+  std::transform(message.begin(),message.end(),message.begin(),[](unsigned char c){return static_cast<char>(std::tolower(c));});
+  if(message.find("counter")!=std::string::npos||message.find("parry")!=std::string::npos)return "counter";
+  if(message.find("block")!=std::string::npos||message.find("guard")!=std::string::npos)return "guard";
+  if(message.find("knockout")!=std::string::npos||message.find("ko")!=std::string::npos)return "ko";
+  return "impact";
+ }
  void startResolution(){
   if(n1!=8||(player2Local&&n2!=8))return;
   if(!player2Local)cpuPlan();
@@ -495,6 +510,9 @@ class Game{
   arcadePresentation.begin_match(config.seed);
   proceduralCombat.start(config,plannedRoundOne,plannedRoundTwo);
   cell=0;screen=Screen::Fight;fightClock=Clock::now();log.clear();lastCombatEventSequence=0;
+  playAnnouncer(round==1?"round_one":round==2?"round_two":"final_round");
+  playAnnouncer("fight");audioDirector.play_combat_event("round_start");
+  audioDirector.play_fighter_bark(audioFighterId(p1));audioDirector.play_fighter_bark(audioFighterId(p2));
   addLog("ROUND "+std::to_string(round)+" — PROCEDURAL FIGHT!");
   if(!player2Local)addLog("CPU TACTIC — "+cpuPlanIntent);
   syncProceduralCombat();
@@ -509,6 +527,7 @@ class Game{
    if(event.sequence<=lastCombatEventSequence)continue;
    lastCombatEventSequence=event.sequence;
    addLog(event.message);
+   audioDirector.play_combat_event(audioCueFor(event.message));
   }
   arcadePresentation.synchronize(proceduralCombat.debug_snapshot(), proceduralCombat.events());
   if(proceduralCombat.finished()){
@@ -536,7 +555,7 @@ class Game{
    <<" review="<<(balance.needs_review?"true":"false")<<"\n";
   f<<"winner="<<(p1Won?FIGHTERS[p1].name:FIGHTERS[p2].name)<<"\n";
  }
- void finish(bool playerWin){p1Won=playerWin;screen=Screen::Result;if(playerWin)wins++;else losses++;saveProfile();recordMatch();}
+ void finish(bool playerWin){p1Won=playerWin;screen=Screen::Result;if(playerWin){wins++;playAnnouncer("victory");audioDirector.play_combat_event("victory");}else{losses++;playAnnouncer("defeat");audioDirector.play_combat_event("defeat");}saveProfile();recordMatch();}
  void successfulBlock(bool defenderLeft,const Move&incoming){
   int defender=defenderLeft?p1:p2;
   int defenderX=defenderLeft?p1X:p2X;
@@ -1274,7 +1293,7 @@ class Game{
   else if(player2Local&&(k==XK_m||k==XK_M))addInput(2,PlannerButton::Foot);
   else if(player2Local&&(k==XK_comma||k==XK_less))addInput(2,PlannerButton::Guard);
  }
- void handle(KeySym k){switch(screen){case Screen::Title:if(k==XK_1||k==XK_Return){mode=Mode::Arcade;storyStage=0;arena=0;p2=(p1+1)%(int)FIGHTERS.size();screen=Screen::Select;}else if(k==XK_2){mode=Mode::Versus;storyStage=0;screen=Screen::Select;}else if(k==XK_3)screen=Screen::Training;else if(k==XK_4)screen=Screen::Gallery;else if(k==XK_Escape)running=false;break;case Screen::Select:selectKey(k);break;case Screen::Plan:planKey(k);break;case Screen::Fight:
+ void handle(KeySym k){if(k==XK_F10){audioDirector.toggle_music();return;}if(k==XK_F11){audioDirector.toggle_sfx();return;}if(k==XK_Return)audioDirector.play_ui_confirm();else if(k==XK_Left||k==XK_Right||k==XK_Up||k==XK_Down)audioDirector.play_ui_move();switch(screen){case Screen::Title:if(k==XK_1||k==XK_Return){mode=Mode::Arcade;storyStage=0;arena=0;p2=(p1+1)%(int)FIGHTERS.size();screen=Screen::Select;}else if(k==XK_2){mode=Mode::Versus;storyStage=0;screen=Screen::Select;}else if(k==XK_3)screen=Screen::Training;else if(k==XK_4)screen=Screen::Gallery;else if(k==XK_Escape)running=false;break;case Screen::Select:selectKey(k);break;case Screen::Plan:planKey(k);break;case Screen::Fight:
   // The eight-cell plans are locked before the round. Combat is fully
   // procedural; there are no additional live P/K/G inputs during resolution.
   if(k==XK_F3)debugOverlay=!debugOverlay;
@@ -1283,6 +1302,9 @@ class Game{
   break;case Screen::Result:if(k==XK_Return){if(mode==Mode::Arcade&&p1Won){if(storyStage<8){storyStage++;arena=storyStage;p2=(p1+1+storyStage)%(int)FIGHTERS.size();initFight();}else{screen=Screen::Title;titleMessage="STORY CLEARED — ENTER TO PLAY AGAIN";}}else initFight();}else if(k==XK_Escape)screen=Screen::Title;break;case Screen::Training:if(k==XK_Return){mode=Mode::Training;player2Local=false;screen=Screen::Select;}else if(k==XK_Escape)screen=Screen::Title;break;case Screen::Gallery:if(k==XK_Escape)screen=Screen::Title;break;}}
  bool running=true;
  void tick(){
+  audio::Scene audioScene=audio::Scene::Title;
+  switch(screen){case Screen::Title:audioScene=audio::Scene::Title;break;case Screen::Select:audioScene=audio::Scene::CharacterSelect;break;case Screen::Plan:audioScene=audio::Scene::Planner;break;case Screen::Fight:audioScene=audio::Scene::Fight;break;case Screen::Result:audioScene=audio::Scene::Result;break;case Screen::Training:audioScene=audio::Scene::Training;break;case Screen::Gallery:audioScene=audio::Scene::Gallery;break;}
+  audioDirector.set_scene(audioScene,arena,storyStage);audioDirector.set_paused(screen==Screen::Fight&&paused);audioDirector.update();
   const auto now=Clock::now();
   const double rawDt=std::chrono::duration<double>(now-last).count();
   last=now;
@@ -1438,6 +1460,7 @@ class Game{
    return 0;
   }
   explicit Game(bool self=false){
+  if(!self){audioDirector.initialize();audioDirector.set_scene(audio::Scene::Title,0,0);}
 #ifdef POTREBY_ENABLE_AUTHORED_ANIMATIONS
    register_potreby_authored_animation_content(combatAnimationCatalog);
 #endif
@@ -1449,7 +1472,7 @@ class Game{
   windowHints.max_width=SW;windowHints.max_height=SH;
   XSetWMNormalHints(d,w,&windowHints);
   XStoreName(d,w,"Potreby — 29 fighters / 30 slots");XSelectInput(d,w,ExposureMask|KeyPressMask|StructureNotifyMask);wmDelete=XInternAtom(d,"WM_DELETE_WINDOW",False);XSetWMProtocols(d,w,&wmDelete,1);gc=XCreateGC(d,w,0,nullptr);titleFont=XLoadQueryFont(d,"12x24");if(!titleFont)titleFont=XLoadQueryFont(d,"10x20");font=XLoadQueryFont(d,"9x15bold");if(!font)font=XLoadQueryFont(d,"fixed");if(!titleFont)titleFont=font;loadPortraitAtlas();loadCombatSpriteAtlas();XMapWindow(d,w);XFlush(d);}}
-  ~Game(){musicPlayer.stop();if(d){combatSpriteAtlas.reset();if(portraitAtlas)XDestroyImage(portraitAtlas);if(titleFont&&titleFont!=font)XFreeFont(d,titleFont);if(font)XFreeFont(d,font);XFreeGC(d,gc);XDestroyWindow(d,w);XCloseDisplay(d);}}
+  ~Game(){audioDirector.stop();if(d){combatSpriteAtlas.reset();if(portraitAtlas)XDestroyImage(portraitAtlas);if(titleFont&&titleFont!=font)XFreeFont(d,titleFont);if(font)XFreeFont(d,font);XFreeGC(d,gc);XDestroyWindow(d,w);XCloseDisplay(d);}}
   int run(){while(running){while(XPending(d)){XEvent e;XNextEvent(d,&e);if(e.type==ClientMessage&&(Atom)e.xclient.data.l[0]==wmDelete)running=false;else if(e.type==KeyPress){KeySym k=XLookupKeysym(&e.xkey,0);handle(k);}}tick();render();usleep(16000);}return 0;}
 };
 }
