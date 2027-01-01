@@ -35,7 +35,7 @@ Potreby 是一款面向 Linux 的原生格斗游戏原型，核心是有计划�
 
 ```bash
 sudo apt update
-sudo apt install build-essential cmake libx11-dev libpng-dev python3
+sudo apt install build-essential cmake libx11-dev libpng-dev
 ```
 
 克隆并启动项目：
@@ -52,7 +52,8 @@ bash run-potreby.sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 cmake --build build --parallel
 ctest --test-dir build --output-on-failure --no-tests=error
-python3 tools/validate_data.py
+reaper reaper/tools/validate_project_data.rpr
+reaper reaper/tools/validate_asset_manifests.rpr
 ```
 
 ## 操作与项目导航
