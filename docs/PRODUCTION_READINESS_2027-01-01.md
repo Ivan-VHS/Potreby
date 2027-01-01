@@ -15,7 +15,7 @@ This is the authoritative delivery checklist. A roadmap item is not complete bec
 - **Current hosts:** Linux/X11 and Windows/Win32-GDI+ source targets. A platform is release-qualified only after its build and package workflow succeeds for the exact commit.
 - **Current CPU:** deterministic C++ plan generation exists. The Godot/LimboAI opponent-agent layer is an approved target, not an integrated feature.
 - **Production engine:** Godot 4.8 + LimboAI 1.9.x + C++20 GDExtension is the accepted migration target. The current product build remains the native C++ host until parity is proven.
-- **Audio:** no audio playback, DSP or audio-production runtime module is part of the active Potreby build. Historical manifests may remain as provenance only.
+- **Audio:** an optional presentation-only voice player is wired to selected combat events in both native hosts. Pitch processing is offline; runtime uses pre-rendered 48 kHz dual-mono OGG phrase clips and FFmpeg ffplay when installed. The voice pack is a separately supplied data asset and must be installed for audible output; no audio DSP is run in the deterministic simulation.
 
 ## Readiness matrix
 

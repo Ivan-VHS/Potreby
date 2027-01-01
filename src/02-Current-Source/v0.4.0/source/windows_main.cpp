@@ -15,6 +15,7 @@
 #include "native_policy.hpp"
 #include "native_game_input.hpp"
 #include "combat_planner.hpp"
+#include "voice_audio.hpp"
 #ifdef POTREBY_ENABLE_AUTHORED_ANIMATIONS
 #include "fighter_animation.hpp"
 #include "animation_content_registry.hpp"
@@ -281,6 +282,17 @@ public:
         register_potreby_authored_animation_content(authored_animation_catalog_);
         loadAuthoredAnimationPages();
 #endif
+        std::array<wchar_t, 32768> executable{};
+        const DWORD executable_length = GetModuleFileNameW(
+            nullptr, executable.data(), static_cast<DWORD>(executable.size()));
+        if (executable_length > 0U &&
+            executable_length < static_cast<DWORD>(executable.size())) {
+            const std::filesystem::path executable_path(
+                std::wstring(executable.data(),
+                    static_cast<std::size_t>(executable_length)));
+            (void)voice_audio_.open(executable_path.parent_path() /
+                L"assets" / L"audio" / L"voices");
+        }
         last_frame_ = std::chrono::steady_clock::now();
     }
 
@@ -295,6 +307,7 @@ public:
             series_.advance(std::min(elapsed.count(), 0.25));
             arcade_presentation_.synchronize(series_.combat().debug_snapshot(),
                                              series_.combat().events());
+            syncArcadeEvents();
             if (series_.phase() == MatchPhase::RoundResult)
                 screen_ = Screen::RoundResult;
             else if (series_.phase() == MatchPhase::MatchResult)
@@ -304,6 +317,10 @@ public:
 
     void onKey(WPARAM key)
     {
+        if (key == VK_F10) {
+            voice_audio_.set_enabled(!voice_audio_.enabled());
+            return;
+        }
         switch (screen_) {
         case Screen::Title:
             if (key == '1') chooseMode(GameMode::Arcade);
@@ -471,6 +488,7 @@ private:
     std::array<int, 2> selected_{{0, 19}};
     std::size_t arena_index_ = 0;
     MatchSeries series_{};
+    audio::VoiceAudio voice_audio_{};
     ai::NativePolicyWorker native_policy_{};
     std::array<ProceduralCombat::Plan, kPlayerCount> plans_{};
     std::array<std::array<bool, kCombatCellCount>, kPlayerCount> filled_{};
@@ -485,6 +503,7 @@ private:
     ProceduralEffects effects_{};
     std::array<SecondaryMotionChain, kPlayerCount> secondary_motion_{};
     std::uint64_t last_fx_event_sequence_ = 0U;
+    std::uint64_t last_arcade_event_sequence_ = 0U;
 
     void invalidate()
     {
@@ -1317,6 +1336,46 @@ private:
         for (const auto& event : combat.events()) {
             if (event.sequence <= last_arcade_event_sequence_) continue;
             last_arcade_event_sequence_ = event.sequence;
+
+            audio::VoiceCue voice_cue = audio::VoiceCue::Impact;
+            bool emit_voice = false;
+            std::uint8_t voice_actor = static_cast<std::uint8_t>(
+                event.actor == 1 ? 1 : 0);
+            switch (event.type) {
+            case CombatEventType::HitConnected:
+                emit_voice = (event.sequence % 4U) == 0U;
+                voice_cue = audio::VoiceCue::Impact;
+                break;
+            case CombatEventType::CounterConnected:
+                emit_voice = true;
+                voice_cue = audio::VoiceCue::Counter;
+                break;
+            case CombatEventType::GuardBreak:
+                emit_voice = true;
+                voice_cue = audio::VoiceCue::GuardBreak;
+                break;
+            case CombatEventType::ComboActivated:
+                emit_voice = true;
+                voice_cue =
+                    event.message.find("ULTIMATE") != std::string::npos ||
+                    event.message.find("DESPERATION") != std::string::npos
+                        ? audio::VoiceCue::Ultimate
+                        : audio::VoiceCue::Signature;
+                break;
+            case CombatEventType::RoundCompleted:
+                emit_voice = true;
+                voice_actor = static_cast<std::uint8_t>(
+                    combat.winner() == 1 ? 1 : 0);
+                voice_cue = audio::VoiceCue::Victory;
+                break;
+            default:
+                break;
+            }
+            if (emit_voice) {
+                (void)voice_audio_.play_for_player(
+                    voice_actor, voice_cue, event.sequence);
+            }
+
             ArcadePresentationEvent visual{};
             visual.sequence = event.sequence;
             visual.tick = arcade_presentation_.current_tick();

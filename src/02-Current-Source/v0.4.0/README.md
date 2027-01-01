@@ -63,7 +63,7 @@ On Windows, use the Visual Studio 2022 x64 instructions in [WINDOWS_BUILD.md](do
 
 ## Audio boundary
 
-Potreby does not compile, package or claim audio playback, DSP, audio-production or general audio-engine modules. Historical audio manifests may remain as provenance inputs only; they are not runtime dependencies.
+Potreby includes an optional presentation-only voice player for the Linux and Windows hosts. The user-supplied OGG phrase bank is pre-rendered off-line; runtime playback uses FFmpeg ffplay when available. Missing assets or player binaries leave gameplay unaffected. F10 toggles voice cues. See [VOICE_AUDIO_INTEGRATION.md](docs/VOICE_AUDIO_INTEGRATION.md) for asset placement, pitch-register assignment and event mapping. No DSP runs inside the deterministic combat simulation.
 
 ## Integration boundaries
 
