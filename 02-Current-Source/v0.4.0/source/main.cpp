@@ -488,6 +488,8 @@ class Game{
   activeLensProfile=make_lens_profile(
       (arena==0||arena==3||arena==8)?LensProfileKind::Industar:LensProfileKind::Helios);
   lastOpticsCue={};
+  presentationTick=0;
+  arcadePresentation.begin_match(config.seed);
   proceduralCombat.start(config,plannedRoundOne,plannedRoundTwo);
   cell=0;screen=Screen::Fight;fightClock=Clock::now();log.clear();lastCombatEventSequence=0;
   addLog("ROUND "+std::to_string(round)+" — PROCEDURAL FIGHT!");
@@ -1288,6 +1290,8 @@ class Game{
   if(shake<0.1F)shake=0.0F;
   if(screen==Screen::Fight&&!paused){
    proceduralCombat.advance(frameDt);
+   presentationTick=proceduralCombat.debug_snapshot().authoritative_tick;
+   (void)arcadePresentation.advance_to(presentationTick);
    syncProceduralCombat();
    const std::uint64_t previousFxTick=proceduralEffects.simulation_tick();
    proceduralEffects.advance(frameDt);

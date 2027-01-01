@@ -892,6 +892,9 @@ private:
     {
         if (!readyToFight() || series_.phase() != MatchPhase::Planning) return;
         try {
+            arcade_presentation_.begin_match(match_seed_);
+            last_arcade_event_sequence_ = 0;
+            presentation_ticks_ = 0;
             series_.start_round(plans_[0], plans_[1]);
             const std::uint32_t round_seed = match_seed_ ^
                 (static_cast<std::uint32_t>(series_.current_round()) * 0x9E3779B9u);
@@ -1285,6 +1288,66 @@ private:
         if (filled_width > 0.0F)
             fillRound(graphics, RectF(fill_x, y, filled_width, 18.0F),
                       8.0F, accent);
+    }
+
+    void syncArcadeEvents()
+    {
+        const auto& combat = series_.combat();
+        const auto& one = combat.player_one();
+        const auto& two = combat.player_two();
+        for (const auto& event : combat.events()) {
+            if (event.sequence <= last_arcade_event_sequence_) continue;
+            last_arcade_event_sequence_ = event.sequence;
+            ArcadePresentationEvent visual{};
+            visual.sequence = event.sequence;
+            visual.tick = arcade_presentation_.current_tick();
+            visual.actor = event.actor;
+            visual.facing = event.actor == 0 ? one.facing :
+                            event.actor == 1 ? two.facing : 1;
+            visual.intensity = static_cast<std::uint16_t>(
+                std::clamp(event.damage * 5, 0, 1000));
+            visual.combo_length = 0U;
+            const bool target_event =
+                event.type == CombatEventType::HitConnected ||
+                event.type == CombatEventType::CounterConnected ||
+                event.type == CombatEventType::AttackBlocked ||
+                event.type == CombatEventType::GuardBreak;
+            visual.center_x = event.actor == 0
+                ? (target_event ? two.x : one.x)
+                : event.actor == 1 ? (target_event ? one.x : two.x)
+                                   : (one.x + two.x) / 2;
+            visual.center_y = 470 - (event.actor == 0 ? two.jump_height :
+                                      event.actor == 1 ? one.jump_height : 0);
+            bool emit_visual = true;
+            if (event.message.find("WALL-SPLAT") != std::string::npos)
+                visual.kind = ArcadeEventKind::WallSplat;
+            else if (event.type == CombatEventType::CellStarted)
+                visual.kind = ArcadeEventKind::CellStart;
+            else if (event.type == CombatEventType::AttackStarted)
+                visual.kind = ArcadeEventKind::AttackStart;
+            else if (event.type == CombatEventType::HitConnected)
+                visual.kind = ArcadeEventKind::Impact;
+            else if (event.type == CombatEventType::CounterConnected)
+                visual.kind = ArcadeEventKind::Counter;
+            else if (event.type == CombatEventType::AttackBlocked)
+                visual.kind = ArcadeEventKind::Block;
+            else if (event.type == CombatEventType::GuardBreak)
+                visual.kind = ArcadeEventKind::GuardBreak;
+            else if (event.type == CombatEventType::ComboActivated) {
+                if (event.message.find("ULTIMATE") != std::string::npos ||
+                    event.message.find("DESPERATION") != std::string::npos)
+                    visual.kind = ArcadeEventKind::Ultimate;
+                else if (event.message.find("SIGNATURE") != std::string::npos)
+                    visual.kind = ArcadeEventKind::Signature;
+                else
+                    visual.kind = ArcadeEventKind::Combo;
+            } else if (event.type == CombatEventType::RoundCompleted)
+                visual.kind = combat.winner() == 0
+                    ? ArcadeEventKind::Victory : ArcadeEventKind::Defeat;
+            else
+                emit_visual = false;
+            if (emit_visual) (void)arcade_presentation_.emit(visual);
+        }
     }
 
     void drawFighter(Graphics& graphics, int player, REAL floor_y)
