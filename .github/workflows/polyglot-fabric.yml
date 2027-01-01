@@ -29,6 +29,10 @@ jobs:
           git checkout --quiet --detach refs/remotes/origin/ci-source
           test "$(git rev-parse --show-object-format)" = "sha256"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Mandatory Reaper source admission
+        uses: Ivan-VHS/Reaper/.github/actions/source-admission@412f6f0f8850588224076d010b1919328b8e53b6
+        with:
+          reaper-ref: 412f6f0f8850588224076d010b1919328b8e53b6
       - name: Use Reaper toolchain (Python retired)
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
       - name: Run Fabric parser and dependency-graph self-tests
