@@ -1,0 +1,64 @@
+{
+  "schema": "ivhs.reaper.runtime-consumer.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/Potreby",
+  "runtime_authority": {
+    "name": "Reaper",
+    "mandatory": true,
+    "entrypoint": "Reaper Polyglot Fabric",
+    "source_of_truth": "https://github.com/Ivan-VHS/Reaper/blob/main/language/reaper-required-runtime-formats.v1.json",
+    "fallback": "forbidden"
+  },
+  "project_role": {
+    "id": "deterministic-game-application-host",
+    "responsibility": "Owns Potreby's native C++20 tactical game, deterministic 60 Hz combat resolution, authored game rules and gameplay assets. Reaper is the mandatory source/workflow runtime and policy coordinator, not the per-frame game simulation engine."
+  },
+  "format_routes": {
+    ".ptl": {
+      "adapter": "pytyliki",
+      "profile": "pytyliki-c11",
+      "purpose": "Bounded numeric and data-processing workers for offline gameplay analysis or tooling.",
+      "execution_boundary": "Not used for the deterministic 60 Hz hot path unless an explicit fixed-budget native ABI is reviewed and proven."
+    },
+    ".opl": {
+      "adapter": "opl",
+      "profile": "opl-v1-readonly",
+      "purpose": "Read-only inspection of release manifests, asset metadata, compatibility and evidence reports.",
+      "execution_boundary": "No gameplay-state mutation, arbitrary code execution or modification of source assets."
+    },
+    ".ka": {
+      "adapter": "reaper",
+      "profile": "ka",
+      "purpose": "Ukrainian Reaper policy and workflow modules for content validation, packaging and reproducible build coordination.",
+      "execution_boundary": "Reaper owns orchestration; C++20 game core owns simulation and gameplay effects."
+    },
+    ".gdr": {
+      "adapter": "godra",
+      "profile": "godra-0.1",
+      "purpose": "Combat-balance mathematical models and explicit proof obligations.",
+      "execution_boundary": "Syntax-only until verified typed Reaper IR lowering; simulation tests are evidence, not universal proofs."
+    },
+    ".most": {
+      "adapter": "reaper",
+      "profile": "most-ru",
+      "purpose": "Russian Reaper policy and content-pipeline workflow modules.",
+      "execution_boundary": "Same canonical Reaper IR/runtime as KA."
+    }
+  },
+  "host_boundary": {
+    "native_provider_is_not_semantic_authority": true,
+    "explicit_capability_grants": true,
+    "source_digest_binding_required": true,
+    "unsupported_constructs": "stable-diagnostic",
+    "unknown_formats": "reject",
+    "runtime_fallback": "none",
+    "simulation_determinism_owned_by": "Potreby C++20 core",
+    "general_runtime_in_fixed_tick_loop": false
+  },
+  "release_gates": [
+    "Keep frame-step and combat-resolution determinism in the native game core.",
+    "Admit any PTL worker through a fixed-budget native ABI with reproducible inputs.",
+    "Bind build, content and release evidence to source and artifact digests.",
+    "Run the shared five-format Reaper conformance corpus."
+  ]
+}
