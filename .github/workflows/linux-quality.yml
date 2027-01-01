@@ -73,3 +73,35 @@ jobs:
 
       - name: Validate authoritative roster, motion and asset manifests
         run: reaper-c scripts/tools/validate_data.rpr
+
+  active-native-audio:
+    name: Audio runtime API and asset contracts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out exact PR source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+
+      - name: Install active native host dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake libx11-dev libpng-dev xvfb python3
+
+      - name: Configure active v0.4.0 audio test targets
+        run: cmake -S . -B build/active-audio-debug -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
+
+      - name: Build the isolated audio runtime test binary
+        run: cmake --build build/active-audio-debug --target potreby.audio-runtime-tests --parallel 2
+
+      - name: Run audio runtime, preparation and manifest tests
+        run: |
+          ctest --test-dir build/active-audio-debug \
+            -R 'audio-runtime|audio-preparation-unit|audio-manifest' \
+            --output-on-failure --no-tests=error
+
+      - name: Validate arcade audio inventory and phrase timing contract
+        run: |
+          python3 src/02-Current-Source/v0.4.0/tools/validate_audio_manifest.py \
+            --manifest src/02-Current-Source/v0.4.0/data/audio-runtime.v1.json
