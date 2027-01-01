@@ -14,7 +14,14 @@
     "full_name": "Ivan-VHS/Potreby",
     "role": "Tactical fighting game consuming HopeYouRise",
     "focus": "Game-specific fighters, tactical combat, arenas, presentation, progression and release. It is a game application, not an engine.",
-    "first_work": "POT-001"
+    "first_work": "POT-001",
+    "task_ids": [
+      "POT-001",
+      "POT-002",
+      "POT-003",
+      "POT-004",
+      "POT-005"
+    ]
   },
   "constraints": [
     "Keep Potreby gameplay and content in Potreby; keep reusable engine primitives in HopeYouRise.",
@@ -118,5 +125,11 @@
       ],
       "risk": "medium"
     }
-  ]
+  ],
+  "generated_from": {
+    "repository": "Ivan-VHS/Reaper",
+    "path": "sovereign-roadmap.v1.json",
+    "blob_sha": "cb5c60fa3ab946dc2e64e5469577fb77295b810a",
+    "branch": "governance/sovereign-roadmap-2027-01-01"
+  }
 }
