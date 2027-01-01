@@ -532,9 +532,11 @@ class Game{
     else cue=audio::VoiceCue::Signature;
     break;
    case CombatEventType::RoundCompleted:
-    voiceCue=true;
-    cue=proceduralCombat.winner()==static_cast<int>(actor)
-        ?audio::VoiceCue::Victory:audio::VoiceCue::Defeat;
+    if(proceduralCombat.winner()>=0){
+     voiceCue=true;
+     actor=static_cast<std::uint8_t>(proceduralCombat.winner());
+     cue=audio::VoiceCue::Victory;
+    }
     break;
    default:
     break;
