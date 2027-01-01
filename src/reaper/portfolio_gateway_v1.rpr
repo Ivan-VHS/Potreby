@@ -1,0 +1,73 @@
+# Reciprocal Reaper portfolio gateway for Ivan-VHS/Potreby.
+# Domain implementation and authority remain in this repository.
+
+export make PORTFOLIO_GATEWAY_SCHEMA := "reaper.peer-portfolio-gateway/v1"
+export make REPOSITORY_ID := "potreby"
+export make REPOSITORY_FULL_NAME := "Ivan-VHS/Potreby"
+
+export craft portfolio_gateway_operations_v1() {
+    yield [
+        ["fighter.catalogue.validate", "pure", "none", "contract_only", "src/reaper/repository_fabric_v1.rpr"],
+        ["match.plan.validate", "pure", "none", "contract_only", "src/reaper/combat_simulation_v1.rpr"],
+        ["replay.evidence.validate", "pure", "none", "contract_only", "src/reaper/presentation_contracts.rpr"]
+    ]
+}
+
+export craft portfolio_gateway_profile_v1() {
+    yield {
+        "schema": PORTFOLIO_GATEWAY_SCHEMA,
+        "repository_id": REPOSITORY_ID,
+        "repository": REPOSITORY_FULL_NAME,
+        "reaper_ingress": "reaper.portfolio-gateway/v1",
+        "reaper_owner": "Ivan-VHS/Reaper",
+        "domain_owner": REPOSITORY_FULL_NAME,
+        "integration_maturity": "contract_only",
+        "local_authority": ["src/reaper/repository_fabric_v1.rpr", "src/reaper/combat_simulation_v1.rpr", "src/reaper/presentation_contracts.rpr", "02-Current-Source/v0.4.0"],
+        "native_boundaries": ["C++20 combat and rendering remain Potreby-owned", "Reaper fighter/match/replay surfaces are contract-only until runtime parity is proven", "Game state and balance truth are never replaced by gateway metadata"],
+        "operations": portfolio_gateway_operations_v1(),
+        "denied_operations": ["match.state.mutate_from_gateway", "combat.simulate_without_native_runtime", "balance.authority.transfer_to_reaper"],
+        "completion_rule": "A Reaper plan is not an execution receipt; peer-owned adapters must return and reconcile authoritative evidence."
+    }
+}
+
+export craft operation_is_registered_v1(operation_id) {
+    each operation in portfolio_gateway_operations_v1() {
+        when operation[0] == operation_id {
+            yield true
+        }
+    }
+    yield false
+}
+
+export craft validate_portfolio_gateway_v1() {
+    make profile := portfolio_gateway_profile_v1()
+    make operations := portfolio_gateway_operations_v1()
+    when profile["schema"] != PORTFOLIO_GATEWAY_SCHEMA {
+        yield [false, "PGW-E0001", 0]
+    }
+    when profile["repository_id"] != REPOSITORY_ID or profile["repository"] != REPOSITORY_FULL_NAME {
+        yield [false, "PGW-E0002", 0]
+    }
+    when profile["reaper_ingress"] != "reaper.portfolio-gateway/v1" or profile["reaper_owner"] != "Ivan-VHS/Reaper" {
+        yield [false, "PGW-E0003", 0]
+    }
+    when size(operations) == 0 {
+        yield [false, "PGW-E0004", 0]
+    }
+    vary ids := []
+    each operation in operations {
+        when kind(operation) != "list" or size(operation) != 5 {
+            yield [false, "PGW-E0005", size(ids)]
+        }
+        when operation[0] == "" or operation[1] == "" or operation[3] == "" or operation[4] == "" {
+            yield [false, "PGW-E0005", size(ids)]
+        }
+        change ids := push(ids, operation[0])
+    }
+    when size(unique(ids)) != size(ids) {
+        yield [false, "PGW-E0006", size(ids)]
+    }
+    yield [true, "PASS", size(operations)]
+}
+
+emit "REAPER_PEER_GATEWAY:potreby:LOADED"
