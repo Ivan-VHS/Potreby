@@ -29,9 +29,9 @@
     "reaper_acceptance": "reaper/tests/test_potreby.rpr",
     "reaper_replay_acceptance": "reaper/tests/test_replay.rpr",
     "architecture_update": "docs/status-2026-12-24.md",
-    "audio_source_library": "data/audio-source-library.v1.json",
     "combat_pose_atlas_source": "assets/fighters/combat_pose_atlas.b64/part-01.txt",
-    "round_plan_schema": "schemas/round-plan.v1.schema.json"
+    "round_plan_schema": "schemas/round-plan.v1.schema.json",
+    "historical_audio_provenance": "data/audio-source-library.v1.json"
   },
   "roster": [
     "ivan",
@@ -76,16 +76,21 @@
   "host_prototype": {
     "status": "active",
     "language": "C++20",
-    "backend": "X11",
+    "backend": "X11 (Linux) and Win32/GDI+ (Windows)",
     "mode": "eight-cell-procedural-round",
     "entrypoint": "source/main.cpp",
     "combat_runtime": "source/procedural_combat.cpp",
     "build_target": "potreby",
     "dependencies": [
       "X11",
-      "libpng",
-      "FFplay (FFmpeg; runtime music playback)"
-    ]
+      "libpng"
+    ],
+    "additional_host": {
+      "platform": "Windows 10/11 x64",
+      "backend": "Win32/GDI+",
+      "entrypoint": "source/windows_main.cpp",
+      "build_target": "Potreby"
+    }
   },
   "content_policy": {
     "allow_unapproved_roster_entries": false,
