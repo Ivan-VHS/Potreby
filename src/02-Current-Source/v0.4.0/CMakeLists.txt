@@ -88,6 +88,15 @@ if(WIN32)
     target_include_directories(Potreby PRIVATE "${POTREBY_SOURCE_DIR}" "${POTREBY_GENERATED_DIR}")
     target_compile_definitions(Potreby PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX POTREBY_VERSION="${PROJECT_VERSION}" POTREBY_INSTALL_AUDIO_DIR="assets/audio")
     target_link_libraries(Potreby PRIVATE gdiplus user32 gdi32 shell32)
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/assets/audio")
+        add_custom_command(TARGET Potreby POST_BUILD
+            COMMAND "${CMAKE_COMMAND}" -E make_directory "$<TARGET_FILE_DIR:Potreby>/assets/audio"
+            COMMAND "${CMAKE_COMMAND}" -E copy_directory
+                "${CMAKE_CURRENT_SOURCE_DIR}/assets/audio"
+                "$<TARGET_FILE_DIR:Potreby>/assets/audio"
+            VERBATIM
+        )
+    endif()
     if(POTREBY_ENABLE_VISUAL_MODULES)
         target_link_libraries(Potreby PRIVATE potreby_presentation_module)
         target_compile_definitions(Potreby PRIVATE POTREBY_ENABLE_VISUAL_MODULES=1)
@@ -145,6 +154,15 @@ else()
     )
     add_custom_target(potreby-sprite-atlas DEPENDS "${POTREBY_LINUX_COMBAT_ATLAS}")
     add_dependencies(potreby potreby-sprite-atlas)
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/assets/audio")
+        add_custom_command(TARGET potreby POST_BUILD
+            COMMAND "${CMAKE_COMMAND}" -E make_directory "$<TARGET_FILE_DIR:potreby>/assets/audio"
+            COMMAND "${CMAKE_COMMAND}" -E copy_directory
+                "${CMAKE_CURRENT_SOURCE_DIR}/assets/audio"
+                "$<TARGET_FILE_DIR:potreby>/assets/audio"
+            VERBATIM
+        )
+    endif()
 
     target_compile_definitions(potreby PRIVATE
         POTREBY_INSTALL_AUDIO_DIR="${CMAKE_INSTALL_FULL_DATADIR}/potreby/assets/audio"
