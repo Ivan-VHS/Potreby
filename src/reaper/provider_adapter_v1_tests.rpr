@@ -1,0 +1,4 @@
+import "provider_adapter_v1.rpr" as adapter
+assert(adapter["provider_call"]("combat.fighter-config-valid", [["Rook", 100, 100]]) == true)
+assert(adapter["provider_call"]("unknown.operation", []) == ["ERR", "POTREBY_PROVIDER_UNKNOWN_OPERATION"])
+emit "Potreby Reaper provider adapter tests: PASS"
