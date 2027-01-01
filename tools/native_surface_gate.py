@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fail when browser presentation/runtime files are tracked by this repository."""
+"""Reject browser product surfaces while allowing repository tooling scripts."""
 
 from __future__ import annotations
 
@@ -11,7 +11,25 @@ FORBIDDEN_SUFFIXES = {
     ".html", ".htm", ".xhtml", ".css",
     ".js", ".mjs", ".cjs", ".jsx", ".tsx",
 }
+SCRIPT_SUFFIXES = {".js", ".mjs", ".cjs"}
 FORBIDDEN_PACKAGE_FILES = {"package.json", "package-lock.json"}
+TOOLING_PATH_MARKERS = ("/.github/scripts/", "/tools/")
+
+
+def is_tooling_script(raw_path: str) -> bool:
+    path = PurePosixPath(raw_path)
+    normalized = "/" + path.as_posix().lower().lstrip("/") + "/"
+    return path.suffix.lower() in SCRIPT_SUFFIXES and any(
+        marker in normalized for marker in TOOLING_PATH_MARKERS
+    )
+
+
+def is_forbidden_browser_file(raw_path: str) -> bool:
+    path = PurePosixPath(raw_path)
+    suffix = path.suffix.lower()
+    if suffix not in FORBIDDEN_SUFFIXES:
+        return False
+    return not is_tooling_script(raw_path)
 
 
 def tracked_paths() -> list[str]:
@@ -27,7 +45,25 @@ def tracked_paths() -> list[str]:
             for part in result.stdout.split(b"\0") if part]
 
 
+def self_test() -> None:
+    assert is_forbidden_browser_file("app/index.html")
+    assert is_forbidden_browser_file("ui/theme.css")
+    assert is_forbidden_browser_file("site/app.js")
+    assert not is_forbidden_browser_file("integrated/DAK/.github/scripts/browser-visual-regression.mjs")
+    assert not is_forbidden_browser_file("integrated/DAK/.github/scripts/pno-independent-review.mjs")
+    assert not is_forbidden_browser_file("integrated/Reaper/tools/validate_repo_lang_symbiosis.mjs")
+    assert not is_forbidden_browser_file("native/main.cpp")
+    print("native surface gate self-test: PASS")
+
+
 def main() -> int:
+    if len(sys.argv) > 1:
+        if sys.argv[1] == "--self-test" and len(sys.argv) == 2:
+            self_test()
+            return 0
+        print("usage: native_surface_gate.py [--self-test]", file=sys.stderr)
+        return 2
+
     try:
         paths = tracked_paths()
     except RuntimeError as exc:
@@ -37,8 +73,8 @@ def main() -> int:
     violations = []
     for raw_path in paths:
         path = PurePosixPath(raw_path)
-        if path.suffix.lower() in FORBIDDEN_SUFFIXES:
-            violations.append(f"browser file: {raw_path}")
+        if is_forbidden_browser_file(raw_path):
+            violations.append(f"browser product surface: {raw_path}")
         if path.name.lower() in FORBIDDEN_PACKAGE_FILES:
             violations.append(f"JavaScript package manifest: {raw_path}")
 
@@ -48,7 +84,10 @@ def main() -> int:
             print(f"- {violation}")
         return 1
 
-    print(f"Native-only surface gate passed: {len(paths)} tracked files, no HTML/CSS/JavaScript runtime files.")
+    print(
+        f"Native-only surface gate passed: {len(paths)} tracked files, "
+        "no browser product surfaces or JavaScript package manifests."
+    )
     return 0
 
 
