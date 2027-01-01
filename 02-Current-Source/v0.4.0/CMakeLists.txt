@@ -417,6 +417,12 @@ if(BUILD_TESTING)
     potreby_enable_warnings(potreby.fighter-animation-tests)
     add_test(NAME potreby.fighter-animation COMMAND potreby.fighter-animation-tests)
 
+    add_executable(potreby.arcade-fx-tests "${POTREBY_TEST_DIR}/arcade_fx_tests.cpp" "${POTREBY_SOURCE_DIR}/arcade_fx.cpp")
+    target_include_directories(potreby.arcade-fx-tests PRIVATE "${POTREBY_SOURCE_DIR}")
+    target_compile_features(potreby.arcade-fx-tests PRIVATE cxx_std_20)
+    potreby_enable_warnings(potreby.arcade-fx-tests)
+    add_test(NAME potreby.arcade-fx COMMAND potreby.arcade-fx-tests)
+
     add_executable(potreby.fighter-motion-tests "${POTREBY_TEST_DIR}/fighter_motion_tests.cpp" "${POTREBY_SOURCE_DIR}/fighter_motion.cpp")
     target_include_directories(potreby.fighter-motion-tests PRIVATE "${POTREBY_SOURCE_DIR}")
     target_compile_features(potreby.fighter-motion-tests PRIVATE cxx_std_20)
