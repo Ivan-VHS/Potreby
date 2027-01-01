@@ -10,53 +10,16 @@
   "playback_policy": {
     "default_state": "enabled-during-active-gameplay-only",
     "music_enabled_by_default": true,
+    "active_screen": "Fight",
+    "menu_screens_silent": true,
+    "stop_when_gameplay_ends": true,
     "toggle": "F10",
     "loop": "restart-at-end-of-file",
     "audio_affects_combat": false,
     "decode_or_output_failure": "fail-silent-without-blocking-game-loop",
-    "startup_mute_environment": "POTREBY_MUSIC=0",
-    "active_screen": "Fight",
-    "menu_screens_silent": true,
-    "stop_when_gameplay_ends": true
+    "startup_mute_environment": "POTREBY_MUSIC=0"
   },
-  "legacy_tracks": [
-    {
-      "id": "music_arcade",
-      "title": "Arcade",
-      "file": "assets/music/music_arcade.mp3",
-      "format": "mp3",
-      "role": "main menu; arenas 1,4,7",
-      "sha256": null,
-      "integrity_status": "hash-not-present-in-0.4-report"
-    },
-    {
-      "id": "music_championship",
-      "title": "Championship",
-      "file": "assets/music/music_championship.mp3",
-      "format": "mp3",
-      "role": "fighter select; result; arenas 3,6,9",
-      "sha256": null,
-      "integrity_status": "hash-not-present-in-0.4-report"
-    },
-    {
-      "id": "music_tactical",
-      "title": "Tactical",
-      "file": "assets/music/music_tactical.mp3",
-      "format": "mp3",
-      "role": "planning; defeat; arenas 2,5,8",
-      "sha256": null,
-      "integrity_status": "hash-not-present-in-0.4-report"
-    },
-    {
-      "id": "music_arcade_alt",
-      "title": "Arcade Alternate",
-      "file": "assets/music/music_arcade_alt.mp3",
-      "format": "mp3",
-      "role": "final cells 7-8; elevated battle pressure",
-      "sha256": null,
-      "integrity_status": "hash-not-present-in-0.4-report"
-    }
-  ],
+  "legacy_tracks": [],
   "verified_upload_pack": {
     "source_manifest": "src/02-Current-Source/v0.4.0/data/audio-source-library.v1.json",
     "audio_profile": {
@@ -160,5 +123,53 @@
     "required_unique_tracks": 6,
     "binary_upload_to_repo": false,
     "reason": "user-supplied source rights not independently established"
-  }
+  },
+  "legacy_tracks_archived": [
+    {
+      "id": "music_arcade",
+      "title": "Arcade",
+      "file": "assets/music/music_arcade.mp3",
+      "format": "mp3",
+      "role": "main menu; arenas 1,4,7",
+      "sha256": null,
+      "integrity_status": "hash-not-present-in-0.4-report",
+      "status": "retired-not-used-by-v1-gameplay-runtime"
+    },
+    {
+      "id": "music_championship",
+      "title": "Championship",
+      "file": "assets/music/music_championship.mp3",
+      "format": "mp3",
+      "role": "fighter select; result; arenas 3,6,9",
+      "sha256": null,
+      "integrity_status": "hash-not-present-in-0.4-report",
+      "status": "retired-not-used-by-v1-gameplay-runtime"
+    },
+    {
+      "id": "music_tactical",
+      "title": "Tactical",
+      "file": "assets/music/music_tactical.mp3",
+      "format": "mp3",
+      "role": "planning; defeat; arenas 2,5,8",
+      "sha256": null,
+      "integrity_status": "hash-not-present-in-0.4-report",
+      "status": "retired-not-used-by-v1-gameplay-runtime"
+    },
+    {
+      "id": "music_arcade_alt",
+      "title": "Arcade Alternate",
+      "file": "assets/music/music_arcade_alt.mp3",
+      "format": "mp3",
+      "role": "final cells 7-8; elevated battle pressure",
+      "sha256": null,
+      "integrity_status": "hash-not-present-in-0.4-report",
+      "status": "retired-not-used-by-v1-gameplay-runtime"
+    }
+  ],
+  "legacy_catalog_policy": {
+    "status": "legacy-catalog-retained-for-migration-only",
+    "active_runtime_source": "verified_upload_pack",
+    "menu_music": false
+  },
+  "training_gameplay_theme": "sambo_arcade_fighting_anthem"
 }
