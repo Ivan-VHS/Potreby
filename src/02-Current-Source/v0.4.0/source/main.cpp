@@ -528,7 +528,23 @@ class Game{
    if(event.sequence<=lastCombatEventSequence)continue;
    lastCombatEventSequence=event.sequence;
    addLog(event.message);
-   audioDirector.play_combat_event(audioCueFor(event.message));
+   switch(event.type){
+    case CombatEventType::HitConnected:
+     audioDirector.play_combat_event("impact");
+     if(event.actor==0||event.actor==1)audioDirector.play_fighter_bark(audioFighterId(event.actor==0?p1:p2));
+     break;
+    case CombatEventType::AttackBlocked:
+     audioDirector.play_combat_event("guard");
+     break;
+    case CombatEventType::CounterConnected:
+    case CombatEventType::GuardBreak:
+     audioDirector.play_combat_event("counter");
+     break;
+    case CombatEventType::ComboActivated:
+     playAnnouncer("combo");
+     break;
+    default: break;
+   }
   }
   arcadePresentation.synchronize(proceduralCombat.debug_snapshot(), proceduralCombat.events());
   if(proceduralCombat.finished()){
@@ -556,7 +572,7 @@ class Game{
    <<" review="<<(balance.needs_review?"true":"false")<<"\n";
   f<<"winner="<<(p1Won?FIGHTERS[p1].name:FIGHTERS[p2].name)<<"\n";
  }
- void finish(bool playerWin){p1Won=playerWin;screen=Screen::Result;if(playerWin){wins++;playAnnouncer("victory");audioDirector.play_combat_event("victory");}else{losses++;playAnnouncer("defeat");audioDirector.play_combat_event("defeat");}saveProfile();recordMatch();}
+ void finish(bool playerWin){p1Won=playerWin;screen=Screen::Result;if(playerWin){wins++;playAnnouncer("victory");audioDirector.play_combat_event("victory");audioDirector.play_crowd_chant();}else{losses++;playAnnouncer("defeat");audioDirector.play_combat_event("defeat");}saveProfile();recordMatch();}
  void successfulBlock(bool defenderLeft,const Move&incoming){
   int defender=defenderLeft?p1:p2;
   int defenderX=defenderLeft?p1X:p2X;
@@ -1294,7 +1310,7 @@ class Game{
   else if(player2Local&&(k==XK_m||k==XK_M))addInput(2,PlannerButton::Foot);
   else if(player2Local&&(k==XK_comma||k==XK_less))addInput(2,PlannerButton::Guard);
  }
- void handle(KeySym k){if(k==XK_F10){audioDirector.toggle_music();return;}if(k==XK_F11){audioDirector.toggle_sfx();return;}if(k==XK_Return)audioDirector.play_ui_confirm();else if(k==XK_Left||k==XK_Right||k==XK_Up||k==XK_Down)audioDirector.play_ui_move();switch(screen){case Screen::Title:if(k==XK_1||k==XK_Return){mode=Mode::Arcade;storyStage=0;arena=0;p2=(p1+1)%(int)FIGHTERS.size();screen=Screen::Select;}else if(k==XK_2){mode=Mode::Versus;storyStage=0;screen=Screen::Select;}else if(k==XK_3)screen=Screen::Training;else if(k==XK_4)screen=Screen::Gallery;else if(k==XK_Escape)running=false;break;case Screen::Select:selectKey(k);break;case Screen::Plan:planKey(k);break;case Screen::Fight:
+ void handle(KeySym k){if(k==XK_F10){audioDirector.toggle_music();return;}if(k==XK_F11){audioDirector.toggle_sfx();return;}if(k==XK_F12){audioDirector.toggle_voice();return;}if(k==XK_Return)audioDirector.play_ui_confirm();else if(k==XK_Left||k==XK_Right||k==XK_Up||k==XK_Down)audioDirector.play_ui_move();switch(screen){case Screen::Title:if(k==XK_1||k==XK_Return){mode=Mode::Arcade;storyStage=0;arena=0;p2=(p1+1)%(int)FIGHTERS.size();screen=Screen::Select;}else if(k==XK_2){mode=Mode::Versus;storyStage=0;screen=Screen::Select;}else if(k==XK_3)screen=Screen::Training;else if(k==XK_4)screen=Screen::Gallery;else if(k==XK_Escape)running=false;break;case Screen::Select:selectKey(k);break;case Screen::Plan:planKey(k);break;case Screen::Fight:
   // The eight-cell plans are locked before the round. Combat is fully
   // procedural; there are no additional live P/K/G inputs during resolution.
   if(k==XK_F3)debugOverlay=!debugOverlay;
