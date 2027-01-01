@@ -1,0 +1,53 @@
+{
+  "schema": "reaper.ecosystem.integration.v1",
+  "version": "1.0.0",
+  "updated_at": "2026-12-30",
+  "toolchain": {
+    "repository": "Ivan-VHS/Reaper",
+    "pinned_commit": "feb5293fcedcd3c987ce2ec32b7ffb8259902f6e",
+    "source_extension": ".rpr",
+    "flow_operator": "::",
+    "minimum_python": "3.10",
+    "install": "cd ecosystem/Reaper && python -m pip install --no-deps -e .",
+    "check": "cd ecosystem/Reaper && python -m reaper --check tests/repository_fabric_v1.rpr",
+    "conformance": "cd ecosystem/Reaper && python -m reaper tests/repository_fabric_v1.rpr",
+    "checkout_mode": "separate-pinned-checkout",
+    "path": "ecosystem/Reaper"
+  },
+  "integration_model": "canonical-reaper-source-with-versioned-domain-adapters",
+  "project": {
+    "id": "potreby",
+    "role": "Native C++20 tactical fighting game with deterministic round simulation and roster/asset catalogs",
+    "namespaces": [
+      "std.game",
+      "std.content",
+      "std.asset"
+    ],
+    "adapter_state": "contract-only",
+    "native_boundaries": [
+      "C++20 deterministic 60 Hz simulation and X11 renderer",
+      "versioned fighter, arena, animation and resource catalogs"
+    ],
+    "reaper_targets": [
+      "game-state and round-policy validation",
+      "roster, arena and asset schema checks",
+      "deterministic scenario plans and content/build validation"
+    ],
+    "constraints": [
+      "preserve the eight ordered Hand/Foot/Guard plan slots per side",
+      "preserve deterministic 60 Hz round resolution and numerical behavior",
+      "keep time-critical simulation and rendering on qualified native paths until Reaper VM/native parity is proven",
+      "do not describe roster entry or pose-atlas material as completed full animation coverage"
+    ]
+  },
+  "migration": {
+    "target": "repository-owned executable gameplay policy, content validators, asset tools, UI workflows, tests and automation authored in Reaper .rpr",
+    "method": "vertical slices with deterministic replay goldens, fixed-step simulation comparisons, invalid-content fixtures and rendering-boundary tests",
+    "legacy_retirement": "blocked until all evidence gates pass",
+    "third_party": "retain third-party code and licenses; do not copy or rewrite it"
+  },
+  "effects": {
+    "default": "pure",
+    "native_simulation": "explicit versioned host adapter; never implicitly dispatch privileged or real-time work"
+  }
+}
