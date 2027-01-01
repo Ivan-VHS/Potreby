@@ -34,7 +34,7 @@ Potreby — прототип нативної гри-файтингу для Lin
 
 ```bash
 sudo apt update
-sudo apt install build-essential cmake libx11-dev libpng-dev
+sudo apt install build-essential cmake libx11-dev libpng-dev python3
 ```
 
 Клонуйте репозиторій і запустіть гру:
