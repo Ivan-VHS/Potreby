@@ -49,7 +49,7 @@ Potreby — тактический процедурный 2D-файтинг. Э�
 
 - project.json задаёт продуктовую идентичность **Duck**, каноническую частоту 60 Гц и цель миграции.
 - tools/validate_data.py проверяет roster/data/motion/arena paths, движковый контракт, имя Duck и форму round-plan.
-- CMake собирает C++ hosts и тесты; аудио playback/DSP/production модули из активной сборки Potreby исключены. Исторический audio manifest остаётся только как provenance.
+- CMake собирает C++ hosts, тесты и отдельный тест голосового модуля. В активный presentation-layer добавлен необязательный voice player: обработанные OGG-фразы запускаются через ffplay по боевым событиям; F10 отключает/включает реплики. Pitch/DSP заранее подготовлен вне runtime; боевое ядро, RNG, replay и фиксированные 60 Гц не меняются. Банк устанавливается отдельно в src/02-Current-Source/v0.4.0/assets/audio/voices/lines/.
 - GitHub Actions workflow-файлы находятся в .github/workflows. Наличие workflow само по себе не означает успешную проверку; статус проверяется по конкретному commit SHA.
 - Основные команды из корня репозитория:
 
