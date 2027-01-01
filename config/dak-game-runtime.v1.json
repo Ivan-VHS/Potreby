@@ -1,0 +1,15 @@
+{
+  "schema": "potreby.dak-game-runtime.v1",
+  "application": "game-client",
+  "payload_target": "wasm32-wasip1",
+  "simulation": "deterministic fixed-step",
+  "game_data_owner": "Potreby",
+  "engine_owner": "HopeYouRise",
+  "startup_contract": [
+    "game_version",
+    "engine_abi_version",
+    "content_manifest_hash",
+    "simulation_seed"
+  ],
+  "runtime_policy": "the .dak container packages the game worker; platform presentation/input remain host adapters"
+}
