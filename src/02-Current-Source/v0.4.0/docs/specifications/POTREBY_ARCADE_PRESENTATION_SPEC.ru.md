@@ -1,4 +1,6 @@
-# Potreby — production-пайплайн аркадной 2D-презентации
+> **Полномочия:** этот документ сохраняет требования и доказательства production-пайплайна, но не задаёт портфельные приоритеты. Очерёдность и статус работ определяются только задачами POT-001–POT-006 в [суверенном роадмапе](https://github.com/Ivan-VHS/Reaper/blob/main/SOVEREIGN-ROADMAP.md). Potreby — отдельная игра-клиент; HopeYouRise владеет общим игровым движком; DAK — OS/session интеграцией. Presentation runtime не управляет боевыми правилами.
+
+# Potreby — Arcade Presentation Runtime Technical Specification
 
 **Ревизия:** 30 декабря 2026  
 **Область:** `02-Current-Source/v0.4.0`  

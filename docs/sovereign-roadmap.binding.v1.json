@@ -1,0 +1,167 @@
+{
+  "schema": "ivhs.sovereign-roadmap.binding.v1",
+  "roadmap_id": "ivhs.sovereign-roadmap",
+  "roadmap_version": "2027.1",
+  "canonical": {
+    "repository": "Ivan-VHS/Reaper",
+    "markdown": "SOVEREIGN-ROADMAP.md",
+    "machine_contract": "sovereign-roadmap.v1.json",
+    "url": "https://github.com/Ivan-VHS/Reaper/blob/main/sovereign-roadmap.v1.json"
+  },
+  "repository": {
+    "id": "potreby",
+    "name": "Potreby",
+    "full_name": "Ivan-VHS/Potreby",
+    "role": "Tactical fighting game consuming HopeYouRise",
+    "focus": "Game-specific fighters, tactical combat, arenas, presentation, progression and release. It is a game application, not an engine.",
+    "first_work": "POT-001",
+    "task_ids": [
+      "POT-001",
+      "POT-002",
+      "POT-003",
+      "POT-004",
+      "POT-005",
+      "POT-006"
+    ]
+  },
+  "constraints": [
+    "Keep Potreby gameplay and content in Potreby; keep reusable engine primitives in HopeYouRise.",
+    "Use deterministic fixed-step combat and regression/replay fixtures.",
+    "DAK owns OS launch/session and privileged system integration.",
+    "Do not add an audio-production suite; consume versioned audio assets/events only."
+  ],
+  "phase_order": [
+    "S0",
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6"
+  ],
+  "task_source": "canonical.tasks filtered by owner == repository.id",
+  "tasks": [
+    {
+      "id": "POT-001",
+      "owner": "potreby",
+      "phase": "S5",
+      "title": "Freeze game/product scope separately from HopeYouRise engine",
+      "dependencies": [],
+      "acceptance": "game-specific combat, roster, arenas and progression owned by Potreby",
+      "status": "planned",
+      "required_receipts": [
+        "source_commit",
+        "check_run",
+        "artifact_or_test_evidence"
+      ],
+      "risk": "medium"
+    },
+    {
+      "id": "POT-002",
+      "owner": "potreby",
+      "phase": "S5",
+      "title": "Verify deterministic combat model, 60 Hz tick and action validation",
+      "dependencies": [
+        "POT-001"
+      ],
+      "acceptance": "runtime Reaper acceptance suite and C17 integration regressions pass",
+      "status": "planned",
+      "required_receipts": [
+        "source_commit",
+        "check_run",
+        "artifact_or_test_evidence"
+      ],
+      "risk": "medium"
+    },
+    {
+      "id": "POT-003",
+      "owner": "potreby",
+      "phase": "S5",
+      "title": "Integrate HopeYouRise engine APIs and DAK session boundary",
+      "dependencies": [
+        "HYR-002",
+        "DAK-003"
+      ],
+      "acceptance": "consumer build calls engine APIs; launch maturity reported separately",
+      "status": "planned",
+      "required_receipts": [
+        "source_commit",
+        "check_run",
+        "artifact_or_test_evidence"
+      ],
+      "risk": "medium"
+    },
+    {
+      "id": "POT-004",
+      "owner": "potreby",
+      "phase": "S5",
+      "title": "Complete renderer, input, animation and asset pipeline",
+      "dependencies": [
+        "POT-002",
+        "POT-003"
+      ],
+      "acceptance": "visual regression, controller mapping and 60 FPS target evidence",
+      "status": "planned",
+      "required_receipts": [
+        "source_commit",
+        "check_run",
+        "artifact_or_test_evidence"
+      ],
+      "risk": "medium"
+    },
+    {
+      "id": "POT-005",
+      "owner": "potreby",
+      "phase": "S6",
+      "title": "Add save/replay, arcade and local-versus progression",
+      "dependencies": [
+        "POT-004"
+      ],
+      "acceptance": "versioned saves and deterministic replay tests",
+      "status": "planned",
+      "required_receipts": [
+        "source_commit",
+        "check_run",
+        "artifact_or_test_evidence"
+      ],
+      "risk": "medium"
+    },
+    {
+      "id": "POT-006",
+      "owner": "potreby",
+      "phase": "S2",
+      "title": "Enforce and complete the portfolio SVG asset floor in Potreby",
+      "dependencies": [
+        "RPR-014"
+      ],
+      "acceptance": "Baseline audit: 114 SVG files, 114 below 209920 bytes as of 2027-01-01. all 114 baseline SVGs across game assets, UI and embedded DAK copies reach 209920 bytes using meaningful art/detail/variants; preserve dimensions, game rendering, accessibility and asset references. No meaningless padding, invalid XML or visual/functional regressions.",
+      "status": "planned",
+      "required_receipts": [
+        "source_commit",
+        "check_run",
+        "artifact_or_test_evidence"
+      ],
+      "risk": "high"
+    }
+  ],
+  "generated_from": {
+    "repository": "Ivan-VHS/Reaper",
+    "path": "sovereign-roadmap.v1.json",
+    "blob_sha": "fd95fe6060b0b294b42e82d220b257b1d670580a",
+    "branch": "governance/sovereign-roadmap-2027-01-01"
+  },
+  "portfolio_policies": {
+    "svg": {
+      "minimum_bytes": 209920,
+      "minimum_kib": 205,
+      "all_repositories": true,
+      "require_well_formed_xml": true,
+      "preserve_rendering_and_accessibility": true,
+      "forbid_meaningless_padding": true,
+      "baseline": {
+        "total_svg": 114,
+        "below_floor": 114
+      }
+    }
+  }
+}
