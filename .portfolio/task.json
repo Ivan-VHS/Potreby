@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "task_id": "2027-01-01-portfolio-roadmap-auto-realization",
+  "repository": "Ivan-VHS/Potreby",
+  "contribution": "Reconcile the current tactical-game repository with historical Library prototypes and define separate gameplay, HopeYouRise integration, animation, persistence and release acceptance stages.",
+  "deliverables": [
+    "docs/PORTFOLIO_ROADMAP_2027.md",
+    ".portfolio/task.json"
+  ],
+  "evidence": "Roadmap committed on feat/portfolio-roadmap-auto-realization-2027-01-01 at 2880b56e0a94c1b9939a8bdd940498c36e49aa51ec5e9ec275e887a42df00757. The task record is part of the same branch; local CI and remote main/global portfolio verification remain pending.",
+  "status": "implemented"
+}
