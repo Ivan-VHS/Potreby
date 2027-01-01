@@ -30,7 +30,9 @@ inline LimbSide nextLimbSide(bool& next_right) noexcept
     return side;
 }
 enum class CombatMotion : std::uint8_t {
-    Idle, Advancing, Retreating, Jumping, Attacking, Guarding, Hitstun, Knockout
+    Idle, Advancing, Running, Retreating, JumpStarting, Jumping, JumpLanding,
+    Dashing, Crouching, Attacking, Guarding, Parrying, Falling, Hitstun,
+    Recovering, Knockout
 };
 enum class CombatEventType : std::uint8_t {
     CellStarted, ProcedureStarted, ComboActivated, AttackStarted,
@@ -55,6 +57,8 @@ struct FighterCombatState {
     int health = 1000;
     int x = 0;
     int jump_height = 0;
+    int jump_elapsed_ticks = 0;
+    int jump_total_ticks = 0;
     int facing = 1;
     int stun_ticks = 0;
     int guard_pressure = 0;
@@ -64,9 +68,12 @@ struct FighterCombatState {
     int recovery_elapsed_ticks = 0;
     int recovery_total_ticks = 0;
     int attack_elapsed_ticks = -1;
+    int attack_total_ticks = 1;
     int attack_startup_ticks = 0;
     int attack_active_ticks = 0;
     int attack_recovery_ticks = 0;
+    CombatAction attack_action = CombatAction::Hand;
+    LimbSide attack_side = LimbSide::Right;
     bool guarding = false;
     bool attacking = false;
     bool hit_applied = false;
@@ -125,6 +132,7 @@ struct CombatDebugFighter {
     std::string combo_name;
     CombatDebugRect hitbox;
     CombatDebugRect hurtbox;
+    std::array<CombatDebugRect, 3> hurtboxes{};
     CombatDebugRect pushbox;
 };
 
@@ -190,6 +198,10 @@ public:
     [[nodiscard]] std::uint64_t journaled_frames() const noexcept;
     // Read-only projection for Training/inspection UI; never advances simulation.
     [[nodiscard]] CombatDebugSnapshot debug_snapshot() const;
+    [[nodiscard]] CombatTelemetrySnapshot telemetry() const noexcept;
+    [[nodiscard]] std::uint64_t replay_digest() const noexcept;
+    [[nodiscard]] std::uint64_t journaled_frames() const noexcept;
+    [[nodiscard]] std::uint64_t state_hash() const noexcept;
     [[nodiscard]] static const char* action_name(CombatAction action) noexcept;
     [[nodiscard]] static char action_code(CombatAction action) noexcept;
 
@@ -219,6 +231,13 @@ private:
         bool combo_active = false;
         std::uint8_t cancel_window_ticks = 0;
         bool forced_reversal = false;
+        bool next_hand_right = true;
+        bool next_foot_right = true;
+        int previous_hitbox_left = 0;
+        int previous_hitbox_right = 0;
+        int previous_hitbox_bottom = 0;
+        int previous_hitbox_top = 0;
+        bool previous_hitbox_valid = false;
     };
     struct ComboInfo {
         std::string name;
@@ -268,6 +287,7 @@ private:
     [[nodiscard]] static int distance(const FighterCombatState& first,
                                       const FighterCombatState& second) noexcept;
     [[nodiscard]] static bool overlaps(const Rect& first, const Rect& second) noexcept;
+    [[nodiscard]] Rect make_hurtbox(const FighterRuntime& fighter) const noexcept;
     [[nodiscard]] Rect make_hurtbox(const FighterRuntime& fighter,
                                     BodyRegion region) const noexcept;
     [[nodiscard]] Rect make_hitbox(const FighterRuntime& fighter) const noexcept;

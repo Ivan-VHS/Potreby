@@ -145,7 +145,16 @@ std::uint64_t CombatInputBuffer::digest() const noexcept
     return hash;
 }
 
-void CombatTelemetry::reset() noexcept { data_ = {}; }
+void CombatTelemetry::reset() noexcept
+{
+    data_ = {};
+    action_counts_.fill(0);
+    action_damage_.fill(0);
+    hit_count_ = 0;
+    block_count_ = 0;
+    whiff_count_ = 0;
+    total_damage_ = 0;
+}
 
 void CombatTelemetry::record_frame(int distance_units) noexcept
 {

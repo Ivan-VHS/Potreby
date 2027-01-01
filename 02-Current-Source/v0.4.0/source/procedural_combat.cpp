@@ -2,6 +2,7 @@
 #include "procedural_combat_authoring.hpp"
 
 #include <algorithm>
+#include <bit>
 #include <cmath>
 #include <numeric>
 #include <stdexcept>
@@ -276,6 +277,10 @@ std::uint64_t ProceduralCombat::state_hash() const noexcept
     add_int(hitstop_ticks_);
     hash_u64(hash, random_state_);
     hash_u64(hash, event_sequence_);
+    hash_u64(hash, std::bit_cast<std::uint64_t>(fractional_ticks_));
+    hash_u64(hash, config_.seed);
+    add_int(config_.player_one_start_x);
+    add_int(config_.player_two_start_x);
     hash_u64(hash, active_ ? 1u : 0u);
     hash_u64(hash, finished_ ? 1u : 0u);
     add_int(winner_);
@@ -292,16 +297,35 @@ std::uint64_t ProceduralCombat::state_hash() const noexcept
         add_int(fighter.definition.foot_damage);
         add_int(fighter.definition.movement_speed);
         add_int(fighter.definition.guard_strength);
+        hash_string(hash, fighter.definition.signature_input);
+        hash_string(hash, fighter.definition.signature_name);
+        add_int(fighter.definition.signature_damage);
+        hash_string(hash, fighter.definition.desperation_input);
         hash_string(hash, state.name);
         add_int(state.health);
         add_int(state.x);
         add_int(state.jump_height);
+        add_int(state.jump_elapsed_ticks);
+        add_int(state.jump_total_ticks);
         add_int(state.facing);
         add_int(state.stun_ticks);
+        add_int(state.guard_pressure);
+        add_int(state.guard_pressure_limit);
+        add_int(state.guard_break_ticks);
+        add_int(state.recovery_ticks);
+        add_int(state.recovery_elapsed_ticks);
+        add_int(state.recovery_total_ticks);
         add_int(state.attack_elapsed_ticks);
+        add_int(state.attack_total_ticks);
+        add_int(static_cast<int>(state.attack_side));
+        hash_u64(hash, fighter.next_hand_right ? 1u : 0u);
+        hash_u64(hash, fighter.next_foot_right ? 1u : 0u);
         hash_u64(hash, state.guarding ? 1u : 0u);
         hash_u64(hash, state.attacking ? 1u : 0u);
         hash_u64(hash, state.hit_applied ? 1u : 0u);
+        hash_u64(hash, state.special_attack ? 1u : 0u);
+        hash_u64(hash, state.ultimate_attack ? 1u : 0u);
+        hash_u64(hash, static_cast<std::uint64_t>(state.attack_action));
         hash_u64(hash, static_cast<std::uint64_t>(state.motion));
         add_int(fighter.cooldown_ticks);
         add_int(fighter.jump_remaining_ticks);
@@ -315,8 +339,20 @@ std::uint64_t ProceduralCombat::state_hash() const noexcept
         add_int(fighter.tactical_variant);
         add_int(fighter.combo_damage_percent);
         add_int(fighter.combo_counter_damage);
+        add_int(fighter.pending_special_damage);
+        hash_u64(hash, fighter.pending_special_unblockable ? 1u : 0u);
+        hash_u64(hash, fighter.attack_unblockable ? 1u : 0u);
+        hash_string(hash, fighter.pending_special_name);
+        hash_string(hash, fighter.active_combo_name);
         hash_u64(hash, static_cast<std::uint64_t>(fighter.attack_action));
         hash_u64(hash, fighter.combo_active ? 1u : 0u);
+        hash_u64(hash, fighter.forced_reversal ? 1u : 0u);
+        hash_u64(hash, fighter.cancel_window_ticks);
+        hash_u64(hash, fighter.previous_hitbox_valid ? 1u : 0u);
+        add_int(fighter.previous_hitbox_left);
+        add_int(fighter.previous_hitbox_right);
+        add_int(fighter.previous_hitbox_bottom);
+        add_int(fighter.previous_hitbox_top);
         hash_u64(hash, fighter.action_override.has_value() ? 1u : 0u);
         if (fighter.action_override.has_value()) {
             hash_u64(hash, static_cast<std::uint64_t>(*fighter.action_override));
@@ -325,6 +361,20 @@ std::uint64_t ProceduralCombat::state_hash() const noexcept
         for (const auto action : plans_[index]) {
             hash_u64(hash, static_cast<std::uint64_t>(action));
         }
+        const auto& detailed = detailed_plans_[index];
+        hash_u64(hash, detailed.plan.locked ? 1u : 0u);
+        for (const CellSlot& slot : detailed.plan.cells) {
+            hash_u64(hash, static_cast<std::uint64_t>(slot.action));
+            hash_u64(hash, slot.randomizer_weight_permille);
+            hash_u64(hash, slot.cancel_window_ticks);
+            hash_u64(hash, slot.forced_reversal ? 1u : 0u);
+        }
+        hash_u64(hash, detailed.bridge.seed);
+        add_int(detailed.bridge.meter_remaining);
+        hash_u64(hash, detailed.bridge.repeated_action_count);
+        hash_u64(hash, detailed.bridge.damage_scaling_permille);
+        hash_u64(hash, detailed.bridge.next_slot);
+        hash_u64(hash, detailed.bridge.random_state);
     }
     for (std::size_t index = 0; index < cell_duration_ticks_.size(); ++index) {
         add_int(cell_duration_ticks_[index]);
@@ -403,6 +453,15 @@ CombatDebugSnapshot ProceduralCombat::debug_snapshot() const
         };
         view.hitbox = {hit.left, hit.right, hit.bottom, hit.top};
         view.hurtbox = {hurt.left, hurt.right, hurt.bottom, hurt.top};
+        const std::array<BodyRegion, 3> hurtbox_regions{
+            BodyRegion::Head, BodyRegion::Torso, BodyRegion::Legs
+        };
+        for (std::size_t region = 0; region < hurtbox_regions.size(); ++region) {
+            const Rect box = make_hurtbox(fighter, hurtbox_regions[region]);
+            view.hurtboxes[region] = {
+                box.left, box.right, box.bottom, box.top
+            };
+        }
         view.pushbox = {push.left, push.right, push.bottom, push.top};
         view.hitbox_active = has_attack &&
             state.attack_elapsed_ticks >= fighter.attack_startup_ticks &&
@@ -463,6 +522,20 @@ bool ProceduralCombat::overlaps(const Rect& first, const Rect& second) noexcept
     const CollisionBox b{second.left, second.bottom, second.right, second.top};
     return detect_collision(a, b).has_value();
 }
+ProceduralCombat::Rect ProceduralCombat::make_hurtbox(
+    const FighterRuntime& fighter) const noexcept
+{
+    const Rect head = make_hurtbox(fighter, BodyRegion::Head);
+    const Rect torso = make_hurtbox(fighter, BodyRegion::Torso);
+    const Rect legs = make_hurtbox(fighter, BodyRegion::Legs);
+    return {
+        std::min({head.left, torso.left, legs.left}),
+        std::max({head.right, torso.right, legs.right}),
+        std::min({head.bottom, torso.bottom, legs.bottom}),
+        std::max({head.top, torso.top, legs.top})
+    };
+}
+
 ProceduralCombat::Rect ProceduralCombat::make_hurtbox(
     const FighterRuntime& fighter, BodyRegion region) const noexcept
 {
@@ -742,6 +815,12 @@ void ProceduralCombat::update_fighter(int index)
     }
     const auto action = fighter.action_override.value_or(
         plans_[static_cast<std::size_t>(index)][current_cell_]);
+    if (state.recovery_ticks > 0) {
+        ++state.recovery_elapsed_ticks;
+        --state.recovery_ticks;
+        if (state.recovery_ticks == 0)
+            state.recovery_elapsed_ticks = state.recovery_total_ticks;
+    }
     if (state.health <= 0) {
         state.motion = CombatMotion::Knockout;
         state.guarding = false;
@@ -800,6 +879,7 @@ void ProceduralCombat::update_fighter(int index)
             state.attack_startup_ticks = 0;
             state.attack_active_ticks = 0;
             state.attack_recovery_ticks = 0;
+            state.attack_total_ticks = 0;
             state.attacking = false;
             state.hit_applied = false;
             state.special_attack = false;
@@ -882,17 +962,23 @@ void ProceduralCombat::update_fighter(int index)
 
 void ProceduralCombat::update_jump(FighterRuntime& fighter) noexcept
 {
+    fighter.state.jump_total_ticks = fighter.jump_total_ticks;
     if (fighter.jump_remaining_ticks <= 0 || fighter.jump_total_ticks <= 0) {
         fighter.state.jump_height = 0;
+        fighter.state.jump_elapsed_ticks = fighter.jump_total_ticks;
         return;
     }
     const int elapsed = fighter.jump_total_ticks - fighter.jump_remaining_ticks;
+    fighter.state.jump_elapsed_ticks = elapsed;
     const int numerator = 4 * fighter.jump_apex * elapsed *
                           (fighter.jump_total_ticks - elapsed);
     const int denominator = fighter.jump_total_ticks * fighter.jump_total_ticks;
     fighter.state.jump_height = denominator > 0 ? numerator / denominator : 0;
     --fighter.jump_remaining_ticks;
-    if (fighter.jump_remaining_ticks == 0) fighter.state.jump_height = 0;
+    if (fighter.jump_remaining_ticks == 0) {
+        fighter.state.jump_height = 0;
+        fighter.state.jump_elapsed_ticks = fighter.jump_total_ticks;
+    }
 }
 void ProceduralCombat::move_toward(FighterRuntime& fighter, int direction,
                                    int extra_speed) noexcept
@@ -914,6 +1000,8 @@ void ProceduralCombat::start_jump(FighterRuntime& fighter, int direction,
     if (fighter.jump_remaining_ticks > 0) return;
     fighter.jump_total_ticks = kJumpDuration;
     fighter.jump_remaining_ticks = kJumpDuration;
+    fighter.state.jump_total_ticks = kJumpDuration;
+    fighter.state.jump_elapsed_ticks = 0;
     fighter.jump_apex = retreat ? kJumpApex / 2 : kJumpApex;
     const int horizontal_burst = std::max(4, fighter.definition.movement_speed / 2);
     fighter.state.x = clamp(fighter.state.x + direction * horizontal_burst,
@@ -951,6 +1039,12 @@ void ProceduralCombat::start_attack(FighterRuntime& fighter, CombatAction action
     if (fighter.tactical_variant == 2)
         fighter.attack_startup_ticks = std::max(2, fighter.attack_startup_ticks - 1);
     fighter.knockback = action == CombatAction::Hand ? 20 : 34;
+    fighter.state.attack_side = action == CombatAction::Hand
+        ? nextLimbSide(fighter.next_hand_right)
+        : nextLimbSide(fighter.next_foot_right);
+    fighter.state.attack_total_ticks = fighter.attack_startup_ticks +
+        fighter.attack_active_ticks + fighter.attack_recovery_ticks;
+    fighter.state.attack_action = action;
     fighter.state.attack_elapsed_ticks = 0;
     fighter.state.attack_startup_ticks = fighter.attack_startup_ticks;
     fighter.state.attack_active_ticks = fighter.attack_active_ticks;

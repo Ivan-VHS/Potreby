@@ -311,7 +311,8 @@ public:
             break;
 
         case Screen::Fight:
-            if (key == VK_ESCAPE) paused_ = !paused_;
+            if (key == VK_F3) show_combat_debug_ = !show_combat_debug_;
+            else if (key == VK_ESCAPE) paused_ = !paused_;
             else if (key == VK_RETURN && paused_) paused_ = false;
             break;
 
@@ -454,6 +455,7 @@ private:
     std::array<int, kPlayerCount> draft_cursor_{{0, 0}};
     int active_drafter_ = 0;
     bool paused_ = false;
+    bool show_combat_debug_ = false;
     std::uint32_t match_seed_ = 0x20261230u;
     std::uint64_t presentation_ticks_ = 0;
     std::chrono::steady_clock::time_point last_frame_{};
@@ -1397,6 +1399,73 @@ private:
                  12.0F, accent, true, StringAlignmentCenter);
     }
 
+    void drawCombatInspector(Graphics& graphics, REAL floor_y)
+    {
+        const CombatDebugSnapshot snapshot = series_.combat().debug_snapshot();
+        Pen hitbox_pen(Color(245, 255, 86, 78), 2.0F);
+        Pen hurtbox_pen(Color(240, 68, 213, 238), 1.5F);
+        Pen pushbox_pen(Color(235, 255, 214, 0), 1.0F);
+
+        const auto draw_box = [&](const CombatDebugRect& box, Pen& pen) {
+            if (box.right <= box.left || box.top <= box.bottom) return;
+            const REAL x = static_cast<REAL>(box.left);
+            const REAL y = floor_y - static_cast<REAL>(box.top);
+            const REAL width = static_cast<REAL>(box.right - box.left);
+            const REAL height = static_cast<REAL>(box.top - box.bottom);
+            graphics.DrawRectangle(&pen, RectF(x, y, width, height));
+        };
+
+        for (const auto& fighter : snapshot.fighters) {
+            draw_box(fighter.pushbox, pushbox_pen);
+            for (const auto& hurtbox : fighter.hurtboxes)
+                draw_box(hurtbox, hurtbox_pen);
+            if (fighter.hitbox_active) draw_box(fighter.hitbox, hitbox_pen);
+        }
+
+        drawPanel(graphics, RectF(28.0F, 150.0F, 620.0F, 112.0F));
+        strokeRound(graphics, RectF(28.0F, 150.0F, 620.0F, 112.0F),
+                    8.0F, kYellow, 1.0F);
+        drawText(graphics, L"COMBAT INSPECTOR  /  F3 TO HIDE",
+                 46.0F, 158.0F, 580.0F, 20.0F, 12.0F, kYellow, true);
+        drawText(graphics, L"TICK " + std::to_wstring(snapshot.authoritative_tick) +
+                 L"    CELL " + std::to_wstring(snapshot.cell_index + 1) + L" / 8" +
+                 L"    PROC " + std::to_wstring(snapshot.procedure_index + 1) +
+                 L" / " + std::to_wstring(snapshot.procedures_per_cell) +
+                 L"    HITSTOP " + std::to_wstring(snapshot.hitstop_ticks),
+                 46.0F, 180.0F, 580.0F, 20.0F, 10.0F, kMuted, true);
+
+        const auto phase_label = [](CombatAttackPhase phase) -> const wchar_t* {
+            switch (phase) {
+            case CombatAttackPhase::Startup: return L"STARTUP";
+            case CombatAttackPhase::Active: return L"ACTIVE";
+            case CombatAttackPhase::Recovery: return L"RECOVERY";
+            case CombatAttackPhase::None: return L"NEUTRAL";
+            }
+            return L"UNKNOWN";
+        };
+        const auto& first = snapshot.fighters[0];
+        const auto& second = snapshot.fighters[1];
+        const auto fighter_line = [&](const wchar_t* label,
+                                      const CombatDebugFighter& fighter) {
+            std::wstring value = std::wstring(label) + L"  " + widen(fighter.name) +
+                L"   " + actionLabel(fighter.selected_action) +
+                L" / " + phase_label(fighter.attack_phase) +
+                L"   T+" + std::to_wstring(std::max(0, fighter.attack_elapsed_ticks)) +
+                L"   HP " + std::to_wstring(fighter.health) +
+                L"/" + std::to_wstring(fighter.max_health);
+            if (fighter.hit_applied) value += L"   HIT CONFIRMED";
+            if (!fighter.combo_name.empty())
+                value += L"   " + widen(fighter.combo_name);
+            return value;
+        };
+        drawText(graphics, fighter_line(L"P1", first),
+                 46.0F, 202.0F, 580.0F, 20.0F, 10.0F, kText, true);
+        drawText(graphics, fighter_line(L"P2", second),
+                 46.0F, 224.0F, 580.0F, 20.0F, 10.0F, kText, true);
+        drawText(graphics, L"HITBOX   /   HEAD-TORSO-LEGS HURTBOXES   /   PUSHBOX",
+                 46.0F, 244.0F, 580.0F, 14.0F, 8.0F, kMuted, true);
+    }
+
     void drawFight(Graphics& graphics)
     {
         drawArena(graphics, 562.0F);
@@ -1448,6 +1517,7 @@ private:
         const REAL floor_y = 562.0F;
         drawFighter(graphics, 0, floor_y);
         drawFighter(graphics, 1, floor_y);
+        if (show_combat_debug_) drawCombatInspector(graphics, floor_y);
 
         const int cell = std::clamp(series_.combat().current_cell(), 0, 7);
         const int duration = std::max(1, series_.combat().current_cell_duration_ticks());

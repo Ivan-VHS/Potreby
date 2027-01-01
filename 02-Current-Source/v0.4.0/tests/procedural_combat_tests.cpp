@@ -399,12 +399,19 @@ void test_debug_snapshot_exposes_authoritative_plan_phase_and_geometry()
     require(after.fighters[1].selected_action == CombatAction::Guard,
             "The opponent's selected action must remain inspectable");
 
+    for (const auto& hurtbox : after.fighters[0].hurtboxes) {
+        require(hurtbox.left < hurtbox.right && hurtbox.bottom < hurtbox.top,
+                "Each independently tested hurt region must be visible to the inspector");
+    }
+
     const auto events_before_read = combat.events().size();
     const auto tick_before_read = combat.current_cell_elapsed_ticks();
+    const auto hash_before_read = combat.state_hash();
     (void)combat.debug_snapshot();
     require(combat.events().size() == events_before_read &&
-            combat.current_cell_elapsed_ticks() == tick_before_read,
-            "Reading the debug snapshot must not mutate simulation state or events");
+            combat.current_cell_elapsed_ticks() == tick_before_read &&
+            combat.state_hash() == hash_before_read,
+            "Reading the debug snapshot must not mutate simulation state, hash or events");
 }
 
 void test_one_hundred_headless_rounds_complete_all_cells()

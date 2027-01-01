@@ -1,5 +1,7 @@
 #pragma once
 
+#include "combat_systems.hpp"
+
 #include <array>
 #include <cstddef>
 #include <cstdint>
