@@ -33,6 +33,23 @@ class AudioPreparationTests(unittest.TestCase):
             self.assertGreater(segments[0][1] - segments[0][0], 0.20)
             self.assertGreater(segments[1][1] - segments[1][0], 0.20)
 
+    def test_sfx_short_gap_detection_keeps_adjacent_one_shots_separate(self):
+        with tempfile.TemporaryDirectory() as temp:
+            source = Path(temp) / "sfx.wav"
+            rate = 48000
+            with wave.open(str(source), "wb") as wav:
+                wav.setnchannels(1)
+                wav.setsampwidth(2)
+                wav.setframerate(rate)
+                silence = b"\\0\\0" * (rate // 5)
+                tone = bytearray()
+                for i in range(rate // 5):
+                    sample = int(9000 * math.sin(2 * math.pi * 660 * i / rate))
+                    tone.extend(struct.pack("<h", sample))
+                wav.writeframes(bytes(tone) + silence + bytes(tone))
+            self.assertEqual(len(MODULE.speech_segments(source, min_gap_ms=100)), 2)
+            self.assertEqual(len(MODULE.speech_segments(source, min_gap_ms=380)), 1)
+
     def test_safe_runtime_manifest_rejects_missing_clip(self):
         with tempfile.TemporaryDirectory() as temp:
             source = Path(temp)
