@@ -16,9 +16,11 @@
 #else
 #include <cerrno>
 #include <csignal>
+#include <spawn.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
+extern char** environ;
 #endif
 
 namespace potreby::audio {
@@ -139,22 +141,26 @@ public:
         active_ = true;
         return true;
 #else
-        const pid_t child = ::fork();
-        if (child < 0) return false;
-        if (child == 0) {
-            const std::string path = audio_path.string();
-            const std::string level = std::to_string(std::clamp(volume, 0, 100));
-            if (loop) {
-                ::execlp(player.c_str(), player.c_str(), "-nodisp", "-autoexit",
-                         "-loglevel", "error", "-volume", level.c_str(),
-                         "-loop", "0", path.c_str(), static_cast<char*>(nullptr));
-            } else {
-                ::execlp(player.c_str(), player.c_str(), "-nodisp", "-autoexit",
-                         "-loglevel", "error", "-volume", level.c_str(),
-                         path.c_str(), static_cast<char*>(nullptr));
-            }
-            ::_exit(127);
+        const std::string path = audio_path.string();
+        const std::string level = std::to_string(std::clamp(volume, 0, 100));
+        std::vector<std::string> arguments{
+            player, "-nodisp", "-autoexit", "-loglevel", "error",
+            "-volume", level
+        };
+        if (loop) {
+            arguments.emplace_back("-loop");
+            arguments.emplace_back("0");
         }
+        arguments.push_back(path);
+        std::vector<char*> argv;
+        argv.reserve(arguments.size() + 1);
+        for (auto& argument : arguments) argv.push_back(argument.data());
+        argv.push_back(nullptr);
+
+        pid_t child = -1;
+        const int spawn_error = ::posix_spawnp(
+            &child, player.c_str(), nullptr, nullptr, argv.data(), ::environ);
+        if (spawn_error != 0) return false;
         pid_ = child;
         active_ = true;
         return true;
