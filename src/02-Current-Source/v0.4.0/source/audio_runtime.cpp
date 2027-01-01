@@ -118,6 +118,9 @@ public:
                              const std::filesystem::path& audio_path,
                              int volume, bool loop) noexcept {
         terminate();
+        // A prior Windows pause stops the child process rather than
+        // suspending it. Never carry the old paused flag into a new process.
+        paused_ = false;
         if (player.empty() || !std::filesystem::is_regular_file(audio_path)) return false;
 #ifdef _WIN32
         const std::wstring exe = widen(player);
@@ -198,7 +201,10 @@ public:
     }
 
     void terminate() noexcept {
-        if (!active_) return;
+        if (!active_) {
+            paused_ = false;
+            return;
+        }
 #ifdef _WIN32
         (void)TerminateProcess(process_.hProcess, 0);
         (void)WaitForSingleObject(process_.hProcess, 1000);
