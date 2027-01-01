@@ -36,7 +36,7 @@ python src/02-Current-Source/v0.4.0/tools/prepare_potreby_audio.py --repo-root .
 python src/02-Current-Source/v0.4.0/tools/validate_audio_manifest.py --manifest src/02-Current-Source/v0.4.0/data/audio-runtime.v1.json --asset-root src/02-Current-Source/v0.4.0/assets/audio
 ~~~
 
-The preparation pipeline targets 48 kHz PCM-16 WAV, stereo music around -16 LUFS, mono voice/SFX around -18 LUFS and -1.5 dBTP. It splits announcer and SFX packs on detected silence, and leaves missing/unclear barks in a manual-review report.
+The preparation pipeline targets 48 kHz PCM-16 WAV, stereo music around -16 LUFS, mono voice/SFX around -18 LUFS and -1.5 dBTP. It uses Suno lyric-alignment timestamps for all 54 announcer phrases, splits SFX packs on detected silence, and leaves missing/unclear barks in a manual-review report. The import is transactional: incomplete banks do not replace the installed asset directory.
 
 ## Runtime controls
 - F10 — toggle soundtrack music.
