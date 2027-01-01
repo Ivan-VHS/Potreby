@@ -204,73 +204,124 @@ def prepare(args: argparse.Namespace) -> dict:
         raise AudioPrepError(f"runtime audio manifest not found: {manifest_path}")
     manifest = json.loads(manifest_path.read_text("utf-8"))
     source_dir = args.source_dir.resolve()
-    output_dir = args.output_dir.resolve()
+    output_root = args.output_dir.resolve()
+
+    if output_root.is_symlink():
+        raise AudioPrepError(f"refusing to write through an audio output symlink: {output_root}")
+    if output_root.exists() and not args.overwrite:
+        raise AudioPrepError(
+            f"audio output already exists; pass --overwrite to replace it: {output_root}"
+        )
+    output_root.parent.mkdir(parents=True, exist_ok=True)
+    work_dir = Path(tempfile.mkdtemp(
+        prefix=f".{output_root.name}.stage-", dir=str(output_root.parent)
+    ))
+    backup_dir: Path | None = None
     written: list[str] = []
     review: list[str] = []
 
-    for item in manifest["music"]:
-        source = require_source(source_dir, item["suno_id"])
-        target = output_dir / item["runtime_file"]
-        if target.exists() and not args.overwrite:
-            raise AudioPrepError(f"refusing to overwrite existing asset: {target}")
-        render(source, target, channels=2, lufs=-16)
-        written.append(str(target.relative_to(output_dir)))
+    try:
+        for item in manifest["music"]:
+            source = require_source(source_dir, item["suno_id"])
+            target = work_dir / item["runtime_file"]
+            render(source, target, channels=2, lufs=-16)
+            written.append(str(target.relative_to(work_dir)))
 
-    for item in manifest["fighter_voices"]:
-        source = require_source(source_dir, item["suno_id"])
-        segments = speech_segments(source)
-        usable = [(a, b) for a, b in segments if 0.20 <= b - a <= 3.2]
-        if not usable:
-            review.append(item["fighter"])
-            continue
-        target = output_dir / item["runtime_file"]
-        if target.exists() and not args.overwrite:
-            raise AudioPrepError(f"refusing to overwrite existing asset: {target}")
-        begin, end = usable[0]
-        render(source, target, begin, end, channels=1, lufs=-18)
-        written.append(str(target.relative_to(output_dir)))
+        for item in manifest["fighter_voices"]:
+            source = require_source(source_dir, item["suno_id"])
+            segments = speech_segments(source)
+            usable = [(a, b) for a, b in segments if 0.20 <= b - a <= 3.2]
+            if not usable:
+                review.append(item["fighter"])
+                continue
+            target = work_dir / item["runtime_file"]
+            begin, end = usable[0]
+            render(source, target, begin, end, channels=1, lufs=-18)
+            written.append(str(target.relative_to(work_dir)))
 
-    announcer_root = output_dir / "announcer"
-    for language, item in manifest["announcer"].items():
-        source = require_source(source_dir, item["suno_id"])
-        if item.get("timings"):
-            split_timed(source, announcer_root / language,
-                        item["timings"], item["callouts"], lufs=-18)
-        else:
-            split_named(source, announcer_root / language, item["callouts"], lufs=-18)
-        written.extend(
-            str((announcer_root / language / f"{name}.wav").relative_to(output_dir))
-            for name in item["callouts"]
+        announcer_root = work_dir / "announcer"
+        for language, item in manifest["announcer"].items():
+            source = require_source(source_dir, item["suno_id"])
+            if item.get("timings"):
+                split_timed(source, announcer_root / language,
+                            item["timings"], item["callouts"], lufs=-18)
+            else:
+                split_named(source, announcer_root / language, item["callouts"], lufs=-18)
+            written.extend(
+                str((announcer_root / language / f"{name}.wav").relative_to(work_dir))
+                for name in item["callouts"]
+            )
+
+        crowd = manifest["crowd"]
+        crowd_source = require_source(source_dir, crowd["suno_id"])
+        crowd_target = work_dir / crowd["runtime_file"]
+        render(crowd_source, crowd_target, channels=1, lufs=-19)
+        written.append(str(crowd_target.relative_to(work_dir)))
+
+        for pack in manifest["sound_effects"].values():
+            source = require_source(source_dir, pack["suno_id"])
+            split_named(source, work_dir / "sfx", pack["segments"], lufs=-18)
+            written.extend(
+                str((work_dir / "sfx" / f"{name}.wav").relative_to(work_dir))
+                for name in pack["segments"]
+            )
+
+        if review:
+            raise AudioPrepError(
+                "fighter voices require manual phrase review; refusing to publish "
+                "an incomplete runtime bank: " + ", ".join(sorted(review))
+            )
+
+        inventory = []
+        for path in sorted(work_dir.rglob("*.wav")):
+            digest = hashlib.sha256()
+            with path.open("rb") as stream:
+                for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                    digest.update(chunk)
+            inventory.append({
+                "path": str(path.relative_to(work_dir)),
+                "size_bytes": path.stat().st_size,
+                "sha256": digest.hexdigest(),
+            })
+
+        report = {
+            "schema": "potreby.audio-preparation-report.v1",
+            "source_count": len(list(source_dir.glob("*.wav"))),
+            "written_count": len(inventory),
+            "written_assets": written,
+            "assets": inventory,
+            "fighter_voice_review_required": review,
+            "sample_rate_hz": SAMPLE_RATE,
+            "encoding": "pcm_s16le",
+            "asset_root": str(output_root),
+        }
+        (work_dir / "audio-preparation-report.v1.json").write_text(
+            json.dumps(report, indent=2, ensure_ascii=False) + "\\n", "utf-8"
         )
 
-    crowd = manifest["crowd"]
-    crowd_source = require_source(source_dir, crowd["suno_id"])
-    crowd_target = output_dir / crowd["runtime_file"]
-    if crowd_target.exists() and not args.overwrite:
-        raise AudioPrepError(f"refusing to overwrite existing asset: {crowd_target}")
-    render(crowd_source, crowd_target, channels=1, lufs=-19)
-    written.append(str(crowd_target.relative_to(output_dir)))
-
-    for pack in manifest["sound_effects"].values():
-        source = require_source(source_dir, pack["suno_id"])
-        split_named(source, output_dir / "sfx", pack["segments"], lufs=-18)
-        written.extend(str((output_dir / "sfx" / f"{name}.wav").relative_to(output_dir))
-                       for name in pack["segments"])
-
-    report = {
-        "schema": "potreby.audio-preparation-report.v1",
-        "source_count": len(list(source_dir.glob("*.wav"))),
-        "written_count": len(written),
-        "written_assets": written,
-        "fighter_voice_review_required": review,
-        "sample_rate_hz": SAMPLE_RATE,
-        "encoding": "pcm_s16le",
-        "asset_root": str(output_dir),
-    }
-    (output_dir / "audio-preparation-report.v1.json").write_text(
-        json.dumps(report, indent=2, ensure_ascii=False) + "\n", "utf-8"
-    )
-    return report
+        if output_root.exists():
+            backup_dir = Path(tempfile.mkdtemp(
+                prefix=f".{output_root.name}.backup-", dir=str(output_root.parent)
+            ))
+            backup_dir.rmdir()
+            os.replace(output_root, backup_dir)
+        try:
+            os.replace(work_dir, output_root)
+            work_dir = None
+        except Exception:
+            if backup_dir is not None and backup_dir.exists() and not output_root.exists():
+                os.replace(backup_dir, output_root)
+                backup_dir = None
+            raise
+        if backup_dir is not None and backup_dir.exists():
+            shutil.rmtree(backup_dir)
+            backup_dir = None
+        return report
+    finally:
+        if work_dir is not None and work_dir.exists():
+            shutil.rmtree(work_dir, ignore_errors=True)
+        if backup_dir is not None and backup_dir.exists() and output_root.exists():
+            shutil.rmtree(backup_dir, ignore_errors=True)
 
 
 def main() -> int:
