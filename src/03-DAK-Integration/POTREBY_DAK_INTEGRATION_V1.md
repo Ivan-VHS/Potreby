@@ -53,12 +53,20 @@ The v1 lease binds an app session to `session_id`, `session_generation`, `author
 
 Default game capabilities are `clock.read`, `input.read`, and `surface.present`; optional per-user data access is separately scoped. `network.access`, kernel-driver, raw-device and audio-device capabilities are excluded. Audio/DSP ownership remains with VentuSample.
 
-**Maturity boundary:** the Potreby consumer guard and its host tests are source-integrated and host-tested. This does not implement or qualify the privileged DAK process/session provider, PID 1 service supervisor, native launcher, GPU surface broker, or device-input provider. The DAK system-layer catalogue records `game-session-broker` as layer 23, but admission intentionally remains denied until its `service-supervisor` dependency reaches policy-implemented maturity and the trusted native provider is qualified.
+**Maturity boundary:** the consumer guard is source-integrated in both repositories. The DAK-side C17 unit test previously passed a local strict build; the new standalone Potreby mirror workflow is pending, so its host-test maturity is not yet promoted. This does not implement or qualify the privileged DAK process/session provider, PID 1 service supervisor, native launcher, GPU surface broker, or device-input provider. The DAK system-layer catalogue records `game-session-broker` as layer 23, but admission intentionally remains denied until its `service-supervisor` dependency reaches policy-implemented maturity and the trusted native provider is qualified.
 
-To run the C17 consumer guard tests from the DAK repository root:
+To run the C17 consumer guard from the DAK repository root:
 
 ```sh
-cmake -S src/projects/potreby/session-contract -B build/potreby -DBUILD_TESTING=ON
+cmake -S src/projects/potreby/session-contract -B build/potreby-session -DBUILD_TESTING=ON
+cmake --build build/potreby-session --parallel
+ctest --test-dir build/potreby-session --output-on-failure
+```
+
+The mirrored consumer can also be verified from the Potreby repository root:
+
+```sh
+cmake -S src/03-DAK-Integration/native -B build/dak-session -DBUILD_TESTING=ON
 cmake --build build/dak-session --parallel
 ctest --test-dir build/dak-session --output-on-failure
 ```
