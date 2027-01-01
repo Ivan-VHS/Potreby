@@ -310,9 +310,14 @@ struct AudioDirector::Impl {
     }
 
     void set_music(std::string_view relative) noexcept {
-        if (!music_on || paused || relative.empty()) {
+        if (!music_on || relative.empty()) {
             music.terminate();
             current_music.clear();
+            return;
+        }
+        if (paused) {
+            music.terminate();
+            current_music.assign(relative);
             return;
         }
         if (current_music == relative && music.active()) return;
@@ -339,7 +344,23 @@ bool AudioDirector::initialize(std::filesystem::path asset_root) noexcept {
                    !override_root.empty()) {
             impl_->root = std::filesystem::u8path(override_root);
         } else {
-            impl_->root = executable_directory() / "assets" / "audio";
+            const auto executable_assets = executable_directory() / "assets" / "audio";
+            const auto working_assets = std::filesystem::current_path() / "assets" / "audio";
+#ifdef POTREBY_INSTALL_AUDIO_DIR
+            const auto installed_assets = std::filesystem::u8path(POTREBY_INSTALL_AUDIO_DIR);
+#else
+            const std::filesystem::path installed_assets{};
+#endif
+            if (std::filesystem::is_directory(executable_assets)) {
+                impl_->root = executable_assets;
+            } else if (!installed_assets.empty() &&
+                       std::filesystem::is_directory(installed_assets)) {
+                impl_->root = installed_assets;
+            } else if (std::filesystem::is_directory(working_assets)) {
+                impl_->root = working_assets;
+            } else {
+                impl_->root = executable_assets;
+            }
         }
         const std::string configured_player = env_string("POTREBY_FFPLAY");
         if (!configured_player.empty()) impl_->player = configured_player;
