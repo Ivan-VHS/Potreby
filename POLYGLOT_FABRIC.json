@@ -3,7 +3,7 @@
   "repository": "Ivan-VHS/Potreby",
   "contract_version": "2.0.0",
   "integration_owner": "Ivan-VHS/Reaper",
-  "project_role": "repository-local C++ application and tooling surfaces with native interop contracts",
+  "project_role": "Potreby native C++20 game application; Reaper owns language policy, source admission and workflow orchestration.",
   "source_languages": [
     "C++",
     "C11",
@@ -43,5 +43,61 @@
     "toolchain_discovery": "read-only",
     "automatic_install": false
   },
-  "language_surface_semantics": "source_languages records source surfaces present in the repository; it does not assert that every compiler, interpreter or managed runtime is installed, available or enabled."
+  "language_surface_semantics": "source_languages records source surfaces present in the repository; it does not assert that every compiler, interpreter or managed runtime is installed, available or enabled.",
+  "required_runtime_admission": {
+    "schema": "ivhs.reaper.required-runtime-authority.v1",
+    "authority": "Reaper",
+    "mandatory": true,
+    "contract": "reaper-runtime.adoption.v1.json",
+    "fallback": "none",
+    "unknown_format": "reject",
+    "formats": {
+      ".ptl": {
+        "adapter": "pytyliki",
+        "profile": "pytyliki-c11",
+        "check_argv": [
+          "pytyliki-source-check",
+          "check",
+          "{file}"
+        ]
+      },
+      ".opl": {
+        "adapter": "opl",
+        "profile": "opl-v1-readonly",
+        "check_argv": [
+          "python",
+          "-m",
+          "oplague.lang",
+          "check",
+          "{file}"
+        ]
+      },
+      ".ka": {
+        "adapter": "reaper",
+        "profile": "ka",
+        "check_argv": [
+          "reaper",
+          "--check",
+          "{file}"
+        ]
+      },
+      ".gdr": {
+        "adapter": "godra",
+        "profile": "godra-0.1",
+        "check_argv": [
+          "reaper-godra",
+          "{file}"
+        ]
+      },
+      ".most": {
+        "adapter": "reaper",
+        "profile": "most-ru",
+        "check_argv": [
+          "reaper",
+          "--check",
+          "{file}"
+        ]
+      }
+    }
+  }
 }
