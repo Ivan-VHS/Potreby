@@ -1,0 +1,20 @@
+import "../reaper-migration/round_planner.v1.rpr" as planner
+
+make one := planner["round_plan"]("fighter-axis", ["hand", "foot", "guard", "hand", "foot", "guard", "hand", "guard"], 7)
+make two := planner["round_plan"]("fighter-loom", ["guard", "hand", "foot", "guard", "hand", "foot", "guard", "hand"], 7)
+assert(one[0] and two[0], "two eight-slot fighter plans validate")
+assert(not planner["round_plan"]("fighter-axis", ["hand", "foot"], 7)[0], "short plans are rejected")
+assert(not planner["round_plan"]("fighter-axis", ["hand", "foot", "guard", "hand", "foot", "guard", "hand", "special"], 7)[0], "unsupported actions are rejected")
+
+make locked_one := planner["lock_plan"](one[1], 7)
+make locked_two := planner["lock_plan"](two[1], 7)
+assert(locked_one[0] and locked_two[0], "both draft plans can be locked")
+assert(not planner["lock_plan"](locked_one[1], 7)[0], "locked plans cannot be edited again")
+
+assert(not planner["resolve_round_request"](locked_one[1], two[1], 7, true)[0], "both players must lock their plans")
+assert(not planner["resolve_round_request"](locked_one[1], locked_two[1], 7, false)[0], "both players must confirm")
+make resolve := planner["resolve_round_request"](locked_one[1], locked_two[1], 7, true)
+assert(resolve[0] and resolve[1][0] == "reaper.web.host-action.v1", "round resolution is handed to native simulation")
+assert(resolve[1][6] == "deterministic-60hz-native-resolution", "Reaper does not replace the native deterministic simulation")
+
+emit "Potreby Reaper round planner checks passed"
