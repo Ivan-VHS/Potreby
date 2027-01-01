@@ -62,6 +62,18 @@ def validate(manifest: dict, asset_root: Path | None = None) -> dict:
         validate_path(item.get("staging_file"))
         if not CLIP_ID.fullmatch(item.get("suno_id", "")):
             raise ManifestError("fighter voice record has an invalid Suno clip ID")
+        if not isinstance(item.get("expected_text"), str) or not item["expected_text"].strip():
+            raise ManifestError("fighter voice record is missing expected spoken text")
+        if item.get("timing"):
+            try:
+                start_s = float(item["timing"]["start_s"])
+                end_s = float(item["timing"]["end_s"])
+            except (KeyError, TypeError, ValueError) as exc:
+                raise ManifestError("fighter voice has an invalid aligned timing") from exc
+            if not (0 <= start_s < end_s and end_s - start_s <= 3.2):
+                raise ManifestError("fighter voice has an invalid or excessive phrase span")
+        if item.get("manual_review_required") and not item.get("review_reason"):
+            raise ManifestError("fighter voice review flag must have a reason")
 
     announcer = manifest.get("announcer", {})
     if set(announcer) != {"en", "ru"}:
