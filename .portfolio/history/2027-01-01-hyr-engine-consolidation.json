@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "task_id": "2027-01-01-hyr-engine-consolidation",
+  "repository": "Ivan-VHS/Potreby",
+  "contribution": "Sharpen the existing Potreby-to-HYR consumer boundary with an immutable post-tick snapshot envelope, stale-generation handling, read-only presentation and replay-preservation acceptance tests.",
+  "deliverables": [
+    "04-GDD-and-Roadmaps/HYR_READ_ONLY_PRESENTATION_HANDOFF_V2.md"
+  ],
+  "evidence": "GitHub artifact commit ff581289ef72f9084f6203515286ec3c5d0bb3ebc7685454b56b83acd123e175 created 04-GDD-and-Roadmaps/HYR_READ_ONLY_PRESENTATION_HANDOFF_V2.md on the repository default branch; task manifest is updated separately. Local task CI and the global portfolio gate have not yet been observed.",
+  "status": "implemented"
+}
