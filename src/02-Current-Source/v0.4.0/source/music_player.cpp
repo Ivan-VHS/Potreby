@@ -230,7 +230,11 @@ std::filesystem::path MusicPlayer::resolve_track(std::string_view filename) cons
 #ifdef POTREBY_MUSIC_INSTALL_DIR
         directories.emplace_back(POTREBY_MUSIC_INSTALL_DIR);
 #endif
-        directories.emplace_back(std::filesystem::current_path() / "Audio" / "MP3");
+        std::error_code current_path_error;
+        const auto working_directory = std::filesystem::current_path(current_path_error);
+        if (!current_path_error) {
+            directories.emplace_back(working_directory / "Audio" / "MP3");
+        }
         if (const char* home = std::getenv("HOME"); home != nullptr && *home != '\0') {
             directories.emplace_back(
                 std::filesystem::path(home) / ".local" / "share" /
