@@ -369,7 +369,7 @@ bool AudioDirector::initialize(std::filesystem::path asset_root) noexcept {
             impl_->root = std::move(asset_root);
         } else if (const std::string override_root = env_string("POTREBY_AUDIO_DIR");
                    !override_root.empty()) {
-            impl_->root = std::filesystem::u8path(override_root);
+            impl_->root = std::filesystem::path(override_root);
         } else {
             const auto executable_assets = executable_directory() / "assets" / "audio";
             const auto working_assets = std::filesystem::current_path() / "assets" / "audio";
