@@ -22,7 +22,10 @@ function(potreby_enable_warnings target)
     endif()
 endfunction()
 
-add_subdirectory(02-Current-Source/v0.4.0)
+# The canonical native game source lives outside scripts/.
+get_filename_component(POTREBY_REPOSITORY_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
+set(POTREBY_REPOSITORY_ROOT "${POTREBY_REPOSITORY_ROOT}" CACHE PATH "Potreby repository root")
+add_subdirectory("${POTREBY_REPOSITORY_ROOT}/src/02-Current-Source/v0.4.0" "${CMAKE_BINARY_DIR}/current-source")
 
 if(BUILD_TESTING)
     find_package(Python3 COMPONENTS Interpreter REQUIRED)
