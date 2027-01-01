@@ -54,7 +54,7 @@ jobs:
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
 
       - name: Configure Debug
-        run: cmake -S . -B build/debug -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
+        run: cmake -S scripts -B build/debug -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
 
       - name: Build Debug
         run: cmake --build build/debug --config Debug --parallel
@@ -63,7 +63,7 @@ jobs:
         run: ctest --test-dir build/debug --build-config Debug --output-on-failure --no-tests=error
 
       - name: Configure Release
-        run: cmake -S . -B build/release -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+        run: cmake -S scripts -B build/release -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 
       - name: Build Release
         run: cmake --build build/release --config Release --parallel
