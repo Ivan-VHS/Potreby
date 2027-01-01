@@ -1,0 +1,158 @@
+{
+  "schema": "reaper.portfolio-peer-bridge.v1",
+  "version": "1.0.0",
+  "peer": {
+    "id": "potreby",
+    "repository": "Ivan-VHS/Potreby",
+    "role": "Native tactical fighting-game application with deterministic rounds, fighter/arena data and combat resolution.",
+    "language_surfaces": [
+      "C++20 native game application",
+      "Reaper gameplay policy and content contracts"
+    ]
+  },
+  "reaper": {
+    "repository": "Ivan-VHS/Reaper",
+    "entrypoint_header": "include/reaper/ecosystem_provider.h",
+    "entrypoint_symbol": "rpr_ecosystem_invoke",
+    "capability_dispatch_symbol": "rpr_ecosystem_invoke_capability",
+    "abi_version": 1
+  },
+  "provider": {
+    "primary_capability": "potreby.game",
+    "registration_symbol_required": "rpr_potreby_provider_v1",
+    "registration": "explicit-at-startup",
+    "status": "contract-only",
+    "runtime_registered": false,
+    "exports": [
+      {
+        "id": "game.roster.inspect",
+        "summary": "Expose bounded fighter catalog metadata.",
+        "maturity": "contract-to-implement"
+      },
+      {
+        "id": "game.arena.inspect",
+        "summary": "Expose arena and asset metadata.",
+        "maturity": "contract-to-implement"
+      },
+      {
+        "id": "game.round_plan.validate",
+        "summary": "Validate the eight-step Hand/Foot/Guard planning contract.",
+        "maturity": "contract-to-implement"
+      },
+      {
+        "id": "game.round_result.read",
+        "summary": "Read deterministic round results and telemetry.",
+        "maturity": "contract-to-implement"
+      }
+    ],
+    "allowed_effects": [
+      "filesystem.read"
+    ]
+  },
+  "imports_through_reaper": [
+    {
+      "dependency": "Reaper provider ABI and policy contracts",
+      "route": "Reaper provider registry",
+      "availability": "requires-provider-registration"
+    },
+    {
+      "dependency": "HopeYouRise reusable game-engine runtime",
+      "route": "Reaper provider registry",
+      "availability": "requires-provider-registration"
+    }
+  ],
+  "peer_routes": [
+    {
+      "repository_id": "pytyliki",
+      "capability": "pytyliki.profile",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    },
+    {
+      "repository_id": "oplague",
+      "capability": "oplague.inspect",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    },
+    {
+      "repository_id": "ventusample",
+      "capability": "ventusample.audio",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    },
+    {
+      "repository_id": "dak",
+      "capability": "dak.system",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    },
+    {
+      "repository_id": "kaskad",
+      "capability": "kaskad.research",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    },
+    {
+      "repository_id": "sam",
+      "capability": "sam.delivery",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    },
+    {
+      "repository_id": "kungen",
+      "capability": "kungen.knowledge",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    },
+    {
+      "repository_id": "dind",
+      "capability": "dind.production",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    },
+    {
+      "repository_id": "noi",
+      "capability": "noi.media",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    },
+    {
+      "repository_id": "builder-upt",
+      "capability": "builder.build",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    },
+    {
+      "repository_id": "hope-you-rise",
+      "capability": "hope-you-rise.engine",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    }
+  ],
+  "ownership_boundary": "Potreby is the consuming game application, not a reusable game engine. Its fighters, arenas, rules and authored content remain application-owned; HopeYouRise remains a separate engine.",
+  "security": {
+    "default_effect_grants": [],
+    "effects_are_per_invocation": true,
+    "unregistered_provider": "deny",
+    "unknown_abi": "deny",
+    "native_provider_isolation": "in-process trusted code; this ABI is not a sandbox"
+  },
+  "promotion_gates": [
+    "implement the exported provider callback against Reaper ABI v1",
+    "add owner-side positive, negative and malformed-input tests",
+    "enforce declared effects and bounded request/response sizes",
+    "verify target ABI and deterministic behavior",
+    "pass pair-level Reaper-to-provider runtime CI before setting maturity to verified"
+  ]
+}
