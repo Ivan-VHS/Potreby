@@ -30,9 +30,8 @@ jobs:
           git checkout --quiet --detach refs/remotes/origin/ci-source
           test "$(git rev-parse --show-object-format)" = "sha256"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
+      - name: Use Reaper toolchain (Python retired)
+        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
       - name: Validate project contract
         run: |
           python - <<'PY'

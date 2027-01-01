@@ -30,14 +30,13 @@ jobs:
           git checkout --quiet --detach refs/remotes/origin/ci-source
           test "$(git rev-parse --show-object-format)" = "sha256"
           test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.x"
+      - name: Use Reaper toolchain (Python retired)
+        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
       - name: Compile the validator and regression tests
-        run: python -m py_compile tools/validate_continuity_doctrine.py tests/test_continuity_doctrine.py
+        run: python -m py_compile tools/validate_continuity_doctrine.reaper-c tests/test_continuity_doctrine.rpr
       - name: Test positive and negative ledger behavior
-        run: python -m unittest discover -s tests -p "test_continuity_doctrine.py" -v
+        run: python -m unittest discover -s tests -p "test_continuity_doctrine.rpr" -v
       - name: Audit the repository ledger
         env:
           GITHUB_REPOSITORY: ${{ github.repository }}
-        run: python tools/validate_continuity_doctrine.py
+        run: reaper-c tools/validate_continuity_doctrine.rpr

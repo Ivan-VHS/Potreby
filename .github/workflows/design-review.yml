@@ -42,7 +42,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$expected"
 
       - name: Self-test fail-closed UI quality gate
-        run: python3 .github/scripts/ui_quality_gate.py --self-test
+        run: reaper-c .github/scripts/ui_quality_gate.rpr --self-test
 
       - name: Enforce legacy UI and screenshot evidence policy
         env:
@@ -52,4 +52,4 @@ jobs:
           gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files?per_page=100" > "${RUNNER_TEMP}/pr-files.json"
           gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/reviews?per_page=100" > "${RUNNER_TEMP}/pr-reviews.json"
           : > "${RUNNER_TEMP}/empty-files.txt"
-          python3 .github/scripts/ui_quality_gate.py --event "${GITHUB_EVENT_PATH}" --files "${RUNNER_TEMP}/empty-files.txt" --metadata "${RUNNER_TEMP}/pr-files.json" --reviews "${RUNNER_TEMP}/pr-reviews.json"
+          reaper-c .github/scripts/ui_quality_gate.rpr --event "${GITHUB_EVENT_PATH}" --files "${RUNNER_TEMP}/empty-files.txt" --metadata "${RUNNER_TEMP}/pr-files.json" --reviews "${RUNNER_TEMP}/pr-reviews.json"

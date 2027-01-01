@@ -50,10 +50,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y build-essential cmake libx11-dev libpng-dev pkg-config xvfb
 
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.13"
+      - name: Use Reaper toolchain (Python retired)
+        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
 
       - name: Configure Debug
         run: cmake -S . -B build/debug -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
@@ -74,4 +72,4 @@ jobs:
         run: ctest --test-dir build/release --build-config Release --output-on-failure --no-tests=error
 
       - name: Validate authoritative roster, motion and asset manifests
-        run: python tools/validate_data.py
+        run: reaper-c tools/validate_data.rpr

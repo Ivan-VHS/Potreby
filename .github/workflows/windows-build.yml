@@ -70,7 +70,7 @@ jobs:
         run: ./.github/scripts/sign_windows_artifacts.ps1 -Paths 'build/windows/bin/Release/Potreby.exe'
 
       - name: Validate authoritative roster and data manifests
-        run: python tools/validate_data.py
+        run: reaper-c tools/validate_data.rpr
 
       - name: Assemble portable Windows ZIP
         run: cpack --config build/windows/CPackConfig.cmake -C Release -B build/windows

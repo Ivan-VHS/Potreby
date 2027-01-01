@@ -29,12 +29,11 @@ jobs:
           git checkout --quiet --detach refs/remotes/origin/ci-source
           test "$(git rev-parse --show-object-format)" = "sha256"
           test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.x"
+      - name: Use Reaper toolchain (Python retired)
+        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
       - name: Compile the profile verifier
-        run: python -m py_compile tools/verify_repository_completeness.py
+        run: python -m py_compile tools/verify_repository_completeness.rpr
       - name: Verify declared repository completeness profile
         env:
           GITHUB_REPOSITORY: ${{ github.repository }}
-        run: python tools/verify_repository_completeness.py
+        run: reaper-c tools/verify_repository_completeness.rpr

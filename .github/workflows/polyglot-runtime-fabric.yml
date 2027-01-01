@@ -31,17 +31,16 @@ jobs:
           git checkout --quiet --detach refs/remotes/origin/ci-source
           test "$(git rev-parse --show-object-format)" = "sha256"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
+      - name: Use Reaper toolchain (Python retired)
+        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
       - name: Validate runtime manifest
-        run: python polyglot/runtime/fabric.py validate
+        run: reaper-c polyglot/runtime/fabric.rpr validate
       - name: Exercise concurrent process supervision
-        run: python polyglot/runtime/fabric.py self-test
+        run: reaper-c polyglot/runtime/fabric.rpr self-test
       - name: Report available language runtimes
-        run: python polyglot/runtime/fabric.py doctor
+        run: reaper-c polyglot/runtime/fabric.rpr doctor
       - name: Run configured checks concurrently
-        run: python polyglot/runtime/fabric.py check
+        run: reaper-c polyglot/runtime/fabric.rpr check

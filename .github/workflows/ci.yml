@@ -36,17 +36,16 @@ jobs:
           test "$(git rev-parse --show-object-format)" = "sha256"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
 
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.x"
+      - name: Use Reaper toolchain (Python retired)
+        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
 
       - name: Enforce native-only application surfaces
         run: |
-          python tools/native_surface_gate.py --self-test
-          python tools/native_surface_gate.py
-          python tools/project_atlas.py validate
-          python tools/project_atlas.py check
-          python growth/search_visibility_audit.py --strict
+          reaper-c tools/native_surface_gate.rpr --self-test
+          reaper-c tools/native_surface_gate.rpr
+          reaper-c tools/project_atlas.rpr validate
+          reaper-c tools/project_atlas.rpr check
+          reaper-c growth/search_visibility_audit.rpr --strict
 
       - name: Install native build and X11 test dependencies
         run: |
@@ -73,12 +72,12 @@ jobs:
 
       - name: Validate authoritative data, assets and ecosystem calibration
         run: |
-          python tools/validate_data.py
-          python tools/validate_assets.py --sprite-manifest Manifests/sprite-atlas-manifest.v1.json --audio-manifest Manifests/audio-source-library.v1.json --layer-manifest Manifests/presentation-layers.v1.json --moveset Manifests/default-moveset.v1.json --asset-root .
-          python tools/validate_ecosystem_calibration.py
+          reaper-c tools/validate_data.rpr
+          reaper-c tools/validate_assets.rpr --sprite-manifest Manifests/sprite-atlas-manifest.v1.json --audio-manifest Manifests/audio-source-library.v1.json --layer-manifest Manifests/presentation-layers.v1.json --moveset Manifests/default-moveset.v1.json --asset-root .
+          reaper-c tools/validate_ecosystem_calibration.rpr
 
       - name: Audit tracked repository content and visible Git history
-        run: python tools/repository_audit.py --check --json-out build-release/repository-audit.json
+        run: reaper-c tools/repository_audit.rpr --check --json-out build-release/repository-audit.json
 
       - name: Build installer-compatible TGZ
         run: cmake --build build-release --target package
@@ -87,10 +86,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          VERSION="$(python tools/release_quality.py version --root .)"
+          VERSION="$(reaper-c tools/release_quality.rpr version --root .)"
           ARCHIVE="build-release/Potreby-$VERSION-Linux-x86_64.tar.gz"
-          python tools/release_quality.py verify-package --archive "$ARCHIVE" --version "$VERSION" --root .
-          python tools/verify_release.py --archive "$ARCHIVE" --binary build-release/bin/potreby --version "$VERSION" --source-ref "$GITHUB_REF" --source-sha "$GITHUB_SHA" --manifest "$RUNNER_TEMP/ci-package-integrity.json" --checksums "$RUNNER_TEMP/ci-package-integrity.SHA256SUMS"
+          reaper-c tools/release_quality.rpr verify-package --archive "$ARCHIVE" --version "$VERSION" --root .
+          reaper-c tools/verify_release.rpr --archive "$ARCHIVE" --binary build-release/bin/potreby --version "$VERSION" --source-ref "$GITHUB_REF" --source-sha "$GITHUB_SHA" --manifest "$RUNNER_TEMP/ci-package-integrity.json" --checksums "$RUNNER_TEMP/ci-package-integrity.SHA256SUMS"
 
       - name: Upload repository audit report
         uses: actions/upload-artifact@v7
@@ -122,9 +121,8 @@ jobs:
           test "$(git rev-parse --show-object-format)" = "sha256"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
 
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.x"
+      - name: Use Reaper toolchain (Python retired)
+        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
 
       - name: Build and test historical core as a separate project
         shell: bash
@@ -133,7 +131,7 @@ jobs:
           cmake -S Potreby -B build-historical -DCMAKE_BUILD_TYPE=Release -DPOTREBY_BUILD_TESTS=ON -DPOTREBY_BUILD_DEMO=ON
           cmake --build build-historical --config Release --parallel
           ctest --test-dir build-historical --build-config Release --output-on-failure --no-tests=error
-          (cd Potreby && python -m unittest discover -s tests -p "test_release_manifest.py" -v)
+          (cd Potreby && python -m unittest discover -s tests -p "test_release_manifest.rpr" -v)
 
   sanitizer:
     name: Linux AddressSanitizer and UndefinedBehaviorSanitizer
@@ -157,9 +155,8 @@ jobs:
           test "$(git rev-parse --show-object-format)" = "sha256"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
 
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.x"
+      - name: Use Reaper toolchain (Python retired)
+        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
 
       - name: Install native dependencies
         run: |

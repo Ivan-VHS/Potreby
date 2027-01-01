@@ -7,7 +7,7 @@ on:
       - "ADR/**"
       - "Manifests/potreby-four-core-*.json"
       - "tools/polyglot-host/**"
-      - "tools/polyglot_fabric.py"
+      - "tools/polyglot_fabric.rpr"
       - "integrated/Reaper/**"
       - "02-Current-Source/v0.4.0/**"
       - "csharp/**"
@@ -19,7 +19,7 @@ on:
       - "ADR/**"
       - "Manifests/potreby-four-core-*.json"
       - "tools/polyglot-host/**"
-      - "tools/polyglot_fabric.py"
+      - "tools/polyglot_fabric.rpr"
       - "integrated/Reaper/**"
       - "02-Current-Source/v0.4.0/**"
       - "csharp/**"
@@ -35,9 +35,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+      - name: Use Reaper toolchain (Python retired)
+        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
 
       - uses: actions/setup-dotnet@v4
         with:

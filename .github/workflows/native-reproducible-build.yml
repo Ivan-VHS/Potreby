@@ -6,7 +6,7 @@ on:
       - "CMakeLists.txt"
       - "CMakePresets.json"
       - "02-Current-Source/v0.4.0/**"
-      - "tools/reproducible_build.py"
+      - "tools/reproducible_build.rpr"
       - "docs/NATIVE_RUNTIME_INTEGRATION_V1.md"
       - ".github/workflows/native-reproducible-build.yml"
   push:
@@ -15,7 +15,7 @@ on:
       - "CMakeLists.txt"
       - "CMakePresets.json"
       - "02-Current-Source/v0.4.0/**"
-      - "tools/reproducible_build.py"
+      - "tools/reproducible_build.rpr"
       - ".github/workflows/native-reproducible-build.yml"
 
 permissions:
@@ -37,9 +37,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.x"
+      - name: Use Reaper toolchain (Python retired)
+        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
       - name: Install Linux native dependencies
         if: runner.os == 'Linux'
         run: |
@@ -47,10 +46,10 @@ jobs:
           sudo apt-get install -y ninja-build libx11-dev libpng-dev libsodium-dev xvfb
       - name: Configure, build, test and audit (Linux with libsodium)
         if: runner.os == 'Linux'
-        run: python tools/reproducible_build.py --preset linux-release --enable-crypto --enable-authored-animations
+        run: reaper-c tools/reproducible_build.rpr --preset linux-release --enable-crypto --enable-authored-animations
       - name: Configure, build, test and audit (Windows)
         if: runner.os == 'Windows'
-        run: python tools/reproducible_build.py --preset windows-release --enable-authored-animations
+        run: reaper-c tools/reproducible_build.rpr --preset windows-release --enable-authored-animations
       - name: Upload build evidence
         if: always()
         uses: actions/upload-artifact@v4

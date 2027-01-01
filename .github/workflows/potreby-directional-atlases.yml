@@ -6,15 +6,15 @@ on:
       - ".github/workflows/potreby-directional-atlases.yml"
       - "02-Current-Source/v0.4.0/assets/fighters/combat_pose_atlas.b64/**"
       - "02-Current-Source/v0.4.0/data/fighters.v1.json"
-      - "02-Current-Source/v0.4.0/tools/assemble_fighter_sprite_atlas.py"
-      - "02-Current-Source/v0.4.0/tools/build_directional_fighter_atlases.py"
+      - "02-Current-Source/v0.4.0/tools/assemble_fighter_sprite_atlas.rpr"
+      - "02-Current-Source/v0.4.0/tools/build_directional_fighter_atlases.rpr"
   pull_request:
     paths:
       - ".github/workflows/potreby-directional-atlases.yml"
       - "02-Current-Source/v0.4.0/assets/fighters/combat_pose_atlas.b64/**"
       - "02-Current-Source/v0.4.0/data/fighters.v1.json"
-      - "02-Current-Source/v0.4.0/tools/assemble_fighter_sprite_atlas.py"
-      - "02-Current-Source/v0.4.0/tools/build_directional_fighter_atlases.py"
+      - "02-Current-Source/v0.4.0/tools/assemble_fighter_sprite_atlas.rpr"
+      - "02-Current-Source/v0.4.0/tools/build_directional_fighter_atlases.rpr"
   workflow_dispatch:
 
 permissions:
@@ -26,24 +26,22 @@ jobs:
     steps:
       - name: Check out Potreby
         uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+      - name: Use Reaper toolchain (Python retired)
+        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
       - name: Assemble verified source atlas
         run: |
-          python 02-Current-Source/v0.4.0/tools/assemble_fighter_sprite_atlas.py \
+          reaper-c 02-Current-Source/v0.4.0/tools/assemble_fighter_sprite_atlas.rpr \
             --parts-dir 02-Current-Source/v0.4.0/assets/fighters/combat_pose_atlas.b64 \
             --output build/combat_pose_atlas.png
       - name: Build per-fighter directional atlases
         run: |
-          python 02-Current-Source/v0.4.0/tools/build_directional_fighter_atlases.py \
+          reaper-c 02-Current-Source/v0.4.0/tools/build_directional_fighter_atlases.rpr \
             --source build/combat_pose_atlas.png \
             --roster 02-Current-Source/v0.4.0/data/fighters.v1.json \
             --output-dir build/directional-atlases
       - name: Verify exported atlases
         run: |
-          python 02-Current-Source/v0.4.0/tools/build_directional_fighter_atlases.py \
+          reaper-c 02-Current-Source/v0.4.0/tools/build_directional_fighter_atlases.rpr \
             --source build/combat_pose_atlas.png \
             --roster 02-Current-Source/v0.4.0/data/fighters.v1.json \
             --output-dir build/directional-atlases \

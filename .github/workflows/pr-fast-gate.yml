@@ -40,12 +40,11 @@ jobs:
           test "$(git rev-parse --show-object-format)" = "sha256"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
 
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.x"
+      - name: Use Reaper toolchain (Python retired)
+        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
 
       - name: Validate checked-in ruleset and automation policy
-        run: python tools/validate_dev_flow.py
+        run: reaper-c tools/validate_dev_flow.rpr
 
       - name: Install native build and test dependencies
         run: |
@@ -63,8 +62,8 @@ jobs:
 
       - name: Validate authoritative data and asset manifests
         run: |
-          python tools/validate_data.py
-          python tools/validate_assets.py --sprite-manifest Manifests/sprite-atlas-manifest.v1.json --audio-manifest Manifests/audio-source-library.v1.json --layer-manifest Manifests/presentation-layers.v1.json --moveset Manifests/default-moveset.v1.json --asset-root .
+          reaper-c tools/validate_data.rpr
+          reaper-c tools/validate_assets.rpr --sprite-manifest Manifests/sprite-atlas-manifest.v1.json --audio-manifest Manifests/audio-source-library.v1.json --layer-manifest Manifests/presentation-layers.v1.json --moveset Manifests/default-moveset.v1.json --asset-root .
 
       - name: Validate cross-repository calibration contracts
-        run: python tools/validate_ecosystem_calibration.py
+        run: reaper-c tools/validate_ecosystem_calibration.rpr
