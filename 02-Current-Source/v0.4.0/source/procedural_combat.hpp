@@ -185,6 +185,7 @@ public:
     [[nodiscard]] int current_cell_duration_ticks() const noexcept;
     [[nodiscard]] int current_cell_elapsed_ticks() const noexcept;
     [[nodiscard]] int hitstop_ticks() const noexcept;
+    [[nodiscard]] BalanceReport balance_report() const noexcept;
     [[nodiscard]] int current_cell_duration_seconds() const noexcept;
     [[nodiscard]] int completed_cells() const noexcept;
     [[nodiscard]] int procedures_started(std::size_t cell) const noexcept;

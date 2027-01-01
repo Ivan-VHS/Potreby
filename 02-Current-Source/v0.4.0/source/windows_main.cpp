@@ -6,6 +6,7 @@
 #include <gdiplus.h>
 #include <shellapi.h>
 
+#include "arcade_presentation.hpp"
 #include "fighter_motion.hpp"
 #include "match_series.hpp"
 #include "procedural_combat.hpp"
@@ -272,6 +273,8 @@ public:
 
         if (screen_ == Screen::Fight && !paused_) {
             series_.advance(std::min(elapsed.count(), 0.25));
+            arcade_presentation_.synchronize(series_.combat().debug_snapshot(),
+                                             series_.combat().events());
             if (series_.phase() == MatchPhase::RoundResult)
                 screen_ = Screen::RoundResult;
             else if (series_.phase() == MatchPhase::MatchResult)
@@ -737,6 +740,7 @@ private:
         config.max_cell_seconds = 15;
         config.seed = match_seed_++;
         series_.begin(config);
+        arcade_presentation_.reset(config.seed);
         prepareDraft();
     }
 
@@ -885,6 +889,9 @@ private:
         if (!readyToFight() || series_.phase() != MatchPhase::Planning) return;
         try {
             series_.start_round(plans_[0], plans_[1]);
+            const std::uint32_t round_seed = match_seed_ ^
+                (static_cast<std::uint32_t>(series_.current_round()) * 0x9E3779B9u);
+            arcade_presentation_.reset(round_seed);
             screen_ = Screen::Fight;
             paused_ = false;
         } catch (...) {
@@ -1468,11 +1475,25 @@ private:
 
     void drawFight(Graphics& graphics)
     {
+        const auto& effects = arcade_presentation_.frame();
+        const GraphicsState world_state = graphics.Save();
+        Matrix camera(
+            effects.camera_zoom, 0.0F, 0.0F, effects.camera_zoom,
+            (1.0F - effects.camera_zoom) * 640.0F + effects.camera_offset_x,
+            (1.0F - effects.camera_zoom) * 562.0F + effects.camera_offset_y);
+        graphics.MultiplyTransform(&camera);
         drawArena(graphics, 562.0F);
+        drawArcadeAfterimages(graphics, effects);
         const auto& p1 = series_.combat().player_one();
         const auto& p2 = series_.combat().player_two();
         const auto& f1 = kFighters[static_cast<std::size_t>(selected_[0])];
         const auto& f2 = kFighters[static_cast<std::size_t>(selected_[1])];
+        const REAL floor_y = 562.0F;
+        drawFighter(graphics, 0, floor_y);
+        drawFighter(graphics, 1, floor_y);
+        drawArcadePostFx(graphics, effects);
+        graphics.Restore(world_state);
+
         drawPanel(graphics, RectF(36.0F, 32.0F, 540.0F, 88.0F));
         drawPanel(graphics, RectF(704.0F, 32.0F, 540.0F, 88.0F));
         drawFighterPortrait(graphics, static_cast<std::size_t>(selected_[0]),

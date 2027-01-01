@@ -24,6 +24,7 @@
 #include <sys/types.h>
 #include <unistd.h>
 #include "presentation_theme.hpp"
+#include "arcade_presentation.hpp"
 #include "procedural_combat.hpp"
 #include "combat_planner.hpp"
 #include "fighter_animation.hpp"
@@ -447,6 +448,7 @@ class Game{
       (static_cast<std::uint32_t>(p1+1)*0x9e3779b9u)^
       (static_cast<std::uint32_t>(p2+1)*0x85ebca6bu)^
       static_cast<std::uint32_t>(round);
+  arcadePresentation.reset(config.seed);
   plannedRoundOne=CombatPlanDirector::from_actions(
       combatPlanOne,config.seed^0x50314c4eu,maxHp(p1));
   if(player2Local)plannedRoundTwo=CombatPlanDirector::from_actions(
@@ -470,38 +472,8 @@ class Game{
    if(event.sequence<=lastCombatEventSequence)continue;
    lastCombatEventSequence=event.sequence;
    addLog(event.message);
-   if(event.type==CombatEventType::HitConnected||event.type==CombatEventType::CounterConnected){
-    const auto severity=static_cast<std::uint16_t>(std::clamp(event.damage*5,0,1000));
-    lastOpticsCue=make_impact_optics_cue(activeLensProfile,severity,event.damage>=150);
-    shake=std::max(shake,(event.damage>=150||lastOpticsCue.enable_bokeh)?20.0f:12.0f);
-    hitFlash=std::max(hitFlash,lastOpticsCue.enable_bokeh?.86f:.72f);
-    if(lastOpticsCue.enable_bokeh)slowMoUntil=Clock::now()+std::chrono::milliseconds(70);
-    const int targetX=event.actor==0?p2X:event.actor==1?p1X:(p1X+p2X)/2;
-    makeParticles(static_cast<float>(targetX),430.0f,16,0);
-   }else if(event.type==CombatEventType::ComboActivated&&
-            (event.message.find("SIGNATURE")!=std::string::npos||
-             event.message.find("DESPERATION")!=std::string::npos)){
-    shake=std::max(shake,16.0f);
-    hitFlash=std::max(hitFlash,.45f);
-    const int actorX=event.actor==0?p1X:event.actor==1?p2X:(p1X+p2X)/2;
-    makeParticles(static_cast<float>(actorX),420.0f,22,2);
-   }else if(event.type==CombatEventType::AttackBlocked){
-    const int targetX=event.actor==0?p1X:event.actor==1?p2X:(p1X+p2X)/2;
-    makeParticles(static_cast<float>(targetX),430.0f,8,1);
-   }else if(event.type==CombatEventType::ComboActivated&&
-            (event.message.find("SIGNATURE")!=std::string::npos||
-             event.message.find("DESPERATION")!=std::string::npos)){
-    const int actorX=event.actor==0?p1X:event.actor==1?p2X:(p1X+p2X)/2;
-    shake=std::max(shake,16.0f);
-    hitFlash=std::max(hitFlash,.45f);
-    makeParticles(static_cast<float>(actorX),420.0f,22,2);
-   }else if(event.type==CombatEventType::GuardBreak){
-    const int targetX=event.actor==0?p1X:event.actor==1?p2X:(p1X+p2X)/2;
-    shake=std::max(shake,18.0f);
-    hitFlash=std::max(hitFlash,.58f);
-    makeParticles(static_cast<float>(targetX),430.0f,22,1);
-   }
   }
+  arcadePresentation.synchronize(proceduralCombat.debug_snapshot(), proceduralCombat.events());
   if(proceduralCombat.finished()){
    if(proceduralCombat.draw()){
     if(hp1<=0&&hp2<=0){hp1=maxHp(p1);hp2=maxHp(p2);}
@@ -517,7 +489,7 @@ class Game{
   f<<"potreby.match.v4\n"<<FIGHTERS[p1].name<<" vs "<<FIGHTERS[p2].name<<"\n"<<ARENAS[arena].name<<"\n";
   for(int i=0;i<8;i++)f<<i+1<<": "<<ProceduralCombat::action_code(combatPlanOne[static_cast<std::size_t>(i)])
      <<" / "<<ProceduralCombat::action_code(combatPlanTwo[static_cast<std::size_t>(i)])<<"\n";
-  const auto balance=proceduralCombat.telemetry().report();
+  const auto balance=proceduralCombat.balance_report();
   f<<"lens="<<(activeLensProfile.kind==LensProfileKind::Helios?"helios":"industar")<<"\n";
   f<<"telemetry.cells="<<balance.selected_cells<<" hits="<<balance.hit_count
    <<" blocks="<<balance.block_count<<" whiffs="<<balance.whiff_count
@@ -1075,7 +1047,10 @@ class Game{
  }
  void drawFight(){
   drawArenaBackground();
-  if(shake>0){shake*=.84f;if(shake<.6f)shake=0;}
+  const auto& effects=arcadePresentation.frame();
+  const float zoom=std::clamp(effects.camera_zoom,0.97f,1.065f);
+  const auto cameraX=[&](float x){return static_cast<int>(std::lround(640.0f+(x-640.0f)*zoom+effects.camera_offset_x));};
+  const auto cameraY=[&](float y){return static_cast<int>(std::lround(505.0f+(y-505.0f)*zoom+effects.camera_offset_y));};
   const auto& one=proceduralCombat.player_one();
   const auto& two=proceduralCombat.player_two();
   const int renderCell=std::clamp(proceduralCombat.current_cell(),0,7);
