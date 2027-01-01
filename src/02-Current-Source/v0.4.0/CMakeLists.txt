@@ -172,7 +172,7 @@ else()
             VERBATIM)
         install(DIRECTORY "${POTREBY_MUSIC_SOURCE_DIR}/"
             DESTINATION "${CMAKE_INSTALL_DATADIR}/potreby/Audio/MP3"
-            FILES_MATCHING PATTERN "*.mp3")
+            FILES_MATCHING PATTERN "*.mp3" PATTERN "manifest.json")
     else()
         message(STATUS "Potreby soundtrack not staged: extract the user import pack at the repository root")
     endif()
