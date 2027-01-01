@@ -1,0 +1,40 @@
+{
+  "schema": "hope-you-rise.ecosystem-adapter.v1",
+  "version": 1,
+  "product": "HopeYouRise",
+  "repository": "Ivan-VHS/Potreby",
+  "role": "fighting-game-client-with-independent-combat-authority",
+  "status": "contract-only",
+  "capabilities": [
+    "generation-bound-presentation-snapshot",
+    "game-specific-legal-action-set",
+    "visual-animation-state-projection"
+  ],
+  "consumes": [
+    "Potreby authoritative match state",
+    "HYR renderer-neutral draw and animation services",
+    "DAK host input/session contract"
+  ],
+  "produces": [
+    "Potreby-owned fighter presentation state",
+    "Legal action IDs for advisory AI proposals",
+    "Generation-bound render snapshots"
+  ],
+  "authority_boundary": {
+    "world_authority": "Potreby",
+    "can_mutate_hyr_world": false,
+    "can_execute_model_output": false,
+    "device_access": "none",
+    "network_access": false
+  },
+  "implementation": [
+    "contracts/hyr/potreby-engine.v1.json",
+    "docs/HYR_INTEGRATION_V1.md",
+    "Potreby/src/main.cpp",
+    "Potreby_Reaper_Fighting/source/potreby_ai.rpr"
+  ],
+  "verification": [
+    "Validate contracts/hyr/potreby-engine.v1.json",
+    "Run existing Potreby native AI and combat regression suites before enabling a live bridge"
+  ]
+}
