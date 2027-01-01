@@ -35,7 +35,7 @@ On Ubuntu/Debian, install the host dependencies:
 
 ```bash
 sudo apt update
-sudo apt install build-essential cmake libx11-dev libpng-dev python3
+sudo apt install build-essential cmake libx11-dev libpng-dev
 ```
 
 Clone and launch the project:
@@ -52,7 +52,7 @@ Build and run the verification suite:
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 cmake --build build --parallel
 ctest --test-dir build --output-on-failure --no-tests=error
-python3 tools/validate_data.py
+reaper reaper/tools/validate_project_data.rpr\nreaper reaper/tools/validate_asset_manifests.rpr
 ```
 
 ## Controls and project map
@@ -66,6 +66,13 @@ python3 tools/validate_data.py
 ## Scope and maturity
 
 Potreby is a prototype with explicit implementation boundaries. The roster catalogue, atlases, gameplay planning and simulation systems do not imply that every fighter animation, visual effect or production feature is finished. The current game should be evaluated against the implementation status and production-readiness documents.
+
+
+The current main tree still contains a large legacy Python surface; it must be migrated behavior-first into Reaper and retired only after parity tests. Do not delete it mechanically.
+
+## Reaper-first architecture
+
+Reaper (`.rpr`) is the canonical language for this repository's application logic, domain rules, workflow orchestration, validation, tests and developer tools. Native components are retained only for the documented platform, ABI, hardware, rendering, media or real-time boundaries. Python is not an accepted target dependency for shipped runtime or first-party tooling; remaining legacy paths are migration work and must be replaced behavior-first with parity evidence. See [Reaper-first architecture](docs/REAPER_FIRST_ARCHITECTURE_V1.md).
 
 ## Maintainer
 
